@@ -14,6 +14,10 @@ for (const old of before('songs')?.songs || []) {
   for (const url of Object.values(old.links || {})) if (!Object.values(song.links || {}).includes(url)) lost.push(`link: ${url}`);
   for (const x of old.videos || []) if (!song.videos?.some((y) => y.v === x.v && y.t === x.t)) lost.push(`video: ${x.v} at ${x.t}`);
 }
+for (const [file, key] of [['playlists', 'playlists'], ['mine', null]]) {
+  const read = (x) => (key ? x?.[key] : x) || [], kept = new Map(read(await load(file)).map((p) => [p.n, new Set(p.songs)]));
+  for (const p of read(before(file))) for (const id of p.songs) if (!kept.get(p.n)?.has(id)) lost.push(`${id} from ${p.name}`);
+}
 const links = await load('links');
 for (const [id, old] of Object.entries(before('links') || {})) {
   if (!links[id]) { lost.push(`links of ${id}`); continue; }

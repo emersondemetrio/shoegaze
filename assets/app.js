@@ -3,12 +3,12 @@
 fetch(location.pathname,{cache:'no-cache'}).then(r=>r.text()).then(html=>{const v=html.match(/app\.js\?v=(\d+)/)?.[1],mine=document.currentScript?.src||document.querySelector('script[src*="app.js"]').src;
 if(v&&!mine.endsWith('v='+v)&&sessionStorage.getItem('shoegaze.v')!==v){sessionStorage.setItem('shoegaze.v',v);location.reload()}}).catch(()=>{});
 const read=name=>fetch(`data/${name}.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(name);return r.json()});
-Promise.all([read('songs'),read('links'),read('playlists'),read('spotify')]).then(([data,links,lists,spotify])=>main(data.songs.map(s=>{const x=links[s.id]||{};return{...s,album:s.album||x.album,year:s.year||(s.album?undefined:x.year),links:{...x.links,...s.links},artistLinks:x.artistLinks}}),withSpotify(lists.playlists,spotify)))
+Promise.all([read('songs'),read('links'),read('playlists'),read('spotify'),read('mine')]).then(([data,links,lists,spotify,own])=>main(data.songs.map(s=>{const x=links[s.id]||{};return{...s,album:s.album||x.album,year:s.year||(s.album?undefined:x.year),links:{...x.links,...s.links},artistLinks:x.artistLinks}}),withSpotify(lists.playlists,spotify),own))
 .catch(e=>{console.error(e);document.getElementById('artist').textContent='the songs did not load. try again in a minute.'});
 // Volumes that have no tracklist yet are on the shelf too, with a link to the same playlist on Spotify.
 function withSpotify(playlists,spotify){const by=new Map(playlists.map(p=>[p.n,p]));
 return Object.keys(spotify).map(Number).sort((a,b)=>a-b).map(n=>({name:`Shoegaze Compilation #${n}`,n,videos:[],songs:[],...by.get(n),spotify:spotify[n]}))}
-function main(songs,playlists){
+function main(songs,playlists,own){
 const $=i=>document.getElementById(i),mk=(t,p={},...k)=>{const n=Object.assign(document.createElement(t),p);n.append(...k);return n};
 const key=a=>a.replace(/^the\s+/i,'').replace(/^[^\p{L}\p{N}]+/u,'').normalize('NFKD').replace(/\p{M}/gu,'').toUpperCase();
 const letter=a=>/^[A-Z]/.test(key(a))?key(a)[0]:'#';
@@ -57,7 +57,9 @@ function keep(){const all=unsaved();$('keep').hidden=!all.length||!MINE.includes
 $('keep').href='https://github.com/emersondemetrio/shoegaze/issues/new?title=wall&body='+encodeURIComponent(all.slice(0,250).join('\n'))}
 const MINE=[{n:'favorites',name:'Favorites',videos:[],empty:'tap the star on a song and it lands here',get songs(){return[...byId.values()].filter(loved).sort((a,b)=>loved(b).localeCompare(loved(a))).map(s=>s.id)}},
 {n:'best',name:'Best songs',videos:[],empty:'grade a song and it lands here',get songs(){return[...byId.values()].filter(gradeOf).sort((a,b)=>gradeOf(b)-gradeOf(a)||!!loved(b)-!!loved(a)||a.k.localeCompare(b.k,'en')).map(s=>s.id)}}];
-const findList=n=>[...MINE,...playlists].find(p=>String(p.n)===n);
+const findList=n=>[...MINE,...own,...playlists].find(p=>String(p.n)===n);
+// A song can be in many videos. Take one that plays here.
+for(const r of everything)r.x=r.s.videos?.find(v=>!dead.has(v.v))||r.x;
 const playable=r=>!!r?.x&&!dead.has(r.x.v);
 var now=null,player=null,ready=false,running=false; // now: {recs, i, name}
 var list=null,recs=[],els=[],at=-1,tick=0,settle=0,built=new Set(),toPaint=[],painting=0;
@@ -102,7 +104,7 @@ starFace($('star'),s);gradeFace($('grade'),s);$('prev').disabled=!i;$('next').di
 if(list)store.set('at.'+list.n,i);else if($('cat').dataset.l!==s.l){group(ABC.find(g=>g.some(x=>x.l===s.l)));catalogue()}
 for(const b of $('cat').querySelectorAll('button[data-i]'))+b.dataset.i===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}
 
-function mute(){const r=recs[at],ok=playable(r);$('play').disabled=!ok;document.body.classList.toggle('muted',!ok);$('oops').textContent=ok?'':document.body.classList.contains('bare')?'':r.x?'youtube does not play this one here':'cut from the video for copyright'}
+function mute(){const r=recs[at],ok=playable(r);$('play').disabled=!ok;document.body.classList.toggle('muted',!ok);$('oops').textContent=ok?'':document.body.classList.contains('bare')?'':r.x?'youtube does not play this one here':r.s.links?.spotify?'no video yet. spotify has it':'cut from the video for copyright'}
 
 /* ---------- playlists and A to Z ---------- */
 function mark(value){for(const b of $('strip').children){if(b.dataset.v!==String(value))b.removeAttribute('aria-current');else if(!b.hasAttribute('aria-current')){b.setAttribute('aria-current','true');$('strip').scrollTo({left:b.offsetLeft-($('strip').clientWidth-b.offsetWidth)/2,behavior:'auto'})}}}
@@ -112,28 +114,29 @@ const label=g=>`${g[0].n}-${g.at(-1).n}`;
 // A to Z works the same way: a group of letters, then the letter.
 const ABC=['ABCDE','FGHIJ','KLMNO','PQRST','UVWXYZ','#'].map(g=>[...g].map(l=>({l,i:everything.findIndex(r=>r.s.l===l)})));
 const span=g=>g.length>1?`${g[0].l}-${g.at(-1).l}`:g[0].l;
-function group(g){$('tens').hidden=!g;if(!g){mark(list.name);return}mark(list?label(g):span(g));$('tens').replaceChildren(...g.map(p=>{const b=list?mk('button',{textContent:p.n,onclick:()=>visit(p)}):mk('button',{textContent:p.l,disabled:p.i<0,onclick:()=>go(p.i,true)});
+function group(g){$('tens').hidden=!g;if(!g){mark(own.includes(list)?'My playlists':list.name);return}mark(list?label(g):span(g));$('tens').replaceChildren(...g.map(p=>{const b=list?mk('button',{textContent:p.n,onclick:()=>visit(p)}):mk('button',{textContent:p.l,disabled:p.i<0,onclick:()=>go(p.i,true)});
 b.setAttribute('aria-label',list?p.name:p.l==='#'?'Other letters':p.l);if(list?p===list:p.l===recs[at]?.s.l)b.setAttribute('aria-current','page');return b}))}
 function open(next,start){list=next;at=-1;built.clear();toPaint=[];
-recs=list?list.songs.map(id=>byId.get(id)).filter(Boolean).map(s=>({s,x:s.videos?.find(v=>list.videos.some(y=>y.v===v.v&&!y.blocked))||s.videos?.find(v=>list.videos.some(y=>y.v===v.v))||s.videos?.find(v=>!dead.has(v.v))||s.videos?.[0]})):everything;
+recs=list?list.songs.map(id=>byId.get(id)).filter(Boolean).map(s=>({s,x:s.videos?.find(v=>list.videos.some(y=>y.v===v.v&&!y.blocked))||s.videos?.find(v=>!dead.has(v.v))||s.videos?.[0]})):everything;
 const bare=list&&!recs.length;document.body.classList.toggle('bare',!!bare);
 if(now&&now.name===list){const j=recs.findIndex(r=>r.s===now.recs[now.i].s);if(j>=0){now.recs=recs;now.i=j}}if(bare)recs=[{s:{id:'v'+list.n,artist:list.name,name:list.name,title:list.spotify?'not listed yet':'nothing here yet',l:'#'},x:null}];
 els=recs.map((r,i)=>{const li=document.createElement('li');li.dataset.i=i;li.setAttribute('aria-label',r.s.name+', '+r.s.title);return li});crate.replaceChildren(...els);wide1=step();
 $('mode-lists').setAttribute('aria-pressed',!!list);$('mode-all').setAttribute('aria-pressed',!list);
-$('strip').replaceChildren(...(list?MINE:[]).map(p=>mk('button',{textContent:p.name,onclick:()=>visit(p)})),...(list?TENS:ABC).map(g=>mk('button',{textContent:list?label(g):span(g),onclick:()=>g.length>1?group(g):go(g[0].i,true)})));
+$('strip').replaceChildren(...(list?MINE:[]).map(p=>mk('button',{textContent:p.name,onclick:()=>visit(p)})),...(list?[mk('button',{textContent:'My playlists',onclick:()=>openShelf(true)})]:[]),...(list?TENS:ABC).map(g=>mk('button',{textContent:list?label(g):span(g),onclick:()=>g.length>1?group(g):go(g[0].i,true)})));
 for(const b of $('strip').children){b.dataset.v=b.textContent;if(list&&/\d/.test(b.textContent))b.setAttribute('aria-label','Playlists '+b.textContent)}
 $('list-name').textContent=list?list.name:'All songs';$('list-size').textContent=bare?list.empty||'songs still to be listed':`${recs.length.toLocaleString('en')} ${recs.length===1?'song':'songs'}`;keep();
 $('spot-open').hidden=!bare||!list.spotify;if(bare)$('spot-open').href='https://open.spotify.com/playlist/'+list.spotify;
 store.set('mode',list?list.n:'all');if(list)store.set('list',list.n);delete $('cat').dataset.l;if(list){group(TENS.find(g=>g.includes(list)));catalogue()}
 if(!start)start=Math.max(0,recs.findIndex(playable));crate.scrollLeft=start*wide1;draw()}
-const shelf=()=>$('shelf-list').replaceChildren(...[...MINE,...playlists].map((p,at)=>{const own=MINE.includes(p),num=own?at*5+4:p.n,c=SKIES[(num*3)%7].map(x=>`rgb(${x})`),i=own?mk('i',{},(at?RANK:STARRED).cloneNode(true)):mk('i',{textContent:p.n});i.style.background=`radial-gradient(75% 55% at ${20+num*37%60}% ${35+num*23%40}%,${c[3]},transparent),linear-gradient(${num*47%360}deg,${c[1]},${c[2]})`;
-const b=mk('button',{onclick:()=>{$('shelf').close();visit(p)}},i,mk('span',{},p.name,mk('small',{textContent:!p.songs.length?p.empty||'not listed yet':`${p.songs.length} ${p.songs.length===1?'song':'songs'}${!own&&p.videos.every(v=>v.blocked)?', youtube blocked in Brazil':''}`})));b.dataset.n=p.n;return b}));
+const shelf=()=>$('shelf-list').replaceChildren(...[...MINE,'my playlists',...own.filter(p=>!p.mix),'mixes i saved',...own.filter(p=>p.mix),'compilations',...playlists].map((p,at)=>{if(typeof p==='string')return mk('h3',{textContent:p});const fav=MINE.includes(p),num=typeof p.n==='number'?p.n:fav?at*5+4:seed(p.n)%97,c=SKIES[(num*3)%7].map(x=>`rgb(${x})`),i=fav?mk('i',{},(at?RANK:STARRED).cloneNode(true)):mk('i',{textContent:typeof p.n==='number'?p.n:p.name.match(/[\p{L}\p{N}]/u)[0].toUpperCase()});i.style.background=`radial-gradient(75% 55% at ${20+num*37%60}% ${35+num*23%40}%,${c[3]},transparent),linear-gradient(${num*47%360}deg,${c[1]},${c[2]})`;
+const b=mk('button',{onclick:()=>{$('shelf').close();visit(p)}},i,mk('span',{},p.name,mk('small',{textContent:!p.songs.length?p.empty||'not listed yet':`${p.songs.length} ${p.songs.length===1?'song':'songs'}${p.videos.length&&p.videos.every(v=>v.blocked)?', youtube blocked in Brazil':''}`})));b.dataset.n=p.n;return b}));
 // In A to Z the same button opens every song, at the letter you are on. Built the first time it is opened.
 function allSongs(){const box=$('song-list');if(!box.children.length){let l='';box.append(...everything.flatMap((r,i)=>{const row=songRow(r,i,()=>{$('shelf').close();tap(i,true)});if(r.s.l===l)return[row];l=r.s.l;return[mk('h3',{textContent:l==='#'?'Other letters':l}),row]}))}
 box.querySelector('[aria-current]')?.removeAttribute('aria-current');const here=box.querySelector(`[data-i="${at}"]`);here?.setAttribute('aria-current','true');return here}
-$('shelf-open').onclick=()=>{$('shelf-h').textContent=list?'playlists':'all songs';$('shelf-list').hidden=!list;$('song-list').hidden=!!list;
+$('shelf-open').onclick=()=>openShelf();
+function openShelf(toMine){$('shelf-h').textContent=list?'playlists':'all songs';$('shelf-list').hidden=!list;$('song-list').hidden=!!list;
 if(!list){const here=allSongs();$('shelf').showModal();here?.scrollIntoView({block:'center'});return}
-shelf();for(const b of $('shelf-list').children)list&&b.dataset.n===String(list.n)?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');$('shelf').showModal();$('shelf-list').querySelector('[aria-current]')?.scrollIntoView({block:'center'})};
+shelf();for(const b of $('shelf-list').children)list&&b.dataset.n===String(list.n)?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');$('shelf').showModal();if(toMine){$('shelf').scrollTop=0;$('shelf').scrollTop=$('shelf-list').querySelector('h3').offsetTop-70}else $('shelf-list').querySelector('[aria-current]')?.scrollIntoView({block:'center'})}
 $('shelf-close').onclick=()=>$('shelf').close();$('shelf').onclick=e=>{if(e.target===$('shelf'))$('shelf').close()};
 const visit=p=>{const h='#'+(p?p.n:'all');scrollTo({top:0});if(location.hash!==h)location.hash=h};
 function songRow(r,i,onclick){const b=mk('button',{className:'pick',onclick},...(list?[mk('i',{textContent:i+1})]:[]),mk('div',{},r.s.name,mk('small',{textContent:r.s.title})));b.dataset.i=i;if(!playable(r))b.classList.add('off');return mk('div',{className:'row'},b,starFace(mk('button',{className:'star'}),r.s),gradeFace(mk('button',{className:'grade'}),r.s))}

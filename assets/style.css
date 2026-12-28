@@ -129,3 +129,4 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 #song-list .row{content-visibility:auto;contain-intrinsic-size:auto 57px}
 #song-list .pick:hover{color:var(--teal)}#song-list .pick[aria-current]{color:var(--peach)}#song-list .off{opacity:.62}
 :is(#index,#song-list) .row .star,:is(#index,#song-list) .row .grade{background:none}
+#shelf-list h3{grid-column:1/-1;margin:0;padding:20px 8px 6px;font-size:22px;line-height:1.1;color:var(--peach)}
