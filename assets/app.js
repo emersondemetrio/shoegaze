@@ -1,16 +1,17 @@
 'use strict';
 const read=name=>fetch(`data/${name}.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(name);return r.json()});
-Promise.all([read('songs'),read('links')]).then(([data,links])=>main(data.songs.map(s=>{const x=links[s.id]||{};return{...s,album:s.album||x.album,year:s.year||(s.album?undefined:x.year),links:{...x.links,...s.links},artistLinks:x.artistLinks}})))
+Promise.all([read('songs'),read('links'),read('playlists')]).then(([data,links,lists])=>main(data.songs.map(s=>{const x=links[s.id]||{};return{...s,album:s.album||x.album,year:s.year||(s.album?undefined:x.year),links:{...x.links,...s.links},artistLinks:x.artistLinks}}),lists.playlists))
 .catch(e=>{console.error(e);document.getElementById('artist').textContent='the songs did not load. try again in a minute.'});
-function main(songs){
+function main(songs,playlists){
 const $=i=>document.getElementById(i),mk=(t,p={},...k)=>{const n=Object.assign(document.createElement(t),p);n.append(...k);return n};
 const key=a=>a.replace(/^the\s+/i,'').replace(/^[^\p{L}\p{N}]+/u,'').normalize('NFKD').replace(/\p{M}/gu,'').toUpperCase();
 const letter=a=>/^[A-Z]/.test(key(a))?key(a)[0]:'#';
-const recs=songs.filter(s=>s.artist&&s.videos?.length).map(s=>({...s,k:key(s.artist),l:letter(s.artist)})).sort((a,b)=>(a.l=='#')-(b.l=='#')||a.k.localeCompare(b.k,'en'));
+const byId=new Map(songs.map(s=>[s.id,{...s,name:s.artist.replace(/\s+\(\d+\)$/,''),k:key(s.artist),l:letter(s.artist)}]));
+const everything=[...byId.values()].sort((a,b)=>(a.l=='#')-(b.l=='#')||a.k.localeCompare(b.k,'en')).map(s=>({s,x:s.videos?.[0]}));
 const seed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
 // Each artist gets a sky, always the same one, in colours read from one real sunset.
 const SKIES=[['#2b1720','#66629d','#ac6ca0','#f05c5e'],['#2e1b24','#7a3f6a','#f05c5e','#fe6a1c'],['#35305e','#6b81b4','#8e6ba3','#d36a83'],['#3b2f5c','#8e6ba3','#d36a83','#f8774e'],['#241420','#5b2c4a','#c2474e','#fe5402'],['#2c2a52','#66629d','#7b8eb7','#d99aa8'],['#2b1720','#4f4a82','#d36a83','#ff7a2a']].map(p=>p.map(c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16))));
-const paint=(cv,name)=>{const n=seed(name),N=150,x=cv.getContext('2d'),im=x.createImageData(N,N),sky=SKIES[n%7],ox=n%997,oy=(n>>>9)%991;
+const paint=(cv,name)=>{const n=seed(name),N=cv.width,x=cv.getContext('2d'),im=x.createImageData(N,N),sky=SKIES[n%7],ox=n%997,oy=(n>>>9)%991;
 const rnd=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263)+n|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const noise=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=u*u*(3-2*u),t=v*v*(3-2*v),p=rnd(i,j),q=rnd(i,j+1);return(p+(rnd(i+1,j)-p)*s)*(1-t)+(q+(rnd(i+1,j+1)-q)*s)*t};
 const fog=(a,b,o)=>{let v=0,m=.5;while(o--){v+=m*noise(a,b);a=a*2+7.3;b=b*2+3.1;m/=2}return v};
@@ -18,7 +19,7 @@ const lean=((n>>>5)%100/100-.5)*.7,wide=1.1+(n>>>13)%100/70,sun=[.15+(n>>>7)%70/
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){let u=i/N,v=j/N,below=v>sea;if(below)v=sea-(v-sea)*1.2;const w=fog(u*2+ox,v*3+oy,3),c=fog(u*wide+w*1.5+ox,(v+u*lean)*4.4+w*1.5+oy,5);
 const d=Math.hypot((u-sun[0])*1.1,v-sun[1]),glow=Math.exp(-d*d*9);let k=(flip?1-v:v)*.42+(c-.3)*1.25+glow*.34-.06;if(below)k=k*.8+noise(u*9+ox,j*.75)*.16-.05;k=Math.max(0,Math.min(.999,k))*3;
 const a=sky[k|0],b=sky[(k|0)+1],f=k%1,o=(j*N+i)*4;for(let e=0;e<3;e++)im.data[o+e]=a[e]+(b[e]-a[e])*f;im.data[o+3]=255}
-x.putImageData(im,0,0);cv.done=1};
+x.putImageData(im,0,0)};
 const dusk=()=>{const cv=$('dusk'),W=cv.width,H=cv.height,x=cv.getContext('2d'),im=x.createImageData(W,H);
 const R=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},S=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=u*u*(3-2*u),t=v*v*(3-2*v),p=R(i,j),q=R(i,j+1);return(p+(R(i+1,j)-p)*s)*(1-t)+(q+(R(i+1,j+1)-q)*s)*t},F=(a,b)=>S(a,b)*.5+S(a*2+5,b*2+9)*.27+S(a*4+3,b*4+1)*.15+S(a*8,b*8+7)*.08;
 const C=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)),G=[[0,'#50528c'],[.28,'#61609f'],[.52,'#7468a6'],[.74,'#6985b8'],[.83,'#c2797e'],[.88,'#fe4623'],[.92,'#fe5a08'],[.95,'#b8473c'],[1,'#2b1720']].map(([p,c])=>[p,C(c)]),pink=C('#e8626f'),mauve=C('#94669f');
@@ -27,38 +28,87 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const u=i/W,v=j/H,w=F(u*3,v*5),y=clip(v
 let c=mix(G[k-1][1],G[k][1],clip((y-G[k-1][0])/(G[k][0]-G[k-1][0])));const z=F(u*2.2+w,(v-u*.32)*7+w*1.4),veil=clip((z-.42)*3.4)*clip((v-.05)*3)*clip((.9-v)*9);
 c=mix(c,mix(mauve,pink,clip(v*1.5-.25+u*.15)),veil*.9);const o=(j*W+i)*4;im.data.set([...c,255],o)}
 x.putImageData(im,0,0)};dusk();
-const crate=$('crate'),els=recs.map((r,i)=>{const disc=mk('div',{className:'disc'}),cover=mk('div',{className:'cover'},mk('canvas',{width:150,height:150}),mk('b',{textContent:r.artist,className:r.artist.length>16?'long':''}),mk('span',{textContent:r.title})),rec=mk('div',{className:'rec',onclick:()=>i==at?$('play').click():go(i)},disc,cover);
-disc.style.setProperty('--c',['#ac6ca0','#7b8eb7','#d36a83','#f8574e'][seed(r.artist)%4]);const li=mk('li',{},rec);li.setAttribute('aria-label',r.artist+', '+r.title);return li});
-crate.append(...els);
-let at=-1,tick=0,on=-1,player=null,ready=false,running=false;
-/* The player is YouTube's own, always in sight. It loads on the first play. */
-const face=()=>{const live=running&&on===at;document.body.classList.toggle('playing',live);$('play').setAttribute('aria-label',live?'Pause':'Play')};
-const start=()=>{const x=recs[on].videos[0];player.loadVideoById({videoId:x.v,startSeconds:x.t})};
-function play(i){on=i;$('oops').textContent='';$('screen').hidden=false;if(ready)start();else if(!window.onYouTubeIframeAPIReady){
+
+/* ---------- the crate: thousands of records, but only the ones near the middle are built ---------- */
+const crate=$('crate'),calm=matchMedia('(prefers-reduced-motion:reduce)'),small=matchMedia('(max-width:600px)').matches;
+const store={get(k){try{return localStorage.getItem('shoegaze.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('shoegaze.'+k,v)}catch{}}};
+let list=null,recs=[],els=[],at=-1,tick=0,settle=0,built=new Set(),toPaint=[],painting=0;
+const skies=new Map();
+function sky(name){let c=skies.get(name);if(!c){c=mk('canvas',{width:small?104:150,height:small?104:150});c.name=name;skies.set(name,c);toPaint.push(c);
+if(skies.size>90)for(const [n,old] of skies){if(!old.isConnected&&old!==c){skies.delete(n);break}}}return c}
+// One sky per frame, nearest first, so swiping stays smooth on a phone.
+function paintNext(){painting=0;toPaint=toPaint.filter(c=>c.isConnected);if(!toPaint.length)return;const d=c=>Math.abs(+c.closest('li').dataset.i-at);toPaint.sort((a,b)=>d(a)-d(b));const c=toPaint.shift();paint(c,c.name);painting=requestAnimationFrame(paintNext)}
+function build(i){const {s,x}=recs[i],disc=mk('div',{className:'disc'}),cover=mk('div',{className:'cover'},sky(s.artist),mk('b',{textContent:s.name,className:s.name.length>16?'long':''}),mk('span',{textContent:s.title}));
+const n=seed(s.artist);cover.style.background=`rgb(${SKIES[n%7][1]})`;disc.style.setProperty('--c',['#ac6ca0','#7b8eb7','#d36a83','#f8574e'][n%4]);
+els[i].append(mk('div',{className:'rec'+(x?'':' cutout'),onclick:()=>i===at?$('play').click():go(i)},disc,cover));built.add(i)}
+// Measured across the whole crate: a rounded pixel per record adds up over thousands.
+const step=()=>els.length>1?(els.at(-1).getBoundingClientRect().left-els[0].getBoundingClientRect().left)/(els.length-1):1;
+let wide1=1;
+function go(i,jump){i=Math.max(0,Math.min(recs.length-1,i));crate.scrollTo({left:i*wide1,behavior:jump||calm.matches||Math.abs(i-at)>12?'auto':'smooth'})}
+function draw(){tick=0;const p=crate.scrollLeft/wide1,from=Math.max(0,Math.floor(p)-7),to=Math.min(recs.length-1,Math.ceil(p)+7);
+for(const i of [...built])if(i<from||i>to){els[i].replaceChildren();built.delete(i)}
+for(let i=from;i<=to;i++){if(!built.has(i))build(i);const d=i-p,m=Math.abs(d),c=Math.max(-1,Math.min(1,d)),li=els[i];li.style.zIndex=100-Math.round(m*2);li.firstChild.style.transform=`translateX(${c*16}%) rotateY(${-c*48}deg)`}
+show(Math.max(0,Math.min(recs.length-1,Math.round(p))));painting||=requestAnimationFrame(paintNext)}
+crate.addEventListener('scroll',()=>{tick||=requestAnimationFrame(draw);clearTimeout(settle);settle=setTimeout(rest,160)},{passive:true});
+// Some phones stop between two records. This nudges the crate to the nearest one.
+let held=false;for(const [e,v] of [['touchstart',true],['touchend',false],['touchcancel',false]])crate.addEventListener(e,()=>{held=v;if(!v){clearTimeout(settle);settle=setTimeout(rest,200)}},{passive:true});
+function rest(){if(held)return;const off=crate.scrollLeft/wide1;if(Math.abs(off-Math.round(off))>.03)go(Math.round(off))}
+
+/* ---------- what is in the middle ---------- */
+function show(i){if(i===at)return;els[at]?.classList.remove('on');at=i;els[i].classList.add('on');const {s,x}=recs[i],q=encodeURIComponent(s.name+' '+s.title);
+$('artist').textContent=s.name;$('song').textContent=s.title;$('album').textContent=[s.album,s.year].filter(Boolean).join(', ');
+$('oops').textContent=x?'':'cut from the video for copyright. try the links below.';
+const site=(name,search)=>[s.links?.[name],s.artistLinks?.[name]].find(u=>/^https:/.test(u||''))||search+q;
+$('yt').href=x?`https://www.youtube.com/watch?v=${x.v}&t=${x.t}s`:'https://www.youtube.com/results?search_query='+q;
+$('bc').href=site('bandcamp','https://bandcamp.com/search?q=');$('sc').href=site('soundcloud','https://soundcloud.com/search?q=');
+$('prev').disabled=!i;$('next').disabled=i===recs.length-1;$('play').disabled=!x;face();
+if(list)store.set('at.'+list.n,i);else{mark(s.l);if($('cat').dataset.l!==s.l)catalogue()}
+for(const b of $('cat').querySelectorAll('button'))+b.dataset.i===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}
+
+/* ---------- playlists and A to Z ---------- */
+function mark(value){for(const b of $('strip').children){if(b.dataset.v!==String(value))b.removeAttribute('aria-current');else if(!b.hasAttribute('aria-current')){b.setAttribute('aria-current','true');$('strip').scrollTo({left:b.offsetLeft-($('strip').clientWidth-b.offsetWidth)/2,behavior:'auto'})}}}
+function open(next,start){list=next;at=-1;built.clear();toPaint=[];
+recs=list?list.songs.map(id=>byId.get(id)).filter(Boolean).map(s=>({s,x:s.videos?.find(v=>list.videos.some(y=>y.v===v.v&&!y.blocked))||s.videos?.find(v=>list.videos.some(y=>y.v===v.v))||s.videos?.[0]})):everything;
+els=recs.map((r,i)=>{const li=document.createElement('li');li.dataset.i=i;li.setAttribute('aria-label',r.s.name+', '+r.s.title);return li});crate.replaceChildren(...els);wide1=step();
+$('mode-lists').setAttribute('aria-pressed',!!list);$('mode-all').setAttribute('aria-pressed',!list);
+$('strip').replaceChildren(...(list?playlists.map(p=>mk('button',{textContent:p.n,onclick:()=>visit(p)})):[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map(l=>{const i=recs.findIndex(r=>r.s.l===l);return mk('button',{textContent:l,disabled:i<0,onclick:()=>go(i,true)})})));
+for(const b of $('strip').children){b.dataset.v=b.textContent;if(list)b.setAttribute('aria-label','Shoegaze Compilation '+b.textContent)}
+$('where').textContent=list?`${list.name}, ${recs.length} songs`:`${recs.length.toLocaleString('en')} songs, A to Z`;
+store.set('mode',list?list.n:'all');if(list)store.set('list',list.n);delete $('cat').dataset.l;if(list){mark(list.n);catalogue()}
+if(!start)start=Math.max(0,recs.findIndex(r=>r.x));crate.scrollLeft=start*wide1;draw()}
+const visit=p=>{const h='#'+(p?p.n:'all');if(location.hash===h)return;location.hash=h};
+function catalogue(){const pick=i=>()=>{go(i,true);scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
+const item=(r,i)=>{const b=mk('button',{onclick:pick(i)},...(list?[mk('i',{textContent:i+1})]:[]),mk('div',{},r.s.name,mk('small',{textContent:r.s.title})));b.dataset.i=i;return b};
+const l=list?'':recs[Math.max(at,0)].s.l;$('cat').dataset.l=l;$('cat-title').textContent=list?list.name:l==='#'?'Other letters':l;
+$('cat').replaceChildren(...recs.map((r,i)=>list||r.s.l===l?item(r,i):null).filter(Boolean))}
+function route(){const h=location.hash.slice(1)||store.get('mode')||'',p=playlists.find(x=>String(x.n)===h);
+if(h==='all')open(null,0);else{const q=p||playlists.find(x=>!x.videos.every(v=>v.blocked))||playlists[0];open(q,Math.min(+store.get('at.'+q.n)||0,q.songs.length-1))}}
+addEventListener('hashchange',route);
+
+/* ---------- the player is YouTube's own, always in sight. it loads on the first play ---------- */
+let now=null,player=null,ready=false,running=false; // now: {recs, i, from}
+const isNow=()=>now&&recs[at]?.s===now.recs[now.i].s;
+function face(){const live=running&&isNow();document.body.classList.toggle('playing',!!live);$('play').setAttribute('aria-label',live?'Pause':'Play')}
+const start=()=>{const x=now.recs[now.i].x;player.loadVideoById({videoId:x.v,startSeconds:x.t})};
+function play(from,i,name){now={recs:from,i,name};const {s}=from[i];$('oops').textContent='';$('screen').hidden=false;$('playing').textContent=`playing: ${s.name}, ${s.title}`;
+if(ready)start();else if(!window.onYouTubeIframeAPIReady){
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('player',{playerVars:{playsinline:1,rel:0},events:{onReady(){ready=true;start()},
 onStateChange(e){running=e.data===1||e.data===3;face();if(e.data===0)after()},
-onError(){running=false;face();$('oops').textContent='youtube will not play this one here. use the youtube link below.'}}})};
-document.head.append(mk('script',{src:'https://www.youtube.com/iframe_api'}))}}
-const after=()=>{if(on+1<recs.length){const i=on+1;if(at===on)go(i);play(i)}};
-const turn=i=>{const was=running;go(i);if(was)play(i)};
-/* A song in a long mix ends where the next one starts. */
-setInterval(()=>{const end=recs[on]?.videos[0].e;if(!ready||!end||player.getPlayerState?.()!==1)return;const t=player.getCurrentTime();if(t>=end&&t<end+5)after()},500);
-const step=()=>els[1].offsetLeft-els[0].offsetLeft;
-const calm=matchMedia('(prefers-reduced-motion:reduce)');
-function go(i,jump){i=Math.max(0,Math.min(recs.length-1,i));crate.scrollTo({left:i*step(),behavior:jump||calm.matches||Math.abs(i-at)>12?'auto':'smooth'})}
-function show(i){if(i==at)return;els[at]?.classList.remove('on');at=i;els[i].classList.add('on');const r=recs[i],q=encodeURIComponent(r.artist+' '+r.title);
-$('artist').textContent=r.artist;$('song').textContent=r.title;$('album').textContent=[r.album,r.year].filter(Boolean).join(', ');$('oops').textContent='';
-const video=r.videos[0],site=(name,search)=>[r.links?.[name],r.artistLinks?.[name]].find(x=>/^https:/.test(x||''))||search+q;
-$('yt').href=`https://www.youtube.com/watch?v=${video.v}&t=${video.t}s`;$('bc').href=site('bandcamp','https://bandcamp.com/search?q=');$('sc').href=site('soundcloud','https://soundcloud.com/search?q=');face();
-$('prev').disabled=!i;$('next').disabled=i==recs.length-1;
-for(const b of $('az').children)b.textContent==r.l?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}
-function draw(){tick=0;const p=crate.scrollLeft/step();els.forEach((li,i)=>{const d=i-p,m=Math.abs(d);li.style.visibility=m>7?'hidden':'';if(m>7)return;const cv=li.querySelector('canvas');if(!cv.done)paint(cv,recs[i].artist);const c=Math.max(-1,Math.min(1,d));
-li.style.zIndex=100-Math.round(m*2);li.firstChild.style.transform=`translateX(${c*16}%) translateZ(${-Math.min(m,1)*150}px) rotateY(${-c*48}deg)`});show(Math.max(0,Math.min(recs.length-1,Math.round(p))))}
-crate.addEventListener('scroll',()=>{tick||=requestAnimationFrame(draw)});
-$('az').append(...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map(l=>{const i=recs.findIndex(r=>r.l==l);return mk('button',{textContent:l,disabled:i<0,onclick:()=>go(i)})}));
-$('cat').append(...[...new Set(recs.map(r=>r.l))].map(l=>mk('section',{},mk('h3',{textContent:l}),...recs.map((r,i)=>r.l==l?mk('button',{onclick:()=>{go(i,true);scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})}},r.artist,mk('small',{textContent:r.title})):null).filter(Boolean))));
-$('play').onclick=()=>{if(on!==at)play(at);else if(ready)running?player.pauseVideo():player.playVideo()};$('prev').onclick=()=>turn(at-1);$('next').onclick=()=>turn(at+1);$('all').onclick=()=>$('index').scrollIntoView({behavior:calm.matches?'auto':'smooth'});$('any').onclick=()=>{let i;do i=Math.floor(Math.random()*recs.length);while(i==at);turn(i)};
-crate.addEventListener('keydown',e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(m){e.preventDefault();go(at+m)}if(e.key=='Enter')$('play').click()});
-const wide=new ResizeObserver(()=>{const i=Math.max(at,0);crate.scrollLeft=i*step();draw()});wide.observe(crate);
-crate.scrollLeft=8*step();draw()
+onError(){running=false;face();$('playing').textContent=`youtube will not play ${now.recs[now.i].s.name} here. try the youtube link.`}}})};
+document.head.append(mk('script',{src:'https://www.youtube.com/iframe_api'}))}face()}
+const nextFrom=(from,i,by)=>{do i+=by;while(from[i]&&!from[i].x);return from[i]?i:-1};
+function after(){const i=nextFrom(now.recs,now.i,1);if(i<0)return;const follow=now.recs===recs&&isNow();play(now.recs,i,now.name);if(follow)go(i)}
+// While a song plays, back and next change the song. Otherwise they only flip the records.
+function turn(by){if(running&&isNow()){const i=nextFrom(recs,at,by);if(i<0)return;play(recs,i,list);go(i)}else go(at+by)}
+setInterval(()=>{const x=now?.recs[now.i].x;if(!ready||!x||player.getPlayerState?.()!==1)return;const t=player.getCurrentTime();if(t>=x.e&&t<x.e+5)after()},500);
+$('playing').onclick=()=>{if(!now)return;if(now.recs!==recs){if(now.name)store.set('at.'+now.name.n,now.i);const i=now.i;const same=()=>{now.recs=recs;go(i,true)};open(now.name,i);history.replaceState(null,'','#'+(now.name?now.name.n:'all'));same()}else go(now.i);scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
+$('play').onclick=()=>{if(!recs[at].x)return;if(!isNow())play(recs,at,list);else if(ready)running?player.pauseVideo():player.playVideo()};
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+$('any').onclick=()=>{let i;do i=Math.floor(Math.random()*recs.length);while(recs.length>1&&(i===at||!recs[i].x));const was=running&&isNow();go(i,true);if(was)play(recs,i,list)};
+$('all').onclick=()=>$('index').scrollIntoView({behavior:calm.matches?'auto':'smooth'});
+$('mode-all').onclick=()=>visit(null);$('mode-lists').onclick=()=>{if(!list)visit(playlists.find(p=>String(p.n)===store.get('list'))||playlists.find(x=>!x.videos.every(v=>v.blocked)))};
+crate.addEventListener('keydown',e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(m){e.preventDefault();turn(m)}if(e.key==='Enter')$('play').click()});
+// Only a real change of width moves the records. A phone's address bar sliding away does not.
+let width=0;const sized=new ResizeObserver(()=>{if(crate.clientWidth===width)return;width=crate.clientWidth;wide1=step();crate.scrollLeft=Math.max(at,0)*wide1;draw()});sized.observe(crate);
+route();
 }

@@ -3,14 +3,20 @@ import { createHash } from 'node:crypto';
 
 const file = (name) => new URL(`../data/${name}.json`, import.meta.url);
 export const load = async (name) => JSON.parse(await readFile(file(name), 'utf8'));
-export const save = (name, data) => writeFile(file(name), JSON.stringify(data, null, 1) + '\n');
+export const save = (name, data) => writeFile(file(name), lines(data) + '\n');
+// One record per line, so the history shows what changed.
+const lines = (data) => {
+  const list = (x) => `[\n${x.map((y) => JSON.stringify(y)).join(',\n')}\n]`;
+  if (Array.isArray(data)) return list(data);
+  return `{\n${Object.entries(data).map(([k, v]) => `${JSON.stringify(k)}: ${Array.isArray(v) ? list(v) : JSON.stringify(v)}`).join(',\n')}\n}`;
+};
 
 const TIME = /(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)(?!\d)/;
 export const seconds = (h, m, s) => Number(h || 0) * 3600 + Number(m) * 60 + Number(s);
 
 export function splitName(text) {
   const clean = text.replace(/^\s*\d{1,3}\s*[.)]\s*/, '').replace(/^[\s\-–|:([\]]+|[\s\-–|:([]+$/g, '').trim();
-  const cut = clean.match(/^(.+?)\s+[-–]\s+(.+)$/) || clean.match(/^(.+?)[-–]\s+(.+)$/);
+  const cut = clean.match(/^(.+?)\s+[-–]\s+(.+)$/) || clean.match(/^(.+?)[-–]\s+(.+)$/) || clean.match(/^(.+?)\s[-–](.+)$/);
   return cut ? { artist: cut[1].trim(), title: cut[2].trim() } : { artist: '', title: clean };
 }
 
@@ -71,4 +77,14 @@ export function remember(songs, found, today) {
     if (old) Object.assign(old, found.video); else song.videos.push(found.video);
   }
   return song;
+}
+
+// One line of a compilation: "12.Artist - Title 1:02:03", or "12.Artist - Title (Trimmed from video - Copyright)".
+export function parseLine(line) {
+  const cut = /\((trimmed|silenced)[^)]*\)/i.test(line);
+  const text = line.replace(/\s*\((trimmed|silenced)[^)]*\)\s*/gi, ' ').trim();
+  const time = text.match(/\s*[(\[]?(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)[)\]]?\s*$/);
+  const n = Number(text.match(/^\s*(\d{1,3})\s*[.)]/)?.[1]) || null;
+  const name = splitName(time && time.index > 4 ? text.slice(0, time.index) : text);
+  return { n, ...name, t: time && !cut ? seconds(time[1], time[2], time[3]) : null, cut };
 }
