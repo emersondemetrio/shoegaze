@@ -5,7 +5,7 @@ on:
 permissions:
   contents: write
   issues: write
-  pages: write
+  actions: write
 concurrency:
   group: data-${{ github.event.issue.number }}
 jobs:

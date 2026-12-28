@@ -1,5 +1,5 @@
-// Brings in what was read from Spotify (data/spotify-tracks.json) and YouTube (data/youtube-lists.json):
-// album and Spotify link for the songs we have, the volumes that have no video, and Emerson's own playlists (data/mine.json).
+// Brings in what was read from Spotify (public/data/spotify-tracks.json) and YouTube (public/data/youtube-lists.json):
+// album and Spotify link for the songs we have, the volumes that have no video, and Emerson's own playlists (public/data/mine.json).
 // Run it after import.mjs. It only adds.
 import { load, save, plain, remember } from './lib.mjs';
 

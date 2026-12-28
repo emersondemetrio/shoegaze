@@ -1,0 +1,20 @@
+<script>
+  import { SKIES, seed, paint } from './skies.js';
+  let { song, off, onclick } = $props();
+  const n = $derived(seed(song.artist));
+  const size = matchMedia('(max-width:600px)').matches ? 104 : 150;
+  // One sky per idle moment, so swiping stays smooth on a phone.
+  const sky = (canvas) => {
+    const job = (window.requestIdleCallback || setTimeout)(() => paint(canvas, song.artist), { timeout: 400 });
+    return () => (window.cancelIdleCallback || clearTimeout)(job);
+  };
+</script>
+
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div class={["rec", { cutout: off }]} {onclick}>
+  <div class="disc" style:--c={['#ac6ca0', '#7b8eb7', '#d36a83', '#f8574e'][n % 4]}></div>
+  <div class="cover" style:background="rgb({SKIES[n % 7][1]})">
+    <canvas width={size} height={size} {@attach sky}></canvas>
+    <b class={{ long: song.name.length > 16 }}>{song.name}</b><span>{song.title}</span>
+  </div>
+</div>

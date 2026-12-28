@@ -1,0 +1,99 @@
+// The one player. It is YouTube's own. Everything on the page reads from here, and only this file talks to YouTube.
+import { SvelteSet } from 'svelte/reactivity';
+
+export class Player {
+  song = $state.raw(null);
+  video = $state.raw(null);
+  status = $state('idle'); // idle, loading, playing, paused
+  dead = new SvelteSet();
+  queue = [];
+  list = null;
+  #youtube = null;
+  #ready = false;
+  #since = 0;
+
+  constructor(blocked) { for (const v of blocked) this.dead.add(v); }
+
+  get going() { return this.status === 'loading' || this.status === 'playing'; }
+  // A song can be in many videos. Take the one from this list, or any that plays here.
+  pick(song, list = this.list) {
+    const alive = song.videos.filter((x) => !this.dead.has(x.v));
+    return alive.find((x) => list?.videos?.some((y) => y.v === x.v)) || alive[0] || null;
+  }
+  playable(song) { return !!this.pick(song); }
+
+  setQueue(songs, list) { this.queue = songs; this.list = list; }
+  play(song) {
+    const video = this.pick(song);
+    if (!video) return false;
+    this.song = song; this.video = video; this.status = 'loading';
+    this.#load();
+    return true;
+  }
+  toggle() {
+    if (!this.#ready || !this.song) return;
+    if (this.going) { this.status = 'paused'; this.#youtube.pauseVideo(); } else { this.status = 'loading'; this.#youtube.playVideo(); }
+  }
+  // Puts the player away.
+  clear() {
+    if (!this.song) return;
+    this.song = this.video = null; this.status = 'idle';
+    if (this.#ready) this.#youtube.pauseVideo();
+  }
+  near(song, by) {
+    let i = this.queue.indexOf(song);
+    do i += by; while (this.queue[i] && !this.playable(this.queue[i]));
+    return this.queue[i] || null;
+  }
+  turn(by) { const song = this.near(this.song, by); return song ? this.play(song) : false; }
+
+  #load() {
+    if (!this.#ready) return;
+    this.#since = Date.now();
+    const { v, t, e } = this.video;
+    this.#youtube.loadVideoById({ videoId: v, startSeconds: t, ...(e && { endSeconds: e }) });
+  }
+  #isOurs() { return this.video && this.#youtube.getVideoData?.()?.video_id === this.video.v; }
+  #finish() { if (!this.turn(1)) this.clear(); }
+
+  attach(holder) {
+    const box = document.createElement('div');
+    holder.append(box);
+    window.onYouTubeIframeAPIReady = () => {
+      this.#youtube = new YT.Player(box, {
+        width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0 },
+        events: { onReady: () => { this.#ready = true; if (this.song) this.#load(); }, onStateChange: (e) => this.#changed(e.data), onError: () => this.#failed() },
+      });
+    };
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    document.head.append(script);
+    setInterval(() => this.#follow(), 500);
+    document.addEventListener('visibilitychange', () => this.#follow());
+  }
+  #changed(state) {
+    // Late news about the video before this one is not about this song.
+    if (!this.#isOurs()) { if (!this.song && state === 1) this.#youtube.pauseVideo(); return; }
+    if (state === 1) this.status = 'playing';
+    if (state === 2 && Date.now() - this.#since > 800) this.status = 'paused';
+    if (state === 0 && Date.now() - this.#since > 1500) this.#finish();
+  }
+  #failed() {
+    if (!this.video) return;
+    this.dead.add(this.video.v);
+    if (!this.play(this.song)) this.#finish();
+  }
+  // Many songs live inside one long video. This keeps the page and the video on the same song,
+  // also after a phone slept through the end of a song, or after a jump inside YouTube's own bar.
+  #follow() {
+    if (!this.#ready || !this.going || Date.now() - this.#since < 1500 || !this.#isOurs() || this.#youtube.getPlayerState() !== 1) return;
+    const now = this.#youtube.getCurrentTime(), { v, t, e } = this.video;
+    if (now >= t - 3 && !(e && now >= e)) return;
+    if (e && now >= e && now < e + 8) { this.#finish(); return; }
+    for (const song of this.queue) {
+      const video = song.videos.find((x) => x.v === v && now >= x.t && (!x.e || now < x.e));
+      if (video) { this.song = song; this.video = video; return; }
+    }
+    if (e && now >= e) this.#finish();
+  }
+}

@@ -1,4 +1,4 @@
-// Reads the tracklists of the playlists in data/sources.json through YouTube's API, into data/tracklists.json.
+// Reads the tracklists of the playlists in public/data/sources.json through YouTube's API, into public/data/tracklists.json.
 // YOUTUBE_API_KEY=... node tools/pile.mjs && node tools/import.mjs && node tools/guard.mjs
 import { load, save, isoSeconds } from './lib.mjs';
 

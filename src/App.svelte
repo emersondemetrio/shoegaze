@@ -1,0 +1,201 @@
+<script>
+  import { onMount, tick, untrack } from 'svelte';
+  import Crate from './lib/Crate.svelte';
+  import Icon from './lib/Icon.svelte';
+  import Marks from './lib/Marks.svelte';
+  import SongRow from './lib/SongRow.svelte';
+  import Shelf from './lib/Shelf.svelte';
+  import Rate from './lib/Rate.svelte';
+  import { Player } from './lib/player.svelte.js';
+  import { loved, gradeOf, unsaved } from './lib/marks.svelte.js';
+  import { store } from './lib/store.js';
+  import { dusk } from './lib/skies.js';
+
+  let { catalog } = $props();
+  // svelte-ignore state_referenced_locally
+  const { all, byId, volumes, mine, blocked } = catalog;
+  const player = new Player(blocked);
+
+  /* ---------- lists ---------- */
+  const favorites = { n: 'favorites', name: 'Favorites', videos: [], empty: 'tap the star on a song and it lands here',
+    get songs() { return all.filter(loved).sort((a, b) => loved(b).localeCompare(loved(a))); } };
+  const best = { n: 'best', name: 'Best songs', videos: [], empty: 'grade a song and it lands here',
+    get songs() { return all.filter(gradeOf).sort((a, b) => gradeOf(b) - gradeOf(a) || !!loved(b) - !!loved(a) || a.key.localeCompare(b.key, 'en')); } };
+  const own = [favorites, best];
+  const find = (n) => [...own, ...mine, ...volumes].find((p) => p.n === n);
+  const works = (p) => p.videos.some((v) => !v.blocked);
+  // Compilations come in tens: pick a group on top, then one below. A to Z works the same way.
+  const tens = [];
+  for (const p of volumes) (tens[Math.min(Math.ceil(p.n / 10), Math.floor(volumes.length / 10)) - 1] ??= []).push(p);
+  const letters = ['ABCDE', 'FGHIJ', 'KLMNO', 'PQRST', 'UVWXYZ', '#'].map((g) => [...g]);
+  const first = Object.fromEntries(letters.flat().map((l) => [l, all.findIndex((s) => s.letter === l)]));
+  const span = (g, f = (x) => x) => (g.length > 1 ? `${f(g[0])}-${f(g.at(-1))}` : f(g[0]));
+
+  /* ---------- what is open ---------- */
+  let list = $state.raw(null);      // null is A to Z
+  let listed = $state.raw([]);      // the songs of the list, in the order they had when it was opened
+  let records = $state.raw([]);     // the same, plus the song that still plays from another list, in front
+  let centre = $state(0);
+  let letter = $state('A');
+  let group = $state.raw([]);
+  let crate, strip, shelf, rate, index = $state();
+
+  const song = $derived(records[centre] || null);
+  const isPlaying = $derived(player.song && song === player.song);
+  const live = $derived(isPlaying && player.going);
+  const shown = $derived(list ? listed : all.filter((s) => s.letter === letter));
+  const changes = $derived(own.includes(list) ? unsaved(byId) : []);
+  const other = (l) => (l === '#' ? 'Other letters' : l);
+  const why = $derived(!song || player.playable(song) ? '' : song.videos.length ? 'youtube does not play this one here' : song.links.spotify ? 'no video yet. spotify has it' : 'cut from the video for copyright');
+
+  function open(next, start) {
+    list = next;
+    listed = list ? list.songs : all;
+    const playing = player.song;
+    records = playing && !listed.includes(playing) ? [playing, ...listed] : listed;
+    player.setQueue(records, list);
+    group = list ? tens.find((g) => g.includes(list)) || [] : letters.find((g) => g.includes(letter));
+    store.set('mode', list ? list.n : 'all');
+    if (list) store.set('list', list.n);
+    const i = playing ? records.indexOf(playing) : Math.max(0, start ?? records.findIndex((s) => player.playable(s)));
+    centre = i;
+    if (!list && records[i]) turnTo(records[i].letter);
+    crate.reset(i);
+    showStrip();
+  }
+  function turnTo(l) { letter = l; group = letters.find((g) => g.includes(l)); showStrip(); }
+  async function showStrip() { await tick(); const b = strip.querySelector('[aria-current]'); if (b) strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2 }); }
+  const visit = (p) => { scrollTo({ top: 0 }); const h = '#' + (p ? p.n : 'all'); if (location.hash === h) route(); else location.hash = h; };
+  function route() {
+    const h = decodeURIComponent(location.hash.slice(1)) || store.get('mode') || '';
+    if (h === 'all') { open(null); return; }
+    const p = find(h) || volumes.find(works) || volumes[0];
+    open(p, own.includes(p) ? undefined : Math.min(Number(store.get('at.' + p.n)) || 0, p.songs.length - 1));
+  }
+
+  /* ---------- the rule: while a song plays, the record in the middle is the song that plays ---------- */
+  $effect(() => { const i = player.song ? records.indexOf(player.song) : -1; if (i >= 0) untrack(() => crate.go(i)); });
+  $effect(() => { if (!list && song && !player.song) { if (song.letter !== letter) turnTo(song.letter); } });
+  $effect(() => { if (list && song && listed.includes(song)) store.set('at.' + list.n, listed.indexOf(song)); });
+  // A swipe ended on another record.
+  function settled(i) {
+    const next = records[i];
+    if (!next || next === player.song) return;
+    if (!player.going || !player.play(next)) player.clear();
+  }
+  function start(s) {
+    if (s === player.song) player.toggle();
+    else if (!player.play(s)) { player.clear(); crate.go(records.indexOf(s), true); }
+  }
+  function tapped(i) { if (i === centre || player.playable(records[i])) start(records[i]); else { player.clear(); crate.go(i); } }
+  function pick(s) { if (s !== player.song || !player.going) start(s); scrollTo({ top: 0, behavior: 'smooth' }); }
+  function flip(by) { if (player.going) player.turn(by); else { player.clear(); crate.go(centre + by); } }
+  function random() {
+    const some = records.filter((s) => s !== song && player.playable(s));
+    if (!some.length) return;
+    const s = some[Math.floor(Math.random() * some.length)];
+    if (player.going) player.play(s); else { player.clear(); crate.go(records.indexOf(s), true); }
+  }
+  // While a song plays, a letter only opens its page of songs. The record stays.
+  function pickLetter(l) { turnTo(l); if (!player.song) crate.go(first[l], true); }
+  function keys(e) {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (e.target.id !== 'crate' || (!by && e.key !== 'Enter')) return;
+    e.preventDefault();
+    if (by) flip(by); else if (song) start(song);
+  }
+  // The video covers the record on a phone, so a swipe over the song name flips the records too.
+  let down = null;
+  const swipe = {
+    ontouchstart: (e) => { down = e.touches[0]; },
+    ontouchend: (e) => { const t = e.changedTouches[0], x = t.clientX - down?.clientX, y = t.clientY - down?.clientY; if (Math.abs(x) > 45 && Math.abs(x) > 2 * Math.abs(y)) flip(x < 0 ? 1 : -1); },
+  };
+
+  /* ---------- links ---------- */
+  const q = $derived(song ? encodeURIComponent(`${song.name} ${song.title}`) : '');
+  const site = (name, search) => [song.links[name], song.artistLinks[name]].find((u) => /^https:/.test(u || '')) || search + q;
+  const sites = $derived.by(() => {
+    if (!song) return [];
+    const x = isPlaying ? player.video : player.pick(song) || song.videos[0], title = song.title === 'title unknown' ? '' : song.title;
+    return [['bandcamp', site('bandcamp', 'https://bandcamp.com/search?q=')], ['soundcloud', site('soundcloud', 'https://soundcloud.com/search?q=')],
+      ['spotify', song.links.spotify || 'https://open.spotify.com/search/' + encodeURIComponent(`${title} artist:"${song.name}"`.trim())],
+      ['youtube', x ? `https://www.youtube.com/watch?v=${x.v}&t=${x.t}s` : 'https://www.youtube.com/results?search_query=' + q]];
+  });
+  const google = $derived(song && 'https://www.google.com/search?q=' + encodeURIComponent(['shoegaze song', song.title === 'title unknown' ? '' : `"${song.title}"`, `by band "${song.name}"`, song.album, song.year].filter(Boolean).join(' ')));
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const label = (n) => `${n.toLocaleString('en')} ${n === 1 ? 'song' : 'songs'}`;
+  onMount(route);
+</script>
+
+<svelte:window onhashchange={() => { route(); scrollTo({ top: 0 }); }} onkeydown={keys} />
+
+<div id="sky">
+  <canvas id="dusk" width="260" height="170" {@attach dusk}></canvas>
+  <header>
+    <h1>shoegaze</h1>
+    <div id="modes">
+      <button id="mode-lists" aria-pressed={!!list} onclick={() => { if (!list) visit(find(store.get('list')) || volumes.find(works)); }}>playlists</button>
+      <button id="mode-all" aria-pressed={!list} onclick={() => visit(null)}>A to Z</button>
+    </div>
+  </header>
+  <nav id="strip" aria-label="Jump to" bind:this={strip}>
+    {#if list}
+      {#each own as p (p.n)}<button aria-current={p === list || undefined} onclick={() => visit(p)}>{p.name}</button>{/each}
+      <button aria-current={mine.includes(list) || undefined} onclick={() => shelf.open(true)}>My playlists</button>
+      {#each tens as g (g[0].n)}<button aria-label="Playlists {span(g, (p) => p.n)}" aria-current={g === group || undefined} onclick={() => { group = g; showStrip(); }}>{span(g, (p) => p.n)}</button>{/each}
+    {:else}
+      {#each letters as g (g[0])}<button aria-current={g === group || undefined} onclick={() => { if (g.length > 1) { group = g; showStrip(); } else pickLetter(g[0]); }}>{span(g)}</button>{/each}
+    {/if}
+  </nav>
+  {#if group.length}
+    <nav id="tens" aria-label="In this group">
+      {#if list}
+        {#each group as p (p.n)}<button aria-label={p.name} aria-current={p === list ? 'page' : undefined} onclick={() => visit(p)}>{p.n}</button>{/each}
+      {:else}
+        {#each group as l (l)}<button aria-label={other(l)} aria-current={l === letter ? 'page' : undefined} disabled={first[l] < 0} onclick={() => pickLetter(l)}>{l}</button>{/each}
+      {/if}
+    </nav>
+  {/if}
+  <div id="where">
+    <button id="shelf-open" aria-haspopup="dialog" onclick={() => shelf.open()}><b id="list-name">{list ? list.name : 'All songs'}</b><Icon name="down" /></button>
+    <span id="list-size">{listed.length ? label(listed.length) : list?.empty || ''}</span>
+    {#if changes.length}
+      <!-- A link holds about 250 changes. The rest shows up again after the first ones are saved. -->
+      <a id="keep" target="_blank" rel="noopener" href="https://github.com/emersondemetrio/shoegaze/issues/new?title=wall&body={encodeURIComponent(changes.slice(0, 250).join('\n'))}">{changes.length} {changes.length === 1 ? 'change' : 'changes'} only in this browser. keep on github</a>
+    {/if}
+  </div>
+  <Crate bind:this={crate} songs={records} {player} bind:centre {settled} {tapped} />
+</div>
+
+{#if song}
+  <section id="now" aria-label="This record" {...swipe}>
+    <div aria-live="polite">
+      <h2 id="artist">{song.name}</h2>
+      <p id="song">{song.title}</p>
+      <p id="album">{[song.album, song.year].filter(Boolean).join(', ')}</p>
+      <p id="oops">{why}</p>
+    </div>
+  </section>
+  <div id="ctl" class={{ playing: live }} {...swipe}>
+    <button class="side" id="any" aria-label="Random record" title="random" onclick={random}><Icon name="any" /></button>
+    <button class="skip" id="prev" aria-label="Previous record" title="previous" disabled={!centre} onclick={() => flip(-1)}><Icon name="prev" /></button>
+    <button class="play" id="play" aria-label={live ? 'Pause' : 'Play'} disabled={!!why} onclick={() => start(song)}><Icon name={live ? 'pause' : 'go'} /></button>
+    <button class="skip" id="next" aria-label="Next record" title="next" disabled={centre >= records.length - 1} onclick={() => flip(1)}><Icon name="next" /></button>
+    <button class="side" id="to-list" aria-label="Go to the full list" title="full list" onclick={() => index.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })}><Icon name="list" /></button>
+  </div>
+  <div id="seek" class={{ muted: why }}><Marks {song} rate={(s) => rate.open(s)} /><a id="find" target="_blank" rel="noopener" href={google}><Icon name="find" />Find this song</a></div>
+  <div id="acts">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</div>
+{/if}
+
+{#if shown.length}
+  <div id="index" bind:this={index}>
+    <h2 id="cat-title">{list ? list.name : other(letter)}</h2>
+    <div id="cat">
+      {#each shown as s, i (s.id)}<SongRow song={s} number={list && i + 1} current={s === song} off={!player.playable(s)} {pick} rate={(x) => rate.open(x)} />{/each}
+    </div>
+  </div>
+{/if}
+
+<Shelf bind:this={shelf} {own} {mine} {volumes} {all} {list} {song} {player} {visit} {pick} rate={(s) => rate.open(s)} />
+<Rate bind:this={rate} />
+<footer>the noise belongs to the bands. if a song stays with you, buy it from them.</footer>

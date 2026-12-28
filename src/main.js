@@ -1,0 +1,16 @@
+import { mount } from 'svelte';
+import './style.css';
+import App from './App.svelte';
+import { loadCatalog } from './lib/catalog.js';
+
+const target = document.getElementById('app');
+// GitHub Pages lets a browser keep an old page for ten minutes. If there is a newer build, take it, once.
+fetch(location.pathname, { cache: 'no-cache' }).then((r) => r.text()).then((html) => {
+  const build = html.match(/assets\/index-[\w-]+\.js/)?.[0];
+  if (!build || [...document.scripts].some((s) => s.src.includes(build)) || sessionStorage.getItem('shoegaze.v') === build) return;
+  sessionStorage.setItem('shoegaze.v', build);
+  location.reload();
+}).catch(() => {});
+loadCatalog()
+  .then((catalog) => mount(App, { target, props: { catalog } }))
+  .catch((error) => { console.error(error); target.textContent = 'the songs did not load. try again in a minute.'; });

@@ -1,5 +1,5 @@
 // Finds album, year and links for each song, in MusicBrainz and Apple's search. No key needed.
-// Results go to data/links.json. What Emerson writes in songs.json always wins over this file.
+// Results go to public/data/links.json. What Emerson writes in songs.json always wins over this file.
 import { load, save, plain, siteOf } from './lib.mjs';
 
 const MINUTES = Number(process.env.MINUTES || 100);

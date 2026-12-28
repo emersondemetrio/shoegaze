@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
-const file = (name) => new URL(`../data/${name}.json`, import.meta.url);
+const file = (name) => new URL(`../public/data/${name}.json`, import.meta.url);
 export const load = async (name) => JSON.parse(await readFile(file(name), 'utf8'));
 export const save = (name, data) => writeFile(file(name), lines(data) + '\n');
 // One record per line, so the history shows what changed.

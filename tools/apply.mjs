@@ -1,4 +1,4 @@
-// Applies the lines of a "wall" issue to data/songs.json.
+// Applies the lines of a "wall" issue to public/data/songs.json.
 //   grade ID 1-10 (0 takes the grade away) | love ID | unlove ID | skip ID | unskip ID | add {"url","artist","title","album","note"}
 import { load, save, splitName, siteOf, remember } from './lib.mjs';
 

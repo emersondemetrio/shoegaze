@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { load } from './lib.mjs';
 
 const before = (name) => {
-  try { return JSON.parse(execFileSync('git', ['show', `HEAD:data/${name}.json`], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; }
+  try { return JSON.parse(execFileSync('git', ['show', `HEAD:public/data/${name}.json`], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; }
 };
 const lost = [];
 const now = new Map((await load('songs')).songs.map((s) => [s.id, s]));

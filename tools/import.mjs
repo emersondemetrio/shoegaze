@@ -1,4 +1,4 @@
-// Turns data/tracklists.json (the text of each compilation) into data/songs.json and data/playlists.json.
+// Turns public/data/tracklists.json (the text of each compilation) into public/data/songs.json and public/data/playlists.json.
 import { load, save, parseLine, remember, songId } from './lib.mjs';
 
 const today = new Date().toISOString().slice(0, 10);
