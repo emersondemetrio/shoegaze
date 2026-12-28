@@ -40,6 +40,14 @@ put a song on, look away, look back.
 
 <br>
 
+### s h o e g a z e &nbsp; y o u r s e l f
+
+a photo goes in. haze comes out. **[try it](https://emerson.run/shoegaze/#art)**
+
+<p align="center"><img src="assets/yourself.jpg" alt="a cat and a cup of coffee, before and after" width="100%"></p>
+
+<br>
+
 ### p e d a l b o a r d
 
 ```text
@@ -97,6 +105,16 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 - A new sky is painted every 25 seconds, ten rows at a time while the browser is idle. Then it fades in over the old one, so it never gets in the way of the music.
 - It stays still if your device asks for less motion.
 
+#### Shoegaze yourself
+
+[`src/lib/haze.js`](src/lib/haze.js) is a chain of small WebGL2 programs, written for this. A photo or the camera goes in, and it never leaves the device: there is no server to send it to.
+
+1. A small, blurred copy of the picture, and another one with only the bright parts.
+2. The picture itself, smeared in one direction and with its color channels slightly apart. It stays on top of the blur, so a face is still a face.
+3. Two larger, moved copies: the echo.
+4. The light of the picture picks a color from the sunset, with violet and pink drifting through it like clouds.
+5. Light leaks, a soft edge and grain.
+
 #### Where things are
 
 | | |
@@ -106,6 +124,7 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 | `src/lib/Crate.svelte` | the row of records |
 | `src/lib/skies.js` | the painted covers and the colours of every sky |
 | `src/lib/Sky.svelte` | the slow drift |
+| `src/lib/Art.svelte`, `haze.js` | shoegaze yourself |
 | `src/lib/marks.svelte.js` | stars, grades and moods |
 | `public/data/songs.json` | every song |
 | `public/data/moods.json` | a first guess of which song has which mood, picked from titles. Your own choice wins |

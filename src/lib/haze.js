@@ -1,0 +1,130 @@
+// Shoegaze yourself: a chain of small WebGL2 programs that turns a picture into a hazy one. Everything stays on the device.
+//   1. soft   the picture, small and blurred
+//   2. glow   only the bright parts, blurred a lot
+//   3. final  a smeared, still readable picture over the soft one, an echo, the glow, the colours, light leaks and grain
+const hex = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16) / 255);
+
+// `sky` goes from the shadows to the light, in the colours of the site's sunset, and `other` mixes in like its clouds. `smear` and `lift` belong to the look.
+export const LOOKS = [
+  { name: 'pink haze', sky: ['#2a0f3a', '#d03c78', '#ffd3c2'], other: '#5f4fd0', leak: '#ff5a86', blur: 0.62, glow: 0.8, wash: 0.8, grain: 0.35, echo: 0.5, smear: 0.4, lift: 0.06 },
+  { name: 'pastel', sky: ['#544f9c', '#e884ac', '#fff1e2'], other: '#6fa3e8', leak: '#ffa98e', blur: 0.42, glow: 0.6, wash: 0.74, grain: 0.2, echo: 0.3, smear: 0.14, lift: 0.22 },
+  { name: 'noise', sky: ['#0c0614', '#a52a48', '#ffa468'], other: '#3a3596', leak: '#fe5402', blur: 0.4, glow: 0.4, wash: 0.72, grain: 0.9, echo: 0.75, smear: 1, lift: 0 },
+];
+export const KNOBS = ['blur', 'glow', 'wash', 'grain', 'echo'];
+
+const VERT = `#version 300 es
+out vec2 uv; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); uv=p; gl_Position=vec4(p*2.-1.,0.,1.); }`;
+const HEAD = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D src;`;
+// The first pass also crops nothing: it only copies, mirrors a front camera, and keeps the bright parts when asked.
+const COPY = `${HEAD} uniform float bright; uniform vec2 flip;
+void main(){ vec3 c=texture(src,mix(uv,1.-uv,flip)).rgb; float l=dot(c,vec3(.3,.59,.11)); o=vec4(c*mix(1.,smoothstep(.45,.95,l),bright),1.); }`;
+const BLUR = `${HEAD} uniform vec2 dir;
+void main(){ vec3 c=vec3(0.); float n=0.; for(int i=-10;i<=10;i++){ float w=exp(-float(i*i)/40.); c+=texture(src,uv+dir*float(i)).rgb*w; n+=w; } o=vec4(c/n,1.); }`;
+const FINAL = `${HEAD}
+uniform sampler2D soft, glowing; uniform vec2 flip, size; uniform vec3 low, mid, high, other, leak;
+uniform float blur, glow, wash, grain, echo, smear, lift, seed, moment; uniform int taps;
+float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+float cloud(vec2 p){ float v=0.,a=.5; for(int i=0;i<4;i++){ v+=a*noise(p); p=p*2.+7.3; a*=.5; } return v; }
+vec3 screen(vec3 a,vec3 b){ return 1.-(1.-a)*(1.-b); }
+vec3 at(vec2 p){ vec2 off=(p-.5)*.012*(blur+smear); vec2 a=mix(p+off,1.-p-off,flip),b=mix(p,1.-p,flip),c=mix(p-off,1.-p+off,flip);
+  return vec3(texture(src,a).r,texture(src,b).g,texture(src,c).b); }
+void main(){
+  float turn=.35+seed*.9; vec2 way=vec2(cos(turn),sin(turn))*vec2(size.y/size.x,1.)*.045*smear;
+  float shake=hash(uv*size+seed)-.5; vec3 sharp=vec3(0.); float n=0.;
+  for(int i=0;i<taps;i++){ float k=(float(i)+shake*.9)/float(taps-1)-.5, w=1.-abs(k)*1.2; sharp+=at(uv+way*k*2.)*w; n+=w; }
+  sharp/=n;
+  vec3 mist=texture(soft,uv).rgb;
+  vec3 c=mix(sharp,mist,blur*.72);
+  c=mix(c,max(c,mist),blur*.5);
+  // The echo: two larger, moved copies, like a guitar with too much delay.
+  vec2 away=vec2(cos(seed*6.),.35*sin(seed*9.))*.13*echo;
+  vec3 one=mix(at((uv-.5)*.94+.5+away),mist,.35), two=mix(at((uv-.5)*.88+.5-away*1.3),mist,.6);
+  c=screen(c*(1.-.2*echo),one*mix(vec3(1.),other*1.5,.7)*.62*echo); c=screen(c,two*mix(vec3(1.),leak,.7)*.42*echo);
+  c=screen(c,texture(glowing,uv).rgb*mix(vec3(1.),high,.5)*glow*.85);
+  // The colours: the light of the picture picks a place between shadow, middle and light.
+  float l=clamp(dot(c,vec3(.3,.59,.11)),0.,1.); l=mix(l,smoothstep(.06,.94,l),.75*wash);
+  vec2 wide=uv*vec2(size.x/size.y,1.); float drift=cloud(wide*vec2(1.1,2.1)+seed*17.+cloud(wide*1.7+seed*5.));
+  vec3 middle=mix(mid,other,smoothstep(.36,.66,drift+(.5-uv.x)*.18));
+  vec3 dyed=l<.5?mix(low,middle,l*2.):mix(middle,high,l*2.-1.);
+  float was=dot(c,vec3(.3,.59,.11)); c=clamp(mix(vec3(was),c,1.+.2*wash)*mix(1.,(l+.02)/(was+.02),.8),0.,1.);
+  c=mix(c,dyed,wash*.84);
+  float veil=smoothstep(.55,.85,cloud(wide*vec2(.9,1.6)+seed*31.+4.));
+  c=screen(c,leak*veil*wash*.6);
+  c=c*(1.-lift)+mix(low,mid,.35)*lift+lift*.12;
+  vec2 v=(uv-.5)*2.; c=mix(c,c*mix(low,vec3(.5),.4)*1.3,smoothstep(.55,1.9,dot(v,v))*.6*max(wash,blur));
+  float scale=max(size.x,size.y)/1000.; vec2 g=floor(uv*size/max(1.,scale))+moment*61.;
+  float dust=(hash(g)+hash(g+9.7)+hash(g*1.7+3.1))/3.-.5; c+=dust*grain*.42*(1.-.55*l);
+  o=vec4(clamp(c,0.,1.),1.);
+}`;
+
+// Draws on `canvas`. `load(picture, width, height)` once per picture, then `draw(knobs)` as often as you like.
+export function makeHaze(canvas) {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
+  if (!gl) return null;
+  const program = (frag) => {
+    const p = gl.createProgram();
+    for (const [type, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    }
+    gl.linkProgram(p);
+    const names = {};
+    return { p, at: (n) => (names[n] ??= gl.getUniformLocation(p, n)) };
+  };
+  const texture = () => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    return t;
+  };
+  const copy = program(COPY), blur = program(BLUR), final = program(FINAL);
+  gl.bindVertexArray(gl.createVertexArray());
+  const src = texture();
+  const pads = [0, 1, 2, 3].map(() => ({ t: texture(), f: gl.createFramebuffer() }));
+  let W = 0, H = 0, w = 0, h = 0, mirror = false;
+
+  function run(prog, target, width, height, set) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.viewport(0, 0, width, height); gl.useProgram(prog.p);
+    set((n) => prog.at(n)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  const bind = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); };
+  const flips = (at) => gl.uniform2f(at('flip'), mirror ? 1 : 0, 1);
+
+  return {
+    load(picture, width, height, front = false) {
+      mirror = front;
+      if (width !== W || height !== H) {
+        canvas.width = W = width; canvas.height = H = height;
+        const small = Math.min(1, 480 / Math.max(W, H));
+        w = Math.max(1, Math.round(W * small)); h = Math.max(1, Math.round(H * small));
+        for (const pad of pads) {
+          bind(0, pad.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, pad.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pad.t, 0);
+        }
+      }
+      bind(0, src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+    },
+    draw({ look, knobs, seed = 0, moment = 0, taps = 24 }) {
+      if (!W || gl.isContextLost()) return;
+      const wash = ([into, other], bright, spread, rounds) => {
+        run(copy, into.f, w, h, (at) => { bind(0, src); gl.uniform1i(at('src'), 0); gl.uniform1f(at('bright'), bright); flips(at); });
+        for (let k = 0; k < rounds; k++) {
+          run(blur, other.f, w, h, (at) => { bind(0, into.t); gl.uniform1i(at('src'), 0); gl.uniform2f(at('dir'), spread / w, 0); });
+          run(blur, into.f, w, h, (at) => { bind(0, other.t); gl.uniform1i(at('src'), 0); gl.uniform2f(at('dir'), 0, spread / h); });
+        }
+        return into.t;
+      };
+      const soft = wash(pads.slice(0, 2), 0, 0.5 + knobs.blur * 1.4, 2), glowing = wash(pads.slice(2, 4), 1, 2.6, 2);
+      run(final, null, W, H, (at) => {
+        bind(0, src); gl.uniform1i(at('src'), 0); bind(1, soft); gl.uniform1i(at('soft'), 1); bind(2, glowing); gl.uniform1i(at('glowing'), 2);
+        flips(at); gl.uniform2f(at('size'), W, H); gl.uniform1i(at('taps'), taps);
+        ['low', 'mid', 'high'].forEach((n, i) => gl.uniform3fv(at(n), hex(look.sky[i]))); gl.uniform3fv(at('leak'), hex(look.leak)); gl.uniform3fv(at('other'), hex(look.other));
+        for (const n of [...KNOBS, 'smear', 'lift']) gl.uniform1f(at(n), knobs[n]);
+        gl.uniform1f(at('seed'), seed); gl.uniform1f(at('moment'), moment);
+      });
+    },
+    end() { gl.getExtension('WEBGL_lose_context')?.loseContext(); },
+  };
+}

@@ -13,6 +13,7 @@
   import { MOODS, moodsOf, loved, gradeOf, unsaved } from './lib/marks.svelte.js';
   import { store } from './lib/store.js';
   import Sky from './lib/Sky.svelte';
+  import Art from './lib/Art.svelte';
 
   let { catalog } = $props();
   // svelte-ignore state_referenced_locally
@@ -45,6 +46,8 @@
   const span = (g, f = (x) => x) => (g.length > 1 ? `${f(g[0])}-${f(g.at(-1))}` : f(g[0]));
 
   /* ---------- what is open ---------- */
+  let art = $state(false);          // the picture page covers the records, and the music goes on
+  const place = (p) => { if (!art) history.replaceState(null, '', '#' + (p ? p.n : 'all')); };
   let list = $state.raw(null);      // null is A to Z
   let records = $state.raw([]);     // its songs, in the order they had when it was opened
   let centre = $state(0);
@@ -53,7 +56,7 @@
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   // The player floats at the bottom while its record is not in front of you.
   let crateSeen = $state(true);
-  const floating = $derived(!!player.song && (!isPlaying || !crateSeen));
+  const floating = $derived(!!player.song && (art || !isPlaying || !crateSeen));
   const watch = (node) => { const o = new IntersectionObserver((e) => { crateSeen = e.at(-1).intersectionRatio > 0.35; }, { threshold: [0, 0.35, 0.7] }); o.observe(node); return () => o.disconnect(); };
   let crate, strip, shelf, rate, feel, search, wanted = null, index = $state();
 
@@ -86,7 +89,10 @@
   async function showStrip() { await tick(); const b = strip.querySelector('[aria-current]'); if (b) strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2 }); }
   const visit = (p) => { scrollTo({ top: 0 }); const h = '#' + (p ? p.n : 'all'); if (location.hash === h) route(); else location.hash = h; };
   function route() {
-    const h = decodeURIComponent(location.hash.slice(1)) || store.get('mode') || '';
+    const asked = decodeURIComponent(location.hash.slice(1));
+    art = asked === 'art';
+    if (art && records.length) return;
+    const h = (!art && asked) || store.get('mode') || '';
     if (h === 'all') { open(null); return; }
     const p = find(h) || home;
     open(p, own.includes(p) || p.artist ? undefined : Math.min(Number(store.get('at.' + p.n)) || 0, p.songs.length - 1));
@@ -146,11 +152,11 @@
     if (p === from) { player.play(s); return; }
     const watching = list === from;
     player.setQueue(p.songs, p); player.play(s);
-    if (watching) { wanted = s; history.replaceState(null, '', '#' + p.n); open(p); }
+    if (watching) { wanted = s; place(p); open(p); }
   }
   player.onend = () => playBeyond(1);
   // Back to the song that plays, in the list it plays from.
-  function back() { scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); if (records.includes(player.song)) look(records.indexOf(player.song)); else { wanted = player.song; visit(player.list); } }
+  function back() { scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); if (!art && records.includes(player.song)) look(records.indexOf(player.song)); else { wanted = player.song; visit(player.list); } }
   function openArtist(s) { wanted = s; visit(artists.get(s.by)); }
   const tapped = (i) => start(records[i]);
   function pick(s) { if (s !== player.song || !player.going) start(s); else look(records.indexOf(s)); scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -184,7 +190,7 @@
     const watching = isPlaying;
     player.setQueue(songs, p); player.play(s);
     if (!watching) return;
-    if (p === list) look(records.indexOf(s), true); else { wanted = s; history.replaceState(null, '', '#' + (p ? p.n : 'all')); open(p); }
+    if (p === list) look(records.indexOf(s), true); else { wanted = s; place(p); open(p); }
   }
   const past = []; // where random came from, so previous leads back
   player.onshuffle = () => {
@@ -231,13 +237,14 @@
 
 <svelte:window onhashchange={() => { route(); scrollTo({ top: 0 }); }} onkeydown={keys} />
 
-<div id="sky" class={{ lists: list }} data-mood={list?.mood}>
+<div id="sky" class={{ lists: list, art }} data-mood={list?.mood}>
   <Sky mood={list?.mood} />
   <header>
     <h1><a href="#{home.n}" onclick={(e) => { e.preventDefault(); goHome(); }}>shoegaze</a></h1>
     <div id="modes">
-      <button id="mode-lists" aria-pressed={!!list && !list.artist} onclick={() => { if (!list || list.artist) visit(find(store.get('list')) || home); }}>playlists</button>
-      <button id="mode-all" aria-pressed={!list} onclick={() => visit(null)}>A to Z</button>
+      <button id="mode-lists" aria-pressed={!art && !!list && !list.artist} onclick={() => { if (art && list) visit(list); else if (!list || list.artist) visit(find(store.get('list')) || home); }}>playlists</button>
+      <button id="mode-all" aria-pressed={!art && !list} onclick={() => visit(null)}>A to Z</button>
+      <button id="art-open" aria-pressed={art} aria-label="Shoegaze yourself" title="shoegaze yourself" onclick={() => { if (art) visit(list); else { location.hash = 'art'; } }}><Icon name="art" /></button>
       <button id="search-open" aria-label="Search" title="search" aria-haspopup="dialog" onclick={() => search.open()}><Icon name="find" /></button>
     </div>
   </header>
@@ -272,12 +279,13 @@
   </div>
   <nav id="moods" class="moods" aria-label="Moods">{#each moods as p (p.n)}<button class={p.mood} aria-current={p === list ? 'page' : undefined} onclick={() => { if (p !== list) visit(p); else visit(beforeMood || home); }}>{p.mood}</button>{/each}</nav>
   <div id="stage" class={{ none: list === tofind }} {@attach watch}><Crate bind:this={crate} songs={records} {player} {floating} bind:centre {settled} {tapped} /></div>
+  {#if art}<Art close={() => visit(list)} />{/if}
   {#if heard}<Bar song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} feel={(s) => feel.open(s)} {autoplay} />{/if}
 </div>
 
 {#snippet autoplay()}<button class="autoplay" role="switch" aria-checked={player.autoplay} title="keep playing what is next" onclick={() => flip('autoplay')}>autoplay<i></i></button>{/snippet}
 
-{#if song}
+{#if song && !art}
   <section id="now" class="unseen" aria-label="This record" aria-live="polite"><h2 id="artist">{song.name}</h2><p id="song">{song.title}</p></section>
   <div id="about" {...swipe}>
     <p id="album">{[song.album !== song.title && song.album, song.year].filter(Boolean).join(', ')}</p>
@@ -291,7 +299,7 @@
   </div>
 {/if}
 
-{#if list === tofind}
+{#if art}<!-- only the picture -->{:else if list === tofind}
   <Missing songs={missing} />
 {:else if shown.length}
   <div id="index" bind:this={index}>
