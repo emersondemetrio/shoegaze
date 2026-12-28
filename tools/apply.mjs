@@ -1,5 +1,5 @@
 // Applies the lines of a "wall" issue to data/songs.json.
-//   love ID | unlove ID | skip ID | unskip ID | add {"url","artist","title","album","note"}
+//   grade ID 1-10 (0 takes the grade away) | love ID | unlove ID | skip ID | unskip ID | add {"url","artist","title","album","note"}
 import { load, save, splitName, siteOf, remember } from './lib.mjs';
 
 const text = (x) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -41,7 +41,7 @@ async function lookUp(site, link) {
 }
 
 for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
-  const [, verb, rest] = line.match(/^(love|unlove|skip|unskip|add)\s+(.+)$/) || [];
+  const [, verb, rest] = line.match(/^(grade|love|unlove|skip|unskip|add)\s+(.+)$/) || [];
   if (!verb) continue;
   if (verb === 'add') {
     let x;
@@ -54,8 +54,13 @@ for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
     if (at) song.video = at; else if (site) song.links = { [site]: x.url };
     remember(data.songs, song, today).loved ??= today;
   } else {
-    const song = data.songs.find((s) => s.id === rest);
+    const [id, grade] = rest.split(/\s+/);
+    const song = data.songs.find((s) => s.id === id);
     if (!song) { console.log('Unknown song:', rest); continue; }
+    if (verb === 'grade') {
+      if (!/^(10|\d)$/.test(grade || '')) throw new Error(`A grade goes from 1 to 10: ${line}`);
+      if (Number(grade)) song.grade = Number(grade); else delete song.grade;
+    }
     if (verb === 'love') { song.loved ??= today; delete song.skipped; }
     if (verb === 'unlove') delete song.loved;
     if (verb === 'skip') song.skipped = today;
