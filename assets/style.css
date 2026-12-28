@@ -95,3 +95,4 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 #tens [aria-current]{font-weight:700;font-size:28px;letter-spacing:-.03em;color:#ffd0c2;text-shadow:-.13em 0 .18em var(--teal),.1em 0 .2em rgb(255 110 84/.7)}
 @media(max-width:600px){#tens button{font-size:17px}#tens [aria-current]{font-size:24px}}
 @media(max-width:600px){#tens button{flex:1 1 auto}#tens button:nth-last-child(11):first-child,#tens button:nth-last-child(11):first-child~button{font-size:15px;letter-spacing:-.02em}#tens button:nth-last-child(11):first-child~[aria-current]{font-size:20px}}
+@media(max-width:600px){header{flex-wrap:nowrap;gap:8px;padding-inline:14px}h1{font-size:clamp(25px,8.4vw,32px)}#modes button{padding:6px clamp(8px,3vw,13px);white-space:nowrap}}
