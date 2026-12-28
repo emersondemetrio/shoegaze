@@ -32,6 +32,9 @@ x.putImageData(im,0,0)};dusk();
 /* ---------- the crate: thousands of records, but only the ones near the middle are built ---------- */
 const crate=$('crate'),calm=matchMedia('(prefers-reduced-motion:reduce)'),small=matchMedia('(max-width:600px)').matches;
 const store={get(k){try{return localStorage.getItem('shoegaze.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('shoegaze.'+k,v)}catch{}}};
+// Songs cut from their video, videos blocked here, and videos that failed today.
+const dead=new Set(playlists.flatMap(p=>p.videos.filter(v=>v.blocked).map(v=>v.v)));
+const playable=r=>!!r?.x&&!dead.has(r.x.v);
 let list=null,recs=[],els=[],at=-1,tick=0,settle=0,built=new Set(),toPaint=[],painting=0;
 const skies=new Map();
 function sky(name){let c=skies.get(name);if(!c){c=mk('canvas',{width:small?104:150,height:small?104:150});c.name=name;skies.set(name,c);toPaint.push(c);
@@ -40,7 +43,7 @@ if(skies.size>90)for(const [n,old] of skies){if(!old.isConnected&&old!==c){skies
 function paintNext(){painting=0;toPaint=toPaint.filter(c=>c.isConnected);if(!toPaint.length)return;const d=c=>Math.abs(+c.closest('li').dataset.i-at);toPaint.sort((a,b)=>d(a)-d(b));const c=toPaint.shift();paint(c,c.name);painting=requestAnimationFrame(paintNext)}
 function build(i){const {s,x}=recs[i],disc=mk('div',{className:'disc'}),cover=mk('div',{className:'cover'},sky(s.artist),mk('b',{textContent:s.name,className:s.name.length>16?'long':''}),mk('span',{textContent:s.title}));
 const n=seed(s.artist);cover.style.background=`rgb(${SKIES[n%7][1]})`;disc.style.setProperty('--c',['#ac6ca0','#7b8eb7','#d36a83','#f8574e'][n%4]);
-els[i].append(mk('div',{className:'rec'+(x?'':' cutout'),onclick:()=>i===at?$('play').click():go(i)},disc,cover));built.add(i)}
+els[i].append(mk('div',{className:'rec'+(playable(recs[i])?'':' cutout'),onclick:()=>i===at?$('play').click():go(i)},disc,cover));built.add(i)}
 // Measured across the whole crate: a rounded pixel per record adds up over thousands.
 const step=()=>els.length>1?(els.at(-1).getBoundingClientRect().left-els[0].getBoundingClientRect().left)/(els.length-1):1;
 let wide1=1;
@@ -57,13 +60,16 @@ function rest(){if(held)return;const off=crate.scrollLeft/wide1;if(Math.abs(off-
 /* ---------- what is in the middle ---------- */
 function show(i){if(i===at)return;els[at]?.classList.remove('on');at=i;els[i].classList.add('on');const {s,x}=recs[i],q=encodeURIComponent(s.name+' '+s.title);
 $('artist').textContent=s.name;$('song').textContent=s.title;$('album').textContent=[s.album,s.year].filter(Boolean).join(', ');
-$('oops').textContent=x?'':'cut from the video for copyright. try the links below.';
+mute();
+$('find').href='https://www.google.com/search?q='+encodeURIComponent(`shoegaze song "${s.title}" by band "${s.name}"${s.album?` ${s.album}`:''}${s.year?` ${s.year}`:''}`.replace('"title unknown" ',''));
 const site=(name,search)=>[s.links?.[name],s.artistLinks?.[name]].find(u=>/^https:/.test(u||''))||search+q;
 $('yt').href=x?`https://www.youtube.com/watch?v=${x.v}&t=${x.t}s`:'https://www.youtube.com/results?search_query='+q;
-$('bc').href=site('bandcamp','https://bandcamp.com/search?q=');$('sc').href=site('soundcloud','https://soundcloud.com/search?q=');
-$('prev').disabled=!i;$('next').disabled=i===recs.length-1;$('play').disabled=!x;face();
+$('bc').href=site('bandcamp','https://bandcamp.com/search?q=');$('sp').href=site('spotify','https://open.spotify.com/search/');$('sc').href=site('soundcloud','https://soundcloud.com/search?q=');
+$('prev').disabled=!i;$('next').disabled=i===recs.length-1;face();
 if(list)store.set('at.'+list.n,i);else{mark(s.l);if($('cat').dataset.l!==s.l)catalogue()}
 for(const b of $('cat').querySelectorAll('button'))+b.dataset.i===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}
+
+function mute(){const r=recs[at],ok=playable(r);$('play').disabled=!ok;document.body.classList.toggle('muted',!ok);$('oops').textContent=ok?'':r.x?'youtube does not play this one here':'cut from the video for copyright'}
 
 /* ---------- playlists and A to Z ---------- */
 function mark(value){for(const b of $('strip').children){if(b.dataset.v!==String(value))b.removeAttribute('aria-current');else if(!b.hasAttribute('aria-current')){b.setAttribute('aria-current','true');$('strip').scrollTo({left:b.offsetLeft-($('strip').clientWidth-b.offsetWidth)/2,behavior:'auto'})}}}
@@ -75,14 +81,14 @@ $('strip').replaceChildren(...(list?playlists.map(p=>mk('button',{textContent:p.
 for(const b of $('strip').children){b.dataset.v=b.textContent;if(list)b.setAttribute('aria-label','Shoegaze Compilation '+b.textContent)}
 $('list-name').textContent=list?list.name:'All songs';$('list-size').textContent=`${recs.length.toLocaleString('en')} songs`;
 store.set('mode',list?list.n:'all');if(list)store.set('list',list.n);delete $('cat').dataset.l;if(list){mark(list.n);catalogue()}
-if(!start)start=Math.max(0,recs.findIndex(r=>r.x));crate.scrollLeft=start*wide1;draw()}
+if(!start)start=Math.max(0,recs.findIndex(playable));crate.scrollLeft=start*wide1;draw()}
 $('shelf-list').append(...playlists.map(p=>{const c=SKIES[(p.n*3)%7].map(x=>`rgb(${x})`),i=mk('i',{textContent:p.n});i.style.background=`radial-gradient(75% 55% at ${20+p.n*37%60}% ${35+p.n*23%40}%,${c[3]},transparent),linear-gradient(${p.n*47%360}deg,${c[1]},${c[2]})`;
 const b=mk('button',{onclick:()=>{$('shelf').close();visit(p)}},i,mk('span',{},p.name,mk('small',{textContent:`${p.songs.length} songs${p.videos.every(v=>v.blocked)?', blocked in Brazil':''}`})));b.dataset.n=p.n;return b}));
 $('shelf-open').onclick=()=>{for(const b of $('shelf-list').children)list&&+b.dataset.n===list.n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');$('shelf').showModal();$('shelf-list').querySelector('[aria-current]')?.scrollIntoView({block:'center'})};
 $('shelf-close').onclick=()=>$('shelf').close();$('shelf').onclick=e=>{if(e.target===$('shelf'))$('shelf').close()};
 const visit=p=>{const h='#'+(p?p.n:'all');if(location.hash===h)return;location.hash=h};
 function catalogue(){const pick=i=>()=>{go(i,true);scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
-const item=(r,i)=>{const b=mk('button',{onclick:pick(i)},...(list?[mk('i',{textContent:i+1})]:[]),mk('div',{},r.s.name,mk('small',{textContent:r.s.title})));b.dataset.i=i;return b};
+const item=(r,i)=>{const b=mk('button',{onclick:pick(i)},...(list?[mk('i',{textContent:i+1})]:[]),mk('div',{},r.s.name,mk('small',{textContent:r.s.title})));b.dataset.i=i;if(!playable(r))b.classList.add('off');return b};
 const l=list?'':recs[Math.max(at,0)].s.l;$('cat').dataset.l=l;$('cat-title').textContent=list?list.name:l==='#'?'Other letters':l;
 $('cat').replaceChildren(...recs.map((r,i)=>list||r.s.l===l?item(r,i):null).filter(Boolean))}
 function route(){const h=location.hash.slice(1)||store.get('mode')||'',p=playlists.find(x=>String(x.n)===h);
@@ -94,21 +100,21 @@ let now=null,player=null,ready=false,running=false; // now: {recs, i, from}
 const isNow=()=>now&&recs[at]?.s===now.recs[now.i].s;
 function face(){const live=running&&isNow();document.body.classList.toggle('playing',!!live);$('play').setAttribute('aria-label',live?'Pause':'Play')}
 const start=()=>{const x=now.recs[now.i].x;player.loadVideoById({videoId:x.v,startSeconds:x.t})};
-function play(from,i,name){now={recs:from,i,name};const {s}=from[i];$('oops').textContent='';$('screen').hidden=false;$('playing').textContent=`playing: ${s.name}, ${s.title}`;
+function play(from,i,name){now={recs:from,i,name};const {s}=from[i];$('screen').hidden=false;$('playing').textContent=`playing: ${s.name}, ${s.title}`;
 if(ready)start();else if(!window.onYouTubeIframeAPIReady){
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('player',{playerVars:{playsinline:1,rel:0},events:{onReady(){ready=true;start()},
 onStateChange(e){running=e.data===1||e.data===3;face();if(e.data===0)after()},
-onError(){running=false;face();$('playing').textContent=`youtube will not play ${now.recs[now.i].s.name} here. try the youtube link.`}}})};
+onError(){running=false;const r=now.recs[now.i];dead.add(r.x.v);for(const i of built)els[i].firstChild.classList.toggle('cutout',!playable(recs[i]));mute();face();$('playing').textContent=`youtube does not play ${r.s.name} here`;after()}}})};
 document.head.append(mk('script',{src:'https://www.youtube.com/iframe_api'}))}face()}
-const nextFrom=(from,i,by)=>{do i+=by;while(from[i]&&!from[i].x);return from[i]?i:-1};
+const nextFrom=(from,i,by)=>{do i+=by;while(from[i]&&!playable(from[i]));return from[i]?i:-1};
 function after(){const i=nextFrom(now.recs,now.i,1);if(i<0)return;const follow=now.recs===recs&&isNow();play(now.recs,i,now.name);if(follow)go(i)}
 // While a song plays, back and next change the song. Otherwise they only flip the records.
 function turn(by){if(running&&isNow()){const i=nextFrom(recs,at,by);if(i<0)return;play(recs,i,list);go(i)}else go(at+by)}
 setInterval(()=>{const x=now?.recs[now.i].x;if(!ready||!x||player.getPlayerState?.()!==1)return;const t=player.getCurrentTime();if(t>=x.e&&t<x.e+5)after()},500);
 $('playing').onclick=()=>{if(!now)return;if(now.recs!==recs){if(now.name)store.set('at.'+now.name.n,now.i);const i=now.i;const same=()=>{now.recs=recs;go(i,true)};open(now.name,i);history.replaceState(null,'','#'+(now.name?now.name.n:'all'));same()}else go(now.i);scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
-$('play').onclick=()=>{if(!recs[at].x)return;if(!isNow())play(recs,at,list);else if(ready)running?player.pauseVideo():player.playVideo()};
+$('play').onclick=()=>{if(!playable(recs[at]))return;if(!isNow())play(recs,at,list);else if(ready)running?player.pauseVideo():player.playVideo()};
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
-$('any').onclick=()=>{let i;do i=Math.floor(Math.random()*recs.length);while(recs.length>1&&(i===at||!recs[i].x));const was=running&&isNow();go(i,true);if(was)play(recs,i,list)};
+$('any').onclick=()=>{if(!recs.some((r,i)=>i!==at&&playable(r)))return;let i;do i=Math.floor(Math.random()*recs.length);while(recs.length>1&&(i===at||!playable(recs[i])));const was=running&&isNow();go(i,true);if(was)play(recs,i,list)};
 $('all').onclick=()=>$('index').scrollIntoView({behavior:calm.matches?'auto':'smooth'});
 $('mode-all').onclick=()=>visit(null);$('mode-lists').onclick=()=>{if(!list)visit(playlists.find(p=>String(p.n)===store.get('list'))||playlists.find(x=>!x.videos.every(v=>v.blocked)))};
 crate.addEventListener('keydown',e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(m){e.preventDefault();turn(m)}if(e.key==='Enter')$('play').click()});
