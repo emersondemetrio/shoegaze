@@ -30,6 +30,16 @@ flip through the records, press play, leave it on. star the ones that hurt, grad
 
 <br>
 
+### t h e &nbsp; s k y
+
+it moves. so slowly that you never catch it.
+
+put a song on, look away, look back.
+
+<p align="center"><img src="assets/moods.jpg" alt="the page in its four moods: hazy, colorful, dark and melancholic" width="100%"></p>
+
+<br>
+
 ### p e d a l b o a r d
 
 ```text
@@ -80,6 +90,13 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 - The list can hold thousands of records, but only the ones near the middle are built.
 - There are no cover images. Each cover is noise painted on a canvas, in colours read from one photo of a sunset. The artist's name is the seed, so a band always gets the same sky.
 
+#### The sky
+
+- No video and no image files. The sky is noise painted on a small canvas, 260 x 170, and stretched until it blurs.
+- Every mood has three skies, and so does the page without a mood. The colours slide from one to the next while the clouds drift, and a full round takes about five minutes.
+- A new sky is painted every 25 seconds, ten rows at a time while the browser is idle. Then it fades in over the old one, so it never gets in the way of the music.
+- It stays still if your device asks for less motion.
+
 #### Where things are
 
 | | |
@@ -87,7 +104,8 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 | `src/App.svelte` | the page: what is open and what comes next |
 | `src/lib/Bar.svelte` | the player bar |
 | `src/lib/Crate.svelte` | the row of records |
-| `src/lib/skies.js` | the painted covers and the sunset |
+| `src/lib/skies.js` | the painted covers and the colours of every sky |
+| `src/lib/Sky.svelte` | the slow drift |
 | `src/lib/marks.svelte.js` | stars, grades and moods |
 | `public/data/songs.json` | every song |
 | `public/data/moods.json` | a first guess of which song has which mood, picked from titles. Your own choice wins |
