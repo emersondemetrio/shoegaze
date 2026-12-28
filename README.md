@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/haze.svg" alt="shoegaze, very blurry" width="100%"></p>
 
-<p align="center"><i>every song one YouTube channel ever recommended<br>all of them slightly out of focus</i></p>
+<p align="center"><i>every shoegaze song i ever loved<br>all of them slightly out of focus</i></p>
 
 <br>
 
@@ -12,22 +12,19 @@
 
 ### w h a t &nbsp; i s &nbsp; t h i s
 
-someone called [goldentony111](https://www.youtube.com/@goldentony111) spent about nine years
-making shoegaze and dreampop compilations. a hundred and one volumes. some run seven hours.
+songs find you once, at 2am, and then they are gone.
 
-then the series ended.
-
-this is a place to find the songs again, one by one, through the fog.
+the ones i loved stay here.
 
 <br>
 
-### h o w &nbsp; i t &nbsp; w i l l &nbsp; s o u n d
+### h o w &nbsp; i t &nbsp; s o u n d s
 
-~ ~ ~ &nbsp; a wall of songs, with a search in it
+~ ~ ~ &nbsp; loud
 
-~ ~ &nbsp; press one, and the video starts right where that song starts
+~ ~ &nbsp; far away
 
-~ &nbsp; press random, and go wherever it goes
+~ &nbsp; like someone singing in the next room
 
 <br>
 
@@ -35,17 +32,11 @@ this is a place to find the songs again, one by one, through the fog.
 
 ```text
  guitar ──▶ [ fuzz ] ──▶ [ reverb ] ──▶ [ more reverb ] ──▶ [ reverb ] ──▶ you
-             HTML          CSS            JavaScript         one JSON file
 ```
 
 <br>
 
-### t h a n k s
-
-to tony, for the taste. to the bands, for the noise.
-
-the music plays from YouTube and belongs to the people who made it.
-if a song stays with you, buy it from the band.
+<p align="center"><sub>the noise belongs to the bands. if a song stays with you, buy it from them.</sub></p>
 
 <br>
 
