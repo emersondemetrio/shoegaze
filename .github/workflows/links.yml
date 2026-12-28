@@ -1,0 +1,23 @@
+name: Find albums and links
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 7 * * *'
+  push:
+    branches: [main]
+    paths: [tools/links.mjs]
+permissions:
+  contents: write
+  pages: write
+concurrency: links
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tools/test.mjs
+      - run: node tools/links.mjs
+      - run: bash tools/publish.sh "Add albums and links"
+        env:
+          GH_TOKEN: ${{ github.token }}

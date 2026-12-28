@@ -1,0 +1,67 @@
+// Applies the lines of a "wall" issue to data/songs.json.
+//   love ID | unlove ID | skip ID | unskip ID | add {"url","artist","title","album","note"}
+import { load, save, splitName, siteOf, remember } from './lib.mjs';
+
+const text = (x) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
+const today = new Date().toISOString().slice(0, 10);
+const data = await load('songs');
+let done = 0;
+
+function video(link) {
+  const url = new URL(link);
+  const v = url.hostname.endsWith('youtu.be') ? url.pathname.slice(1) : url.searchParams.get('v') || url.pathname.split('/')[2];
+  if (!/^[\w-]{11}$/.test(v || '')) return null;
+  const at = (url.searchParams.get('t') || '0').match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/) || [];
+  return { v, t: Number(at[1] || 0) * 3600 + Number(at[2] || 0) * 60 + Number(at[3] || 0) };
+}
+const decode = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&quot;/g, '"').replace(/&#x27;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+// Reads artist, title and album from the page behind a link.
+async function lookUp(site, link) {
+  const ask = (url) => fetch(url, { signal: AbortSignal.timeout(20000) });
+  try {
+    if (site === 'youtube') {
+      const x = await (await ask(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(link)}`)).json();
+      const name = splitName(x.title.replace(/\s*[([][^)\]]*(official|video|audio|lyric|visualizer|hd|hq)[^)\]]*[)\]]/gi, ''));
+      return { title: name.title, artist: name.artist || x.author_name.replace(/ - Topic$/, '') };
+    }
+    if (site === 'soundcloud') {
+      const x = await (await ask(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(link)}`)).json();
+      const name = splitName(x.title.endsWith(` by ${x.author_name}`) ? x.title.slice(0, -4 - x.author_name.length) : x.title);
+      return { title: name.title, artist: name.artist || x.author_name, embed: x.html.match(/src="(https:\/\/w\.soundcloud\.com\/player\/[^"]+)"/)?.[1].replace(/&amp;/g, '&') };
+    }
+    if (site === 'bandcamp') {
+      const html = await (await ask(link)).text();
+      const meta = (p) => decode(html.match(new RegExp(`<meta[^>]+property="${p}"[^>]+content="([^"]*)"`))?.[1] || '');
+      const [, title, artist] = meta('og:title').match(/^(.*), by (.*)$/) || [];
+      return { title, artist, album: decode(html.match(/from the album (.*?)(?:"|, released)/)?.[1] || ''), embed: meta('og:video').match(/^https:\/\/bandcamp\.com\/EmbeddedPlayer\/[^\s"]+$/)?.[0] };
+    }
+  } catch (error) { console.log(`Could not read ${link}: ${error.message}`); }
+  return {};
+}
+
+for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
+  const [, verb, rest] = line.match(/^(love|unlove|skip|unskip|add)\s+(.+)$/) || [];
+  if (!verb) continue;
+  if (verb === 'add') {
+    let x;
+    try { x = JSON.parse(rest); } catch { throw new Error(`Could not read: ${line}`); }
+    const site = x.url ? siteOf(x.url) : null;
+    const info = site && !(text(x.title) && text(x.artist) && !['bandcamp', 'soundcloud'].includes(site)) ? await lookUp(site, x.url) : {};
+    const song = { artist: text(x.artist) || text(info.artist), title: text(x.title) || text(info.title), album: text(x.album) || text(info.album), note: text(x.note), embed: info.embed };
+    if (!song.title) throw new Error(`No title for ${x.url}. Send it again with the artist and title filled in.`);
+    const at = site === 'youtube' ? video(x.url) : null;
+    if (at) song.video = at; else if (site) song.links = { [site]: x.url };
+    remember(data.songs, song, today).loved ??= today;
+  } else {
+    const song = data.songs.find((s) => s.id === rest);
+    if (!song) { console.log('Unknown song:', rest); continue; }
+    if (verb === 'love') { song.loved ??= today; delete song.skipped; }
+    if (verb === 'unlove') delete song.loved;
+    if (verb === 'skip') song.skipped = today;
+    if (verb === 'unskip') delete song.skipped;
+  }
+  done++;
+}
+await save('songs', data);
+console.log(`${done} changes. ${data.songs.filter((s) => s.loved).length} songs on the wall.`);

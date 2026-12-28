@@ -1,0 +1,21 @@
+name: Fill the pile
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1'
+permissions:
+  contents: write
+  pages: write
+concurrency: data
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tools/test.mjs
+      - run: node tools/pile.mjs
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - run: bash tools/publish.sh "Refresh the pile"
+        env:
+          GH_TOKEN: ${{ github.token }}

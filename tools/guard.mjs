@@ -1,0 +1,23 @@
+// Stops a commit that would lose a song, a link, a video or a note.
+import { execFileSync } from 'node:child_process';
+import { load } from './lib.mjs';
+
+const before = (name) => {
+  try { return JSON.parse(execFileSync('git', ['show', `HEAD:data/${name}.json`], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; }
+};
+const lost = [];
+const now = new Map((await load('songs')).songs.map((s) => [s.id, s]));
+for (const old of before('songs')?.songs || []) {
+  const song = now.get(old.id);
+  if (!song) { lost.push(`song: ${old.artist} - ${old.title}`); continue; }
+  for (const f of ['album', 'year', 'note', 'embed']) if (old[f] && !song[f]) lost.push(`${f} of ${old.title}`);
+  for (const url of Object.values(old.links || {})) if (!Object.values(song.links || {}).includes(url)) lost.push(`link: ${url}`);
+  for (const x of old.videos || []) if (!song.videos?.some((y) => y.v === x.v && y.t === x.t)) lost.push(`video: ${x.v} at ${x.t}`);
+}
+const links = await load('links');
+for (const [id, old] of Object.entries(before('links') || {})) {
+  if (!links[id]) { lost.push(`links of ${id}`); continue; }
+  for (const f of ['links', 'artistLinks']) for (const site of Object.keys(old[f] || {})) if (!links[id][f]?.[site]) lost.push(`${site} of ${id}`);
+}
+if (lost.length) { console.error(`This would lose ${lost.length} things, so nothing was saved:\n${lost.slice(0, 20).join('\n')}`); process.exit(1); }
+console.log('Nothing lost.');
