@@ -10,6 +10,8 @@ export class Player {
   autoplay = $state(true); // off: stop when the song ends
   repeat = $state(false);  // the same song again
   onend = () => {};        // the list is over and autoplay wants more
+  time = $state(0);        // seconds into the song, not into the video
+  length = $state(0);
   #ended = false;
   // One player per browser: the tab that starts a song tells the others to pause.
   #tabs = 'BroadcastChannel' in window ? new BroadcastChannel('shoegaze') : null;
@@ -38,7 +40,7 @@ export class Player {
     const video = this.pick(song);
     if (!video) return false;
     this.song = song; this.video = video; this.status = 'loading';
-    this.#ended = false;
+    this.#ended = false; this.time = 0; this.length = video.e ? video.e - video.t : 0;
     this.#claim();
     this.#load();
     return true;
@@ -61,6 +63,18 @@ export class Player {
     return this.queue[i] || null;
   }
   turn(by) { const song = this.near(this.song, by); return song ? this.play(song) : false; }
+
+  seek(seconds) {
+    if (!this.#ready || !this.song || !this.#isOurs()) return;
+    this.time = seconds; this.#ended = false; this.#since = Date.now();
+    this.#youtube.seekTo(this.video.t + seconds, true);
+  }
+  #tick() {
+    if (!this.#ready || !this.#isOurs() || Date.now() - this.#since < 700) return;
+    const { t, e } = this.video, end = e || this.#youtube.getDuration?.() || 0;
+    this.length = Math.max(0, end - t);
+    this.time = Math.min(this.length, Math.max(0, this.#youtube.getCurrentTime() - t));
+  }
 
   #claim() { this.#gaveWay = false; this.#tabs?.postMessage('play'); }
   #giveWay() {
@@ -95,7 +109,7 @@ export class Player {
     const script = document.createElement('script');
     script.src = 'https://www.youtube.com/iframe_api';
     document.head.append(script);
-    setInterval(() => this.#follow(), 500);
+    setInterval(() => { this.#follow(); this.#tick(); }, 500);
     document.addEventListener('visibilitychange', () => this.#follow());
   }
   #changed(state) {

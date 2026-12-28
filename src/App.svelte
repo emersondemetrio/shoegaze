@@ -2,7 +2,7 @@
   import { onMount, tick, untrack } from 'svelte';
   import Crate from './lib/Crate.svelte';
   import Icon from './lib/Icon.svelte';
-  import Marks from './lib/Marks.svelte';
+  import Bar from './lib/Bar.svelte';
   import SongRow from './lib/SongRow.svelte';
   import Shelf from './lib/Shelf.svelte';
   import Rate from './lib/Rate.svelte';
@@ -147,18 +147,19 @@
   function openArtist(s) { wanted = s; visit(artists.get(s.by)); }
   const tapped = (i) => start(records[i]);
   function pick(s) { if (s !== player.song || !player.going) start(s); else look(records.indexOf(s)); scrollTo({ top: 0, behavior: 'smooth' }); }
-  // Back and next change the song only when you are on the song that plays.
+  // The bar is about the song that was started. Before the first one it is about the record in front.
+  const heard = $derived(player.song || song);
+  function turn(by) { if (!player.song) skip(by); else if (!player.turn(by)) playBeyond(by); }
   function skip(by) {
-    if (live) { if (!player.turn(by)) playBeyond(by); return; }
     if (records[centre + by]) { look(centre + by); return; }
     const [p, s] = beyond(by, list, records, song);
     if (p === list) look(records.indexOf(s), true); else if (s) { wanted = s; visit(p); }
   }
-  // Any song from any playlist. It opens where it lives. If music is on, it plays, if not it waits for a click.
+  // Any song from any playlist. It opens where it lives. Before the first song it waits for a click, after that it plays.
   function random() {
     const everywhere = [...volumes, ...mine], some = [...new Set(everywhere.flatMap((p) => p.songs))].filter((s) => s !== song && s !== player.song && player.playable(s));
     if (!some.length) return;
-    const one = (x) => x[Math.floor(Math.random() * x.length)], s = one(some), on = player.going;
+    const one = (x) => x[Math.floor(Math.random() * x.length)], s = one(some), on = !!player.song;
     if (!list) { if (on) start(s); else look(records.indexOf(s), true); return; }
     const p = one(everywhere.filter((x) => x.songs.includes(s)));
     if (on) { player.setQueue(p.songs, p); player.play(s); }
@@ -240,41 +241,23 @@
     {/if}
   </div>
   <div id="stage" class={{ none: list === tofind }} {@attach watch}><Crate bind:this={crate} songs={records} {player} {floating} bind:centre {settled} {tapped} /></div>
-  {#if floating}
-    <div id="dock" role="region" aria-label="Now playing">
-      <button id="back" onclick={back} title="go to this song"><b>{player.song.name}</b><span>{player.song.title}</span></button>
-      <button id="dock-play" aria-label={player.going ? 'Pause' : 'Play'} onclick={() => player.toggle()}><Icon name={player.going ? 'pause' : 'go'} /></button>
-      <button id="dock-next" aria-label="Next song" onclick={() => player.next()}><Icon name="next" /></button>
-    </div>
-  {/if}
+  {#if heard}<Bar song={heard} {player} {floating} {back} {random} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} {autoplay} />{/if}
 </div>
 
+{#snippet autoplay()}<button class="autoplay" role="switch" aria-checked={player.autoplay} title="keep playing what is next" onclick={() => flip('autoplay')}>autoplay<i></i></button>{/snippet}
+
 {#if song}
-  <section id="now" aria-label="This record" {...swipe}>
-    <div aria-live="polite">
-      <h2 id="artist"><button onclick={() => openArtist(song)} disabled={list?.artist && list.n === 'artist/' + song.by}>{song.name}</button></h2>
-      <p id="song">{song.title}</p>
-      <p id="album">{[song.album !== song.title && song.album, song.year].filter(Boolean).join(', ')}</p>
+  <section id="now" class="unseen" aria-label="This record" aria-live="polite"><h2 id="artist">{song.name}</h2><p id="song">{song.title}</p></section>
+  <div id="about" {...swipe}>
+    <p id="album">{[song.album !== song.title && song.album, song.year].filter(Boolean).join(', ')}</p>
+    <div id="seek">{@render autoplay()}<a id="find" target="_blank" rel="noopener" href={google}><Icon name="find" />Find this song</a>
+      <button id="to-list" aria-label="Go to the full list" title="full list" onclick={() => index.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })}><Icon name="list" /></button>
+      {#if !(list?.artist && list.n === 'artist/' + song.by)}
+        <button id="by" onclick={() => openArtist(song)}>{artists.get(song.by).songs.length > 1 ? `all ${artists.get(song.by).songs.length} by` : 'more by'} {song.name}</button>
+      {/if}
     </div>
-  </section>
-  <div id="ctl" class={{ playing: live }} {...swipe}>
-    <button class="side" id="any" aria-label="Random song from any playlist" title="random song from any playlist" onclick={random}><Icon name="any" /></button>
-    <button class="skip" id="prev" aria-label="Previous record" title="previous" disabled={!song} onclick={() => skip(-1)}><Icon name="prev" /></button>
-    <button class="play" id="play" aria-label={live ? 'Pause' : 'Play'} onclick={() => start(song)}><Icon name={live ? 'pause' : 'go'} /></button>
-    <button class="skip" id="next" aria-label="Next record" title="next" disabled={!song} onclick={() => skip(1)}><Icon name="next" /></button>
-    <button class="side" id="repeat" aria-label="Repeat this song" title="repeat this song" aria-pressed={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" /></button>
+    <div id="acts">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</div>
   </div>
-  <div id="more-ctl">
-    <button id="autoplay" role="switch" aria-checked={player.autoplay} title="keep playing what is next" onclick={() => flip('autoplay')}>autoplay<i></i></button>
-    <Marks {song} rate={(s) => rate.open(s)} />
-    <button id="to-list" aria-label="Go to the full list" title="full list" onclick={() => index.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })}><Icon name="list" /></button>
-  </div>
-  <div id="seek"><a id="find" target="_blank" rel="noopener" href={google}><Icon name="find" />Find this song</a>
-    {#if !(list?.artist && list.n === 'artist/' + song.by)}
-      <button id="by" onclick={() => openArtist(song)}>{artists.get(song.by).songs.length > 1 ? `all ${artists.get(song.by).songs.length} by` : 'more by'} {song.name}</button>
-    {/if}
-  </div>
-  <div id="acts">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</div>
 {/if}
 
 {#if list === tofind}

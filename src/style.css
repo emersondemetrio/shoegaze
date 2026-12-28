@@ -208,3 +208,36 @@ body:has(#dock) #reload{bottom:104px}
   #shelf-list .vol span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #shelf-list .vol[aria-current] i{outline:3px solid var(--ink);outline-offset:-1px;font-size:24px}
 }
+/* The player: one bar at the bottom, always there. */
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#sky{--slot:64px;--pad:14px;--bar:96px;--foot:env(safe-area-inset-bottom)}
+#bar{position:fixed;z-index:170;inset:auto 0 0;height:calc(var(--bar) + var(--foot));padding:0 var(--pad) var(--foot);display:grid;grid-template:"what how then" auto "what when then" auto/minmax(0,1fr) minmax(280px,560px) minmax(0,1fr);align-content:center;column-gap:24px;background:#2b1720;box-shadow:0 -1px 0 rgb(255 241 234/.16),0 -14px 40px rgb(20 8 14/.45)}
+#bar .what{grid-area:what;display:flex;align-items:center;gap:4px}#bar .how{grid-area:how;display:flex;justify-content:center;align-items:center;gap:10px}#bar .when{grid-area:when;display:flex;align-items:center;gap:10px}#bar .then{grid-area:then;display:flex;justify-content:flex-end;align-items:center}
+#bar .slot{flex:none;object-fit:cover;width:calc(var(--slot)*16/9);height:var(--slot);border-radius:4px}
+#tv.floating{position:fixed;z-index:171;top:auto;left:var(--pad);width:calc(var(--slot)*16/9);height:var(--slot);bottom:calc((var(--bar) - var(--slot))/2 + var(--foot));border-radius:4px}
+#bar #back{flex:0 1 auto;align-self:auto;min-height:52px;padding:0 10px}#bar #back:disabled{cursor:default}
+#bar button{background:none}#bar button:hover:not(:disabled){background:rgb(255 241 234/.1)}
+#bar .how button,#bar .star,#bar .grade{flex:none;width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--soft)}
+#bar .star svg,#bar .grade svg,#bar .side svg{width:23px;height:23px}#bar .how .skip{color:var(--ink)}#bar .skip svg{width:25px;height:25px}
+#bar .star[aria-pressed=true],#bar .grade.set{color:#ffb38a}#bar #repeat[aria-pressed=true]{color:#2b1720;background:#ffb38a}
+#bar #play{width:52px;height:52px;background:linear-gradient(160deg,#f05e62,#fe570d);color:#2b1720}#bar #play:hover{background:var(--ink)}#bar #play svg{width:25px;height:25px;transform:translateX(1px)}#bar #play.going svg{transform:none}
+#bar .when span{flex:none;width:44px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}#bar .when span:first-child{text-align:right}
+#bar input{flex:1;height:26px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;touch-action:none}#bar input:disabled{cursor:default}
+#bar input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#fe6a1c var(--at),rgb(255 241 234/.24) var(--at))}
+#bar input::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#fe6a1c var(--at),rgb(255 241 234/.24) var(--at))}
+#bar input::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5px;border-radius:50%;background:var(--ink)}#bar input::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:var(--ink)}#bar input:disabled::-webkit-slider-thumb{opacity:0}#bar input:disabled::-moz-range-thumb{opacity:0}
+.autoplay{display:flex;align-items:center;gap:10px;padding:0 14px 0 16px;color:var(--ink)}
+.autoplay i{flex:none;width:34px;height:20px;border-radius:10px;background:rgb(255 241 234/.22);position:relative}
+.autoplay i::before{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--soft);transition:transform .15s}
+.autoplay[aria-checked=true] i{background:#fe6a1c}.autoplay[aria-checked=true] i::before{background:#fff1ea;transform:translateX(14px)}
+#about{padding-top:4px;text-align:center}#album{margin:0 16px 12px;color:var(--soft)}
+#seek .autoplay{display:none}#to-list{flex:none;width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%;background:none;border:1.5px solid rgb(255 241 234/.4)}
+body:has(#bar) footer{padding-bottom:130px}body:has(#bar) #reload{bottom:112px}
+@media(max-width:760px){
+  #sky{--bar:166px;--slot:54px;--pad:10px}
+  #bar{grid-template:"what" 62px "when" 28px "how" 60px/minmax(0,1fr);align-content:start;padding-top:6px}
+  #tv.floating{bottom:calc(var(--bar) - 6px - 4px - var(--slot) + var(--foot))}
+  #bar #back{flex:1}#bar .then{display:none}#bar .how{justify-content:space-evenly}
+  #seek .autoplay{display:flex;border:1.5px solid rgb(255 241 234/.4);background:none}
+  body:has(#bar) footer{padding-bottom:200px}body:has(#bar) #reload{bottom:182px}
+}

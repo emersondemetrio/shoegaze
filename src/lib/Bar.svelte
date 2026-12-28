@@ -1,0 +1,35 @@
+<script>
+  // The player. One bar, always in the same place, always about the song that was started.
+  // The video sits on its record. When that record is out of sight, the video takes the left end of this bar.
+  import Icon from './Icon.svelte';
+  import Marks from './Marks.svelte';
+  import { paint } from './skies.js';
+  let { song, player, floating, back, random, turn, play, flip, rate, autoplay } = $props();
+  const going = $derived(player.going);
+  let held = $state(null); // the spot under your finger while you drag
+  const at = $derived(held ?? player.time);
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const cover = (node) => { paint(node, song.artist); };
+</script>
+
+<div id="bar" role="region" aria-label="Player">
+  <div class="what">
+    <canvas class="slot" width="96" height="96" {@attach cover}></canvas>
+    <button id="back" onclick={back} disabled={!player.song} title="go to this song"><b>{song.name}</b><span>{song.title}</span></button>
+    <Marks {song} {rate} />
+  </div>
+  <div class="how">
+    <button class="side" id="any" aria-label="Random song from any playlist" title="random song from any playlist" onclick={random}><Icon name="any" /></button>
+    <button class="skip" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)}><Icon name="prev" /></button>
+    <button id="play" class={{ going }} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>
+    <button class="skip" id="next" aria-label="Next song" title="next" onclick={() => turn(1)}><Icon name="next" /></button>
+    <button class="side" id="repeat" aria-label="Repeat this song" title="repeat this song" aria-pressed={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" /></button>
+  </div>
+  <div class="when">
+    <span>{clock(at)}</span>
+    <input type="range" aria-label="Place in the song" aria-valuetext={clock(at)} min="0" max={player.length || 1} step="1" value={at} disabled={!player.length}
+      style:--at="{player.length ? at / player.length * 100 : 0}%" oninput={(e) => { held = Number(e.target.value); }} onchange={(e) => { player.seek(Number(e.target.value)); held = null; }} />
+    <span>{player.length ? clock(player.length) : '-:--'}</span>
+  </div>
+  <div class="then">{@render autoplay()}</div>
+</div>
