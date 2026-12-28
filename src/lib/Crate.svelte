@@ -1,6 +1,7 @@
 <script>
   // The row of records. Thousands of places, but only the records near the middle are built.
   // The video is part of this row and sits on the record that plays, so it moves when the row moves.
+  // The record you look at comes in front of it.
   import { onMount, tick } from 'svelte';
   import Record from './Record.svelte';
   let { songs, player, centre = $bindable(), settled, tapped } = $props();
@@ -68,5 +69,5 @@
       {/if}
     </li>
   {/each}
-  <div id="tv" class={{ away: playingAt < 0 }} style:--x="{Math.max(playingAt, 0) * step}px" {@attach holder}></div>
+  <div id="tv" class={{ away: playingAt < 0 }} style:z-index={Math.abs(playingAt - pos) < 0.5 ? 150 : depth(playingAt) + 1} style:--x="{Math.max(playingAt, 0) * step}px" {@attach holder}></div>
 </ul>

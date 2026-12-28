@@ -58,7 +58,7 @@
     store.set('mode', list ? list.n : 'all');
     if (list) store.set('list', list.n);
     const i = playing ? records.indexOf(playing) : Math.max(0, start ?? records.findIndex((s) => player.playable(s)));
-    centre = i;
+    centre = i; following = true;
     if (!list && records[i]) turnTo(records[i].letter);
     crate.reset(i);
     showStrip();
@@ -73,42 +73,40 @@
     open(p, own.includes(p) ? undefined : Math.min(Number(store.get('at.' + p.n)) || 0, p.songs.length - 1));
   }
 
-  /* ---------- the rule: while a song plays, the record in the middle is the song that plays ---------- */
-  $effect(() => { const i = player.song ? records.indexOf(player.song) : -1; if (i >= 0) untrack(() => crate.go(i)); });
-  $effect(() => { if (!list && song && !player.song) { if (song.letter !== letter) turnTo(song.letter); } });
+  /* ---------- the rule: only a click plays or changes the song. Scrolling just looks around ---------- */
+  // While you stay on the song that plays, the records follow it to the next one. Look elsewhere and they stay put.
+  let following = true;
+  $effect(() => { const i = player.song ? records.indexOf(player.song) : -1; if (i >= 0 && following) untrack(() => crate.go(i)); });
+  $effect(() => { if (!list && song && song.letter !== letter) turnTo(song.letter); });
   $effect(() => { if (list && song && listed.includes(song)) store.set('at.' + list.n, listed.indexOf(song)); });
-  // A swipe ended on another record.
-  function settled(i) {
-    const next = records[i];
-    if (!next || next === player.song) return;
-    if (!player.going || !player.play(next)) player.clear();
-  }
+  function settled(i) { following = records[i] === player.song; }
+  function look(i, jump) { i = Math.max(0, Math.min(records.length - 1, i)); following = records[i] === player.song; crate.go(i, jump); }
   function start(s) {
-    if (s === player.song) player.toggle();
-    else if (!player.play(s)) { player.clear(); crate.go(records.indexOf(s), true); }
+    if (s === player.song) player.toggle(); else player.play(s);
+    look(records.indexOf(s), Math.abs(records.indexOf(s) - centre) > 12);
   }
-  function tapped(i) { if (i === centre || player.playable(records[i])) start(records[i]); else { player.clear(); crate.go(i); } }
-  function pick(s) { if (s !== player.song || !player.going) start(s); scrollTo({ top: 0, behavior: 'smooth' }); }
-  function flip(by) { if (player.going) player.turn(by); else { player.clear(); crate.go(centre + by); } }
+  const tapped = (i) => start(records[i]);
+  function pick(s) { if (s !== player.song || !player.going) start(s); else look(records.indexOf(s)); scrollTo({ top: 0, behavior: 'smooth' }); }
+  // Back and next change the song only when you are on the song that plays.
+  function skip(by) { if (live) player.turn(by); else look(centre + by); }
   function random() {
     const some = records.filter((s) => s !== song && player.playable(s));
     if (!some.length) return;
     const s = some[Math.floor(Math.random() * some.length)];
-    if (player.going) player.play(s); else { player.clear(); crate.go(records.indexOf(s), true); }
+    if (live) start(s); else look(records.indexOf(s), true);
   }
-  // While a song plays, a letter only opens its page of songs. The record stays.
-  function pickLetter(l) { turnTo(l); if (!player.song) crate.go(first[l], true); }
+  function pickLetter(l) { turnTo(l); look(first[l] + (records.length - all.length), true); }
   function keys(e) {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (e.target.id !== 'crate' || (!by && e.key !== 'Enter')) return;
     e.preventDefault();
-    if (by) flip(by); else if (song) start(song);
+    if (by) look(centre + by); else if (song) start(song);
   }
   // The video covers the record on a phone, so a swipe over the song name flips the records too.
   let down = null;
   const swipe = {
     ontouchstart: (e) => { down = e.touches[0]; },
-    ontouchend: (e) => { const t = e.changedTouches[0], x = t.clientX - down?.clientX, y = t.clientY - down?.clientY; if (Math.abs(x) > 45 && Math.abs(x) > 2 * Math.abs(y)) flip(x < 0 ? 1 : -1); },
+    ontouchend: (e) => { const t = e.changedTouches[0], x = t.clientX - down?.clientX, y = t.clientY - down?.clientY; if (Math.abs(x) > 45 && Math.abs(x) > 2 * Math.abs(y)) look(centre + (x < 0 ? 1 : -1)); },
   };
 
   /* ---------- links ---------- */
@@ -165,6 +163,7 @@
     {/if}
   </div>
   <Crate bind:this={crate} songs={records} {player} bind:centre {settled} {tapped} />
+  {#if player.song && !isPlaying}<button id="back" onclick={() => look(records.indexOf(player.song))}>{player.going ? 'playing' : 'paused'}: {player.song.name}</button>{/if}
 </div>
 
 {#if song}
@@ -178,9 +177,9 @@
   </section>
   <div id="ctl" class={{ playing: live }} {...swipe}>
     <button class="side" id="any" aria-label="Random record" title="random" onclick={random}><Icon name="any" /></button>
-    <button class="skip" id="prev" aria-label="Previous record" title="previous" disabled={!centre} onclick={() => flip(-1)}><Icon name="prev" /></button>
+    <button class="skip" id="prev" aria-label="Previous record" title="previous" disabled={!centre} onclick={() => skip(-1)}><Icon name="prev" /></button>
     <button class="play" id="play" aria-label={live ? 'Pause' : 'Play'} disabled={!!why} onclick={() => start(song)}><Icon name={live ? 'pause' : 'go'} /></button>
-    <button class="skip" id="next" aria-label="Next record" title="next" disabled={centre >= records.length - 1} onclick={() => flip(1)}><Icon name="next" /></button>
+    <button class="skip" id="next" aria-label="Next record" title="next" disabled={centre >= records.length - 1} onclick={() => skip(1)}><Icon name="next" /></button>
     <button class="side" id="to-list" aria-label="Go to the full list" title="full list" onclick={() => index.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })}><Icon name="list" /></button>
   </div>
   <div id="seek" class={{ muted: why }}><Marks {song} rate={(s) => rate.open(s)} /><a id="find" target="_blank" rel="noopener" href={google}><Icon name="find" />Find this song</a></div>

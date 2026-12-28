@@ -66,7 +66,7 @@ svg{display:block;width:24px;height:24px}
 #index button:hover{color:var(--teal)}#index small{display:block;font-size:14px;color:var(--soft)}
 [hidden]{display:none!important}
 /* The player is part of the crate: --x is where its record is. */
-#tv{position:absolute;z-index:150;width:var(--vw);height:var(--vh);top:calc(var(--top) + (var(--w) - var(--vh))/2);left:calc(50% + var(--x) - var(--vw)/2);overflow:hidden;background:#000;border-radius:4px}
+#tv{position:absolute;width:var(--vw);height:var(--vh);top:calc(var(--top) + (var(--w) - var(--vh))/2);left:calc(50% + var(--x) - var(--vw)/2);overflow:hidden;background:#000;border-radius:4px}
 #tv.away{visibility:hidden}
 #tv iframe{display:block;width:100%;height:100%;border:0}
 #ctl .play{border:0;cursor:pointer}.playing .play svg{transform:none!important}
@@ -125,3 +125,6 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 #song-list .pick:hover{color:var(--teal)}#song-list .pick[aria-current]{color:var(--peach)}#song-list .off{opacity:.62}
 :is(#index,#song-list) .row .star,:is(#index,#song-list) .row .grade{background:none}
 #shelf-list h3{grid-column:1/-1;margin:0;padding:20px 8px 6px;font-size:22px;line-height:1.1;color:var(--peach)}
+/* The way back to the song that plays, after scrolling away from it. */
+#back{position:absolute;z-index:160;left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgb(43 23 32/.88);font-size:16px}
+#back:hover{background:#2b1720}
