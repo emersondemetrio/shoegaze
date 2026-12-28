@@ -6,6 +6,7 @@
   import SongRow from './lib/SongRow.svelte';
   import Shelf from './lib/Shelf.svelte';
   import Rate from './lib/Rate.svelte';
+  import Search from './lib/Search.svelte';
   import { Player } from './lib/player.svelte.js';
   import { loved, gradeOf, unsaved } from './lib/marks.svelte.js';
   import { store } from './lib/store.js';
@@ -13,7 +14,7 @@
 
   let { catalog } = $props();
   // svelte-ignore state_referenced_locally
-  const { all, byId, volumes, mine, blocked } = catalog;
+  const { all, byId, artists, volumes, mine, blocked } = catalog;
   const player = new Player(blocked);
 
   /* ---------- lists ---------- */
@@ -22,7 +23,7 @@
   const best = { n: 'best', name: 'Best songs', videos: [], empty: 'grade a song and it lands here',
     get songs() { return all.filter(gradeOf).sort((a, b) => gradeOf(b) - gradeOf(a) || !!loved(b) - !!loved(a) || a.key.localeCompare(b.key, 'en')); } };
   const own = [favorites, best];
-  const find = (n) => [...own, ...mine, ...volumes].find((p) => p.n === n);
+  const find = (n) => (n?.startsWith('artist/') ? artists.get(n.slice(7)) : [...own, ...mine, ...volumes].find((p) => p.n === n));
   const works = (p) => p.videos.some((v) => !v.blocked);
   // Compilations come in tens: pick a group on top, then one below. A to Z works the same way.
   const tens = [];
@@ -38,7 +39,7 @@
   let centre = $state(0);
   let letter = $state('A');
   let group = $state.raw([]);
-  let crate, strip, shelf, rate, index = $state();
+  let crate, strip, shelf, rate, search, wanted = null, index = $state();
 
   const song = $derived(records[centre] || null);
   const isPlaying = $derived(player.song && song === player.song);
@@ -55,10 +56,12 @@
     records = playing && !listed.includes(playing) ? [playing, ...listed] : listed;
     player.setQueue(records, list);
     group = list ? tens.find((g) => g.includes(list)) || [] : letters.find((g) => g.includes(letter));
-    store.set('mode', list ? list.n : 'all');
-    if (list) store.set('list', list.n);
-    const i = playing ? records.indexOf(playing) : Math.max(0, start ?? records.findIndex((s) => player.playable(s)));
-    centre = i; following = true;
+    if (!list?.artist) { store.set('mode', list ? list.n : 'all'); if (list) store.set('list', list.n); }
+    // A song that was asked for comes first, then the one that plays, then the last place in this list.
+    const s = wanted || (listed.includes(playing) ? playing : listed[start] || listed.find((x) => player.playable(x)) || listed[0] || playing);
+    const i = Math.max(0, records.indexOf(s));
+    wanted = null;
+    centre = i; following = !playing || s === playing;
     if (!list && records[i]) turnTo(records[i].letter);
     crate.reset(i);
     showStrip();
@@ -70,7 +73,7 @@
     const h = decodeURIComponent(location.hash.slice(1)) || store.get('mode') || '';
     if (h === 'all') { open(null); return; }
     const p = find(h) || volumes.find(works) || volumes[0];
-    open(p, own.includes(p) ? undefined : Math.min(Number(store.get('at.' + p.n)) || 0, p.songs.length - 1));
+    open(p, own.includes(p) || p.artist ? undefined : Math.min(Number(store.get('at.' + p.n)) || 0, p.songs.length - 1));
   }
 
   /* ---------- the rule: only a click plays or changes the song. Scrolling just looks around ---------- */
@@ -85,6 +88,13 @@
     if (s === player.song) player.toggle(); else player.play(s);
     look(records.indexOf(s), Math.abs(records.indexOf(s) - centre) > 12);
   }
+  // From the search: the song opens in the playlist it comes from, so more songs follow.
+  function found(s) {
+    if (records.includes(s)) { pick(s); return; }
+    const home = [...volumes.filter(works), ...mine, ...volumes].find((p) => p.songs.includes(s)) || null;
+    player.play(s); wanted = s; visit(home);
+  }
+  function openArtist(s) { wanted = s; visit(artists.get(s.by)); }
   const tapped = (i) => start(records[i]);
   function pick(s) { if (s !== player.song || !player.going) start(s); else look(records.indexOf(s)); scrollTo({ top: 0, behavior: 'smooth' }); }
   // Back and next change the song only when you are on the song that plays.
@@ -119,11 +129,20 @@
       ['spotify', song.links.spotify || 'https://open.spotify.com/search/' + encodeURIComponent(`${title} artist:"${song.name}"`.trim())],
       ['youtube', x ? `https://www.youtube.com/watch?v=${x.v}&t=${x.t}s` : 'https://www.youtube.com/results?search_query=' + q]];
   });
+  const elsewhere = $derived.by(() => {
+    if (!list?.artist) return [];
+    const a = encodeURIComponent(list.name), known = (name) => list.songs.map((s) => s.artistLinks[name]).find((u) => /^https:/.test(u || ''));
+    return [['bandcamp', known('bandcamp') || `https://bandcamp.com/search?q=${a}&item_type=b`], ['spotify', known('spotify') || `https://open.spotify.com/search/${a}/artists`], ['youtube', known('youtube') || `https://www.youtube.com/results?search_query=${encodeURIComponent(list.name + ' shoegaze')}`]];
+  });
   const google = $derived(song && 'https://www.google.com/search?q=' + encodeURIComponent(['shoegaze song', song.title === 'title unknown' ? '' : `"${song.title}"`, `by band "${song.name}"`, song.album, song.year].filter(Boolean).join(' ')));
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const label = (n) => `${n.toLocaleString('en')} ${n === 1 ? 'song' : 'songs'}`;
   onMount(route);
 </script>
+
+{#snippet more(n)}
+  <button id="by" onclick={() => openArtist(song)}>{n > 1 ? `all ${n} songs` : 'more'} by {song.name}</button>
+{/snippet}
 
 <svelte:window onhashchange={() => { route(); scrollTo({ top: 0 }); }} onkeydown={keys} />
 
@@ -132,8 +151,9 @@
   <header>
     <h1>shoegaze</h1>
     <div id="modes">
-      <button id="mode-lists" aria-pressed={!!list} onclick={() => { if (!list) visit(find(store.get('list')) || volumes.find(works)); }}>playlists</button>
+      <button id="mode-lists" aria-pressed={!!list && !list.artist} onclick={() => { if (!list || list.artist) visit(find(store.get('list')) || volumes.find(works)); }}>playlists</button>
       <button id="mode-all" aria-pressed={!list} onclick={() => visit(null)}>A to Z</button>
+      <button id="search-open" aria-label="Search" title="search" aria-haspopup="dialog" onclick={() => search.open()}><Icon name="find" /></button>
     </div>
   </header>
   <nav id="strip" aria-label="Jump to" bind:this={strip}>
@@ -157,6 +177,9 @@
   <div id="where">
     <button id="shelf-open" aria-haspopup="dialog" onclick={() => shelf.open()}><b id="list-name">{list ? list.name : 'All songs'}</b><Icon name="down" /></button>
     <span id="list-size">{listed.length ? label(listed.length) : list?.empty || ''}</span>
+    {#if list?.artist}
+      <span id="more">more on {#each elsewhere as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</span>
+    {/if}
     {#if changes.length}
       <!-- A link holds about 250 changes. The rest shows up again after the first ones are saved. -->
       <a id="keep" target="_blank" rel="noopener" href="https://github.com/emersondemetrio/shoegaze/issues/new?title=wall&body={encodeURIComponent(changes.slice(0, 250).join('\n'))}">{changes.length} {changes.length === 1 ? 'change' : 'changes'} only in this browser. keep on github</a>
@@ -169,11 +192,14 @@
 {#if song}
   <section id="now" aria-label="This record" {...swipe}>
     <div aria-live="polite">
-      <h2 id="artist">{song.name}</h2>
+      <h2 id="artist"><button onclick={() => openArtist(song)} disabled={list?.artist && list.n === 'artist/' + song.by}>{song.name}</button></h2>
       <p id="song">{song.title}</p>
       <p id="album">{[song.album, song.year].filter(Boolean).join(', ')}</p>
       <p id="oops">{why}</p>
     </div>
+    {#if !(list?.artist && list.n === 'artist/' + song.by)}
+      {@render more(artists.get(song.by).songs.length)}
+    {/if}
   </section>
   <div id="ctl" class={{ playing: live }} {...swipe}>
     <button class="side" id="any" aria-label="Random record" title="random" onclick={random}><Icon name="any" /></button>
@@ -196,5 +222,6 @@
 {/if}
 
 <Shelf bind:this={shelf} {own} {mine} {volumes} {all} {list} {song} {player} {visit} {pick} rate={(s) => rate.open(s)} />
+<Search bind:this={search} {all} lists={[...own, ...mine, ...volumes]} {artists} {song} {player} {visit} pick={found} rate={(s) => rate.open(s)} />
 <Rate bind:this={rate} />
 <footer>the noise belongs to the bands. if a song stays with you, buy it from them.</footer>

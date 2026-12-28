@@ -101,12 +101,12 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 #seek .star:hover,#seek .grade:hover{background:rgb(255 241 234/.12)}
 .star[aria-pressed=true],.grade.set{color:#ffb38a}.grade.set{font-weight:700}
 #index>div{columns:3 280px}
-:is(#index,#song-list) .row{display:flex;align-items:center;break-inside:avoid}
-:is(#index,#song-list) .row .pick{flex:1;width:auto;display:flex;padding:7px 0;background:none;border-radius:4px;text-align:left;line-height:1.25;overflow-wrap:anywhere}
-:is(#index,#song-list) .row .star,:is(#index,#song-list) .row .grade{flex:none;width:40px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--soft)}
-:is(#index,#song-list) .row .star[aria-pressed=true],:is(#index,#song-list) .row .grade.set{color:#ffb38a}
-:is(#index,#song-list) .row .star:hover,:is(#index,#song-list) .row .grade:hover{color:var(--ink)}
-:is(#index,#song-list) .row svg{width:20px;height:20px}
+:is(#index,#song-list,#found-songs) .row{display:flex;align-items:center;break-inside:avoid}
+:is(#index,#song-list,#found-songs) .row .pick{flex:1;width:auto;display:flex;padding:7px 0;background:none;border-radius:4px;text-align:left;line-height:1.25;overflow-wrap:anywhere}
+:is(#index,#song-list,#found-songs) .row .star,:is(#index,#song-list,#found-songs) .row .grade{flex:none;width:40px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--soft)}
+:is(#index,#song-list,#found-songs) .row .star[aria-pressed=true],:is(#index,#song-list,#found-songs) .row .grade.set{color:#ffb38a}
+:is(#index,#song-list,#found-songs) .row .star:hover,:is(#index,#song-list,#found-songs) .row .grade:hover{color:var(--ink)}
+:is(#index,#song-list,#found-songs) .row svg{width:20px;height:20px}
 #keep{display:inline-block;padding:10px 12px;color:var(--ink);font-size:15px;text-underline-offset:3px}
 #strip button{white-space:nowrap}
 #shelf-list i svg{width:28px;height:28px}
@@ -123,8 +123,28 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 #song-list small{display:block;font-size:14px;color:var(--soft)}
 #song-list .row{content-visibility:auto;contain-intrinsic-size:auto 57px}
 #song-list .pick:hover{color:var(--teal)}#song-list .pick[aria-current]{color:var(--peach)}#song-list .off{opacity:.62}
-:is(#index,#song-list) .row .star,:is(#index,#song-list) .row .grade{background:none}
+:is(#index,#song-list,#found-songs) .row .star,:is(#index,#song-list,#found-songs) .row .grade{background:none}
 #shelf-list h3{grid-column:1/-1;margin:0;padding:20px 8px 6px;font-size:22px;line-height:1.1;color:var(--peach)}
 /* The way back to the song that plays, after scrolling away from it. */
 #back{position:absolute;z-index:160;left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgb(43 23 32/.88);font-size:16px}
 #back:hover{background:#2b1720}
+/* search and artists */
+#search-open{width:40px;padding:0!important;display:grid;place-items:center;flex:none}#search-open svg{width:20px;height:20px}
+#search{width:min(620px,100vw - 24px);max-width:none;height:min(86svh,820px);max-height:none;margin-top:12px;padding:0;border:0;border-radius:12px;background:#2b1720;color:var(--ink);overflow:auto}
+#search::backdrop{background:rgb(30 12 22/.75)}
+#search .top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 10px 8px 18px;background:#2b1720;border-bottom:1.5px solid rgb(255 241 234/.2)}
+#search .top>svg{flex:none;width:22px;height:22px;color:var(--soft)}
+#search input{flex:1;height:48px;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:20px}
+#search input::placeholder{color:var(--soft);opacity:1}#search input::-webkit-search-cancel-button{display:none}
+#search .top button{flex:none;width:44px;padding:0;display:grid;place-items:center;background:none}
+#search .found{padding:0 18px 24px}
+#search h3{margin:0;padding:18px 0 4px;font-size:18px;color:var(--peach)}#search p{color:var(--soft)}
+#search .line{display:flex;justify-content:space-between;align-items:baseline;gap:14px;width:100%;padding:9px 0;background:none;border-radius:4px;text-align:left;overflow-wrap:anywhere}
+#search .line:hover{color:var(--teal)}#search .line small{flex:none;font-size:14px;color:var(--soft)}
+#found-songs small{display:block;font-size:14px;color:var(--soft)}#found-songs .pick:hover{color:var(--teal)}#found-songs [aria-current]{color:var(--peach)}#found-songs .off{opacity:.62}
+#artist button{min-height:0;padding:0;background:none;border-radius:4px;font:inherit;letter-spacing:inherit;color:inherit}#artist button:disabled{cursor:default}
+#artist button:hover:not(:disabled){color:var(--peach)}
+#by{margin-top:4px;padding:6px 14px;background:none;color:var(--soft);font-size:16px;text-decoration:underline;text-decoration-color:rgb(220 195 204/.5);text-underline-offset:4px}#by:hover{color:var(--ink)}
+#more{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px;font-size:15px}
+#more a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink);text-underline-offset:4px}#more svg{width:17px;height:17px}
+@media(max-width:600px){#now{padding-bottom:4px}#modes{gap:0}h1{font-size:clamp(24px,7.4vw,30px)!important}#modes button{padding:6px clamp(7px,2.4vw,11px)}}
