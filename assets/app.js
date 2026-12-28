@@ -76,7 +76,7 @@ mute();
 $('find').href='https://www.google.com/search?q='+encodeURIComponent(`shoegaze song "${s.title}" by band "${s.name}"${s.album?` ${s.album}`:''}${s.year?` ${s.year}`:''}`.replace('"title unknown" ',''));
 const site=(name,search)=>[s.links?.[name],s.artistLinks?.[name]].find(u=>/^https:/.test(u||''))||search+q;
 $('yt').href=x?`https://www.youtube.com/watch?v=${x.v}&t=${x.t}s`:'https://www.youtube.com/results?search_query='+q;
-$('bc').href=site('bandcamp','https://bandcamp.com/search?q=');$('sp').href=site('spotify','https://open.spotify.com/search/');$('sc').href=site('soundcloud','https://soundcloud.com/search?q=');
+$('bc').href=site('bandcamp','https://bandcamp.com/search?q=');$('sp').href=(s.links?.spotify||'https://open.spotify.com/search/'+encodeURIComponent(`${s.title==='title unknown'?'':s.title} artist:"${s.name}"`.trim()));$('sc').href=site('soundcloud','https://soundcloud.com/search?q=');
 $('prev').disabled=!i;$('next').disabled=i===recs.length-1;face();
 if(list)store.set('at.'+list.n,i);else{mark(s.l);if($('cat').dataset.l!==s.l)catalogue()}
 for(const b of $('cat').querySelectorAll('button'))+b.dataset.i===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}
@@ -85,17 +85,22 @@ function mute(){const r=recs[at],ok=playable(r);$('play').disabled=!ok;document.
 
 /* ---------- playlists and A to Z ---------- */
 function mark(value){for(const b of $('strip').children){if(b.dataset.v!==String(value))b.removeAttribute('aria-current');else if(!b.hasAttribute('aria-current')){b.setAttribute('aria-current','true');$('strip').scrollTo({left:b.offsetLeft-($('strip').clientWidth-b.offsetWidth)/2,behavior:'auto'})}}}
+// Playlists come in tens: pick a group on top, then a playlist below.
+const TENS=[];for(const p of playlists){const g=Math.min(Math.ceil(p.n/10),Math.floor(playlists.length/10))-1;(TENS[g]??=[]).push(p)}
+const label=g=>`${g[0].n}-${g.at(-1).n}`;
+function group(g){mark(label(g));$('tens').replaceChildren(...g.map(p=>{const b=mk('button',{textContent:p.n,onclick:()=>visit(p)});b.setAttribute('aria-label',p.name);if(p===list)b.setAttribute('aria-current','page');return b}))}
 function open(next,start){list=next;at=-1;built.clear();toPaint=[];
 recs=list?list.songs.map(id=>byId.get(id)).filter(Boolean).map(s=>({s,x:s.videos?.find(v=>list.videos.some(y=>y.v===v.v&&!y.blocked))||s.videos?.find(v=>list.videos.some(y=>y.v===v.v))||s.videos?.[0]})):everything;
 const bare=list&&!recs.length;document.body.classList.toggle('bare',!!bare);
 if(now&&now.name===list)now.recs=recs;if(bare)recs=[{s:{id:'v'+list.n,artist:list.name,name:list.name,title:'not listed yet',l:'#'},x:null}];
 els=recs.map((r,i)=>{const li=document.createElement('li');li.dataset.i=i;li.setAttribute('aria-label',r.s.name+', '+r.s.title);return li});crate.replaceChildren(...els);wide1=step();
 $('mode-lists').setAttribute('aria-pressed',!!list);$('mode-all').setAttribute('aria-pressed',!list);
-$('strip').replaceChildren(...(list?playlists.map(p=>mk('button',{textContent:p.n,onclick:()=>visit(p)})):[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map(l=>{const i=recs.findIndex(r=>r.s.l===l);return mk('button',{textContent:l,disabled:i<0,onclick:()=>go(i,true)})})));
-for(const b of $('strip').children){b.dataset.v=b.textContent;if(list)b.setAttribute('aria-label','Shoegaze Compilation '+b.textContent)}
+$('strip').replaceChildren(...(list?TENS.map(g=>mk('button',{textContent:label(g),onclick:()=>group(g)})):[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map(l=>{const i=recs.findIndex(r=>r.s.l===l);return mk('button',{textContent:l,disabled:i<0,onclick:()=>go(i,true)})})));
+for(const b of $('strip').children){b.dataset.v=b.textContent;if(list)b.setAttribute('aria-label','Playlists '+b.textContent)}
+$('strip').classList.toggle('groups',!!list);$('tens').hidden=!list;
 $('list-name').textContent=list?list.name:'All songs';$('list-size').textContent=bare?'songs still to be listed':`${recs.length.toLocaleString('en')} songs`;
 $('spot-open').hidden=!bare;if(bare)$('spot-open').href='https://open.spotify.com/playlist/'+list.spotify;
-store.set('mode',list?list.n:'all');if(list)store.set('list',list.n);delete $('cat').dataset.l;if(list){mark(list.n);catalogue()}
+store.set('mode',list?list.n:'all');if(list)store.set('list',list.n);delete $('cat').dataset.l;if(list){group(TENS.find(g=>g.includes(list)));catalogue()}
 if(!start)start=Math.max(0,recs.findIndex(playable));crate.scrollLeft=start*wide1;draw()}
 $('shelf-list').append(...playlists.map(p=>{const c=SKIES[(p.n*3)%7].map(x=>`rgb(${x})`),i=mk('i',{textContent:p.n});i.style.background=`radial-gradient(75% 55% at ${20+p.n*37%60}% ${35+p.n*23%40}%,${c[3]},transparent),linear-gradient(${p.n*47%360}deg,${c[1]},${c[2]})`;
 const b=mk('button',{onclick:()=>{$('shelf').close();visit(p)}},i,mk('span',{},p.name,mk('small',{textContent:!p.songs.length?'not listed yet':`${p.songs.length} songs${p.videos.every(v=>v.blocked)?', youtube blocked in Brazil':''}`})));b.dataset.n=p.n;return b}));

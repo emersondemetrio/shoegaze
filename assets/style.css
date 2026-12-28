@@ -87,3 +87,11 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 #spot-open{color:var(--ink);text-decoration:none;border-radius:20px;display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:2px;padding:5px 16px;font-size:15px;background:rgb(43 23 32/.3)}#spot-open svg{width:19px;height:19px}
 .bare #ctl,.bare #seek,.bare #acts,.bare #index,.bare #slot{display:none}.bare .cutout .disc{opacity:1}.bare .cutout .cover canvas{filter:none}
 .bare #now{display:none}
+#strip.groups button{min-width:0;min-height:40px;padding:4px 11px;border-radius:20px;font-size:16px;color:#e9e2f3}
+#strip.groups [aria-current]{font-size:16px;color:var(--ink);background:rgb(43 23 32/.36);text-shadow:none}
+#tens{display:flex;justify-content:center;max-width:640px;margin:0 auto;padding:0 6px}
+#tens button{flex:1 1 0;min-width:0;min-height:46px;padding:0;background:none;border-radius:10px;font-size:19px}
+#tens button:hover{background:rgb(255 241 234/.14)}
+#tens [aria-current]{font-weight:700;font-size:28px;letter-spacing:-.03em;color:#ffd0c2;text-shadow:-.13em 0 .18em var(--teal),.1em 0 .2em rgb(255 110 84/.7)}
+@media(max-width:600px){#tens button{font-size:17px}#tens [aria-current]{font-size:24px}}
+@media(max-width:600px){#tens button{flex:1 1 auto}#tens button:nth-last-child(11):first-child,#tens button:nth-last-child(11):first-child~button{font-size:15px;letter-spacing:-.02em}#tens button:nth-last-child(11):first-child~[aria-current]{font-size:20px}}
