@@ -1,7 +1,10 @@
 'use strict';
 const read=name=>fetch(`data/${name}.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(name);return r.json()});
-Promise.all([read('songs'),read('links'),read('playlists')]).then(([data,links,lists])=>main(data.songs.map(s=>{const x=links[s.id]||{};return{...s,album:s.album||x.album,year:s.year||(s.album?undefined:x.year),links:{...x.links,...s.links},artistLinks:x.artistLinks}}),lists.playlists))
+Promise.all([read('songs'),read('links'),read('playlists'),read('spotify')]).then(([data,links,lists,spotify])=>main(data.songs.map(s=>{const x=links[s.id]||{};return{...s,album:s.album||x.album,year:s.year||(s.album?undefined:x.year),links:{...x.links,...s.links},artistLinks:x.artistLinks}}),withSpotify(lists.playlists,spotify)))
 .catch(e=>{console.error(e);document.getElementById('artist').textContent='the songs did not load. try again in a minute.'});
+// Volumes that have no tracklist yet still play, through Spotify's own player.
+function withSpotify(playlists,spotify){const by=new Map(playlists.map(p=>[p.n,p]));
+return Object.keys(spotify).map(Number).sort((a,b)=>a-b).map(n=>({name:`Shoegaze Compilation #${n}`,n,videos:[],songs:[],...by.get(n),spotify:spotify[n]}))}
 function main(songs,playlists){
 const $=i=>document.getElementById(i),mk=(t,p={},...k)=>{const n=Object.assign(document.createElement(t),p);n.append(...k);return n};
 const key=a=>a.replace(/^the\s+/i,'').replace(/^[^\p{L}\p{N}]+/u,'').normalize('NFKD').replace(/\p{M}/gu,'').toUpperCase();
@@ -35,6 +38,7 @@ const store={get(k){try{return localStorage.getItem('shoegaze.'+k)}catch{return 
 // Songs cut from their video, videos blocked here, and videos that failed today.
 const dead=new Set(playlists.flatMap(p=>p.videos.filter(v=>v.blocked).map(v=>v.v)));
 const playable=r=>!!r?.x&&!dead.has(r.x.v);
+let now=null,player=null,ready=false,running=false; // now: {recs, i, name}
 let list=null,recs=[],els=[],at=-1,tick=0,settle=0,built=new Set(),toPaint=[],painting=0;
 const skies=new Map();
 function sky(name){let c=skies.get(name);if(!c){c=mk('canvas',{width:small?104:150,height:small?104:150});c.name=name;skies.set(name,c);toPaint.push(c);
@@ -69,34 +73,39 @@ $('prev').disabled=!i;$('next').disabled=i===recs.length-1;face();
 if(list)store.set('at.'+list.n,i);else{mark(s.l);if($('cat').dataset.l!==s.l)catalogue()}
 for(const b of $('cat').querySelectorAll('button'))+b.dataset.i===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}
 
-function mute(){const r=recs[at],ok=playable(r);$('play').disabled=!ok;document.body.classList.toggle('muted',!ok);$('oops').textContent=ok?'':r.x?'youtube does not play this one here':'cut from the video for copyright'}
+function mute(){const r=recs[at],ok=playable(r);$('play').disabled=!ok;document.body.classList.toggle('muted',!ok);$('oops').textContent=ok?'':document.body.classList.contains('bare')?'':r.x?'youtube does not play this one here':'cut from the video for copyright'}
 
 /* ---------- playlists and A to Z ---------- */
 function mark(value){for(const b of $('strip').children){if(b.dataset.v!==String(value))b.removeAttribute('aria-current');else if(!b.hasAttribute('aria-current')){b.setAttribute('aria-current','true');$('strip').scrollTo({left:b.offsetLeft-($('strip').clientWidth-b.offsetWidth)/2,behavior:'auto'})}}}
 function open(next,start){list=next;at=-1;built.clear();toPaint=[];
 recs=list?list.songs.map(id=>byId.get(id)).filter(Boolean).map(s=>({s,x:s.videos?.find(v=>list.videos.some(y=>y.v===v.v&&!y.blocked))||s.videos?.find(v=>list.videos.some(y=>y.v===v.v))||s.videos?.[0]})):everything;
+const bare=list&&!recs.length;document.body.classList.toggle('bare',!!bare);
+if(bare)recs=[{s:{id:'v'+list.n,artist:list.name,name:list.name,title:'plays on spotify, below',l:'#'},x:null}];
 els=recs.map((r,i)=>{const li=document.createElement('li');li.dataset.i=i;li.setAttribute('aria-label',r.s.name+', '+r.s.title);return li});crate.replaceChildren(...els);wide1=step();
 $('mode-lists').setAttribute('aria-pressed',!!list);$('mode-all').setAttribute('aria-pressed',!list);
 $('strip').replaceChildren(...(list?playlists.map(p=>mk('button',{textContent:p.n,onclick:()=>visit(p)})):[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map(l=>{const i=recs.findIndex(r=>r.s.l===l);return mk('button',{textContent:l,disabled:i<0,onclick:()=>go(i,true)})})));
 for(const b of $('strip').children){b.dataset.v=b.textContent;if(list)b.setAttribute('aria-label','Shoegaze Compilation '+b.textContent)}
-$('list-name').textContent=list?list.name:'All songs';$('list-size').textContent=`${recs.length.toLocaleString('en')} songs`;
+$('list-name').textContent=list?list.name:'All songs';$('list-size').textContent=bare?'songs still to be listed':`${recs.length.toLocaleString('en')} songs`;
+$('spot-open').hidden=!list||bare;spot(bare);
 store.set('mode',list?list.n:'all');if(list)store.set('list',list.n);delete $('cat').dataset.l;if(list){mark(list.n);catalogue()}
 if(!start)start=Math.max(0,recs.findIndex(playable));crate.scrollLeft=start*wide1;draw()}
 $('shelf-list').append(...playlists.map(p=>{const c=SKIES[(p.n*3)%7].map(x=>`rgb(${x})`),i=mk('i',{textContent:p.n});i.style.background=`radial-gradient(75% 55% at ${20+p.n*37%60}% ${35+p.n*23%40}%,${c[3]},transparent),linear-gradient(${p.n*47%360}deg,${c[1]},${c[2]})`;
-const b=mk('button',{onclick:()=>{$('shelf').close();visit(p)}},i,mk('span',{},p.name,mk('small',{textContent:`${p.songs.length} songs${p.videos.every(v=>v.blocked)?', blocked in Brazil':''}`})));b.dataset.n=p.n;return b}));
+const b=mk('button',{onclick:()=>{$('shelf').close();visit(p)}},i,mk('span',{},p.name,mk('small',{textContent:!p.songs.length?'on spotify':`${p.songs.length} songs${p.videos.every(v=>v.blocked)?', youtube blocked in Brazil':''}`})));b.dataset.n=p.n;return b}));
 $('shelf-open').onclick=()=>{for(const b of $('shelf-list').children)list&&+b.dataset.n===list.n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');$('shelf').showModal();$('shelf-list').querySelector('[aria-current]')?.scrollIntoView({block:'center'})};
 $('shelf-close').onclick=()=>$('shelf').close();$('shelf').onclick=e=>{if(e.target===$('shelf'))$('shelf').close()};
+function spot(open){const box=$('spot');box.replaceChildren();box.hidden=!open;$('spot-open').lastChild.textContent=open?'close spotify':'play on spotify';if(!open)return;if(ready&&running)player.pauseVideo();
+box.append(mk('iframe',{src:`https://open.spotify.com/embed/playlist/${list.spotify}?theme=0`,title:list.name+' on Spotify',allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',loading:'lazy'}))}
+$('spot-open').onclick=()=>{const open=$('spot').hidden;spot(open);if(open)$('spot').scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'center'})};
 const visit=p=>{const h='#'+(p?p.n:'all');if(location.hash===h)return;location.hash=h};
 function catalogue(){const pick=i=>()=>{go(i,true);scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
 const item=(r,i)=>{const b=mk('button',{onclick:pick(i)},...(list?[mk('i',{textContent:i+1})]:[]),mk('div',{},r.s.name,mk('small',{textContent:r.s.title})));b.dataset.i=i;if(!playable(r))b.classList.add('off');return b};
 const l=list?'':recs[Math.max(at,0)].s.l;$('cat').dataset.l=l;$('cat-title').textContent=list?list.name:l==='#'?'Other letters':l;
 $('cat').replaceChildren(...recs.map((r,i)=>list||r.s.l===l?item(r,i):null).filter(Boolean))}
 function route(){const h=location.hash.slice(1)||store.get('mode')||'',p=playlists.find(x=>String(x.n)===h);
-if(h==='all')open(null,0);else{const q=p||playlists.find(x=>!x.videos.every(v=>v.blocked))||playlists[0];open(q,Math.min(+store.get('at.'+q.n)||0,q.songs.length-1))}}
+if(h==='all')open(null,0);else{const q=p||playlists.find(x=>x.songs.length&&!x.videos.every(v=>v.blocked))||playlists[0];open(q,Math.max(0,Math.min(+store.get('at.'+q.n)||0,q.songs.length-1)))}}
 addEventListener('hashchange',route);
 
 /* ---------- the player is YouTube's own, always in sight. it loads on the first play ---------- */
-let now=null,player=null,ready=false,running=false; // now: {recs, i, from}
 const isNow=()=>now&&recs[at]?.s===now.recs[now.i].s;
 function face(){const live=running&&isNow();document.body.classList.toggle('playing',!!live);$('play').setAttribute('aria-label',live?'Pause':'Play')}
 const start=()=>{const x=now.recs[now.i].x;player.loadVideoById({videoId:x.v,startSeconds:x.t})};
@@ -116,7 +125,7 @@ $('play').onclick=()=>{if(!playable(recs[at]))return;if(!isNow())play(recs,at,li
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
 $('any').onclick=()=>{if(!recs.some((r,i)=>i!==at&&playable(r)))return;let i;do i=Math.floor(Math.random()*recs.length);while(recs.length>1&&(i===at||!playable(recs[i])));const was=running&&isNow();go(i,true);if(was)play(recs,i,list)};
 $('all').onclick=()=>$('index').scrollIntoView({behavior:calm.matches?'auto':'smooth'});
-$('mode-all').onclick=()=>visit(null);$('mode-lists').onclick=()=>{if(!list)visit(playlists.find(p=>String(p.n)===store.get('list'))||playlists.find(x=>!x.videos.every(v=>v.blocked)))};
+$('mode-all').onclick=()=>visit(null);$('mode-lists').onclick=()=>{if(!list)visit(playlists.find(p=>String(p.n)===store.get('list'))||playlists.find(x=>x.songs.length&&!x.videos.every(v=>v.blocked)))};
 crate.addEventListener('keydown',e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(m){e.preventDefault();turn(m)}if(e.key==='Enter')$('play').click()});
 // Only a real change of size moves the records. A phone's address bar sliding away does not.
 let width=0;const sized=new ResizeObserver(()=>{const w=step();if(crate.clientWidth===width&&Math.abs(w-wide1)<.01)return;const i=Math.max(at,0);width=crate.clientWidth;wide1=w;crate.scrollLeft=i*wide1;draw()});sized.observe(crate);
