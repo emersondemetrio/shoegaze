@@ -108,7 +108,7 @@ $('any').onclick=()=>{let i;do i=Math.floor(Math.random()*recs.length);while(rec
 $('all').onclick=()=>$('index').scrollIntoView({behavior:calm.matches?'auto':'smooth'});
 $('mode-all').onclick=()=>visit(null);$('mode-lists').onclick=()=>{if(!list)visit(playlists.find(p=>String(p.n)===store.get('list'))||playlists.find(x=>!x.videos.every(v=>v.blocked)))};
 crate.addEventListener('keydown',e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(m){e.preventDefault();turn(m)}if(e.key==='Enter')$('play').click()});
-// Only a real change of width moves the records. A phone's address bar sliding away does not.
-let width=0;const sized=new ResizeObserver(()=>{if(crate.clientWidth===width)return;width=crate.clientWidth;wide1=step();crate.scrollLeft=Math.max(at,0)*wide1;draw()});sized.observe(crate);
+// Only a real change of size moves the records. A phone's address bar sliding away does not.
+let width=0;const sized=new ResizeObserver(()=>{const w=step();if(crate.clientWidth===width&&Math.abs(w-wide1)<.01)return;const i=Math.max(at,0);width=crate.clientWidth;wide1=w;crate.scrollLeft=i*wide1;draw()});sized.observe(crate);
 route();
 }
