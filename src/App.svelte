@@ -142,11 +142,15 @@
   function pick(s) { if (s !== player.song || !player.going) start(s); else look(records.indexOf(s)); scrollTo({ top: 0, behavior: 'smooth' }); }
   // Back and next change the song only when you are on the song that plays.
   function skip(by) { if (live) player.turn(by); else look(centre + by); }
+  // Any song from any playlist. It opens where it lives. If music is on, it plays, if not it waits for a click.
   function random() {
-    const some = records.filter((s) => s !== song && player.playable(s));
+    const everywhere = [...volumes, ...mine], some = [...new Set(everywhere.flatMap((p) => p.songs))].filter((s) => s !== song && s !== player.song && player.playable(s));
     if (!some.length) return;
-    const s = some[Math.floor(Math.random() * some.length)];
-    if (live) start(s); else look(records.indexOf(s), true);
+    const one = (x) => x[Math.floor(Math.random() * x.length)], s = one(some), on = player.going;
+    if (!list) { if (on) start(s); else look(records.indexOf(s), true); return; }
+    const p = one(everywhere.filter((x) => x.songs.includes(s)));
+    if (on) { player.setQueue(p.songs, p); player.play(s); }
+    if (p === list) look(records.indexOf(s), true); else { wanted = s; visit(p); }
   }
   function pickLetter(l) { turnTo(l); look(records.findIndex((s) => s.letter === l), true); }
   function keys(e) {
@@ -242,7 +246,7 @@
     </div>
   </section>
   <div id="ctl" class={{ playing: live }} {...swipe}>
-    <button class="side" id="any" aria-label="Random record" title="random" onclick={random}><Icon name="any" /></button>
+    <button class="side" id="any" aria-label="Random song from any playlist" title="random song from any playlist" onclick={random}><Icon name="any" /></button>
     <button class="skip" id="prev" aria-label="Previous record" title="previous" disabled={!centre} onclick={() => skip(-1)}><Icon name="prev" /></button>
     <button class="play" id="play" aria-label={live ? 'Pause' : 'Play'} onclick={() => start(song)}><Icon name={live ? 'pause' : 'go'} /></button>
     <button class="skip" id="next" aria-label="Next record" title="next" disabled={centre >= records.length - 1} onclick={() => skip(1)}><Icon name="next" /></button>
