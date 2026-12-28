@@ -20,6 +20,7 @@
 
   player.autoplay = store.get('autoplay') !== 'off';
   player.repeat = store.get('repeat') === 'on';
+  player.shuffle = store.get('shuffle') === 'on';
   const flip = (what) => { player[what] = !player[what]; store.set(what, player[what] ? 'on' : 'off'); };
 
   /* ---------- lists ---------- */
@@ -149,22 +150,40 @@
   function pick(s) { if (s !== player.song || !player.going) start(s); else look(records.indexOf(s)); scrollTo({ top: 0, behavior: 'smooth' }); }
   // The bar is about the song that was started. Before the first one it is about the record in front.
   const heard = $derived(player.song || song);
-  function turn(by) { if (!player.song) skip(by); else if (!player.turn(by)) playBeyond(by); }
+  function turn(by) {
+    if (!player.song) {
+      if (by < 0 || !player.shuffle) { skip(by); return; }
+      const [s, p] = anySong();
+      if (list) { wanted = s; visit(p); } else look(records.indexOf(s), true);
+    } else if (by < 0 && past.at(-1)?.to === player.song) { const x = past.pop(); hop(x.song, x.queue, x.list); }
+    else if (!player.turn(by)) playBeyond(by);
+  }
   function skip(by) {
     if (records[centre + by]) { look(centre + by); return; }
     const [p, s] = beyond(by, list, records, song);
     if (p === list) look(records.indexOf(s), true); else if (s) { wanted = s; visit(p); }
   }
-  // Any song from any playlist. It opens where it lives. Before the first song it waits for a click, after that it plays.
-  function random() {
-    const everywhere = [...volumes, ...mine], some = [...new Set(everywhere.flatMap((p) => p.songs))].filter((s) => s !== song && s !== player.song && player.playable(s));
-    if (!some.length) return;
-    const one = (x) => x[Math.floor(Math.random() * x.length)], s = one(some), on = !!player.song;
-    if (!list) { if (on) start(s); else look(records.indexOf(s), true); return; }
-    const p = one(everywhere.filter((x) => x.songs.includes(s)));
-    if (on) { player.setQueue(p.songs, p); player.play(s); }
-    if (p === list) look(records.indexOf(s), true); else { wanted = s; visit(p); }
+  // Random is a switch. It plays nothing by itself: it makes the next song any song from any playlist.
+  function anySong() {
+    const everywhere = [...volumes, ...mine], late = new Set(past.slice(-60).map((x) => x.song));
+    const some = [...new Set(everywhere.flatMap((p) => p.songs))].filter((s) => s !== song && s !== player.song && !late.has(s) && player.playable(s));
+    const one = (x) => x[Math.floor(Math.random() * x.length)], s = one(some);
+    return [s, one(everywhere.filter((p) => p.songs.includes(s)))];
   }
+  // Plays a song from another list. The page comes along only if you were on the song that played.
+  function hop(s, songs, p) {
+    const watching = isPlaying;
+    player.setQueue(songs, p); player.play(s);
+    if (!watching) return;
+    if (p === list) look(records.indexOf(s), true); else { wanted = s; history.replaceState(null, '', '#' + (p ? p.n : 'all')); open(p); }
+  }
+  const past = []; // where random came from, so previous leads back
+  player.onshuffle = () => {
+    const [s, p] = anySong(), from = { song: player.song, queue: player.queue, list: player.list, to: s };
+    past.push(from);
+    if (!list && isPlaying) hop(s, all, null); else hop(s, p.songs, p);
+    return true;
+  };
   function pickLetter(l) { turnTo(l); look(records.findIndex((s) => s.letter === l), true); }
   function keys(e) {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -241,7 +260,7 @@
     {/if}
   </div>
   <div id="stage" class={{ none: list === tofind }} {@attach watch}><Crate bind:this={crate} songs={records} {player} {floating} bind:centre {settled} {tapped} /></div>
-  {#if heard}<Bar song={heard} {player} {floating} {back} {random} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} {autoplay} />{/if}
+  {#if heard}<Bar song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} {autoplay} />{/if}
 </div>
 
 {#snippet autoplay()}<button class="autoplay" role="switch" aria-checked={player.autoplay} title="keep playing what is next" onclick={() => flip('autoplay')}>autoplay<i></i></button>{/snippet}

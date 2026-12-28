@@ -9,6 +9,8 @@ export class Player {
   dead = new SvelteSet();
   autoplay = $state(true); // off: stop when the song ends
   repeat = $state(false);  // the same song again
+  shuffle = $state(false); // the next song can be any song
+  onshuffle = () => false; // plays one, and says if it did
   onend = () => {};        // the list is over and autoplay wants more
   time = $state(0);        // seconds into the song, not into the video
   length = $state(0);
@@ -62,7 +64,7 @@ export class Player {
     do i += by; while (this.queue[i] && !this.playable(this.queue[i]));
     return this.queue[i] || null;
   }
-  turn(by) { const song = this.near(this.song, by); return song ? this.play(song) : false; }
+  turn(by) { if (by > 0 && this.shuffle && this.onshuffle()) return true; const song = this.near(this.song, by); return song ? this.play(song) : false; }
 
   seek(seconds) {
     if (!this.#ready || !this.song || !this.#isOurs()) return;

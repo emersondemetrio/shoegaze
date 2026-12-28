@@ -4,7 +4,7 @@
   import Icon from './Icon.svelte';
   import Marks from './Marks.svelte';
   import { paint } from './skies.js';
-  let { song, player, floating, back, random, turn, play, flip, rate, autoplay } = $props();
+  let { song, player, floating, back, turn, play, flip, rate, autoplay } = $props();
   const going = $derived(player.going);
   let held = $state(null); // the spot under your finger while you drag
   const at = $derived(held ?? player.time);
@@ -19,7 +19,7 @@
     <Marks {song} {rate} />
   </div>
   <div class="how">
-    <button class="side" id="any" aria-label="Random song from any playlist" title="random song from any playlist" onclick={random}><Icon name="any" /></button>
+    <button class="side" id="any" aria-label="Random" title="random: the next song comes from any playlist" aria-pressed={player.shuffle} onclick={() => flip('shuffle')}><Icon name="any" /></button>
     <button class="skip" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)}><Icon name="prev" /></button>
     <button id="play" class={{ going }} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>
     <button class="skip" id="next" aria-label="Next song" title="next" onclick={() => turn(1)}><Icon name="next" /></button>

@@ -219,7 +219,7 @@ body:has(#dock) #reload{bottom:104px}
 #bar button{background:none}#bar button:hover:not(:disabled){background:rgb(255 241 234/.1)}
 #bar .how button,#bar .star,#bar .grade{flex:none;width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--soft)}
 #bar .star svg,#bar .grade svg,#bar .side svg{width:23px;height:23px}#bar .how .skip{color:var(--ink)}#bar .skip svg{width:25px;height:25px}
-#bar .star[aria-pressed=true],#bar .grade.set{color:#ffb38a}#bar #repeat[aria-pressed=true]{color:#2b1720;background:#ffb38a}
+#bar .star[aria-pressed=true],#bar .grade.set{color:#ffb38a}#bar .side[aria-pressed=true]{color:#2b1720;background:#ffb38a}
 #bar #play{width:52px;height:52px;background:linear-gradient(160deg,#f05e62,#fe570d);color:#2b1720}#bar #play:hover{background:var(--ink)}#bar #play svg{width:25px;height:25px;transform:translateX(1px)}#bar #play.going svg{transform:none}
 #bar .when span{flex:none;width:44px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}#bar .when span:first-child{text-align:right}
 #bar input{flex:1;height:26px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;touch-action:none}#bar input:disabled{cursor:default}
