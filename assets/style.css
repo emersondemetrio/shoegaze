@@ -17,7 +17,19 @@ h1{margin:0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-shadow:-.
 #strip button{flex:none;min-width:38px;min-height:44px;padding:0 7px;background:none;border-radius:10px;font-size:18px}
 #strip button:disabled{opacity:.35;cursor:default}
 #strip [aria-current]{font-weight:700;font-size:25px;color:#ffd0c2;text-shadow:-.15em 0 .2em var(--teal)}
-#where{margin:0;padding:0 16px;text-align:center;font-size:16px;color:var(--ink)}
+#where{padding:0 16px;text-align:center}
+#shelf-open{display:inline-flex;align-items:center;gap:9px;background:none;padding:4px 12px;font-size:clamp(20px,3vw,27px);letter-spacing:-.02em}
+#shelf-open b{text-shadow:-.08em 0 .14em rgb(132 158 235/.6),.08em .02em .16em rgb(255 110 84/.6)}
+#shelf-open svg{width:17px;height:17px}#list-size{display:block;margin-top:-4px;font-size:15px}
+#shelf{width:min(980px,100vw - 24px);max-width:none;height:min(86svh,900px);max-height:none;padding:0;border:0;border-radius:12px;background:#2b1720;color:var(--ink);overflow:auto}
+#shelf::backdrop{background:rgb(30 12 22/.75)}
+#shelf .top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:14px 14px 10px 20px;background:#2b1720}
+#shelf h2{margin:0;font-size:30px;letter-spacing:-.02em}#shelf-close{width:46px;padding:0;display:grid;place-items:center;background:none}
+#shelf-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:4px 10px;padding:0 12px 20px}
+#shelf-list button{display:flex;align-items:center;gap:14px;padding:7px 8px;border-radius:8px;background:none;text-align:left;line-height:1.25}
+#shelf-list button:hover,#shelf-list [aria-current]{background:rgb(255 241 234/.12)}
+#shelf-list i{flex:none;width:54px;height:54px;border-radius:3px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:20px;text-shadow:0 0 8px #2b1720,0 0 3px #2b1720}
+#shelf-list small{display:block;font-size:14px;color:var(--soft)}
 #sky{position:relative;isolation:isolate;background:linear-gradient(#50528c,#7468a6 45%,#6985b8 72%,#fe4623 88%,#fe5a08 93%,#2b1720)}
 #sky>canvas{position:absolute;z-index:-1;inset:0;width:100%;height:100%}
 #crate{list-style:none;margin:0;padding:26px calc(50% - var(--w)*.31) 74px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline-offset:-6px}

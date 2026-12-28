@@ -73,9 +73,13 @@ els=recs.map((r,i)=>{const li=document.createElement('li');li.dataset.i=i;li.set
 $('mode-lists').setAttribute('aria-pressed',!!list);$('mode-all').setAttribute('aria-pressed',!list);
 $('strip').replaceChildren(...(list?playlists.map(p=>mk('button',{textContent:p.n,onclick:()=>visit(p)})):[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map(l=>{const i=recs.findIndex(r=>r.s.l===l);return mk('button',{textContent:l,disabled:i<0,onclick:()=>go(i,true)})})));
 for(const b of $('strip').children){b.dataset.v=b.textContent;if(list)b.setAttribute('aria-label','Shoegaze Compilation '+b.textContent)}
-$('where').textContent=list?`${list.name}, ${recs.length} songs`:`${recs.length.toLocaleString('en')} songs, A to Z`;
+$('list-name').textContent=list?list.name:'All songs';$('list-size').textContent=`${recs.length.toLocaleString('en')} songs`;
 store.set('mode',list?list.n:'all');if(list)store.set('list',list.n);delete $('cat').dataset.l;if(list){mark(list.n);catalogue()}
 if(!start)start=Math.max(0,recs.findIndex(r=>r.x));crate.scrollLeft=start*wide1;draw()}
+$('shelf-list').append(...playlists.map(p=>{const c=SKIES[(p.n*3)%7].map(x=>`rgb(${x})`),i=mk('i',{textContent:p.n});i.style.background=`radial-gradient(75% 55% at ${20+p.n*37%60}% ${35+p.n*23%40}%,${c[3]},transparent),linear-gradient(${p.n*47%360}deg,${c[1]},${c[2]})`;
+const b=mk('button',{onclick:()=>{$('shelf').close();visit(p)}},i,mk('span',{},p.name,mk('small',{textContent:`${p.songs.length} songs${p.videos.every(v=>v.blocked)?', blocked in Brazil':''}`})));b.dataset.n=p.n;return b}));
+$('shelf-open').onclick=()=>{for(const b of $('shelf-list').children)list&&+b.dataset.n===list.n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');$('shelf').showModal();$('shelf-list').querySelector('[aria-current]')?.scrollIntoView({block:'center'})};
+$('shelf-close').onclick=()=>$('shelf').close();$('shelf').onclick=e=>{if(e.target===$('shelf'))$('shelf').close()};
 const visit=p=>{const h='#'+(p?p.n:'all');if(location.hash===h)return;location.hash=h};
 function catalogue(){const pick=i=>()=>{go(i,true);scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
 const item=(r,i)=>{const b=mk('button',{onclick:pick(i)},...(list?[mk('i',{textContent:i+1})]:[]),mk('div',{},r.s.name,mk('small',{textContent:r.s.title})));b.dataset.i=i;return b};
