@@ -6,7 +6,7 @@
 
 <p align="center">░░░░▒▒▒▒▓▓▓▓ &nbsp; <b><a href="https://emerson.run/shoegaze/">emerson.run/shoegaze</a></b> &nbsp; ▓▓▓▓▒▒▒▒░░░░</p>
 
-<p align="center"><sub>(the amps are still warming up)</sub></p>
+<p align="center"><a href="https://emerson.run/shoegaze/"><img src="assets/crate.jpg" alt="a row of records in front of a blurry sunset, with the player at the bottom" width="100%"></a></p>
 
 <br>
 
@@ -14,7 +14,9 @@
 
 songs find you once, at 2am, and then they are gone.
 
-the ones i loved stay here.
+the ones i loved stay here. 4,269 of them, and 4,206 can play.
+
+flip through the records, press play, leave it on. star the ones that hurt, grade them from 1 to 10.
 
 <br>
 
@@ -33,6 +35,76 @@ the ones i loved stay here.
 ```text
  guitar ──▶ [ fuzz ] ──▶ [ reverb ] ──▶ [ more reverb ] ──▶ [ reverb ] ──▶ you
 ```
+
+<br>
+
+### t h e &nbsp; b o r i n g &nbsp; p a r t &nbsp; ( i n &nbsp; f o c u s )
+
+A static site: [Svelte 5](https://svelte.dev), [Vite](https://vite.dev), plain JavaScript. No backend, no database, no accounts. The songs are JSON files in this repo and the sound comes from YouTube's own player.
+
+```bash
+npm install
+npm run dev      # local server
+npm test         # tests for the data tools
+npm run build    # writes dist/
+```
+
+A push to `main` runs the tests, builds the site and publishes it to GitHub Pages.
+
+#### Many songs, one video
+
+A lot of these songs live inside compilations that are over two hours long. So a song is a video, a start and an end:
+
+```json
+{
+  "id": "8e11ad975d",
+  "artist": "Housing Crash",
+  "title": "Noncasual",
+  "videos": [{ "v": "KxO10JSWyKI", "t": 270, "e": 503 }]
+}
+```
+
+The player checks YouTube's clock twice a second. That keeps the page on the song you hear, gives each song its own time bar, and knows when to move on. A song can have more than one video, so if one is gone or blocked in your country, the next one plays.
+
+#### The player
+
+[`src/lib/player.svelte.js`](src/lib/player.svelte.js) is the only file that talks to YouTube.
+
+- Only a click starts a song. Scrolling just looks around.
+- One player per browser. Tabs talk through a `BroadcastChannel`, and the one that starts playing pauses the others.
+- A video that YouTube refuses is skipped and remembered for a week.
+- There is always a next song. After a compilation comes the next one, and other lists start over.
+
+#### The records
+
+- The list can hold thousands of records, but only the ones near the middle are built.
+- There are no cover images. Each cover is noise painted on a canvas, in colours read from one photo of a sunset. The artist's name is the seed, so a band always gets the same sky.
+
+#### Where things are
+
+| | |
+|---|---|
+| `src/App.svelte` | the page: what is open and what comes next |
+| `src/lib/Bar.svelte` | the player bar |
+| `src/lib/Crate.svelte` | the row of records |
+| `src/lib/skies.js` | the painted covers and the sunset |
+| `src/lib/marks.svelte.js` | stars and grades |
+| `public/data/songs.json` | every song |
+| `public/data/playlists.json`, `mine.json` | the lists, as song ids |
+| `tools/` | scripts that read tracklists and fill in the data |
+
+#### The data
+
+```bash
+node tools/import.mjs   # tracklists become songs and playlists
+node tools/lists.mjs    # albums, links and more playlists
+node tools/videos.mjs   # videos for the songs that had none
+node tools/guard.mjs    # stops if a song, a link, a video or a note would be lost
+```
+
+The scripts only add. Nothing leaves this list by accident.
+
+Stars and grades are saved in the browser. The "keep on github" link opens an issue with the changes, and a workflow writes them to `songs.json`. It only listens to the owner of the repo.
 
 <br>
 
