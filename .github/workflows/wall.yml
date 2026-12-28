@@ -13,7 +13,7 @@ jobs:
     if: github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'wall')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
       - run: node tools/apply.mjs
