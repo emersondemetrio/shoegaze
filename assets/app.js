@@ -1,4 +1,7 @@
 'use strict';
+// GitHub Pages lets a browser keep an old page for ten minutes. If there is a newer one, take it, once.
+fetch(location.pathname,{cache:'no-cache'}).then(r=>r.text()).then(html=>{const v=html.match(/app\.js\?v=(\d+)/)?.[1],mine=document.currentScript?.src||document.querySelector('script[src*="app.js"]').src;
+if(v&&!mine.endsWith('v='+v)&&sessionStorage.getItem('shoegaze.v')!==v){sessionStorage.setItem('shoegaze.v',v);location.reload()}}).catch(()=>{});
 const read=name=>fetch(`data/${name}.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(name);return r.json()});
 Promise.all([read('songs'),read('links'),read('playlists'),read('spotify')]).then(([data,links,lists,spotify])=>main(data.songs.map(s=>{const x=links[s.id]||{};return{...s,album:s.album||x.album,year:s.year||(s.album?undefined:x.year),links:{...x.links,...s.links},artistLinks:x.artistLinks}}),withSpotify(lists.playlists,spotify)))
 .catch(e=>{console.error(e);document.getElementById('artist').textContent='the songs did not load. try again in a minute.'});
@@ -109,14 +112,14 @@ $('shelf-list').append(...playlists.map(p=>{const c=SKIES[(p.n*3)%7].map(x=>`rgb
 const b=mk('button',{onclick:()=>{$('shelf').close();visit(p)}},i,mk('span',{},p.name,mk('small',{textContent:!p.songs.length?'not listed yet':`${p.songs.length} songs${p.videos.every(v=>v.blocked)?', youtube blocked in Brazil':''}`})));b.dataset.n=p.n;return b}));
 $('shelf-open').onclick=()=>{for(const b of $('shelf-list').children)list&&+b.dataset.n===list.n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');$('shelf').showModal();$('shelf-list').querySelector('[aria-current]')?.scrollIntoView({block:'center'})};
 $('shelf-close').onclick=()=>$('shelf').close();$('shelf').onclick=e=>{if(e.target===$('shelf'))$('shelf').close()};
-const visit=p=>{const h='#'+(p?p.n:'all');if(location.hash===h)return;location.hash=h};
+const visit=p=>{const h='#'+(p?p.n:'all');scrollTo({top:0});if(location.hash!==h)location.hash=h};
 function catalogue(){const pick=i=>()=>{tap(i,true);scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
 const item=(r,i)=>{const b=mk('button',{onclick:pick(i)},...(list?[mk('i',{textContent:i+1})]:[]),mk('div',{},r.s.name,mk('small',{textContent:r.s.title})));b.dataset.i=i;if(!playable(r))b.classList.add('off');return b};
 const l=list?'':recs[Math.max(at,0)].s.l;$('cat').dataset.l=l;$('cat-title').textContent=list?list.name:l==='#'?'Other letters':l;
 $('cat').replaceChildren(...recs.map((r,i)=>list||r.s.l===l?item(r,i):null).filter(Boolean))}
 function route(){const h=location.hash.slice(1)||store.get('mode')||'',p=playlists.find(x=>String(x.n)===h);
 if(h==='all')open(null,0);else{const q=p||playlists.find(x=>x.songs.length&&!x.videos.every(v=>v.blocked))||playlists[0];open(q,Math.max(0,Math.min(+store.get('at.'+q.n)||0,q.songs.length-1)))}}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{route();scrollTo({top:0})});
 
 /* ---------- the player is YouTube's own, always in sight. it loads on the first play ---------- */
 const isNow=()=>now&&recs[at]?.s===now.recs[now.i].s;
@@ -141,7 +144,7 @@ $('playing').onclick=()=>{if(!now)return;if(now.recs!==recs){if(now.name)store.s
 $('play').onclick=()=>{if(!playable(recs[at]))return;if(!isNow())play(recs,at,list);else if(ready)running?player.pauseVideo():player.playVideo()};
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
 $('any').onclick=()=>{if(!recs.some((r,i)=>i!==at&&playable(r)))return;let i;do i=Math.floor(Math.random()*recs.length);while(recs.length>1&&(i===at||!playable(recs[i])));const was=running&&isNow();go(i,true);if(was)play(recs,i,list)};
-$('all').onclick=()=>$('index').scrollIntoView({behavior:calm.matches?'auto':'smooth'});
+$('to-list').onclick=()=>$('index').scrollIntoView({behavior:calm.matches?'auto':'smooth'});
 $('mode-all').onclick=()=>visit(null);$('mode-lists').onclick=()=>{if(!list)visit(playlists.find(p=>String(p.n)===store.get('list'))||playlists.find(x=>x.songs.length&&!x.videos.every(v=>v.blocked)))};
 crate.addEventListener('keydown',e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(m){e.preventDefault();turn(m)}if(e.key==='Enter')$('play').click()});
 // Only a real change of size moves the records. A phone's address bar sliding away does not.
