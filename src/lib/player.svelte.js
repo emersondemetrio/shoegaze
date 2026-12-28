@@ -13,7 +13,7 @@ export class Player {
   #ended = false;
   // One player per browser: the tab that starts a song tells the others to pause.
   #tabs = 'BroadcastChannel' in window ? new BroadcastChannel('shoegaze') : null;
-  #gaveWay = 0;
+  #gaveWay = false; // paused for another tab: stays quiet until somebody presses play here
   queue = [];
   list = null;
   #youtube = null;
@@ -62,10 +62,10 @@ export class Player {
   }
   turn(by) { const song = this.near(this.song, by); return song ? this.play(song) : false; }
 
-  #claim() { this.#gaveWay = 0; this.#tabs?.postMessage('play'); }
+  #claim() { this.#gaveWay = false; this.#tabs?.postMessage('play'); }
   #giveWay() {
-    if (!this.going) return;
-    if (this.status === 'loading') this.#gaveWay = Date.now();
+    if (!this.song) return;
+    this.#gaveWay = true;
     this.status = 'paused';
     if (this.#ready) this.#youtube.pauseVideo();
   }
@@ -102,13 +102,13 @@ export class Player {
     // Late news about the video before this one is not about this song.
     if (!this.#isOurs()) { if (!this.song && state === 1) this.#youtube.pauseVideo(); return; }
     if (state === 1 && !this.#ended) {
-      // Still loading when another tab took over.
-      if (Date.now() - this.#gaveWay < 3000) { this.#youtube.pauseVideo(); return; }
+      // Another tab plays. Only a click inside YouTube's own frame may take over.
+      if (this.#gaveWay && !(document.hasFocus() && document.activeElement?.tagName === 'IFRAME')) { this.#youtube.pauseVideo(); return; }
       if (this.status !== 'playing' && this.status !== 'loading') this.#claim(); // play was pressed inside YouTube's own frame
       this.status = 'playing';
     }
     if (state === 2 && Date.now() - this.#since > 800) this.status = 'paused';
-    if (state === 0 && Date.now() - this.#since > 1500) this.#finish();
+    if (state === 0 && !this.#gaveWay && Date.now() - this.#since > 1500) this.#finish();
   }
   #failed(code) {
     if (!this.video) return;
@@ -116,6 +116,7 @@ export class Player {
     if (![100, 101, 150].includes(code)) { this.status = 'paused'; this.#ended = true; return; }
     this.dead.add(this.video.v);
     refuse(this.video.v);
+    if (this.#gaveWay) { this.#ended = true; return; }
     if (this.play(this.song)) return;
     // Nothing plays this song here. Without autoplay, do not start one that nobody asked for.
     if (!this.autoplay) this.clear(); else if (!this.turn(1)) this.onend();
