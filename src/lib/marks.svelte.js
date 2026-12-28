@@ -12,6 +12,17 @@ function set(song, mark) {
   store.set('marks', JSON.stringify(marks));
 }
 export const toggleStar = (song) => set(song, { star: loved(song) ? '' : new Date().toISOString() });
+// A YouTube link that Emerson found for a song without a video.
+export const setVideo = (song, video) => set(song, { video });
+export const pastedLinks = () => Object.fromEntries(Object.entries(saved).filter(([, m]) => m.video).map(([id, m]) => [id, m.video]));
+export function readLink(text) {
+  try {
+    const url = new URL(text.trim());
+    const v = url.hostname.endsWith('youtu.be') ? url.pathname.slice(1) : url.searchParams.get('v') || url.pathname.split('/')[2];
+    const at = (url.searchParams.get('t') || '0').match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/) || [];
+    return /(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname) && /^[\w-]{11}$/.test(v || '') ? { v, t: Number(at[1] || 0) * 3600 + Number(at[2] || 0) * 60 + Number(at[3] || 0) } : null;
+  } catch { return null; }
+}
 export const setGrade = (song, grade) => set(song, { grade });
 
 // What the repo does not have yet, as lines that tools/apply.mjs understands.
@@ -19,6 +30,7 @@ export const unsaved = (byId) => Object.entries(marks).flatMap(([id, m]) => {
   const song = byId.get(id);
   if (!song) return [];
   return [
+    ...(m.video && !song.saved?.some((x) => x.v === m.video.v) ? [`video ${id} https://www.youtube.com/watch?v=${m.video.v}&t=${m.video.t}s`] : []),
     ...(m.star !== undefined && !m.star !== !song.loved ? [`${m.star ? 'love' : 'unlove'} ${id}`] : []),
     ...(m.grade !== undefined && m.grade !== (song.grade || 0) ? [`grade ${id} ${m.grade}`] : []),
   ];

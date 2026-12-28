@@ -1,5 +1,6 @@
 // The one player. It is YouTube's own. Everything on the page reads from here, and only this file talks to YouTube.
 import { SvelteSet } from 'svelte/reactivity';
+import { refuse } from './store.js';
 
 export class Player {
   song = $state.raw(null);
@@ -46,6 +47,7 @@ export class Player {
     this.song = this.video = null; this.status = 'idle';
     if (this.#ready) this.#youtube.pauseVideo();
   }
+  next() { if (!this.turn(1)) this.onend(); }
   near(song, by) {
     let i = this.queue.indexOf(song);
     do i += by; while (this.queue[i] && !this.playable(this.queue[i]));
@@ -73,7 +75,7 @@ export class Player {
     window.onYouTubeIframeAPIReady = () => {
       this.#youtube = new YT.Player(box, {
         width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0 },
-        events: { onReady: () => { this.#ready = true; if (this.song) this.#load(); }, onStateChange: (e) => this.#changed(e.data), onError: () => this.#failed() },
+        events: { onReady: () => { this.#ready = true; if (this.song) this.#load(); }, onStateChange: (e) => this.#changed(e.data), onError: (e) => this.#failed(e.data) },
       });
     };
     const script = document.createElement('script');
@@ -89,9 +91,12 @@ export class Player {
     if (state === 2 && Date.now() - this.#since > 800) this.status = 'paused';
     if (state === 0 && Date.now() - this.#since > 1500) this.#finish();
   }
-  #failed() {
+  #failed(code) {
     if (!this.video) return;
+    // Gone, private, or not allowed outside YouTube. Anything else can be the network: do not blame the song.
+    if (![100, 101, 150].includes(code)) { this.status = 'paused'; this.#ended = true; return; }
     this.dead.add(this.video.v);
+    refuse(this.video.v);
     if (this.play(this.song)) return;
     // Nothing plays this song here. Without autoplay, do not start one that nobody asked for.
     if (!this.autoplay) this.clear(); else if (!this.turn(1)) this.onend();

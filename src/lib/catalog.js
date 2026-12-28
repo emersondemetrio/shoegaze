@@ -8,9 +8,16 @@ export const fold = (text) => String(text ?? '').normalize('NFKD').replace(/\p{M
 // The same band written in two ways ("Lazy Room", "LAZYROOM") is one artist.
 const artistKey = (artist) => fold(artist).replaceAll(' ', '') || artist;
 
-export async function loadCatalog() {
+// Only songs that can play are shown. The rest stays in the data files until it gets a video.
+// `dead` holds videos that YouTube refused on this device in the last days.
+// `links` holds YouTube links pasted on this device: { songId: { v, t } }.
+export async function loadCatalog(dead, links_ = {}) {
   const [data, links, volumes, mine] = await Promise.all(['songs', 'links', 'playlists', 'mine'].map(read));
-  const byId = new Map(data.songs.map((s) => {
+  const blocked = new Set([...dead, ...volumes.playlists.flatMap((p) => p.videos.filter((v) => v.blocked).map((v) => v.v))]);
+  for (const s of data.songs) s.saved = s.videos || [];
+  for (const s of data.songs) if (links_[s.id]) s.videos = [links_[s.id], ...(s.videos || [])];
+  const plays = (s) => s.videos?.some((x) => !blocked.has(x.v));
+  const byId = new Map(data.songs.filter(plays).map((s) => {
     const more = links[s.id] || {}, key = sortKey(s.artist);
     return [s.id, {
       ...s, key, letter: /^[A-Z]/.test(key) ? key[0] : '#', name: s.artist.replace(/\s+\(\d+\)$/, ''),
@@ -27,5 +34,8 @@ export async function loadCatalog() {
     artists.get(s.by).songs.push(s);
   }
   const list = (p) => ({ ...p, n: String(p.n), songs: p.songs.map((id) => byId.get(id)).filter(Boolean) });
-  return { all, byId, artists, volumes: volumes.playlists.map(list), mine: mine.map(list), blocked: volumes.playlists.flatMap((p) => p.videos.filter((v) => v.blocked).map((v) => v.v)) };
+  const full = (l) => l.songs.length;
+  const name = (s) => s.artist.replace(/\s+\(\d+\)$/, '');
+  const missing = data.songs.filter((s) => !plays(s) && s.title !== 'title unknown').map((s) => ({ ...s, name: name(s), key: sortKey(s.artist) })).sort((a, b) => a.key.localeCompare(b.key, 'en'));
+  return { all, missing, byId, artists, volumes: volumes.playlists.map(list).filter(full), mine: mine.map(list).filter(full), blocked };
 }

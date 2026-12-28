@@ -4,7 +4,7 @@
   // The record you look at comes in front of it.
   import { onMount, tick } from 'svelte';
   import Record from './Record.svelte';
-  let { songs, player, centre = $bindable(), settled, tapped } = $props();
+  let { songs, player, floating, centre = $bindable(), settled, tapped } = $props();
 
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   let crate, frame = 0, timer = 0, held = false, byHand = false, aim = 0;
@@ -65,9 +65,9 @@
   {#each songs as song, i (song.id)}
     <li aria-label="{song.name}, {song.title}" class={{ on: i === centre }} style:z-index={i >= from && i <= to ? depth(i) : null}>
       {#if i >= from && i <= to}
-        <div class="turn" style:transform={turned(i)}><Record {song} off={!player.playable(song)} onclick={() => tapped(i)} /></div>
+        <div class="turn" style:transform={turned(i)}><Record {song} front={i === centre && song !== player.song} onclick={() => tapped(i)} /></div>
       {/if}
     </li>
   {/each}
-  <div id="tv" class={{ away: playingAt < 0 }} style:z-index={Math.abs(playingAt - pos) < 0.5 ? 150 : depth(playingAt) + 1} style:--x="{Math.max(playingAt, 0) * step}px" {@attach holder}></div>
+  <div id="tv" class={{ away: !player.song, floating }} style:--x="{Math.max(playingAt, 0) * step}px" {@attach holder}></div>
 </ul>

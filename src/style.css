@@ -66,7 +66,7 @@ svg{display:block;width:24px;height:24px}
 #index button:hover{color:var(--teal)}#index small{display:block;font-size:14px;color:var(--soft)}
 [hidden]{display:none!important}
 /* The player is part of the crate: --x is where its record is. */
-#tv{position:absolute;width:var(--vw);height:var(--vh);top:calc(var(--top) + (var(--w) - var(--vh))/2);left:calc(50% + var(--x) - var(--vw)/2);overflow:hidden;background:#000;border-radius:4px}
+#tv{position:absolute;z-index:150;width:var(--vw);height:var(--vh);top:calc(var(--top) + (var(--w) - var(--vh))/2);left:calc(50% + var(--x) - var(--vw)/2);overflow:hidden;background:#000;border-radius:4px}
 #tv.away{visibility:hidden}
 #tv iframe{display:block;width:100%;height:100%;border:0}
 #ctl .play{border:0;cursor:pointer}.playing .play svg{transform:none!important}
@@ -77,7 +77,7 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 #index button{display:flex;gap:12px}#index i{flex:none;width:1.9em;font-style:normal;color:var(--soft);text-align:right}#index [aria-current]{color:var(--peach)}
 .cutout .disc{opacity:0}.cutout .cover canvas{filter:saturate(.55) brightness(.6)}
 @media(max-width:600px){header{padding-top:12px}h1{font-size:32px}#modes button{padding:6px 13px}#crate{--top:14px;padding-bottom:58px}#now{padding-bottom:10px}#ctl{padding-bottom:8px}#acts{gap:0}#acts a{padding:6px 9px;gap:7px;font-size:15px}}
-#ctl .play:disabled{opacity:1;background:#574b50;color:#8d8085;box-shadow:none;cursor:not-allowed}
+
 #seek{display:flex;justify-content:center;padding:0 16px 10px}
 #find{display:flex;align-items:center;gap:10px;min-height:46px;padding:9px 20px;border-radius:24px;border:1.5px solid rgb(255 241 234/.4);color:var(--ink);text-decoration:none}
 #find:hover{background:rgb(255 241 234/.12)}#find svg{width:19px;height:19px}
@@ -125,9 +125,6 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 #song-list .pick:hover{color:var(--teal)}#song-list .pick[aria-current]{color:var(--peach)}#song-list .off{opacity:.62}
 :is(#index,#song-list,#found-songs) .row .star,:is(#index,#song-list,#found-songs) .row .grade{background:none}
 #shelf-list h3{grid-column:1/-1;margin:0;padding:20px 8px 6px;font-size:22px;line-height:1.1;color:var(--peach)}
-/* The way back to the song that plays, after scrolling away from it. */
-#back{position:absolute;z-index:160;left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgb(43 23 32/.88);font-size:16px}
-#back:hover{background:#2b1720}
 /* search and artists */
 #search-open{width:40px;padding:0!important;display:grid;place-items:center;flex:none}#search-open svg{width:20px;height:20px}
 #search{width:min(620px,100vw - 24px);max-width:none;height:min(86svh,820px);max-height:none;margin-top:12px;padding:0;border:0;border-radius:12px;background:#2b1720;color:var(--ink);overflow:auto}
@@ -157,3 +154,37 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 #autoplay[aria-checked=true] i{background:#fe6a1c}#autoplay[aria-checked=true] i::before{background:#fff1ea;transform:translateX(14px)}
 #ctl #repeat[aria-pressed=true]{color:#2b1720;background:#ffb38a}
 #crate{min-height:calc(var(--w) + var(--top) + 58px)}
+h1 a{color:inherit;text-decoration:none}
+/* The floating player: one bar, and the video takes its left end. */
+#sky{z-index:1;--dw:min(560px,100vw - 16px);--dh:84px;--db:max(8px,env(safe-area-inset-bottom))}
+#dock,#tv.floating{position:fixed;bottom:var(--db);left:calc(50% - var(--dw)/2);height:var(--dh)}
+#dock{z-index:170;width:var(--dw);padding-left:calc(var(--dh)*16/9 + 4px);padding-right:6px;display:flex;align-items:center;border-radius:12px;background:#2b1720;box-shadow:0 0 0 1.5px rgb(255 241 234/.22),0 10px 34px rgb(20 8 14/.65)}
+#tv.floating{z-index:171;top:auto;width:calc(var(--dh)*16/9);border-radius:12px 0 0 12px}
+#back{flex:1;align-self:stretch;padding:0 10px;background:none;border-radius:8px;text-align:left;line-height:1.25;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+#back b,#back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#back span{font-size:15px;color:var(--soft)}
+#dock-play,#dock-next{flex:none;width:48px;height:52px;padding:0;display:grid;place-items:center;background:none}
+#dock-play svg{width:28px;height:28px}
+body:has(#dock) footer{padding-bottom:120px}
+@media(max-width:600px){#sky{--dh:72px}#dock-play,#dock-next{width:44px}}
+#stage.none #crate{min-height:0;height:26px;padding-block:0}
+/* songs to find */
+#to-find .line{display:flex;align-items:center;gap:8px;break-inside:avoid}
+#to-find .line a{flex:1;padding:7px 0;color:var(--ink);text-decoration:none;line-height:1.25;overflow-wrap:anywhere}#to-find .line a:hover{color:var(--teal)}
+#to-find small{display:block;font-size:14px;color:var(--soft)}
+#index #to-find .line button{flex:none;width:auto;min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid rgb(255 241 234/.35);font-size:15px;align-items:center}
+#to-find p{max-width:60ch;margin:0 0 18px;color:var(--soft)}
+#paste{width:min(440px,100vw - 32px);padding:22px 20px 18px;border:0;border-radius:12px;background:#2b1720;color:var(--ink)}#paste::backdrop{background:rgb(30 12 22/.75)}
+#paste h2{margin:0 0 14px;font-size:22px;line-height:1.15;letter-spacing:-.02em}
+#paste input{width:100%;height:50px;padding:0 14px;border:1.5px solid rgb(255 241 234/.4);border-radius:10px;background:none;color:var(--ink);font:inherit}
+#paste p{min-height:1.45em;margin:8px 0;font-size:15px;color:var(--peach)}
+#paste div{display:flex;justify-content:flex-end;gap:8px}#paste [type=submit]{background:#ffb38a;color:var(--night);font-weight:700}
+#reload{position:sticky;bottom:12px;display:flex;justify-content:center;padding:12px}#reload button{background:#ffb38a;color:var(--night);font-weight:700}
+#index #to-find{columns:3 300px}
+body:has(#dock) #reload{bottom:104px}
+#reload{z-index:2}
+/* the record in front has its own play button */
+.badge{position:absolute;z-index:2;right:6%;bottom:6%;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#f05e62,#fe570d);color:#2b1720;box-shadow:0 4px 18px rgb(30 12 22/.5)}
+.badge svg{width:28px;height:28px;transform:translateX(2px)}.rec:hover .badge{background:var(--ink)}
+.on .cover span{padding-right:76px}
+#seek{flex-wrap:wrap}#by{margin:0}
+@media(max-width:600px){#crate{padding-bottom:34px}#crate{min-height:calc(var(--w) + var(--top) + 34px)}#now p{margin-top:3px}#ctl{padding-bottom:6px}.badge{width:58px;height:58px}}

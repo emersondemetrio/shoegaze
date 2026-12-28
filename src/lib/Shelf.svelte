@@ -4,10 +4,10 @@
   import Icon from './Icon.svelte';
   import SongRow from './SongRow.svelte';
   import { SKIES, seed } from './skies.js';
-  let { own, mine, volumes, all, list, song, player, visit, pick, rate } = $props();
+  let { own, tofind, mine, volumes, all, list, song, player, visit, pick, rate } = $props();
   let box, up = $state(false);
 
-  const parts = $derived([['', own], ['my playlists', mine.filter((p) => !p.mix)], ['mixes i saved', mine.filter((p) => p.mix)], ['compilations', volumes]]);
+  const parts = $derived([['', own], ['my playlists', mine.filter((p) => !p.mix)], ['mixes i saved', mine.filter((p) => p.mix)], ['compilations', volumes], ...(tofind.songs.length ? [['no video yet', [tofind]]] : [])]);
   export async function open(toMine) {
     up = true;
     await tick();
@@ -19,7 +19,7 @@
     const n = Number(p.n) || seed(p.n) % 97, c = SKIES[(n * 3) % 7].map((x) => `rgb(${x})`);
     return `radial-gradient(75% 55% at ${20 + n * 37 % 60}% ${35 + n * 23 % 40}%,${c[3]},transparent),linear-gradient(${n * 47 % 360}deg,${c[1]},${c[2]})`;
   };
-  const about = (p) => (!p.songs.length ? p.empty : `${p.songs.length} ${p.songs.length === 1 ? 'song' : 'songs'}${p.videos.length && p.videos.every((v) => v.blocked) ? ', youtube blocked in Brazil' : ''}`);
+  const about = (p) => (!p.songs.length ? p.empty : `${p.songs.length} ${p.songs.length === 1 ? 'song' : 'songs'}`);
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
@@ -31,7 +31,7 @@
         {#if title}<h3>{title}</h3>{/if}
         {#each lists as p (p.n)}
           <button aria-current={p === list || undefined} onclick={() => { box.close(); visit(p); }}>
-            <i style:background={paint(p)}>{#if own.includes(p)}<Icon name={p === own[0] ? 'starred' : 'rank'} />{:else}{Number(p.n) || p.name.match(/[\p{L}\p{N}]/u)[0].toUpperCase()}{/if}</i>
+            <i style:background={paint(p)}>{#if own.includes(p)}<Icon name={p === own[0] ? 'starred' : 'rank'} />{:else if p === tofind}<Icon name="find" />{:else}{Number(p.n) || p.name.match(/[\p{L}\p{N}]/u)[0].toUpperCase()}{/if}</i>
             <span>{p.name}<small>{about(p)}</small></span>
           </button>
         {/each}
@@ -41,7 +41,7 @@
     <div id="song-list">
       {#each all as s, i (s.id)}
         {#if s.letter !== all[i - 1]?.letter}<h3>{s.letter === '#' ? 'Other letters' : s.letter}</h3>{/if}
-        <SongRow song={s} current={s === song} off={!player.playable(s)} pick={(x) => { box.close(); pick(x); }} {rate} />
+        <SongRow song={s} current={s === song} pick={(x) => { box.close(); pick(x); }} {rate} />
       {/each}
     </div>
   {/if}

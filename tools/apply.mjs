@@ -1,5 +1,5 @@
 // Applies the lines of a "wall" issue to public/data/songs.json.
-//   grade ID 1-10 (0 takes the grade away) | love ID | unlove ID | skip ID | unskip ID | add {"url","artist","title","album","note"}
+//   video ID YOUTUBE-LINK | grade ID 1-10 (0 takes the grade away) | love ID | unlove ID | skip ID | unskip ID | add {"url","artist","title","album","note"}
 import { load, save, splitName, siteOf, remember } from './lib.mjs';
 
 const text = (x) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -41,7 +41,7 @@ async function lookUp(site, link) {
 }
 
 for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
-  const [, verb, rest] = line.match(/^(grade|love|unlove|skip|unskip|add)\s+(.+)$/) || [];
+  const [, verb, rest] = line.match(/^(video|grade|love|unlove|skip|unskip|add)\s+(.+)$/) || [];
   if (!verb) continue;
   if (verb === 'add') {
     let x;
@@ -57,6 +57,11 @@ for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
     const [id, grade] = rest.split(/\s+/);
     const song = data.songs.find((s) => s.id === id);
     if (!song) { console.log('Unknown song:', rest); continue; }
+    if (verb === 'video') {
+      const x = video(grade);
+      if (!x) throw new Error(`Not a YouTube link: ${line}`);
+      if (!song.videos?.some((y) => y.v === x.v && y.t === x.t)) (song.videos ??= []).unshift({ ...x, from: 'Emerson' });
+    }
     if (verb === 'grade') {
       if (!/^(10|\d)$/.test(grade || '')) throw new Error(`A grade goes from 1 to 10: ${line}`);
       if (Number(grade)) song.grade = Number(grade); else delete song.grade;

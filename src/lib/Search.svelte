@@ -16,7 +16,7 @@
   const best = (some, n) => some.filter((x) => has(x.text)).sort((a, b) => rank(a.list.name) - rank(b.list.name) || b.list.songs.length - a.list.songs.length).slice(0, n).map((x) => x.list);
   const people = $derived(words.length ? best(names, 6) : []);
   const playlists = $derived(words.length ? best(titles, 4) : []);
-  const songs = $derived(words.length ? all.filter((s) => has(s.text)).map((s) => [Math.min(rank(s.title), rank(s.name)), s]).sort((a, b) => a[0] - b[0]).map((x) => x[1]) : []);
+  const songs = $derived(words.length ? all.filter((s) => has(s.text) && player.playable(s)).map((s) => [Math.min(rank(s.title), rank(s.name)), s]).sort((a, b) => a[0] - b[0]).map((x) => x[1]) : []);
   const count = (l) => `${l.songs.length} ${l.songs.length === 1 ? 'song' : 'songs'}`;
 
   export function open() { box.showModal(); input.select(); }
@@ -43,7 +43,7 @@
     {#if songs.length}
       <h3>songs</h3>
       <div id="found-songs">
-        {#each songs.slice(0, LIMIT) as s (s.id)}<SongRow song={s} current={s === song} off={!player.playable(s)} pick={(x) => { box.close(); pick(x); }} {rate} />{/each}
+        {#each songs.slice(0, LIMIT) as s (s.id)}<SongRow song={s} current={s === song} pick={(x) => { box.close(); pick(x); }} {rate} />{/each}
       </div>
       {#if songs.length > LIMIT}<p>{(songs.length - LIMIT).toLocaleString('en')} more. add a word to narrow it down.</p>{/if}
     {:else if words.length && !people.length && !playlists.length}
