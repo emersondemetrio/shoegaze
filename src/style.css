@@ -255,4 +255,4 @@ body:has(#bar) footer{padding-bottom:130px}body:has(#bar) #reload{bottom:112px}
 @media(max-width:360px){#moods button::before{display:none}#moods button{padding:4px 10px}}
 .cover canvas{transition:filter .9s}
 [data-mood=hazy] .cover canvas{filter:saturate(.45) brightness(1.12) contrast(.82)}[data-mood=colorful] .cover canvas{filter:saturate(1.55) contrast(1.05)}
-[data-mood=dark] .cover canvas{filter:brightness(.55) saturate(.9) contrast(1.15)}[data-mood=melancholic] .cover canvas{filter:saturate(.4) hue-rotate(-25deg) brightness(.86)}
+[data-mood=dark] .cover canvas{filter:brightness(.55) saturate(.9) contrast(1.15)}[data-mood=melancholic] .cover canvas{filter:saturate(.5) hue-rotate(-8deg) brightness(.82)}
