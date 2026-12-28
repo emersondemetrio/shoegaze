@@ -47,7 +47,7 @@ export class Player {
   }
   toggle() {
     if (!this.#ready || !this.song) return;
-    if (this.#ended) { this.play(this.song); return; }
+    if (this.#ended) { if (!this.play(this.song)) this.next(); return; } // a blocked song leads to the next one
     if (this.going) { this.status = 'paused'; this.#youtube.pauseVideo(); } else { this.status = 'loading'; this.#claim(); this.#youtube.playVideo(); }
   }
   // Puts the player away.
