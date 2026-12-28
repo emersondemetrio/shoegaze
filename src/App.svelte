@@ -115,33 +115,45 @@
     const from = [...volumes, ...mine].find((p) => p.songs.includes(s)) || null;
     player.setQueue(from ? from.songs : all, from); player.play(s); wanted = s; visit(from);
   }
-  // The list is over. A compilation leads to the next one, any other list starts again.
-  player.onend = () => {
-    const from = player.list, last = player.song, plays = (x) => player.playable(x);
-    const goOn = (p, s) => {
-      const watching = list === from;
-      player.setQueue(p.songs, p); player.play(s);
-      if (watching) { wanted = s; history.replaceState(null, '', '#' + p.n); open(p); }
-    };
+  // There is always something next. Past the end a compilation leads to the next one, and any other list starts again.
+  // Before the start it is the same the other way round.
+  function beyond(by, from, songs, last) {
+    const edge = (list) => { const some = list.filter((x) => player.playable(x)); return by > 0 ? some[0] : some.at(-1); };
     if (volumes.includes(from)) {
       for (let k = 1; k <= volumes.length; k++) {
-        const p = volumes[(volumes.indexOf(from) + k) % volumes.length], s = p.songs.find(plays);
-        if (s) { goOn(p, s); return; }
+        const p = volumes[(volumes.indexOf(from) + by * k + volumes.length * k) % volumes.length], s = edge(p.songs);
+        if (s) return [p, s];
       }
     }
-    const some = player.queue.filter(plays);
-    if (some.length > 1) { player.play(some[0]); return; }
+    const s = edge(songs);
+    if (s && s !== last) return [from, s];
     // One song alone: go on in the compilation it comes from.
-    const source = volumes.find((p) => p.songs.includes(last)), after = source?.songs.slice(source.songs.indexOf(last) + 1).find(plays) || source?.songs.find((x) => x !== last && plays(x));
-    if (after) goOn(source, after); else if (some[0]) player.play(some[0]); else player.clear();
-  };
+    const source = volumes.find((p) => p.songs.includes(last));
+    if (!source) return [from, s];
+    const i = source.songs.indexOf(last), near = edge(by > 0 ? source.songs.slice(i + 1) : source.songs.slice(0, i));
+    return near ? [source, near] : beyond(by, source, source.songs, last);
+  }
+  function playBeyond(by) {
+    const from = player.list, [p, s] = beyond(by, from, player.queue, player.song);
+    if (!s) { player.clear(); return; }
+    if (p === from) { player.play(s); return; }
+    const watching = list === from;
+    player.setQueue(p.songs, p); player.play(s);
+    if (watching) { wanted = s; history.replaceState(null, '', '#' + p.n); open(p); }
+  }
+  player.onend = () => playBeyond(1);
   // Back to the song that plays, in the list it plays from.
   function back() { scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); if (records.includes(player.song)) look(records.indexOf(player.song)); else { wanted = player.song; visit(player.list); } }
   function openArtist(s) { wanted = s; visit(artists.get(s.by)); }
   const tapped = (i) => start(records[i]);
   function pick(s) { if (s !== player.song || !player.going) start(s); else look(records.indexOf(s)); scrollTo({ top: 0, behavior: 'smooth' }); }
   // Back and next change the song only when you are on the song that plays.
-  function skip(by) { if (live) player.turn(by); else look(centre + by); }
+  function skip(by) {
+    if (live) { if (!player.turn(by)) playBeyond(by); return; }
+    if (records[centre + by]) { look(centre + by); return; }
+    const [p, s] = beyond(by, list, records, song);
+    if (p === list) look(records.indexOf(s), true); else if (s) { wanted = s; visit(p); }
+  }
   // Any song from any playlist. It opens where it lives. If music is on, it plays, if not it waits for a click.
   function random() {
     const everywhere = [...volumes, ...mine], some = [...new Set(everywhere.flatMap((p) => p.songs))].filter((s) => s !== song && s !== player.song && player.playable(s));
@@ -247,9 +259,9 @@
   </section>
   <div id="ctl" class={{ playing: live }} {...swipe}>
     <button class="side" id="any" aria-label="Random song from any playlist" title="random song from any playlist" onclick={random}><Icon name="any" /></button>
-    <button class="skip" id="prev" aria-label="Previous record" title="previous" disabled={!centre} onclick={() => skip(-1)}><Icon name="prev" /></button>
+    <button class="skip" id="prev" aria-label="Previous record" title="previous" disabled={!song} onclick={() => skip(-1)}><Icon name="prev" /></button>
     <button class="play" id="play" aria-label={live ? 'Pause' : 'Play'} onclick={() => start(song)}><Icon name={live ? 'pause' : 'go'} /></button>
-    <button class="skip" id="next" aria-label="Next record" title="next" disabled={centre >= records.length - 1} onclick={() => skip(1)}><Icon name="next" /></button>
+    <button class="skip" id="next" aria-label="Next record" title="next" disabled={!song} onclick={() => skip(1)}><Icon name="next" /></button>
     <button class="side" id="repeat" aria-label="Repeat this song" title="repeat this song" aria-pressed={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" /></button>
   </div>
   <div id="more-ctl">
