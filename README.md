@@ -16,7 +16,7 @@ songs find you once, at 2am, and then they are gone.
 
 the ones i loved stay here. 4,269 of them, and 4,206 can play.
 
-flip through the records, press play, leave it on. star the ones that hurt, grade them from 1 to 10.
+flip through the records, press play, leave it on. star the ones that hurt, grade them from 1 to 10. or pick a mood: hazy, colorful, dark, melancholic. the sky follows.
 
 <br>
 
@@ -88,8 +88,9 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 | `src/lib/Bar.svelte` | the player bar |
 | `src/lib/Crate.svelte` | the row of records |
 | `src/lib/skies.js` | the painted covers and the sunset |
-| `src/lib/marks.svelte.js` | stars and grades |
+| `src/lib/marks.svelte.js` | stars, grades and moods |
 | `public/data/songs.json` | every song |
+| `public/data/moods.json` | a first guess of which song has which mood, picked from titles. Your own choice wins |
 | `public/data/playlists.json`, `mine.json` | the lists, as song ids |
 | `tools/` | scripts that read tracklists and fill in the data |
 
@@ -104,7 +105,7 @@ node tools/guard.mjs    # stops if a song, a link, a video or a note would be lo
 
 The scripts only add. Nothing leaves this list by accident.
 
-Stars and grades are saved in the browser. The "keep on github" link opens an issue with the changes, and a workflow writes them to `songs.json`. It only listens to the owner of the repo.
+Stars, grades and moods are saved in the browser. The "keep on github" link opens an issue with the changes, and a workflow writes them to `songs.json`. It only listens to the owner of the repo.
 
 <br>
 
