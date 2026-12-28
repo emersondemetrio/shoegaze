@@ -11,13 +11,19 @@ export class Player {
   repeat = $state(false);  // the same song again
   onend = () => {};        // the list is over and autoplay wants more
   #ended = false;
+  // One player per browser: the tab that starts a song tells the others to pause.
+  #tabs = 'BroadcastChannel' in window ? new BroadcastChannel('shoegaze') : null;
+  #gaveWay = 0;
   queue = [];
   list = null;
   #youtube = null;
   #ready = false;
   #since = 0;
 
-  constructor(blocked) { for (const v of blocked) this.dead.add(v); }
+  constructor(blocked) {
+    if (this.#tabs) this.#tabs.onmessage = () => this.#giveWay();
+    for (const v of blocked) this.dead.add(v);
+  }
 
   get going() { return this.status === 'loading' || this.status === 'playing'; }
   // A song can be in many videos. Take the one from this list, or any that plays here.
@@ -33,13 +39,14 @@ export class Player {
     if (!video) return false;
     this.song = song; this.video = video; this.status = 'loading';
     this.#ended = false;
+    this.#claim();
     this.#load();
     return true;
   }
   toggle() {
     if (!this.#ready || !this.song) return;
     if (this.#ended) { this.play(this.song); return; }
-    if (this.going) { this.status = 'paused'; this.#youtube.pauseVideo(); } else { this.status = 'loading'; this.#youtube.playVideo(); }
+    if (this.going) { this.status = 'paused'; this.#youtube.pauseVideo(); } else { this.status = 'loading'; this.#claim(); this.#youtube.playVideo(); }
   }
   // Puts the player away.
   clear() {
@@ -55,6 +62,13 @@ export class Player {
   }
   turn(by) { const song = this.near(this.song, by); return song ? this.play(song) : false; }
 
+  #claim() { this.#gaveWay = 0; this.#tabs?.postMessage('play'); }
+  #giveWay() {
+    if (!this.going) return;
+    if (this.status === 'loading') this.#gaveWay = Date.now();
+    this.status = 'paused';
+    if (this.#ready) this.#youtube.pauseVideo();
+  }
   #load() {
     if (!this.#ready) return;
     this.#since = Date.now();
@@ -87,7 +101,12 @@ export class Player {
   #changed(state) {
     // Late news about the video before this one is not about this song.
     if (!this.#isOurs()) { if (!this.song && state === 1) this.#youtube.pauseVideo(); return; }
-    if (state === 1 && !this.#ended) this.status = 'playing';
+    if (state === 1 && !this.#ended) {
+      // Still loading when another tab took over.
+      if (Date.now() - this.#gaveWay < 3000) { this.#youtube.pauseVideo(); return; }
+      if (this.status !== 'playing' && this.status !== 'loading') this.#claim(); // play was pressed inside YouTube's own frame
+      this.status = 'playing';
+    }
     if (state === 2 && Date.now() - this.#since > 800) this.status = 'paused';
     if (state === 0 && Date.now() - this.#since > 1500) this.#finish();
   }
