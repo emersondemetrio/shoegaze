@@ -188,3 +188,23 @@ body:has(#dock) #reload{bottom:104px}
 .on .cover span{padding-right:76px}
 #seek{flex-wrap:wrap}#by{margin:0}
 @media(max-width:600px){#crate{padding-bottom:34px}#crate{min-height:calc(var(--w) + var(--top) + 34px)}#now p{margin-top:3px}#ctl{padding-bottom:6px}.badge{width:58px;height:58px}}
+/* On a phone the title opens every playlist, so the rows of numbers go. */
+#jump{display:none}
+@media(max-width:600px){
+  :root{--w:min(74vw,44svh)}
+  .lists #strip,.lists #tens{display:none}
+  .lists #where{padding-top:14px}
+  .lists #shelf-open{min-height:48px;padding:6px 18px;border-radius:24px;background:rgb(43 23 32/.36);font-size:20px}
+  .lists #list-size{margin-top:6px}
+  #crate{--vw:100vw;--vh:var(--w)}#tv{border-radius:0}
+  #shelf .top{flex-wrap:wrap}
+  #jump{display:flex;gap:6px;flex:1 0 100%;overflow-x:auto;scrollbar-width:none;margin:8px -4px 0}
+  #jump button{flex:none;padding:6px 13px;font-size:15px}
+  #shelf-list{grid-template-columns:repeat(10,1fr);gap:6px}
+  #shelf-list button{grid-column:1/-1}#shelf-list .own{grid-column:span 5}
+  #shelf-list .own{padding:4px;gap:9px}#shelf-list .own small{display:none}
+  #shelf-list .vol{grid-column:span 2;padding:0;background:none}
+  #shelf-list .vol i{width:100%;height:auto;aspect-ratio:1;font-size:19px}
+  #shelf-list .vol span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #shelf-list .vol[aria-current] i{outline:3px solid var(--ink);outline-offset:-1px;font-size:24px}
+}

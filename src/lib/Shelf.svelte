@@ -15,6 +15,7 @@
     if (toMine) box.scrollTop = box.querySelector('h3').offsetTop - 70;
     else box.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' });
   }
+  const jump = (title) => { box.scrollTop = [...box.querySelectorAll('h3')].find((h) => h.textContent === title).offsetTop - box.querySelector('.top').offsetHeight; };
   const paint = (p) => {
     const n = Number(p.n) || seed(p.n) % 97, c = SKIES[(n * 3) % 7].map((x) => `rgb(${x})`);
     return `radial-gradient(75% 55% at ${20 + n * 37 % 60}% ${35 + n * 23 % 40}%,${c[3]},transparent),linear-gradient(${n * 47 % 360}deg,${c[1]},${c[2]})`;
@@ -24,13 +25,15 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog id="shelf" bind:this={box} aria-labelledby="shelf-h" onclose={() => { up = false; }} onclick={(e) => { if (e.target === box) box.close(); }}>
-  <div class="top"><h2 id="shelf-h">{list ? 'playlists' : 'all songs'}</h2><button id="shelf-close" aria-label="Close" onclick={() => box.close()}><Icon name="close" /></button></div>
+  <div class="top"><h2 id="shelf-h">{list ? 'playlists' : 'all songs'}</h2><button id="shelf-close" aria-label="Close" onclick={() => box.close()}><Icon name="close" /></button>
+    {#if up && list}<nav id="jump" aria-label="Jump to"><button onclick={() => { box.scrollTop = 0; }}>favorites</button>{#each parts as [title] (title)}{#if title}<button onclick={() => jump(title)}>{title}</button>{/if}{/each}</nav>{/if}
+  </div>
   {#if up && list}
     <div id="shelf-list">
       {#each parts as [title, lists] (title)}
         {#if title}<h3>{title}</h3>{/if}
         {#each lists as p (p.n)}
-          <button aria-current={p === list || undefined} onclick={() => { box.close(); visit(p); }}>
+          <button class={{ vol: volumes.includes(p), own: own.includes(p) }} aria-current={p === list || undefined} onclick={() => { box.close(); visit(p); }}>
             <i style:background={paint(p)}>{#if own.includes(p)}<Icon name={p === own[0] ? 'starred' : 'rank'} />{:else if p === tofind}<Icon name="find" />{:else}{Number(p.n) || p.name.match(/[\p{L}\p{N}]/u)[0].toUpperCase()}{/if}</i>
             <span>{p.name}<small>{about(p)}</small></span>
           </button>

@@ -200,7 +200,7 @@
 
 <svelte:window onhashchange={() => { route(); scrollTo({ top: 0 }); }} onkeydown={keys} />
 
-<div id="sky">
+<div id="sky" class={{ lists: list }}>
   <canvas id="dusk" width="260" height="170" {@attach dusk}></canvas>
   <header>
     <h1><a href="#{home.n}" onclick={(e) => { e.preventDefault(); goHome(); }}>shoegaze</a></h1>
@@ -254,7 +254,7 @@
     <div aria-live="polite">
       <h2 id="artist"><button onclick={() => openArtist(song)} disabled={list?.artist && list.n === 'artist/' + song.by}>{song.name}</button></h2>
       <p id="song">{song.title}</p>
-      <p id="album">{[song.album, song.year].filter(Boolean).join(', ')}</p>
+      <p id="album">{[song.album !== song.title && song.album, song.year].filter(Boolean).join(', ')}</p>
     </div>
   </section>
   <div id="ctl" class={{ playing: live }} {...swipe}>
