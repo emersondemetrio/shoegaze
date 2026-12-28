@@ -1,15 +1,17 @@
 <script>
   import { onMount, tick, untrack } from 'svelte';
+  import { fade } from 'svelte/transition';
   import Crate from './lib/Crate.svelte';
   import Icon from './lib/Icon.svelte';
   import Bar from './lib/Bar.svelte';
   import SongRow from './lib/SongRow.svelte';
   import Shelf from './lib/Shelf.svelte';
   import Rate from './lib/Rate.svelte';
+  import Mood from './lib/Mood.svelte';
   import Search from './lib/Search.svelte';
   import Missing from './lib/Missing.svelte';
   import { Player } from './lib/player.svelte.js';
-  import { loved, gradeOf, unsaved } from './lib/marks.svelte.js';
+  import { MOODS, moodsOf, loved, gradeOf, unsaved } from './lib/marks.svelte.js';
   import { store } from './lib/store.js';
   import { dusk } from './lib/skies.js';
 
@@ -29,8 +31,11 @@
   const best = { n: 'best', name: 'Best songs', videos: [], empty: 'grade a song and it lands here',
     get songs() { return all.filter(gradeOf).sort((a, b) => gradeOf(b) - gradeOf(a) || !!loved(b) - !!loved(a) || a.key.localeCompare(b.key, 'en')); } };
   const own = [favorites, best];
+  // The songs you add yourself come first.
+  const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: 'tap the face in the player while a song plays and it lands here',
+    get songs() { return all.filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
   const tofind = { n: 'to-find', name: 'Songs to find', videos: [], songs: missing };
-  const find = (n) => (n?.startsWith('artist/') ? artists.get(n.slice(7)) : [...own, tofind, ...mine, ...volumes].find((p) => p.n === n));
+  const find = (n) => (n?.startsWith('artist/') ? artists.get(n.slice(7)) : [...own, ...moods, tofind, ...mine, ...volumes].find((p) => p.n === n));
   const home = volumes[0];
   function goHome() { wanted = home.songs[0]; visit(home); }
   // Compilations come in tens: pick a group on top, then one below. A to Z works the same way.
@@ -51,17 +56,19 @@
   let crateSeen = $state(true);
   const floating = $derived(!!player.song && (!isPlaying || !crateSeen));
   const watch = (node) => { const o = new IntersectionObserver((e) => { crateSeen = e.at(-1).intersectionRatio > 0.35; }, { threshold: [0, 0.35, 0.7] }); o.observe(node); return () => o.disconnect(); };
-  let crate, strip, shelf, rate, search, wanted = null, index = $state();
+  let crate, strip, shelf, rate, feel, search, wanted = null, index = $state();
 
   const song = $derived(records[centre] || null);
   const isPlaying = $derived(player.song && song === player.song);
   const live = $derived(isPlaying && player.going);
   const shown = $derived(list ? records : all.filter((s) => s.letter === letter));
-  const changes = $derived(own.includes(list) || list === tofind ? unsaved(everySong) : []);
+  const changes = $derived(own.includes(list) || list?.mood || list === tofind ? unsaved(everySong) : []);
   const everySong = new Map([...byId, ...missing.map((s) => [s.id, s])]);
   const other = (l) => (l === '#' ? 'Other letters' : l);
 
+  let beforeMood = null; // tapping the mood you are in leads back
   function open(next, start) {
+    if (list && !list.mood && next?.mood) beforeMood = list;
     list = next;
     records = list === tofind ? [] : (list ? list.songs : all).filter((s) => player.playable(s));
     const playing = player.song;
@@ -154,6 +161,7 @@
     if (!player.song) {
       if (by < 0 || !player.shuffle) { skip(by); return; }
       const [s, p] = anySong();
+      if (!s) return;
       if (list) { wanted = s; visit(p); } else look(records.indexOf(s), true);
     } else if (by < 0 && past.at(-1)?.to === player.song) { const x = past.pop(); hop(x.song, x.queue, x.list); }
     else if (!player.turn(by)) playBeyond(by);
@@ -165,9 +173,11 @@
   }
   // Random is a switch. It plays nothing by itself: it makes the next song any song from any playlist.
   function anySong() {
-    const everywhere = [...volumes, ...mine], late = new Set(past.slice(-60).map((x) => x.song));
+    // Inside a mood it stays in that mood.
+    const here = player.song ? player.list : list, everywhere = here?.mood ? [here] : [...volumes, ...mine], late = new Set(past.slice(-60).map((x) => x.song));
     const some = [...new Set(everywhere.flatMap((p) => p.songs))].filter((s) => s !== song && s !== player.song && !late.has(s) && player.playable(s));
     const one = (x) => x[Math.floor(Math.random() * x.length)], s = one(some);
+    if (!s) return [];
     return [s, one(everywhere.filter((p) => p.songs.includes(s)))];
   }
   // Plays a song from another list. The page comes along only if you were on the song that played.
@@ -179,7 +189,9 @@
   }
   const past = []; // where random came from, so previous leads back
   player.onshuffle = () => {
-    const [s, p] = anySong(), from = { song: player.song, queue: player.queue, list: player.list, to: s };
+    const [s, p] = anySong();
+    if (!s) return false;
+    const from = { song: player.song, queue: player.queue, list: player.list, to: s };
     past.push(from);
     if (!list && isPlaying) hop(s, all, null); else hop(s, p.songs, p);
     return true;
@@ -220,8 +232,8 @@
 
 <svelte:window onhashchange={() => { route(); scrollTo({ top: 0 }); }} onkeydown={keys} />
 
-<div id="sky" class={{ lists: list }}>
-  <canvas id="dusk" width="260" height="170" {@attach dusk}></canvas>
+<div id="sky" class={{ lists: list }} data-mood={list?.mood}>
+  {#key list?.mood}<canvas class="dusk" width="260" height="170" transition:fade={{ duration: calm.matches ? 0 : 900 }} {@attach (node) => dusk(node, untrack(() => list?.mood))}></canvas>{/key}
   <header>
     <h1><a href="#{home.n}" onclick={(e) => { e.preventDefault(); goHome(); }}>shoegaze</a></h1>
     <div id="modes">
@@ -259,8 +271,9 @@
       <a id="keep" target="_blank" rel="noopener" href="https://github.com/emersondemetrio/shoegaze/issues/new?title=wall&body={encodeURIComponent(changes.slice(0, 250).join('\n'))}">{changes.length} {changes.length === 1 ? 'change' : 'changes'} only in this browser. keep on github</a>
     {/if}
   </div>
+  <nav id="moods" class="moods" aria-label="Moods">{#each moods as p (p.n)}<button class={p.mood} aria-current={p === list ? 'page' : undefined} onclick={() => { if (p !== list) visit(p); else visit(beforeMood || home); }}>{p.mood}</button>{/each}</nav>
   <div id="stage" class={{ none: list === tofind }} {@attach watch}><Crate bind:this={crate} songs={records} {player} {floating} bind:centre {settled} {tapped} /></div>
-  {#if heard}<Bar song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} {autoplay} />{/if}
+  {#if heard}<Bar song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} feel={(s) => feel.open(s)} {autoplay} />{/if}
 </div>
 
 {#snippet autoplay()}<button class="autoplay" role="switch" aria-checked={player.autoplay} title="keep playing what is next" onclick={() => flip('autoplay')}>autoplay<i></i></button>{/snippet}
@@ -290,7 +303,8 @@
   </div>
 {/if}
 
-<Shelf bind:this={shelf} {own} {mine} {tofind} {volumes} {all} {list} {song} {player} {visit} {pick} rate={(s) => rate.open(s)} />
-<Search bind:this={search} {all} lists={[...own, ...mine, ...volumes]} {artists} {song} {player} {visit} pick={found} rate={(s) => rate.open(s)} />
+<Shelf bind:this={shelf} {own} {moods} {mine} {tofind} {volumes} {all} {list} {song} {player} {visit} {pick} rate={(s) => rate.open(s)} />
+<Search bind:this={search} {all} lists={[...own, ...moods, ...mine, ...volumes]} {artists} {song} {player} {visit} pick={found} rate={(s) => rate.open(s)} />
 <Rate bind:this={rate} />
+<Mood bind:this={feel} />
 <footer>the noise belongs to the bands. if a song stays with you, buy it from them.</footer>

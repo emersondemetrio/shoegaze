@@ -110,14 +110,14 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 #keep{display:inline-block;padding:10px 12px;color:var(--ink);font-size:15px;text-underline-offset:3px}
 #strip button{white-space:nowrap}
 #shelf-list i svg{width:28px;height:28px}
-#rate{width:min(360px,100vw - 32px);padding:22px 20px 18px;border:0;border-radius:12px;background:#2b1720;color:var(--ink);text-align:center}
-#rate::backdrop{background:rgb(30 12 22/.75)}
-#rate h2{margin:0 34px;font-size:24px;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}#rate p{margin:4px 0 16px;color:var(--soft)}
+:is(#rate,#mood){width:min(360px,100vw - 32px);padding:22px 20px 18px;border:0;border-radius:12px;background:#2b1720;color:var(--ink);text-align:center}
+:is(#rate,#mood)::backdrop{background:rgb(30 12 22/.75)}
+:is(#rate,#mood) h2{margin:0 34px;font-size:24px;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}:is(#rate,#mood) p{margin:4px 0 16px;color:var(--soft)}
 #rate-n{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 #rate-n button{min-height:54px;padding:0;border-radius:12px;font-size:20px;font-weight:700}
 #rate-n [aria-pressed=true]{background:#ffb38a;color:var(--night)}
 #rate-none{margin-top:12px;background:none;color:var(--soft)}
-#rate-close{position:absolute;top:8px;right:8px;width:44px;padding:0;display:grid;place-items:center;background:none}
+:is(#rate-close,#mood-close){position:absolute;top:8px;right:8px;width:44px;padding:0;display:grid;place-items:center;background:none}
 #song-list{padding:0 14px 24px 20px}
 #song-list h3{margin:0;padding:18px 0 4px;font-size:34px;line-height:1.1;color:var(--peach);text-shadow:-.12em 0 .16em rgb(132 158 235/.6)}
 #song-list small{display:block;font-size:14px;color:var(--soft)}
@@ -241,3 +241,18 @@ body:has(#bar) footer{padding-bottom:130px}body:has(#bar) #reload{bottom:112px}
   #seek .autoplay{display:flex;border:1.5px solid rgb(255 241 234/.4);background:none}
   body:has(#bar) footer{padding-bottom:200px}body:has(#bar) #reload{bottom:182px}
 }
+/* Moods */
+.moods{display:flex;justify-content:center;gap:8px}#moods{padding:10px 10px 0}#moods+#stage #crate{--top:16px}
+.moods button{display:flex;align-items:center;gap:8px;min-height:38px;padding:5px 15px 5px 7px;font-size:15px;background:rgb(20 10 24/.3)}
+.moods button::before{content:"";flex:none;width:24px;height:24px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 1px rgb(255 241 234/.25)}
+.moods .hazy{--dot:radial-gradient(circle at 35% 35%,#cfc6d6,#8a839f)}.moods .colorful{--dot:conic-gradient(from 200deg,#ff5c8f,#f0a03c,#2f8fb8,#6a3fae,#ff5c8f)}
+.moods .dark{--dot:radial-gradient(circle at 50% 95%,#d8420c,#1c1226 60%)}.moods .melancholic{--dot:linear-gradient(#32466a,#8b9cb0)}
+.moods button:hover:not([aria-current],[aria-pressed=true]){background:rgb(20 10 24/.5)}.moods [aria-current],.moods [aria-pressed=true]{background:rgb(255 241 234/.92);color:var(--night);font-weight:700}
+#mood .moods{display:grid;grid-template-columns:1fr 1fr}#mood .moods button{min-height:52px;font-size:17px;background:rgb(255 244 234/.14)}#mood .moods [aria-pressed=true]{background:#ffb38a}
+#bar .feel{flex:none;width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--soft)}#bar .feel svg{width:24px;height:24px}#bar .feel.set{color:#ffb38a}
+@media(max-width:760px){#bar .star,#bar .grade,#bar .feel{width:40px}}
+@media(max-width:600px){#moods{gap:5px;padding:8px 6px 0}#moods button{padding:4px 10px 4px 5px;gap:6px;font-size:14px;letter-spacing:-.01em}#moods button::before{width:20px;height:20px}.lists #where{padding-top:8px}.lists #list-size{margin-top:3px}#moods+#stage #crate{--top:10px}:root{--w:min(72vw,41svh)}}
+@media(max-width:360px){#moods button::before{display:none}#moods button{padding:4px 10px}}
+.cover canvas{transition:filter .9s}
+[data-mood=hazy] .cover canvas{filter:saturate(.45) brightness(1.12) contrast(.82)}[data-mood=colorful] .cover canvas{filter:saturate(1.55) contrast(1.05)}
+[data-mood=dark] .cover canvas{filter:brightness(.55) saturate(.9) contrast(1.15)}[data-mood=melancholic] .cover canvas{filter:saturate(.4) hue-rotate(-25deg) brightness(.86)}

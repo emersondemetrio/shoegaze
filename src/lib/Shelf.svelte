@@ -4,10 +4,10 @@
   import Icon from './Icon.svelte';
   import SongRow from './SongRow.svelte';
   import { SKIES, seed } from './skies.js';
-  let { own, tofind, mine, volumes, all, list, song, player, visit, pick, rate } = $props();
+  let { own, moods, tofind, mine, volumes, all, list, song, player, visit, pick, rate } = $props();
   let box, up = $state(false);
 
-  const parts = $derived([['', own], ['my playlists', mine.filter((p) => !p.mix)], ['mixes i saved', mine.filter((p) => p.mix)], ['compilations', volumes], ...(tofind.songs.length ? [['no video yet', [tofind]]] : [])]);
+  const parts = $derived([['', own], ['moods', moods], ['my playlists', mine.filter((p) => !p.mix)], ['mixes i saved', mine.filter((p) => p.mix)], ['compilations', volumes], ...(tofind.songs.length ? [['no video yet', [tofind]]] : [])]);
   export async function open(toMine) {
     up = true;
     await tick();
@@ -33,7 +33,7 @@
       {#each parts as [title, lists] (title)}
         {#if title}<h3>{title}</h3>{/if}
         {#each lists as p (p.n)}
-          <button class={{ vol: volumes.includes(p), own: own.includes(p) }} aria-current={p === list || undefined} onclick={() => { box.close(); visit(p); }}>
+          <button class={{ vol: volumes.includes(p), own: own.includes(p) || p.mood }} aria-current={p === list || undefined} onclick={() => { box.close(); visit(p); }}>
             <i style:background={paint(p)}>{#if own.includes(p)}<Icon name={p === own[0] ? 'starred' : 'rank'} />{:else if p === tofind}<Icon name="find" />{:else}{Number(p.n) || p.name.match(/[\p{L}\p{N}]/u)[0].toUpperCase()}{/if}</i>
             <span>{p.name}<small>{about(p)}</small></span>
           </button>

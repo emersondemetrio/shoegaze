@@ -10,11 +10,19 @@ for(let j=0;j<N;j++)for(let i=0;i<N;i++){let u=i/N,v=j/N,below=v>sea;if(below)v=
 const d=Math.hypot((u-sun[0])*1.1,v-sun[1]),glow=Math.exp(-d*d*9);let k=(flip?1-v:v)*.42+(c-.3)*1.25+glow*.34-.06;if(below)k=k*.8+noise(u*9+ox,j*.75)*.16-.05;k=Math.max(0,Math.min(.999,k))*3;
 const a=sky[k|0],b=sky[(k|0)+1],f=k%1,o=(j*N+i)*4;for(let e=0;e<3;e++)im.data[o+e]=a[e]+(b[e]-a[e])*f;im.data[o+3]=255}
 x.putImageData(im,0,0)};
-export const dusk=cv=>{const W=cv.width,H=cv.height,x=cv.getContext('2d'),im=x.createImageData(W,H);
+// The sky behind the page. A mood has its own: [stops from top to bottom], [near clouds], [far clouds], how much cloud.
+const DUSKS={
+none:['#50528c,#61609f,#7468a6,#6985b8,#c2797e,#fe4623,#fe5a08,#b8473c','#e8626f','#94669f',.9],
+hazy:['#66698c,#77769a,#8780a3,#9489a4,#a08d9f,#b3949a,#b58f8e,#7f5d68','#c9a9b4','#a9a6c6',.75],
+colorful:['#3a3d9c,#6a3fae,#b8439a,#2f8fb8,#f0a03c,#ff4f6d,#ff7a1a,#b8473c','#ff5c8f','#25a0b0',1],
+dark:['#0e0a16,#150f20,#1c1226,#24142a,#3a1722,#7c1f12,#b83408,#4a1c1a','#3d1a30','#271c40',.8],
+melancholic:['#26344f,#32466a,#415a80,#547294,#7389a3,#8b9cb0,#75859b,#434a60','#7f93b3','#3f5682',.85]};
+const AT=[0,.28,.52,.74,.83,.88,.92,.95,1];
+export const dusk=(cv,mood)=>{const[stops,near,far,much]=DUSKS[mood]||DUSKS.none;const W=cv.width,H=cv.height,x=cv.getContext('2d'),im=x.createImageData(W,H);
 const R=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},S=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=u*u*(3-2*u),t=v*v*(3-2*v),p=R(i,j),q=R(i,j+1);return(p+(R(i+1,j)-p)*s)*(1-t)+(q+(R(i+1,j+1)-q)*s)*t},F=(a,b)=>S(a,b)*.5+S(a*2+5,b*2+9)*.27+S(a*4+3,b*4+1)*.15+S(a*8,b*8+7)*.08;
-const C=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)),G=[[0,'#50528c'],[.28,'#61609f'],[.52,'#7468a6'],[.74,'#6985b8'],[.83,'#c2797e'],[.88,'#fe4623'],[.92,'#fe5a08'],[.95,'#b8473c'],[1,'#2b1720']].map(([p,c])=>[p,C(c)]),pink=C('#e8626f'),mauve=C('#94669f');
+const C=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)),G=(stops+',#2b1720').split(',').map((c,i)=>[AT[i],C(c)]),pink=C(near),mauve=C(far);
 const mix=(a,b,f)=>a.map((v,e)=>v+(b[e]-v)*f),clip=v=>Math.max(0,Math.min(1,v));
 for(let j=0;j<H;j++)for(let i=0;i<W;i++){const u=i/W,v=j/H,w=F(u*3,v*5),y=clip(v+(w-.5)*.05*(v<.95));let k=1;while(k<G.length-1&&G[k][0]<y)k++;
 let c=mix(G[k-1][1],G[k][1],clip((y-G[k-1][0])/(G[k][0]-G[k-1][0])));const z=F(u*2.2+w,(v-u*.32)*7+w*1.4),veil=clip((z-.42)*3.4)*clip((v-.05)*3)*clip((.9-v)*9);
-c=mix(c,mix(mauve,pink,clip(v*1.5-.25+u*.15)),veil*.9);const o=(j*W+i)*4;im.data.set([...c,255],o)}
+c=mix(c,mix(mauve,pink,clip(v*1.5-.25+u*.15)),veil*much);const o=(j*W+i)*4;im.data.set([...c,255],o)}
 x.putImageData(im,0,0)};

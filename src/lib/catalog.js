@@ -12,9 +12,13 @@ const artistKey = (artist) => fold(artist).replaceAll(' ', '') || artist;
 // `dead` holds videos that YouTube refused on this device in the last days.
 // `links` holds YouTube links pasted on this device: { songId: { v, t } }.
 export async function loadCatalog(dead, links_ = {}) {
-  const [data, links, volumes, mine] = await Promise.all(['songs', 'links', 'playlists', 'mine'].map(read));
+  const [data, links, volumes, mine, moods] = await Promise.all(['songs', 'links', 'playlists', 'mine', 'moods'].map(read));
   const blocked = new Set([...dead, ...volumes.playlists.flatMap((p) => p.videos.filter((v) => v.blocked).map((v) => v.v))]);
-  for (const s of data.songs) s.saved = s.videos || [];
+  // moods.json is a first guess, picked by hand from titles and bands.
+  const guesses = new Map();
+  for (const [mood, ids] of Object.entries(moods)) for (const id of ids) guesses.set(id, [...(guesses.get(id) || []), mood]);
+  const turn = new Map([...guesses.keys()].map((id, i) => [id, i]));
+  for (const s of data.songs) { s.saved = s.videos || []; s.guess = guesses.get(s.id) || []; s.turn = turn.get(s.id) ?? -1; }
   for (const s of data.songs) if (links_[s.id]) s.videos = [links_[s.id], ...(s.videos || [])];
   const plays = (s) => s.videos?.some((x) => !blocked.has(x.v));
   const byId = new Map(data.songs.filter(plays).map((s) => {

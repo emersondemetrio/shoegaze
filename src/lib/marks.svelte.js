@@ -7,6 +7,9 @@ const marks = $state(saved);
 
 export const loved = (song) => marks[song.id]?.star ?? song.loved ?? '';
 export const gradeOf = (song) => marks[song.id]?.grade ?? song.grade ?? 0;
+export const MOODS = ['hazy', 'colorful', 'dark', 'melancholic'];
+// What Emerson says wins over the first guess.
+export const moodsOf = (song) => marks[song.id]?.moods ?? song.moods ?? song.guess;
 function set(song, mark) {
   marks[song.id] = { ...marks[song.id], ...mark };
   store.set('marks', JSON.stringify(marks));
@@ -23,6 +26,7 @@ export function readLink(text) {
     return /(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname) && /^[\w-]{11}$/.test(v || '') ? { v, t: Number(at[1] || 0) * 3600 + Number(at[2] || 0) * 60 + Number(at[3] || 0) } : null;
   } catch { return null; }
 }
+export const toggleMood = (song, mood) => set(song, { moods: MOODS.filter((m) => moodsOf(song).includes(m) !== (m === mood)) });
 export const setGrade = (song, grade) => set(song, { grade });
 
 // What the repo does not have yet, as lines that tools/apply.mjs understands.
@@ -32,6 +36,7 @@ export const unsaved = (byId) => Object.entries(marks).flatMap(([id, m]) => {
   return [
     ...(m.video && !song.saved?.some((x) => x.v === m.video.v) ? [`video ${id} https://www.youtube.com/watch?v=${m.video.v}&t=${m.video.t}s`] : []),
     ...(m.star !== undefined && !m.star !== !song.loved ? [`${m.star ? 'love' : 'unlove'} ${id}`] : []),
+    ...(m.moods && String(m.moods) !== String(song.moods ?? song.guess) ? [`mood ${id} ${m.moods.join(',') || 'none'}`] : []),
     ...(m.grade !== undefined && m.grade !== (song.grade || 0) ? [`grade ${id} ${m.grade}`] : []),
   ];
 });

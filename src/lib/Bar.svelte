@@ -3,8 +3,9 @@
   // The video sits on its record. When that record is out of sight, the video takes the left end of this bar.
   import Icon from './Icon.svelte';
   import Marks from './Marks.svelte';
+  import { moodsOf } from './marks.svelte.js';
   import { paint } from './skies.js';
-  let { song, player, floating, back, turn, play, flip, rate, autoplay } = $props();
+  let { song, player, floating, back, turn, play, flip, rate, feel, autoplay } = $props();
   const going = $derived(player.going);
   let held = $state(null); // the spot under your finger while you drag
   const at = $derived(held ?? player.time);
@@ -17,6 +18,7 @@
     <canvas class="slot" width="96" height="96" {@attach cover}></canvas>
     <button id="back" onclick={back} disabled={!player.song} title="go to this song"><b>{song.name}</b><span>{song.title}</span></button>
     <Marks {song} {rate} />
+    <button class={['feel', { set: moodsOf(song).length }]} title="mood" aria-label="Mood: {song.name}, {song.title}" onclick={() => feel(song)}><Icon name="mood" /></button>
   </div>
   <div class="how">
     <button class="side" id="any" aria-label="Random" title="random: the next song comes from any playlist" aria-pressed={player.shuffle} onclick={() => flip('shuffle')}><Icon name="any" /></button>
