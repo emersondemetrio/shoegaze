@@ -32,7 +32,7 @@ h1{margin:0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-shadow:-.
 #shelf-list i{flex:none;width:54px;height:54px;border-radius:3px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:20px;text-shadow:0 0 8px #2b1720,0 0 3px #2b1720}
 #shelf-list small{display:block;font-size:14px;color:var(--soft)}
 #sky{position:relative;isolation:isolate;background:linear-gradient(#50528c,#7468a6 45%,#6985b8 72%,#fe4623 88%,#fe5a08 93%,#2b1720)}
-#sky>canvas{position:absolute;z-index:-1;inset:0;width:100%;height:100%}
+.dusk{position:absolute;z-index:-1;inset:0}.dusk canvas{position:absolute;inset:0;width:100%;height:100%}.dusk canvas+canvas{opacity:0}
 #crate{--top:26px;--vw:min(var(--w)*16/9,100vw);--vh:max(200px,var(--vw)*9/16);position:relative;list-style:none;margin:0;padding:var(--top) calc(50% - var(--w)*.31) 74px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline-offset:-6px}
 #crate::-webkit-scrollbar{display:none}
 #crate li{position:relative;flex:0 0 calc(var(--w)*.62);height:var(--w);scroll-snap-align:center}

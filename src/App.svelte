@@ -1,6 +1,5 @@
 <script>
   import { onMount, tick, untrack } from 'svelte';
-  import { fade } from 'svelte/transition';
   import Crate from './lib/Crate.svelte';
   import Icon from './lib/Icon.svelte';
   import Bar from './lib/Bar.svelte';
@@ -13,7 +12,7 @@
   import { Player } from './lib/player.svelte.js';
   import { MOODS, moodsOf, loved, gradeOf, unsaved } from './lib/marks.svelte.js';
   import { store } from './lib/store.js';
-  import { dusk } from './lib/skies.js';
+  import Sky from './lib/Sky.svelte';
 
   let { catalog } = $props();
   // svelte-ignore state_referenced_locally
@@ -233,7 +232,7 @@
 <svelte:window onhashchange={() => { route(); scrollTo({ top: 0 }); }} onkeydown={keys} />
 
 <div id="sky" class={{ lists: list }} data-mood={list?.mood}>
-  {#key list?.mood}<canvas class="dusk" width="260" height="170" transition:fade={{ duration: calm.matches ? 0 : 900 }} {@attach (node) => dusk(node, untrack(() => list?.mood))}></canvas>{/key}
+  <Sky mood={list?.mood} />
   <header>
     <h1><a href="#{home.n}" onclick={(e) => { e.preventDefault(); goHome(); }}>shoegaze</a></h1>
     <div id="modes">
