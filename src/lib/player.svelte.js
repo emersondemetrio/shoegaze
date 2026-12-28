@@ -6,6 +6,10 @@ export class Player {
   video = $state.raw(null);
   status = $state('idle'); // idle, loading, playing, paused
   dead = new SvelteSet();
+  autoplay = $state(true); // off: stop when the song ends
+  repeat = $state(false);  // the same song again
+  onend = () => {};        // the list is over and autoplay wants more
+  #ended = false;
   queue = [];
   list = null;
   #youtube = null;
@@ -27,11 +31,13 @@ export class Player {
     const video = this.pick(song);
     if (!video) return false;
     this.song = song; this.video = video; this.status = 'loading';
+    this.#ended = false;
     this.#load();
     return true;
   }
   toggle() {
     if (!this.#ready || !this.song) return;
+    if (this.#ended) { this.play(this.song); return; }
     if (this.going) { this.status = 'paused'; this.#youtube.pauseVideo(); } else { this.status = 'loading'; this.#youtube.playVideo(); }
   }
   // Puts the player away.
@@ -54,7 +60,12 @@ export class Player {
     this.#youtube.loadVideoById({ videoId: v, startSeconds: t, ...(e && { endSeconds: e }) });
   }
   #isOurs() { return this.video && this.#youtube.getVideoData?.()?.video_id === this.video.v; }
-  #finish() { if (!this.turn(1)) this.clear(); }
+  #finish() {
+    if (this.repeat) { this.play(this.song); return; }
+    if (this.autoplay) { if (!this.turn(1)) this.onend(); return; }
+    this.#ended = true; this.status = 'paused';
+    this.#youtube.pauseVideo();
+  }
 
   attach(holder) {
     const box = document.createElement('div');
@@ -74,14 +85,16 @@ export class Player {
   #changed(state) {
     // Late news about the video before this one is not about this song.
     if (!this.#isOurs()) { if (!this.song && state === 1) this.#youtube.pauseVideo(); return; }
-    if (state === 1) this.status = 'playing';
+    if (state === 1 && !this.#ended) this.status = 'playing';
     if (state === 2 && Date.now() - this.#since > 800) this.status = 'paused';
     if (state === 0 && Date.now() - this.#since > 1500) this.#finish();
   }
   #failed() {
     if (!this.video) return;
     this.dead.add(this.video.v);
-    if (!this.play(this.song)) this.#finish();
+    if (this.play(this.song)) return;
+    // Nothing plays this song here. Without autoplay, do not start one that nobody asked for.
+    if (!this.autoplay) this.clear(); else if (!this.turn(1)) this.onend();
   }
   // Many songs live inside one long video. This keeps the page and the video on the same song,
   // also after a phone slept through the end of a song, or after a jump inside YouTube's own bar.
@@ -89,7 +102,7 @@ export class Player {
     if (!this.#ready || !this.going || Date.now() - this.#since < 1500 || !this.#isOurs() || this.#youtube.getPlayerState() !== 1) return;
     const now = this.#youtube.getCurrentTime(), { v, t, e } = this.video;
     if (now >= t - 3 && !(e && now >= e)) return;
-    if (e && now >= e && now < e + 8) { this.#finish(); return; }
+    if (e && now >= e && (now < e + 8 || this.repeat || !this.autoplay)) { this.#finish(); return; }
     for (const song of this.queue) {
       const video = song.videos.find((x) => x.v === v && now >= x.t && (!x.e || now < x.e));
       if (video) { this.song = song; this.video = video; return; }

@@ -17,6 +17,10 @@
   const { all, byId, artists, volumes, mine, blocked } = catalog;
   const player = new Player(blocked);
 
+  player.autoplay = store.get('autoplay') !== 'off';
+  player.repeat = store.get('repeat') === 'on';
+  const flip = (what) => { player[what] = !player[what]; store.set(what, player[what] ? 'on' : 'off'); };
+
   /* ---------- lists ---------- */
   const favorites = { n: 'favorites', name: 'Favorites', videos: [], empty: 'tap the star on a song and it lands here',
     get songs() { return all.filter(loved).sort((a, b) => loved(b).localeCompare(loved(a))); } };
@@ -34,8 +38,7 @@
 
   /* ---------- what is open ---------- */
   let list = $state.raw(null);      // null is A to Z
-  let listed = $state.raw([]);      // the songs of the list, in the order they had when it was opened
-  let records = $state.raw([]);     // the same, plus the song that still plays from another list, in front
+  let records = $state.raw([]);     // its songs, in the order they had when it was opened
   let centre = $state(0);
   let letter = $state('A');
   let group = $state.raw([]);
@@ -44,21 +47,19 @@
   const song = $derived(records[centre] || null);
   const isPlaying = $derived(player.song && song === player.song);
   const live = $derived(isPlaying && player.going);
-  const shown = $derived(list ? listed : all.filter((s) => s.letter === letter));
+  const shown = $derived(list ? records : all.filter((s) => s.letter === letter));
   const changes = $derived(own.includes(list) ? unsaved(byId) : []);
   const other = (l) => (l === '#' ? 'Other letters' : l);
   const why = $derived(!song || player.playable(song) ? '' : song.videos.length ? 'youtube does not play this one here' : song.links.spotify ? 'no video yet. spotify has it' : 'cut from the video for copyright');
 
   function open(next, start) {
     list = next;
-    listed = list ? list.songs : all;
+    records = list ? list.songs : all;
     const playing = player.song;
-    records = playing && !listed.includes(playing) ? [playing, ...listed] : listed;
-    player.setQueue(records, list);
     group = list ? tens.find((g) => g.includes(list)) || [] : letters.find((g) => g.includes(letter));
     if (!list?.artist) { store.set('mode', list ? list.n : 'all'); if (list) store.set('list', list.n); }
     // A song that was asked for comes first, then the one that plays, then the last place in this list.
-    const s = wanted || (listed.includes(playing) ? playing : listed[start] || listed.find((x) => player.playable(x)) || listed[0] || playing);
+    const s = wanted || (records.includes(playing) ? playing : records[start] || records.find((x) => player.playable(x)) || records[0]);
     const i = Math.max(0, records.indexOf(s));
     wanted = null;
     centre = i; following = !playing || s === playing;
@@ -81,19 +82,41 @@
   let following = true;
   $effect(() => { const i = player.song ? records.indexOf(player.song) : -1; if (i >= 0 && following) untrack(() => crate.go(i)); });
   $effect(() => { if (!list && song && song.letter !== letter) turnTo(song.letter); });
-  $effect(() => { if (list && song && listed.includes(song)) store.set('at.' + list.n, listed.indexOf(song)); });
+  $effect(() => { if (list && song) store.set('at.' + list.n, centre); });
   function settled(i) { following = records[i] === player.song; }
   function look(i, jump) { i = Math.max(0, Math.min(records.length - 1, i)); following = records[i] === player.song; crate.go(i, jump); }
   function start(s) {
-    if (s === player.song) player.toggle(); else player.play(s);
+    if (s === player.song) player.toggle(); else { player.setQueue(records, list); player.play(s); }
     look(records.indexOf(s), Math.abs(records.indexOf(s) - centre) > 12);
   }
   // From the search: the song opens in the playlist it comes from, so more songs follow.
   function found(s) {
     if (records.includes(s)) { pick(s); return; }
     const home = [...volumes.filter(works), ...mine, ...volumes].find((p) => p.songs.includes(s)) || null;
-    player.play(s); wanted = s; visit(home);
+    player.setQueue(home ? home.songs : all, home); player.play(s); wanted = s; visit(home);
   }
+  // The list is over. A compilation leads to the next one, any other list starts again.
+  player.onend = () => {
+    const from = player.list, last = player.song, works = (x) => player.playable(x);
+    const goOn = (p, s) => {
+      const watching = list === from;
+      player.setQueue(p.songs, p); player.play(s);
+      if (watching) { wanted = s; history.replaceState(null, '', '#' + p.n); open(p); }
+    };
+    if (volumes.includes(from)) {
+      for (let k = 1; k <= volumes.length; k++) {
+        const p = volumes[(volumes.indexOf(from) + k) % volumes.length], s = p.songs.find(works);
+        if (s) { goOn(p, s); return; }
+      }
+    }
+    const some = player.queue.filter(works);
+    if (some.length > 1) { player.play(some[0]); return; }
+    // One song alone: go on in the compilation it comes from.
+    const home = volumes.find((p) => p.songs.includes(last)), after = home?.songs.slice(home.songs.indexOf(last) + 1).find(works) || home?.songs.find((x) => x !== last && works(x));
+    if (after) goOn(home, after); else if (some[0]) player.play(some[0]); else player.clear();
+  };
+  // Back to the song that plays, in the list it plays from.
+  function back() { if (records.includes(player.song)) look(records.indexOf(player.song)); else { wanted = player.song; visit(player.list); } }
   function openArtist(s) { wanted = s; visit(artists.get(s.by)); }
   const tapped = (i) => start(records[i]);
   function pick(s) { if (s !== player.song || !player.going) start(s); else look(records.indexOf(s)); scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -105,7 +128,7 @@
     const s = some[Math.floor(Math.random() * some.length)];
     if (live) start(s); else look(records.indexOf(s), true);
   }
-  function pickLetter(l) { turnTo(l); look(first[l] + (records.length - all.length), true); }
+  function pickLetter(l) { turnTo(l); look(first[l], true); }
   function keys(e) {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (e.target.id !== 'crate' || (!by && e.key !== 'Enter')) return;
@@ -176,7 +199,7 @@
   {/if}
   <div id="where">
     <button id="shelf-open" aria-haspopup="dialog" onclick={() => shelf.open()}><b id="list-name">{list ? list.name : 'All songs'}</b><Icon name="down" /></button>
-    <span id="list-size">{listed.length ? label(listed.length) : list?.empty || ''}</span>
+    <span id="list-size">{records.length ? label(records.length) : list?.empty || ''}</span>
     {#if list?.artist}
       <span id="more">more on {#each elsewhere as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</span>
     {/if}
@@ -186,7 +209,7 @@
     {/if}
   </div>
   <Crate bind:this={crate} songs={records} {player} bind:centre {settled} {tapped} />
-  {#if player.song && !isPlaying}<button id="back" onclick={() => look(records.indexOf(player.song))}>{player.going ? 'playing' : 'paused'}: {player.song.name}</button>{/if}
+  {#if player.song && !isPlaying}<button id="back" onclick={back}>{player.going ? 'playing' : 'paused'}: {player.song.name}</button>{/if}
 </div>
 
 {#if song}
@@ -206,9 +229,14 @@
     <button class="skip" id="prev" aria-label="Previous record" title="previous" disabled={!centre} onclick={() => skip(-1)}><Icon name="prev" /></button>
     <button class="play" id="play" aria-label={live ? 'Pause' : 'Play'} disabled={!!why} onclick={() => start(song)}><Icon name={live ? 'pause' : 'go'} /></button>
     <button class="skip" id="next" aria-label="Next record" title="next" disabled={centre >= records.length - 1} onclick={() => skip(1)}><Icon name="next" /></button>
-    <button class="side" id="to-list" aria-label="Go to the full list" title="full list" onclick={() => index.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })}><Icon name="list" /></button>
+    <button class="side" id="repeat" aria-label="Repeat this song" title="repeat this song" aria-pressed={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" /></button>
   </div>
-  <div id="seek" class={{ muted: why }}><Marks {song} rate={(s) => rate.open(s)} /><a id="find" target="_blank" rel="noopener" href={google}><Icon name="find" />Find this song</a></div>
+  <div id="more-ctl">
+    <button id="autoplay" role="switch" aria-checked={player.autoplay} title="keep playing what is next" onclick={() => flip('autoplay')}>autoplay<i></i></button>
+    <Marks {song} rate={(s) => rate.open(s)} />
+    <button id="to-list" aria-label="Go to the full list" title="full list" onclick={() => index.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })}><Icon name="list" /></button>
+  </div>
+  <div id="seek" class={{ muted: why }}><a id="find" target="_blank" rel="noopener" href={google}><Icon name="find" />Find this song</a></div>
   <div id="acts">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</div>
 {/if}
 

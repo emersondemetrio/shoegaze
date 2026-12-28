@@ -97,8 +97,8 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 
 /* stars and grades */
 #seek{gap:8px;align-items:center}
-#seek .star,#seek .grade{flex:none;width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%;background:none;border:1.5px solid rgb(255 241 234/.4);font-size:18px}
-#seek .star:hover,#seek .grade:hover{background:rgb(255 241 234/.12)}
+#more-ctl .star,#more-ctl .grade,#to-list{flex:none;width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%;background:none;border:1.5px solid rgb(255 241 234/.4);font-size:18px}
+#more-ctl .star:hover,#more-ctl .grade:hover,#to-list:hover{background:rgb(255 241 234/.12)}
 .star[aria-pressed=true],.grade.set{color:#ffb38a}.grade.set{font-weight:700}
 #index>div{columns:3 280px}
 :is(#index,#song-list,#found-songs) .row{display:flex;align-items:center;break-inside:avoid}
@@ -148,3 +148,12 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 #more{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px;font-size:15px}
 #more a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink);text-underline-offset:4px}#more svg{width:17px;height:17px}
 @media(max-width:600px){#now{padding-bottom:4px}#modes{gap:0}h1{font-size:clamp(24px,7.4vw,30px)!important}#modes button{padding:6px clamp(7px,2.4vw,11px)}}
+/* autoplay and repeat */
+#more-ctl{display:flex;justify-content:center;align-items:center;gap:8px;padding:0 12px 10px}
+#autoplay{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px 0 16px;background:none;border:1.5px solid rgb(255 241 234/.4)}
+#autoplay:hover{background:rgb(255 241 234/.12)}
+#autoplay i{flex:none;width:34px;height:20px;border-radius:10px;background:rgb(255 241 234/.22);position:relative}
+#autoplay i::before{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--soft);transition:transform .15s}
+#autoplay[aria-checked=true] i{background:#fe6a1c}#autoplay[aria-checked=true] i::before{background:#fff1ea;transform:translateX(14px)}
+#ctl #repeat[aria-pressed=true]{color:#2b1720;background:#ffb38a}
+#crate{min-height:calc(var(--w) + var(--top) + 58px)}
