@@ -1,6 +1,6 @@
 // Asks MusicBrainz about every band: where they are from, when they played, and their own pages.
 // A band only counts when one of our songs is really theirs, because names are shared (there are many called Fawn).
-// It runs in a browser, on emerson.run, because MusicBrainz is slow and does not mind. On demand, about an hour:
+// It runs in a browser, on emerson.run, because MusicBrainz is slow and does not mind. On demand. It takes hours when MusicBrainz is busy:
 //   const code = await (await fetch('https://raw.githubusercontent.com/emersondemetrio/shoegaze/main/tools/bands.js')).text();
 //   const w = new Worker(URL.createObjectURL(new Blob([code]))); w.onmessage = (e) => console.log(e.data); w.postMessage('how far');
 // It keeps what it has in IndexedDB "bands-mb", so it goes on where it stopped. tools/bands.mjs reads the export.
@@ -71,22 +71,12 @@ const keep = async () => { for (const [k, v] of Object.entries({ found, cand, in
     for (const b of g) if (r.recordings) doneA.add(b.k);
     S.bands = Object.keys(found).length;
   });
-  // 2. The rest by name. These are guesses.
-  await each('by name', all.filter((b) => !found[b.k] && !doneB.has(b.k)), 16, async (g) => {
-    const r = await ask('artist', g.map((b) => 'artist:' + esc(b.name)).join(' OR '));
-    for (const a of r.artists || []) {
-      const b = g.find((y) => y.k === key(a.name));
-      if (b) { const c = cand[b.k] ??= []; if (!c.includes(a.id)) c.push(a.id); info[a.id] = a; }
-    }
-    for (const b of g) if (r.artists) doneB.add(b.k);
-    S.guesses = Object.keys(cand).length;
-  });
-  // 3. Where and when.
+  // 2. Where and when.
   await each('about them', [...new Set(Object.values(found).flatMap(Object.keys))].filter((i) => !info[i]), 40, async (g) => {
     for (const a of (await ask('artist', g.map((i) => 'arid:' + i).join(' OR '))).artists || []) info[a.id] = a;
   });
-  // 4. Their pages.
-  const ids = [...new Set([...Object.values(found).flatMap(Object.keys), ...Object.values(cand).filter((c) => c.length < 4).flat()])].filter((i) => !urls[i]);
+  // 3. Their pages.
+  const ids = [...new Set(Object.values(found).flatMap(Object.keys))].filter((i) => !urls[i]);
   await each('their pages', ids, 12, async (g) => {
     const mine = Object.fromEntries(g.map((i) => [i, []]));
     for (let o = 0; ; o += 100) {
@@ -98,7 +88,7 @@ const keep = async () => { for (const [k, v] of Object.entries({ found, cand, in
     Object.assign(urls, mine);
     S.pages = Object.values(urls).filter((x) => x.length).length;
   });
-  // 5. Everything they released.
+  // 4. Everything they released.
   await each('their records', [...new Set(Object.values(found).flatMap(Object.keys))].filter((i) => !records[i]), 8, async (g) => {
     const mine = Object.fromEntries(g.map((i) => [i, []]));
     for (let o = 0; ; o += 100) {
@@ -110,11 +100,21 @@ const keep = async () => { for (const [k, v] of Object.entries({ found, cand, in
     }
     Object.assign(records, mine);
   });
-  // 6. Who else they play with. One question per band, so only for bands with two songs here, or a star.
+  // 5. Who else they play with. One question per band, so only for bands with two songs here, or a star.
   const close = all.filter((b) => found[b.k] && (b.titles.length > 1 || b.star)).flatMap((b) => Object.keys(found[b.k])).filter((i) => !people[i]);
   await each('their people', close, 1, async ([i]) => {
     const r = await one(`artist/${i}?fmt=json&inc=artist-rels`);
     if (r.relations) people[i] = r.relations.filter((x) => x.artist).map((x) => [x.type, x.direction, x.artist.id, x.artist.name]);
+  });
+  // 6. The rest by name. These are guesses, so they come last.
+  await each('by name', all.filter((b) => !found[b.k] && !doneB.has(b.k)), 16, async (g) => {
+    const r = await ask('artist', g.map((b) => 'artist:' + esc(b.name)).join(' OR '));
+    for (const a of r.artists || []) {
+      const b = g.find((y) => y.k === key(a.name));
+      if (b) { const c = cand[b.k] ??= []; if (!c.includes(a.id)) c.push(a.id); info[a.id] = a; }
+    }
+    for (const b of g) if (r.artists) doneB.add(b.k);
+    S.guesses = Object.keys(cand).length;
   });
   S.step = 'done';
 })().catch((e) => { S.step = 'broke'; S.error = String(e.stack || e); });
