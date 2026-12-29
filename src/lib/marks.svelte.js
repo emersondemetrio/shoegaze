@@ -25,12 +25,19 @@ export function putBack(song, before) {
   if (before) marks[song.id] = before; else delete marks[song.id];
   store.set('marks', JSON.stringify(marks));
 }
-// A YouTube link that Emerson found for a song without a video.
+// A link that Emerson found for a song without a video. YouTube and SoundCloud play at once.
+// Bandcamp's player wants a number that only the repo can look up, so that one plays after "keep on github".
 export const setVideo = (song, video) => set(song, { video });
-export const pastedLinks = () => Object.fromEntries(Object.entries(saved).filter(([, m]) => m.video).map(([id, m]) => [id, m.video]));
+export const pastedLinks = () => Object.fromEntries(Object.entries(saved).filter(([, m]) => m.video?.v).map(([id, m]) => [id, m.video]));
 export function readLink(text) {
   try {
-    const url = new URL(text.trim());
+    const url = new URL(text.trim()), path = url.pathname.replace(/\/$/, ''), parts = path.split('/').length - 1;
+    if (url.protocol !== 'https:') return null;
+    if (/^((www|m)\.)?soundcloud\.com$/.test(url.hostname) && parts > 1 && parts < 4 && path.split('/')[2] !== 'sets') {
+      const link = 'https://soundcloud.com' + path;
+      return { v: 'soundcloud ' + link, on: 'soundcloud', link, t: 0 };
+    }
+    if (url.hostname.endsWith('.bandcamp.com') && path.startsWith('/track/')) return { on: 'bandcamp', link: url.origin + path };
     const v = url.hostname.endsWith('youtu.be') ? url.pathname.slice(1) : url.searchParams.get('v') || url.pathname.split('/')[2];
     const at = (url.searchParams.get('t') || '0').match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/) || [];
     return /(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname) && /^[\w-]{11}$/.test(v || '') ? { v, t: Number(at[1] || 0) * 3600 + Number(at[2] || 0) * 60 + Number(at[3] || 0) } : null;
@@ -52,7 +59,8 @@ export const unsaved = (byId) => Object.entries(marks).flatMap(([id, m]) => {
   const song = byId.get(id);
   if (!song) return [];
   return [
-    ...(m.video && !song.saved?.some((x) => x.v === m.video.v) ? [`video ${id} https://www.youtube.com/watch?v=${m.video.v}&t=${m.video.t}s`] : []),
+    ...(m.video && (m.video.on ? song.links?.[m.video.on] !== m.video.link : !song.saved?.some((x) => x.v === m.video.v))
+      ? [`video ${id} ${m.video.on ? m.video.link : `https://www.youtube.com/watch?v=${m.video.v}&t=${m.video.t}s`}`] : []),
     ...(m.star !== undefined && !m.star !== !song.loved ? [`${m.star ? 'love' : 'unlove'} ${id}`] : []),
     ...(m.nope !== undefined && !m.nope !== !song.renegade ? [`${m.nope ? 'renegade' : 'forgive'} ${id}`] : []),
     ...(m.moods && String(m.moods) !== String(song.moods ?? song.guess) ? [`mood ${id} ${m.moods.join(',') || 'none'}`] : []),

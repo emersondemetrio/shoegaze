@@ -25,8 +25,14 @@ export async function loadCatalog(dead, links_ = {}) {
   const guesses = new Map();
   for (const [mood, ids] of Object.entries(moods)) for (const id of ids) guesses.set(id, [...(guesses.get(id) || []), mood]);
   const turn = new Map([...guesses.keys()].map((id, i) => [id, i]));
-  for (const s of data.songs) { s.saved = s.videos || []; s.guess = guesses.get(s.id) || []; s.turn = turn.get(s.id) ?? -1; }
+  for (const s of data.songs) { s.saved = [...(s.videos || [])]; s.guess = guesses.get(s.id) || []; s.turn = turn.get(s.id) ?? -1; }
   for (const s of data.songs) if (links_[s.id]) s.videos = [links_[s.id], ...(s.videos || [])];
+  // YouTube first, then SoundCloud, then Bandcamp.
+  for (const s of data.songs) {
+    const sound = s.links?.soundcloud, camp = s.embed?.match(/track=(\d+)/)?.[1];
+    if (/^https:\/\/(www\.|m\.)?soundcloud\.com\/[^/]+\/[^/]+/.test(sound || '')) (s.videos ??= []).push({ v: 'soundcloud ' + sound, on: 'soundcloud', link: sound, t: 0 });
+    if (camp) (s.videos ??= []).push({ v: 'bandcamp ' + camp, on: 'bandcamp', link: camp, t: 0 });
+  }
   const plays = (s) => s.videos?.some((x) => !blocked.has(x.v));
   const byId = new Map(data.songs.filter(plays).map((s) => {
     const more = links[s.id] || {}, key = sortKey(s.artist);

@@ -1,5 +1,5 @@
 // Applies the lines of a "wall" issue to public/data/songs.json.
-//   video ID YOUTUBE-LINK | grade ID 1-10 (0 takes the grade away) | love ID | unlove ID | skip ID | unskip ID | mood ID hazy,dark (or none) | add {"url","artist","title","album","note"}
+//   video ID LINK (YouTube, SoundCloud or Bandcamp) | grade ID 1-10 (0 takes the grade away) | love ID | unlove ID | skip ID | unskip ID | mood ID hazy,dark (or none) | add {"url","artist","title","album","note"}
 import { load, save, splitName, siteOf, remember } from './lib.mjs';
 
 const text = (x) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -58,8 +58,17 @@ for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
     const song = data.songs.find((s) => s.id === id);
     if (!song) { console.log('Unknown song:', rest); continue; }
     if (verb === 'video') {
-      const x = video(grade);
-      if (!x) throw new Error(`Not a YouTube link: ${line}`);
+      const site = siteOf(grade);
+      if (site === 'soundcloud' || site === 'bandcamp') {
+        const was = song.links?.[site];
+        if (was && was !== grade) song.links[site + ' 2'] = was;
+        (song.links ??= {})[site] = grade;
+        // Bandcamp's player needs a number from the page. Without it the link is still saved.
+        if (site === 'bandcamp') { const { embed } = await lookUp(site, grade); if (embed) song.embed = embed; else console.log(`No player found for ${grade}. The link is saved.`); }
+        done++; continue;
+      }
+      const x = site === 'youtube' ? video(grade) : null;
+      if (!x) throw new Error(`Not a link to a song: ${line}`);
       if (!song.videos?.some((y) => y.v === x.v && y.t === x.t)) (song.videos ??= []).unshift({ ...x, from: 'Emerson' });
     }
     if (verb === 'grade') {

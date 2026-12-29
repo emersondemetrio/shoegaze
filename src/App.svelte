@@ -112,7 +112,7 @@
   function burrow(from, before = []) {
     if (!from) return undefined;
     if (!before.length && holes.has(from.id)) return holes.get(from.id);
-    const songs = follow(from, all, volumes, (s) => player.playable(s) && !renegade(s) && !(gradeOf(s) && gradeOf(s) < 4), before);
+    const songs = follow(from, all, volumes, (s) => player.flows(s) && !renegade(s) && !(gradeOf(s) && gradeOf(s) < 4), before);
     if (!songs) return undefined;
     const p = { n: 'like/' + from.id, name: `Like ${from.title}`, like: from, videos: [], songs, came: null };
     holes.set(from.id, p);
@@ -187,7 +187,7 @@
   // There is always something next. Past the end a compilation leads to the next one, and any other list starts again.
   // Before the start it is the same the other way round.
   function beyond(by, from, songs, last) {
-    const edge = (list) => { const some = list.filter((x) => player.playable(x)); return by > 0 ? some[0] : some.at(-1); };
+    const edge = (list) => { const some = list.filter((x) => player.flows(x)); return by > 0 ? some[0] : some.at(-1); };
     if (volumes.includes(from)) {
       for (let k = 1; k <= volumes.length; k++) {
         const p = volumes[(volumes.indexOf(from) + by * k + volumes.length * k) % volumes.length], s = edge(p.songs);
@@ -244,7 +244,7 @@
   }
   function anySong(here = player.song ? player.list : list) {
     // Inside a mood it stays in that mood.
-    const everywhere = here?.mood ? [here] : [...volumes, ...mine], pool = [...new Set(everywhere.flatMap((p) => p.songs))].filter((s) => player.playable(s));
+    const everywhere = here?.mood ? [here] : [...volumes, ...mine], pool = [...new Set(everywhere.flatMap((p) => p.songs))].filter((s) => player.flows(s));
     // Not the ones you just heard. A short list has a short memory, or the low grades would have to fill in.
     const late = new Set(past.slice(-Math.min(60, Math.ceil(pool.length * 0.12))).map((x) => x.song));
     const some = pool.filter((s) => s !== song && s !== player.song && !late.has(s));
@@ -337,7 +337,7 @@
   const site = (name, search) => [song.links[name], song.artistLinks[name]].find((u) => /^https:/.test(u || '')) || search + q;
   const sites = $derived.by(() => {
     if (!song) return [];
-    const x = isPlaying ? player.video : player.pick(song) || song.videos[0], title = song.title === 'title unknown' ? '' : song.title;
+    const x = (isPlaying && !player.video.on && player.video) || song.videos.find((y) => !y.on), title = song.title === 'title unknown' ? '' : song.title;
     return [['bandcamp', site('bandcamp', 'https://bandcamp.com/search?q=')], ['soundcloud', site('soundcloud', 'https://soundcloud.com/search?q=')],
       ['spotify', song.links.spotify || 'https://open.spotify.com/search/' + encodeURIComponent(`${title} artist:"${song.name}"`.trim())],
       ['youtube', x ? `https://www.youtube.com/watch?v=${x.v}&t=${x.t}s` : 'https://www.youtube.com/results?search_query=' + q]];
@@ -394,7 +394,7 @@
   </header>
   <div id="where">
     <button id="shelf-open" aria-haspopup="dialog" onclick={() => shelf.open()}><b id="list-name">{list ? list.name : 'All songs'}</b><Icon name="down" /></button>{#if list?.mood && records.length}<button id="mood-play" aria-label="Play {list.mood} songs" title="play something {list.mood}" onclick={() => playMood(list)}><Icon name="go" />play</button>{/if}
-    <span id="list-size" class={{ some: records.length }}>{list === tofind ? `${label(missing.length)} without a video` : list?.like ? 'each song sounds like the one before' : records.length ? label(records.length) : list?.empty || ''}</span>
+    <span id="list-size" class={{ some: records.length }}>{list === tofind ? `${label(missing.length)} that cannot play yet` : list?.like ? 'each song sounds like the one before' : records.length ? label(records.length) : list?.empty || ''}</span>
     {#if list?.artist}
       {@render more()}
     {/if}

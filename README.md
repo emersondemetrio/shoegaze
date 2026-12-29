@@ -98,6 +98,8 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 - On a phone the player has random, previous, play and next. Grade, mood, play similar, repeat and true random are behind the dots.
 - Links are short: `#90` is a compilation, `#2e7q` a playlist, `#a/t6gbk1` a band. The old long ones still work.
 - Refresh the page and press play: the song goes on from the second you left it, in the same playlist.
+- Songs play from YouTube, SoundCloud or Bandcamp, in that order. Bandcamp only starts with its own play button, so random and the next song skip those.
+- "add link" in Songs to find takes a link from any of the three.
 - The media keys of a computer work: previous, play and next (F7, F8 and F9 on a MacBook).
 - Thumbs down is the opposite of a star: the next song starts at once, and this one goes to a playlist called Renegade Shoegaze. Random, moods and YOLO give a renegade a twentieth of its chance, true random too. Play similar never picks one. In a normal playlist it keeps its place.
 - YOLO rolls a compilation and then a second inside it, skipping the first and last 5%, and always leaves you at least 40 seconds of the song.
@@ -147,6 +149,7 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 | `src/App.svelte` | the page: what is open and what comes next |
 | `src/lib/Bar.svelte` | the player: a bar on a computer, half the screen on a phone |
 | `src/lib/Menu.svelte` | the side menu |
+| `src/lib/others.js` | SoundCloud's and Bandcamp's players |
 | `src/lib/keys.svelte.js` | the media keys: previous, play and next |
 | `src/lib/rabbit.svelte.js` | play similar: the chain of songs |
 | `src/lib/Crate.svelte` | the row of records |

@@ -53,7 +53,7 @@ svg{display:block;width:24px;height:24px}
 /* The player is part of the crate: --x is where its record is. */
 #tv{position:absolute;z-index:150;width:var(--vw);height:var(--vh);top:calc(var(--top) + (var(--w) - var(--vh))/2);left:calc(50% + var(--x) - var(--vw)/2);overflow:hidden;background:#000;border-radius:4px}
 #tv.away{visibility:hidden}
-#tv iframe{display:block;width:100%;height:100%;border:0}
+#tv iframe{display:block;width:100%;height:100%;border:0}#tv iframe:is(.soundcloud,.bandcamp){position:absolute;inset:0}#tv .bandcamp{width:auto;aspect-ratio:1;margin:auto}#tv:is(.soundcloud,.bandcamp) iframe:not(.soundcloud,.bandcamp),#tv:not(.soundcloud) .soundcloud,#tv:not(.bandcamp) .bandcamp{visibility:hidden}
 .playing .play svg{transform:none!important}
 #album:empty,#oops:empty{display:none}#oops{color:var(--peach)!important}
 footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15px;color:var(--soft)}

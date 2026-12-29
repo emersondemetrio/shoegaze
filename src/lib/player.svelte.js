@@ -1,6 +1,8 @@
-// The one player. It is YouTube's own. Everything on the page reads from here, and only this file talks to YouTube.
+// The one player. It is YouTube's own, or SoundCloud's or Bandcamp's for a song that is not on YouTube.
+// Everything on the page reads from here, and only this file talks to them.
 import { SvelteSet } from 'svelte/reactivity';
 import { refuse } from './store.js';
+import { SoundCloud, Bandcamp } from './others.js';
 
 export class Player {
   song = $state.raw(null);
@@ -24,8 +26,16 @@ export class Player {
   #gaveWay = false; // paused for another tab: stays quiet until somebody presses play here
   queue = [];
   list = null;
-  #youtube = null;
-  #ready = false;
+  #tube = null;       // YouTube's player
+  #tubeReady = false;
+  #sound = null;      // SoundCloud's
+  #camp = null;       // Bandcamp's
+  #holder = null;
+  // Where a song plays: 'youtube', 'soundcloud' or 'bandcamp'.
+  get where() { return this.video?.on || 'youtube'; }
+  get #youtube() { return this.#playerOf(this.where); }
+  get #ready() { return this.where === 'youtube' ? this.#tubeReady : !!this.#youtube?.ready; }
+  #playerOf(where) { return where === 'soundcloud' ? this.#sound : where === 'bandcamp' ? this.#camp : this.#tube; }
   #since = 0;
   #patience = 0;
   #from = 0;
@@ -42,6 +52,8 @@ export class Player {
     return alive.find((x) => list?.videos?.some((y) => y.v === x.v)) || alive[0] || null;
   }
   playable(song) { return !!this.pick(song); }
+  // Bandcamp waits for a press on its own button, and never says when a song is over. So nothing leads there but your own click.
+  flows(song) { const x = this.pick(song); return !!x && x.on !== 'bandcamp'; }
 
   setQueue(songs, list) { this.queue = songs; this.list = list; }
   // `from`: seconds into the song.
@@ -50,6 +62,7 @@ export class Player {
     if (!video) return false;
     this.song = song; this.video = video; this.status = 'loading';
     this.#ended = this.kept = false; this.time = this.#from = from; this.length = video.e ? video.e - video.t : 0;
+    if (this.where === 'bandcamp') { this.status = 'paused'; clearTimeout(this.#patience); this.#load(); this.#say('press play in the bandcamp player', 6); return true; }
     this.#claim();
     this.#load();
     return true;
@@ -65,20 +78,23 @@ export class Player {
   toggle() {
     if (!this.song) return;
     if (this.kept) { if (!this.play(this.song, this.time)) this.next(); return; }
-    if (!this.#ready) { if (this.going) this.status = 'paused'; else { this.status = 'loading'; this.#claim(); this.#script(); } return; }
+    if (this.where === 'bandcamp') { if (this.going) { this.status = 'paused'; this.#youtube.pauseVideo(); } else this.#say('press play in the bandcamp player', 6); return; }
+    if (!this.#ready) {
+      if (this.going) { this.status = 'paused'; this.#youtube?.pauseVideo(); } else { this.status = 'loading'; this.#claim(); if (this.where === 'youtube') this.#script(); else this.#load(); }
+      return;
+    }
     if (this.#ended) { if (!this.play(this.song)) this.next(); return; } // a blocked song leads to the next one
     if (this.going) { this.status = 'paused'; this.#youtube.pauseVideo(); } else { this.status = 'loading'; this.#claim(); this.#youtube.playVideo(); }
   }
   // Puts the player away.
   clear() {
     if (!this.song) return;
-    this.song = this.video = null; this.status = 'idle'; this.kept = false;
-    if (this.#ready) this.#youtube.pauseVideo();
+    this.#hush(); this.song = this.video = null; this.status = 'idle'; this.kept = false;
   }
   next() { if (!this.turn(1)) this.onend(); }
   near(song, by) {
     let i = this.queue.indexOf(song);
-    do i += by; while (this.queue[i] && !this.playable(this.queue[i]));
+    do i += by; while (this.queue[i] && !this.flows(this.queue[i]));
     return this.queue[i] || null;
   }
   turn(by) { if (by > 0 && this.shuffle && this.onshuffle()) return true; const song = this.near(this.song, by); return song ? this.play(song) : false; }
@@ -90,7 +106,7 @@ export class Player {
     this.#youtube.seekTo(this.video.t + seconds, true);
   }
   #tick() {
-    if (!this.#ready || !this.#isOurs() || Date.now() - this.#since < 700) return;
+    if (!this.#ready || this.where === 'bandcamp' || !this.#isOurs() || Date.now() - this.#since < 700) return;
     const { t, e } = this.video, end = e || this.#youtube.getDuration?.() || 0;
     this.length = Math.max(0, end - t);
     this.time = Math.min(this.length, Math.max(0, this.#youtube.getCurrentTime() - t));
@@ -101,10 +117,11 @@ export class Player {
     clearTimeout(this.#patience); this.note = '';
     this.#patience = setTimeout(() => {
       if (this.status !== 'loading') return;
-      this.note = navigator.onLine === false ? 'you are offline' : this.#ready ? 'YouTube is slow today, still trying' : 'YouTube did not load. An ad blocker can do that. Press play to try again';
+      this.note = navigator.onLine === false ? 'you are offline' : this.#ready ? `${this.#site} is slow today, still trying` : `${this.#site} did not load. An ad blocker can do that. Press play to try again`;
       if (!this.#ready) this.status = 'paused';
     }, 9000);
   }
+  get #site() { return { youtube: 'YouTube', soundcloud: 'SoundCloud', bandcamp: 'Bandcamp' }[this.where]; }
   say(text) { this.#say(text, 5); }
   #say(text, seconds) { this.note = text; if (seconds) setTimeout(() => { if (this.note === text) this.note = ''; }, seconds * 1000); }
   #claim() { this.#wait(); this.#gaveWay = false; this.#tabs?.postMessage('play'); }
@@ -115,10 +132,20 @@ export class Player {
     this.status = 'paused';
     if (this.#ready) this.#youtube.pauseVideo();
   }
+  // Only one of the three makes a sound.
+  #hush(but) {
+    if (but !== 'youtube' && this.#tubeReady) this.#tube.pauseVideo();
+    if (but !== 'soundcloud') this.#sound?.pauseVideo();
+    if (but !== 'bandcamp') this.#camp?.leave();
+  }
   #load() {
-    if (!this.#ready) return;
+    const { v, t, e, link, on } = this.video;
+    this.#hush(this.where);
+    if (on === 'soundcloud') this.#sound ??= new SoundCloud(this.#holder, (state) => this.#changed(state, on), (code) => this.#failed(code, on));
+    if (on === 'bandcamp') this.#camp ??= new Bandcamp(this.#holder, (state) => this.#changed(state, on));
     this.#since = Date.now();
-    const { v, t, e } = this.video;
+    if (on) { this.#youtube.loadVideoById({ videoId: v, link, startSeconds: this.#from }); return; }
+    if (!this.#ready) return;
     this.#youtube.loadVideoById({ videoId: v, startSeconds: t + this.#from, ...(e && { endSeconds: e }) });
   }
   #isOurs() { return this.video && this.#youtube.getVideoData?.()?.video_id === this.video.v; }
@@ -130,12 +157,13 @@ export class Player {
   }
 
   attach(holder) {
+    this.#holder = holder;
     const box = document.createElement('div');
     holder.append(box);
     window.onYouTubeIframeAPIReady = () => {
-      this.#youtube = new YT.Player(box, {
+      this.#tube = new YT.Player(box, {
         width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0 },
-        events: { onReady: () => { this.#ready = true; this.note = ''; if (this.song && this.going) this.#load(); else if (this.song) this.#ended = true; }, onStateChange: (e) => this.#changed(e.data), onError: (e) => this.#failed(e.data) },
+        events: { onReady: () => { this.#tubeReady = true; if (this.where !== 'youtube') return; this.note = ''; if (this.song && this.going) this.#load(); else if (this.song) this.#ended = true; }, onStateChange: (e) => this.#changed(e.data, 'youtube'), onError: (e) => this.#failed(e.data, 'youtube') },
       });
     };
     this.#script();
@@ -146,10 +174,11 @@ export class Player {
     document.querySelector('script[data-youtube]')?.remove();
     const script = document.createElement('script');
     script.src = 'https://www.youtube.com/iframe_api'; script.dataset.youtube = '';
-    script.onerror = () => { if (!this.going) return; clearTimeout(this.#patience); this.status = 'paused'; this.note = navigator.onLine === false ? 'you are offline' : 'YouTube did not load. An ad blocker can do that. Press play to try again'; };
+    script.onerror = () => { if (!this.going || this.where !== 'youtube') return; clearTimeout(this.#patience); this.status = 'paused'; this.note = navigator.onLine === false ? 'you are offline' : 'YouTube did not load. An ad blocker can do that. Press play to try again'; };
     document.head.append(script);
   }
-  #changed(state) {
+  #changed(state, from) {
+    if (from !== this.where) { if (state === 1) this.#playerOf(from)?.pauseVideo(); return; }
     // Late news about the video before this one is not about this song.
     if (!this.#isOurs()) { if (!this.song && state === 1) this.#youtube.pauseVideo(); return; }
     if (state === 1 && !this.#ended) {
@@ -161,15 +190,15 @@ export class Player {
     if (state === 2 && Date.now() - this.#since > 800) this.status = 'paused';
     if (state === 0 && !this.#gaveWay && Date.now() - this.#since > 1500) this.#finish();
   }
-  #failed(code) {
-    if (!this.video) return;
+  #failed(code, from) {
+    if (!this.video || from !== this.where) return;
     // Gone, private, or not allowed outside YouTube. Anything else can be the network: do not blame the song.
-    if (![100, 101, 150].includes(code)) { this.status = 'paused'; this.#ended = true; this.#say('YouTube had a problem. Press play to try again'); return; }
+    if (![100, 101, 150].includes(code)) { this.status = 'paused'; this.#ended = true; this.#say(`${this.#site} had a problem. Press play to try again`); return; }
     this.dead.add(this.video.v);
     refuse(this.video.v);
     if (this.#gaveWay) { this.#ended = true; return; }
-    if (this.play(this.song)) return;
-    const gone = `${this.song.title} is gone from YouTube`;
+    const gone = `${this.song.title} is gone from ${this.#site}`;
+    if (this.flows(this.song) && this.play(this.song)) return;
     setTimeout(() => this.#say(gone, 5));
     // Nothing plays this song here. Without autoplay, do not start one that nobody asked for.
     if (!this.autoplay) this.clear(); else if (!this.turn(1)) this.onend();

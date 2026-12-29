@@ -80,5 +80,5 @@
       {/if}
     </li>
   {/each}
-  <div id="tv" class={{ away: !player.song || player.kept, floating }} style:--x="{Math.max(playingAt, 0) * step}px" {@attach holder}></div>
+  <div id="tv" class={[player.where, { away: !player.song || player.kept, floating }]} style:--x="{Math.max(playingAt, 0) * step}px" {@attach holder}></div>
 </ul>
