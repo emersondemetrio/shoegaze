@@ -6,12 +6,13 @@
   import Icon from './Icon.svelte';
   import Top from './Top.svelte';
   import Row from './Row.svelte';
-  let { list, songs, player, play, playSong, flip, rate, keep, empty } = $props(); // list is null for A to Z
+  let { list, songs, player, play, playSong, flip, rate, keep, empty, aim } = $props(); // list is null for A to Z
   const live = $derived(player.going && player.list === list && songs.includes(player.song));
   const count = (n) => `${n.toLocaleString('en')} ${n === 1 ? 'song' : 'songs'}`;
   // Thousands of songs come one letter at a time.
   const letters = $derived(list ? [] : [...new Set(songs.map((s) => s.letter))]);
   let letter = $state(last);
+  $effect.pre(() => { if (!list && aim) letter = last = aim.letter; }); // the letter of the song that plays
   const shown = $derived(list ? songs : songs.filter((s) => s.letter === letter));
 </script>
 

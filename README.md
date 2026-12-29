@@ -73,7 +73,7 @@ A push to `main` runs the tests, builds the site and publishes it to GitHub Page
 
 #### One rule
 
-A cover plays, a name takes you there. The same on every page: a band's name opens the band, a song's name opens the song, a playlist's name opens the playlist. The page of the song that plays follows the music: next song, next page. Every other page stays where it is.
+A cover plays, a name takes you there. The same on every page: a band's name opens the band, a song's name opens the song, a playlist's name opens the playlist. The page goes where the music goes: a list, a song and a band's page always change to what plays, address too. You can look around while a song plays, and the page comes along again when you change the song.
 
 | | |
 |---|---|
@@ -160,7 +160,8 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 
 | | |
 |---|---|
-| `src/App.svelte` | which page is open, and what comes next |
+| `src/App.svelte` | the music: what plays, and what comes next |
+| `src/lib/View.svelte` | the page: gets every view as a snippet, and keeps the page and the music together |
 | `src/lib/Top.svelte`, `Row.svelte` | the top of every page, and a song in every list |
 | `src/lib/Home.svelte`, `List.svelte`, `Song.svelte`, `Bands.svelte` | the pages |
 | `src/lib/Tile.svelte` | a playlist or a band as a cover |
