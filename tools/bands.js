@@ -13,8 +13,9 @@ const esc = (t) => '"' + t.replace(/["\\]/g, ' ') + '"';
 const parts = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 const S = { step: 'start', n: 0, of: 0, answers: 0, busy: 0, began: Date.now() };
 
-async function ask(what, query, offset = 0) {
-  const url = `https://musicbrainz.org/ws/2/${what}?fmt=json&limit=100&offset=${offset}&query=${encodeURIComponent(query)}`;
+const ask = (what, query, offset = 0) => one(`${what}?fmt=json&limit=100&offset=${offset}&query=${encodeURIComponent(query)}`);
+async function one(path) {
+  const url = 'https://musicbrainz.org/ws/2/' + path;
   for (let k = 0; k < 80; k++) {
     const t = Date.now();
     try {
@@ -35,9 +36,9 @@ const get = (k) => new Promise((ok) => { const q = db.transaction('x').objectSto
 
 onmessage = async (e) => {
   if (e.data !== 'export') { postMessage({ ...S, minutes: Math.round((Date.now() - S.began) / 6000) / 10 }); return; }
-  postMessage({ found, cand, info, urls });
+  postMessage({ found, cand, info, urls, records, people });
 };
-let found = {}, cand = {}, info = {}, urls = {};
+let found = {}, cand = {}, info = {}, urls = {}, records = {}, people = {};
 async function each(step, list, size, does) {
   const some = parts(list, size);
   Object.assign(S, { step, n: 0, of: some.length });
@@ -45,11 +46,11 @@ async function each(step, list, size, does) {
   await keep();
 }
 let doneA, doneB;
-const keep = async () => { for (const [k, v] of Object.entries({ found, cand, info, urls, doneA: [...doneA], doneB: [...doneB] })) await put(k, v); };
+const keep = async () => { for (const [k, v] of Object.entries({ found, cand, info, urls, records, people, doneA: [...doneA], doneB: [...doneB] })) await put(k, v); };
 
 (async () => {
   db = await open();
-  [found, cand, info, urls] = await Promise.all(['found', 'cand', 'info', 'urls'].map(async (k) => (await get(k)) || {}));
+  [found, cand, info, urls, records, people] = await Promise.all(['found', 'cand', 'info', 'urls', 'records', 'people'].map(async (k) => (await get(k)) || {}));
   doneA = new Set(await get('doneA')); doneB = new Set(await get('doneB'));
   const { songs } = await (await fetch('https://emerson.run/shoegaze/data/songs.json')).json(), bands = new Map();
   for (const s of songs) {
@@ -57,6 +58,7 @@ const keep = async () => { for (const [k, v] of Object.entries({ found, cand, in
     const k = key(s.artist);
     if (!bands.has(k)) bands.set(k, { k, name: s.artist.replace(/\s+\(\d+\)$/, ''), titles: [] });
     bands.get(k).titles.push(s.title);
+    if (s.loved) bands.get(k).star = true;
   }
   const all = [...bands.values()];
   // 1. By song: a recording with our title, by a band with our name.
@@ -95,6 +97,24 @@ const keep = async () => { for (const [k, v] of Object.entries({ found, cand, in
     }
     Object.assign(urls, mine);
     S.pages = Object.values(urls).filter((x) => x.length).length;
+  });
+  // 5. Everything they released.
+  await each('their records', [...new Set(Object.values(found).flatMap(Object.keys))].filter((i) => !records[i]), 8, async (g) => {
+    const mine = Object.fromEntries(g.map((i) => [i, []]));
+    for (let o = 0; ; o += 100) {
+      const r = await ask('release-group', g.map((i) => 'arid:' + i).join(' OR '), o);
+      const list = r['release-groups'];
+      if (!list) return;
+      for (const x of list) for (const c of x['artist-credit'] || []) mine[c.artist?.id]?.push([x.title, x['primary-type'] || '', (x['first-release-date'] || '').slice(0, 4), (x['secondary-types'] || []).join(',')]);
+      if (r.count <= o + 100) break;
+    }
+    Object.assign(records, mine);
+  });
+  // 6. Who else they play with. One question per band, so only for bands with two songs here, or a star.
+  const close = all.filter((b) => found[b.k] && (b.titles.length > 1 || b.star)).flatMap((b) => Object.keys(found[b.k])).filter((i) => !people[i]);
+  await each('their people', close, 1, async ([i]) => {
+    const r = await one(`artist/${i}?fmt=json&inc=artist-rels`);
+    if (r.relations) people[i] = r.relations.filter((x) => x.artist).map((x) => [x.type, x.direction, x.artist.id, x.artist.name]);
   });
   S.step = 'done';
 })().catch((e) => { S.step = 'broke'; S.error = String(e.stack || e); });
