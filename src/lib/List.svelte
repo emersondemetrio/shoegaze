@@ -1,0 +1,27 @@
+<script>
+  // A playlist: its name, play, and every song in it.
+  import Icon from './Icon.svelte';
+  import Top from './Top.svelte';
+  import Row from './Row.svelte';
+  let { list, songs, player, play, playSong, flip, rate, keep, empty } = $props(); // list is null for A to Z
+  const live = $derived(player.going && player.list === list && songs.includes(player.song));
+  const count = (n) => `${n.toLocaleString('en')} ${n === 1 ? 'song' : 'songs'}`;
+  // Thousands of songs come one letter at a time.
+  const letters = $derived(list ? [] : [...new Set(songs.map((s) => s.letter))]);
+  let letter = $state('A');
+  const shown = $derived(list ? songs : songs.filter((s) => s.letter === letter));
+</script>
+
+<Top name={list ? list.name : 'All songs'} {keep}>
+  {#snippet sub()}{songs.length ? count(songs.length) : empty}{#if list?.like}. each one sounds like the one before{/if}{/snippet}
+  {#snippet go()}{#if songs.length}
+    <button class="p" onclick={play}><Icon name={live ? 'pause' : 'go'} />{live ? 'pause' : 'play'}</button>
+    {#if !list?.like}<button role="switch" aria-checked={player.shuffle} title="the next song comes from any playlist" onclick={() => flip('shuffle')}><Icon name="any" />random</button>{/if}
+  {/if}{/snippet}
+</Top>
+
+{#snippet rows()}
+  {#if letters.length}<nav id="letters" aria-label="Letters">{#each letters as l (l)}<button aria-current={l === letter || undefined} aria-label={l === '#' ? 'Other letters' : l} onclick={() => { letter = l; }}>{l}</button>{/each}</nav>{/if}
+  <div class="rows">{#each shown as s (s.id)}<Row song={s} {player} play={playSong} {rate} />{/each}</div>
+{/snippet}
+<main class="body">{@render rows()}</main>

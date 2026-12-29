@@ -62,3 +62,10 @@ export function alike(key, all, many = 6) {
   if (!me) return [];
   return [...middles].filter(([k]) => k !== key).map(([k, m]) => [k, far(m.v, me.v) * (m.n > 1 ? 0.85 : 1)]).sort((a, b) => a[1] - b[1]).slice(0, many).map(([k]) => k);
 }
+
+// The songs that sound closest to one song.
+export function closest(song, all, many) {
+  const me = sounds.get(song.id) || bands.get(song.id);
+  if (!me) return [];
+  return all.filter((s) => s !== song && s.by !== song.by && sounds.has(s.id)).map((s) => [s, far(sounds.get(s.id), me)]).sort((a, b) => a[1] - b[1]).slice(0, many).map(([s]) => s);
+}

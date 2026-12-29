@@ -71,6 +71,19 @@ npm run build    # writes dist/
 
 A push to `main` runs the tests, builds the site and publishes it to GitHub Pages.
 
+#### One rule
+
+A cover plays, a name takes you there. The same on every page: a band's name opens the band, a song's name opens the song, a playlist's name opens the playlist. The music never changes the page, and the page never changes the music.
+
+| | |
+|---|---|
+| `#` | home: where you left off, every playlist, the bands you follow |
+| `#90`, `#2e7q`, `#favorites`, `#all` | a list |
+| `#s/ff38a2206c` | a song: the video, grade, mood, its playlists, where to find it, and what sounds like it |
+| `#a/t6gbk1` | a band |
+| `#records` | what plays, as records |
+| `#art` | shoegaze yourself |
+
 #### Many songs, one video
 
 A lot of these songs live inside compilations that are over two hours long. So a song is a video, a start and an end:
@@ -84,19 +97,19 @@ A lot of these songs live inside compilations that are over two hours long. So a
 }
 ```
 
-The player checks YouTube's clock twice a second. That keeps the page on the song you hear, gives each song its own time bar, and knows when to move on. A song can have more than one video, so if one is gone or blocked in your country, the next one plays.
+The player checks YouTube's clock twice a second. That keeps the names right, gives each song its own time bar, and knows when to move on. A song can have more than one video, so if one is gone or blocked in your country, the next one plays.
 
 #### The player
 
 [`src/lib/player.svelte.js`](src/lib/player.svelte.js) is the only file that talks to YouTube.
 
-- Only a click starts a song. Scrolling just looks around.
-- The page follows the song. If you wander off to look at other records it leaves you alone, and comes back with a later song or when you press next.
+- Only a click starts a song. Flipping through the records just looks around, and they come back with a later song.
+- The video sits on its record, on the page of its song, or in the player. It is always the same one, so it never starts over.
 - One player per browser. Tabs talk through a `BroadcastChannel`, and the one that starts playing pauses the others.
 - A video that YouTube refuses is skipped and remembered for a week.
 - Random likes high grades. Every grade is turned into odds with a softmax, so a 10 comes up a lot and a 2 almost never. The dice next to it turns that off.
-- On a phone the player has random, previous, play and next. Grade, mood, play similar, repeat and true random are behind the dots.
-- Links are short: `#90` is a compilation, `#2e7q` a playlist, `#a/t6gbk1` a band. The old long ones still work.
+- On a phone the player is a small bar. Tap it, and it opens.
+- Old, long links still work.
 - Refresh the page and press play: the song goes on from the second you left it, in the same playlist.
 - Songs play from YouTube, SoundCloud or Bandcamp, in that order. Bandcamp only starts with its own play button, so random and the next song skip those.
 - "add link" in Songs to find takes a link from any of the three.
@@ -147,7 +160,9 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 
 | | |
 |---|---|
-| `src/App.svelte` | the page: what is open and what comes next |
+| `src/App.svelte` | which page is open, and what comes next |
+| `src/lib/Top.svelte`, `Row.svelte` | the top of every page, and a song in every list |
+| `src/lib/Home.svelte`, `List.svelte`, `Song.svelte` | the pages |
 | `src/lib/Bar.svelte` | the player: a bar on a computer, half the screen on a phone |
 | `src/lib/Menu.svelte` | the side menu |
 | `src/lib/others.js` | SoundCloud's and Bandcamp's players |

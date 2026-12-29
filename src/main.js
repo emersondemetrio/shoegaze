@@ -1,5 +1,6 @@
 import { mount } from 'svelte';
 import './style.css';
+import './art.css';
 import App from './App.svelte';
 import { loadCatalog } from './lib/catalog.js';
 import { refused } from './lib/store.js';

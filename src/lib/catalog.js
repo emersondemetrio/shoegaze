@@ -17,6 +17,9 @@ export function tiny(text) {
   return ((h ^ (h >> 32n)) % 36n ** 6n).toString(36).padStart(6, '0');
 }
 
+export const songLink = (song) => '#s/' + song.id;
+export const bandLink = (song) => '#' + song.band;
+
 // Only songs that can play are shown. The rest stays in the data files until it gets a video.
 // `dead` holds videos that YouTube refused on this device in the last days.
 // `links` holds YouTube links pasted on this device: { songId: { v, t } }.
@@ -51,6 +54,7 @@ export async function loadCatalog(dead, links_ = {}) {
     s.text = ` ${fold(`${s.name} ${s.title} ${s.album || ''}`)}`;
     if (!artists.has(s.by)) artists.set(s.by, { n: 'a/' + tiny(s.by), was: 'artist/' + s.by, name: s.name, artist: true, videos: [], songs: [] });
     artists.get(s.by).songs.push(s);
+    s.band = artists.get(s.by).n;
   }
   const list = (p) => ({ ...p, n: p.id || String(p.n), was: p.id && p.n, songs: p.songs.map((id) => byId.get(id)).filter(Boolean) });
   const full = (l) => l.songs.length;

@@ -16,8 +16,7 @@
   }
 </script>
 
-<div id="index">
-  <h2 id="cat-title">Songs to find</h2>
+<main class="body">
   <div id="to-find">
     {#each songs as s (s.id)}
       <div class="line">
@@ -26,7 +25,7 @@
       </div>
     {/each}
   </div>
-</div>
+</main>
 {#if plays}<div id="reload"><button onclick={() => location.reload()}>{plays} added. reload to play {plays === 1 ? 'it' : 'them'}</button></div>
 {:else if later}<div id="reload"><button onclick={() => scrollTo({ top: 0 })}>added. a bandcamp song plays after "keep on github"</button></div>{/if}
 

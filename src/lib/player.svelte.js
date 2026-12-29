@@ -24,8 +24,8 @@ export class Player {
   // One player per browser: the tab that starts a song tells the others to pause.
   #tabs = 'BroadcastChannel' in window ? new BroadcastChannel('shoegaze') : null;
   #gaveWay = false; // paused for another tab: stays quiet until somebody presses play here
-  queue = [];
-  list = null;
+  queue = $state.raw([]);
+  list = $state.raw(null);
   #tube = null;       // YouTube's player
   #tubeReady = false;
   #sound = null;      // SoundCloud's

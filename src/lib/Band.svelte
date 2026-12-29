@@ -1,5 +1,6 @@
 <script>
   // The top of a band's page: who they are, play, follow, and every place where they live online.
+  import Top from './Top.svelte';
   import Icon from './Icon.svelte';
   import { icons } from './icons.js';
   import { bandOf, pagesOf, addPage, follows, toggleFollow } from './bands.svelte.js';
@@ -23,22 +24,20 @@
   }
 </script>
 
-<section id="band" aria-label={band.name}>
-  <div>
-    <h2 class={{ long: band.name.length > 12, longer: band.name.length > 22 }}>{band.name}</h2>
-    <p>{line}</p>
-    <div class="go">
-      <button class="p" onclick={play}><Icon name={playing ? 'pause' : 'go'} />{playing ? 'pause' : 'play'}</button>
-      <button aria-pressed={similar} title="follow the rabbit: songs that sound like them" onclick={rabbit}><Icon name="rabbit" />similar</button>
-      <button aria-pressed={!!follows(key)} onclick={() => toggleFollow(key)}><Icon name={follows(key) ? 'starred' : 'star'} />{follows(key) ? 'following' : 'follow'}</button>
+<Top name={band.name} {keep}>
+  {#snippet sub()}{line}{/snippet}
+  {#snippet go()}
+    <button class="p" onclick={play}><Icon name={playing ? 'pause' : 'go'} />{playing ? 'pause' : 'play'}</button>
+    <button role="switch" aria-checked={similar} title="follow the rabbit: songs that sound like them" onclick={rabbit}><Icon name="rabbit" />similar</button>
+    <button aria-pressed={!!follows(key)} onclick={() => toggleFollow(key)}><Icon name={follows(key) ? 'starred' : 'star'} />{follows(key) ? 'following' : 'follow'}</button>
+  {/snippet}
+  {#snippet side()}
+    <div class="homes">
+      {#each homes as [name, url, look] (url)}<a class={{ look }} target="_blank" rel="noopener" href={url} title={look ? `look for them on ${name}` : name} aria-label={look ? `Look for them on ${name}` : name}><Icon name={icons[name] ? name : 'site'} /><span>{name}</span></a>{/each}
+      <button onclick={ask} title="add a page" aria-label="Add a page of {band.name}"><Icon name="plus" /><span>add a page</span></button>
     </div>
-    {#if keep.count}<a class="keep" target="_blank" rel="noopener" href={keep.url}>{keep.count} {keep.count === 1 ? 'change' : 'changes'} only in this browser. keep on github</a>{/if}
-  </div>
-  <div class="homes">
-    {#each homes as [name, url, look] (url)}<a class={{ look }} target="_blank" rel="noopener" href={url} title={look ? `look for them on ${name}` : name} aria-label={look ? `Look for them on ${name}` : name}><Icon name={icons[name] ? name : 'site'} /><span>{name}</span></a>{/each}
-    <button onclick={ask} title="add a page" aria-label="Add a page of {band.name}"><Icon name="plus" /><span>add a page</span></button>
-  </div>
-</section>
+  {/snippet}
+</Top>
 
 <dialog class="paste" bind:this={box} aria-label="Add a page of {band.name}">
   <form onsubmit={save}>

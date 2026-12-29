@@ -1,9 +1,9 @@
 <script>
   // Finds artists, playlists and songs. Every word has to be there, in any order, accents or not.
   import Icon from './Icon.svelte';
-  import SongRow from './SongRow.svelte';
+  import Row from './Row.svelte';
   import { fold } from './catalog.js';
-  let { all, lists, artists, song, player, visit, pick, rate } = $props();
+  let { all, lists, artists, player, pick, rate } = $props();
   let box, input, text = $state('');
   const LIMIT = 60;
 
@@ -19,14 +19,13 @@
   const songs = $derived(words.length ? all.filter((s) => has(s.text) && player.playable(s)).map((s) => [Math.min(rank(s.title), rank(s.name)), s]).sort((a, b) => a[0] - b[0]).map((x) => x[1]) : []);
   // Two bands can have the same name. Then a song tells them apart.
   const twin = (l) => people.some((x) => x !== l && fold(x.name) === fold(l.name));
-  const count = (l) => twin(l) ? l.songs[0].title : `${l.songs.length} ${l.songs.length === 1 ? 'song' : 'songs'}`;
+  const count = (l) => l.artist && twin(l) ? l.songs[0].title : `${l.songs.length} ${l.songs.length === 1 ? 'song' : 'songs'}`;
 
   export function open() { box.showModal(); input.select(); }
-  const go = (l) => { box.close(); visit(l); };
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog id="search" bind:this={box} aria-label="Search" onclick={(e) => { if (e.target === box) box.close(); }}>
+<dialog id="search" bind:this={box} aria-label="Search" onclick={(e) => { if (e.target === box || e.target.closest('a')) box.close(); }}>
   <form class="top" onsubmit={(e) => { e.preventDefault(); input.blur(); }}>
     <Icon name="find" />
     <!-- svelte-ignore a11y_autofocus -->
@@ -36,16 +35,16 @@
   <div class="found" aria-live="polite">
     {#if people.length}
       <h3>artists</h3>
-      {#each people as l (l.n)}<button class="line" onclick={() => go(l)}>{l.name}<small>{count(l)}</small></button>{/each}
+      {#each people as l (l.n)}<a class="line" href="#{l.n}">{l.name}<small>{count(l)}</small></a>{/each}
     {/if}
     {#if playlists.length}
       <h3>playlists</h3>
-      {#each playlists as l (l.n)}<button class="line" onclick={() => go(l)}>{l.name}<small>{count(l)}</small></button>{/each}
+      {#each playlists as l (l.n)}<a class="line" href="#{l.n}">{l.name}<small>{count(l)}</small></a>{/each}
     {/if}
     {#if songs.length}
       <h3>songs</h3>
-      <div id="found-songs">
-        {#each songs.slice(0, LIMIT) as s (s.id)}<SongRow song={s} current={s === song} pick={(x) => { box.close(); pick(x); }} {rate} />{/each}
+      <div class="rows">
+        {#each songs.slice(0, LIMIT) as s (s.id)}<Row song={s} {player} play={pick} {rate} />{/each}
       </div>
       {#if songs.length > LIMIT}<p>{(songs.length - LIMIT).toLocaleString('en')} more. add a word to narrow it down.</p>{/if}
     {:else if words.length && !people.length && !playlists.length}
