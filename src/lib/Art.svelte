@@ -189,12 +189,17 @@
     draw();
     const blob = await new Promise((go) => { try { canvas.toBlob(go, 'image/png'); } catch { go(null); } });
     if (!blob) { busy = ''; oops = 'The picture could not be saved. Try again.'; return; }
-    const out = new File([blob], 'shoegaze.png', { type: 'image/png' });
+    const out = new File([blob], fileName(), { type: 'image/png' });
     if (touch && navigator.canShare?.({ files: [out] })) {
       try { await navigator.share({ files: [out] }); busy = ''; done = 'sent'; return; } catch (error) { if (error.name === 'AbortError') { busy = ''; return; } }
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = out.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     busy = ''; done = 'saved in your downloads';
+  }
+  // shoegaze-pipe-dreams-<uuid>.png, or shoegaze-none-<uuid>.png when the haze is all the way down.
+  function fileName() {
+    const id = crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
+    return `shoegaze-${power > 0 ? look.name.replaceAll(' ', '-') : 'none'}-${id}.png`;
   }
   function choose(x) { look = x; knobs = pick(x); }
   onMount(() => {
