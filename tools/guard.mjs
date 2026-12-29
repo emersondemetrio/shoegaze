@@ -23,5 +23,7 @@ for (const [id, old] of Object.entries(before('links') || {})) {
   if (!links[id]) { lost.push(`links of ${id}`); continue; }
   for (const f of ['links', 'artistLinks']) for (const site of Object.keys(old[f] || {})) if (!links[id][f]?.[site]) lost.push(`${site} of ${id}`);
 }
+const bands = await load('bands');
+for (const [key, old] of Object.entries(before('bands') || {})) for (const url of old.pages || []) if (!bands[key]?.pages?.includes(url)) lost.push(`${url} of ${key}`);
 if (lost.length) { console.error(`This would lose ${lost.length} things, so nothing was saved:\n${lost.slice(0, 20).join('\n')}`); process.exit(1); }
 console.log('Nothing lost.');

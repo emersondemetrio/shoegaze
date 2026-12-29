@@ -11,6 +11,8 @@
   import Search from './lib/Search.svelte';
   import Missing from './lib/Missing.svelte';
   import { Player } from './lib/player.svelte.js';
+  import Band from './lib/Band.svelte';
+  import { unsavedPages } from './lib/bands.svelte.js';
   import { mediaKeys } from './lib/keys.svelte.js';
   import { MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, renegade, sendAway, forgive, marksOf, putBack } from './lib/marks.svelte.js';
   import { store } from './lib/store.js';
@@ -72,7 +74,7 @@
   const isPlaying = $derived(player.song && song === player.song);
   const live = $derived(isPlaying && player.going);
   const shown = $derived(list ? records : all.filter((s) => s.letter === letter));
-  const changes = $derived(own.includes(list) || list?.mood || list === tofind ? unsaved(everySong) : []);
+  const changes = $derived(list?.artist ? unsavedPages() : own.includes(list) || list?.mood || list === tofind ? [...unsaved(everySong), ...unsavedPages()] : []);
   // A link holds about 250 changes. The rest shows up again after the first ones are saved.
   const keepLink = (some) => `https://github.com/emersondemetrio/shoegaze/issues/new?title=wall&body=${encodeURIComponent(some.slice(0, 250).join('\n'))}`;
   const everySong = new Map([...byId, ...missing.map((s) => [s.id, s])]);
@@ -342,11 +344,6 @@
       ['spotify', song.links.spotify || 'https://open.spotify.com/search/' + encodeURIComponent(`${title} artist:"${song.name}"`.trim())],
       ['youtube', x ? `https://www.youtube.com/watch?v=${x.v}&t=${x.t}s` : 'https://www.youtube.com/results?search_query=' + q]];
   });
-  const elsewhere = $derived.by(() => {
-    if (!list?.artist) return [];
-    const a = encodeURIComponent(list.name), known = (name) => list.songs.map((s) => s.artistLinks[name]).find((u) => /^https:/.test(u || ''));
-    return [['bandcamp', known('bandcamp') || `https://bandcamp.com/search?q=${a}&item_type=b`], ['spotify', known('spotify') || `https://open.spotify.com/search/${a}/artists`], ['youtube', known('youtube') || `https://www.youtube.com/results?search_query=${encodeURIComponent(list.name + ' shoegaze')}`]];
-  });
   const google = $derived(song && 'https://www.google.com/search?q=' + encodeURIComponent(['shoegaze song', song.title === 'title unknown' ? '' : `"${song.title}"`, `by band "${song.name}"`, song.album, song.year].filter(Boolean).join(' ')));
   const label = (n) => `${n.toLocaleString('en')} ${n === 1 ? 'song' : 'songs'}`;
 
@@ -396,7 +393,7 @@
     <button id="shelf-open" aria-haspopup="dialog" onclick={() => shelf.open()}><b id="list-name">{list ? list.name : 'All songs'}</b><Icon name="down" /></button>{#if list?.mood && records.length}<button id="mood-play" aria-label="Play {list.mood} songs" title="play something {list.mood}" onclick={() => playMood(list)}><Icon name="go" />play</button>{/if}
     <span id="list-size" class={{ some: records.length }}>{list === tofind ? `${label(missing.length)} that cannot play yet` : list?.like ? 'each song sounds like the one before' : records.length ? label(records.length) : list?.empty || ''}</span>
     {#if list?.artist}
-      {@render more()}
+      <Band band={list} short />
     {/if}
     {#if changes.length}
       <a id="keep" target="_blank" rel="noopener" href={keepLink(changes)}>{changes.length} {changes.length === 1 ? 'change' : 'changes'} only in this browser. keep on github</a>
@@ -407,8 +404,6 @@
   {#if song && floating && !art}<div id="front" aria-hidden="true" {...swipe}><b>{song.name}</b><span>{song.title}</span></div>{/if}
   {#if heard}<Bar mini={floating || art} started={!!player.song && !player.kept} {swipe} song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s, all) => rate.open(s, all)} feel={(s) => feel.open(s)} yolo={yoloButton} {nope} {sent} {undo} />{/if}
 </div>
-
-{#snippet more()}<span id="more">more on {#each elsewhere as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</span>{/snippet}
 
 {#snippet yoloButton()}<button class="yolo" title="a random moment of a random compilation" aria-label="YOLO: a random moment of a random compilation" onclick={yolo}>{dropped && dropped === player.song ? 'again!' : 'YOLO'}</button>{/snippet}
 
@@ -425,7 +420,7 @@
       {/if}
     </div>
     <div id="acts">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</div>
-    {#if list?.artist}<div class="phone">{@render more()}</div>{/if}
+    {#if list?.artist}<Band band={list} />{/if}
   </div>
 {/if}
 

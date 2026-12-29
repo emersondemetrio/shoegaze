@@ -114,8 +114,9 @@ footer{padding:26px 16px 40px;background:#21111a;text-align:center;font-size:15p
 #artist button{min-height:0;padding:0;background:none;border-radius:4px;font:inherit;letter-spacing:inherit;color:inherit}#artist button:disabled{cursor:default}
 #artist button:hover:not(:disabled){color:var(--peach)}
 #by{margin-top:4px;padding:6px 14px;background:none;color:var(--soft);font-size:16px;text-decoration:underline;text-decoration-color:rgb(220 195 204/.5);text-underline-offset:4px}#by:hover{color:var(--ink)}
-#more{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px;font-size:15px}
-#more a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink);text-underline-offset:4px}#more svg{width:17px;height:17px}
+.band{font-size:15px}.band p{margin:2px 0 0;color:var(--soft)}.band div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 16px}
+.band a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink);text-underline-offset:4px}.band svg{width:17px;height:17px}.band .look,.band .look a{color:var(--soft)}
+.band button{min-height:38px;padding:0 14px;border-radius:20px;border:1.5px solid rgb(255 241 234/.35);background:none;font-size:15px}
 @media(max-width:600px){#now{padding-bottom:4px}h1{font-size:clamp(24px,7.4vw,30px)!important}}
 /* autoplay and repeat */
 #crate{min-height:calc(var(--w) + var(--top) + 58px)}
@@ -134,11 +135,11 @@ h1 a{color:inherit;text-decoration:none}
 #to-find small{display:block;font-size:14px;color:var(--soft)}
 #index #to-find .line button{flex:none;width:auto;min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid rgb(255 241 234/.35);font-size:15px;align-items:center}
 #to-find p{max-width:60ch;margin:0 0 18px;color:var(--soft)}
-#paste{width:min(440px,100vw - 32px);padding:22px 20px 18px;border:0;border-radius:12px;background:#2b1720;color:var(--ink)}#paste::backdrop{background:rgb(30 12 22/.75)}
-#paste h2{margin:0 0 14px;font-size:22px;line-height:1.15;letter-spacing:-.02em}
-#paste input{width:100%;height:50px;padding:0 14px;border:1.5px solid rgb(255 241 234/.4);border-radius:10px;background:none;color:var(--ink);font:inherit}
-#paste p{min-height:1.45em;margin:8px 0;font-size:15px;color:var(--peach)}
-#paste div{display:flex;justify-content:flex-end;gap:8px}#paste [type=submit]{background:#ffb38a;color:var(--night);font-weight:700}
+:is(#paste,.paste){width:min(440px,100vw - 32px);padding:22px 20px 18px;border:0;border-radius:12px;background:#2b1720;color:var(--ink)}:is(#paste,.paste)::backdrop{background:rgb(30 12 22/.75)}
+:is(#paste,.paste) h2{margin:0 0 14px;font-size:22px;line-height:1.15;letter-spacing:-.02em}
+:is(#paste,.paste) input{width:100%;height:50px;padding:0 14px;border:1.5px solid rgb(255 241 234/.4);border-radius:10px;background:none;color:var(--ink);font:inherit}
+:is(#paste,.paste) p{min-height:1.45em;margin:8px 0;font-size:15px;color:var(--peach)}
+:is(#paste,.paste) div{display:flex;justify-content:flex-end;gap:8px}:is(#paste,.paste) [type=submit]{background:#ffb38a;color:var(--night);font-weight:700}
 #reload{position:sticky;bottom:12px;display:flex;justify-content:center;padding:12px}#reload button{background:#ffb38a;color:var(--night);font-weight:700}
 #index #to-find{columns:3 300px}
 #reload{z-index:2}
@@ -298,7 +299,7 @@ body:has(#bar) footer{padding-bottom:130px}body:has(#bar) #reload{bottom:112px}
   header{display:grid;grid-template-columns:48px 1fr 48px;padding:6px 8px 0;height:56px}#menu-open{order:0}
   h1{text-align:center;font-size:28px!important}
   .art #search-open{display:none!important}.art #art-leave{display:grid;place-items:center;width:48px;height:48px;padding:0!important}
-  #mood-play,#where #more,#keep,#list-size.some{display:none!important}
+  #mood-play,#where .band,#keep,#list-size.some{display:none!important}
   #menu{inset:0 auto 0 0;width:min(300px,84vw)}#menu[open]{animation-name:slide-left}
   #sky #where{padding-top:0}#sky #shelf-open{min-height:40px;max-width:100%;padding:4px 14px;background:none;font-size:16px;letter-spacing:0;color:#f0dfe4}#sky #shelf-open b{font-weight:400;text-shadow:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#shelf-open svg{flex:none;width:14px;height:14px}
   #sky:not(.art) #stage:not(.none) #crate{--top:calc((var(--room) - var(--w))/2);--vh:max(200px,56.25vw);height:var(--room);min-height:0;padding-block:var(--top) 0}

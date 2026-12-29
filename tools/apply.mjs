@@ -1,10 +1,10 @@
 // Applies the lines of a "wall" issue to public/data/songs.json.
-//   video ID LINK (YouTube, SoundCloud or Bandcamp) | grade ID 1-10 (0 takes the grade away) | love ID | unlove ID | skip ID | unskip ID | mood ID hazy,dark (or none) | add {"url","artist","title","album","note"}
+//   band KEY LINK (a page of a band, saved in bands.json) | video ID LINK (YouTube, SoundCloud or Bandcamp) | grade ID 1-10 (0 takes the grade away) | love ID | unlove ID | skip ID | unskip ID | mood ID hazy,dark (or none) | add {"url","artist","title","album","note"}
 import { load, save, splitName, siteOf, remember } from './lib.mjs';
 
 const text = (x) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
 const today = new Date().toISOString().slice(0, 10);
-const data = await load('songs');
+const data = await load('songs'), bands = await load('bands');
 let done = 0;
 
 function video(link) {
@@ -41,9 +41,14 @@ async function lookUp(site, link) {
 }
 
 for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
-  const [, verb, rest] = line.match(/^(video|grade|mood|love|unlove|renegade|forgive|skip|unskip|add)\s+(.+)$/) || [];
+  const [, verb, rest] = line.match(/^(video|grade|mood|love|unlove|renegade|forgive|skip|unskip|add|band)\s+(.+)$/) || [];
   if (!verb) continue;
-  if (verb === 'add') {
+  if (verb === 'band') {
+    const [key, url] = rest.split(/\s+/), name = decodeURIComponent(key);
+    if (!siteOf(url)) throw new Error(`Not a link: ${line}`);
+    const band = bands[name] ??= {};
+    band.pages = [...new Set([url, ...(band.pages || [])])];
+  } else if (verb === 'add') {
     let x;
     try { x = JSON.parse(rest); } catch { throw new Error(`Could not read: ${line}`); }
     const site = x.url ? siteOf(x.url) : null;
@@ -90,4 +95,5 @@ for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
   done++;
 }
 await save('songs', data);
+await save('bands', bands);
 console.log(`${done} changes. ${data.songs.filter((s) => s.loved).length} songs on the wall.`);
