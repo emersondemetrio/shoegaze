@@ -14,6 +14,7 @@
 </script>
 
 <div id="bar" role="region" aria-label="Player">
+  {#if player.note}<p id="note" role="status">{player.note}</p>{/if}
   <div class="what">
     <canvas class="slot" width="96" height="96" {@attach cover}></canvas>
     <button id="back" onclick={back} disabled={!player.song} title="go to this song"><b>{song.name}</b><span>{song.title}</span></button>
@@ -24,7 +25,7 @@
     {#if player.shuffle}<button class="side" id="dice" aria-label="True random: ignore my grades" title={player.dice ? 'true random: every song has the same chance' : 'random likes your high grades. Press for true random'} aria-pressed={player.dice} onclick={() => flip('dice')}><Icon name="dice" /></button>{/if}
     <button class="side" id="any" aria-label="Random" title="random: the next song comes from any playlist" aria-pressed={player.shuffle} onclick={() => flip('shuffle')}><Icon name="any" /></button>
     <button class="skip" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)}><Icon name="prev" /></button>
-    <button id="play" class={{ going }} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>
+    <button id="play" class={{ going, waiting: player.status === 'loading' }} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>
     <button class="skip" id="next" aria-label="Next song" title="next" onclick={() => turn(1)}><Icon name="next" /></button>
     <button class="side" id="repeat" aria-label="Repeat this song" title="repeat this song" aria-pressed={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" /></button>
     {@render yolo()}

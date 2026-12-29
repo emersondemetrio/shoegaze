@@ -12,6 +12,7 @@ export class Player {
   shuffle = $state(false); // the next song can be any song
   dice = $state(false);    // true random: grades do not count
   onshuffle = () => false; // plays one, and says if it did
+  note = $state('');       // what is going on, when it is not simply playing
   onend = () => {};        // the list is over and autoplay wants more
   time = $state(0);        // seconds into the song, not into the video
   length = $state(0);
@@ -24,6 +25,7 @@ export class Player {
   #youtube = null;
   #ready = false;
   #since = 0;
+  #patience = 0;
   #from = 0;
 
   constructor(blocked) {
@@ -51,7 +53,8 @@ export class Player {
     return true;
   }
   toggle() {
-    if (!this.#ready || !this.song) return;
+    if (!this.song) return;
+    if (!this.#ready) { if (this.going) this.status = 'paused'; else { this.status = 'loading'; this.#claim(); this.#script(); } return; }
     if (this.#ended) { if (!this.play(this.song)) this.next(); return; } // a blocked song leads to the next one
     if (this.going) { this.status = 'paused'; this.#youtube.pauseVideo(); } else { this.status = 'loading'; this.#claim(); this.#youtube.playVideo(); }
   }
@@ -81,9 +84,20 @@ export class Player {
     this.time = Math.min(this.length, Math.max(0, this.#youtube.getCurrentTime() - t));
   }
 
-  #claim() { this.#gaveWay = false; this.#tabs?.postMessage('play'); }
+  // Loading for too long is a state too.
+  #wait() {
+    clearTimeout(this.#patience); this.note = '';
+    this.#patience = setTimeout(() => {
+      if (this.status !== 'loading') return;
+      this.note = navigator.onLine === false ? 'you are offline' : this.#ready ? 'YouTube is slow today, still trying' : 'YouTube did not load. An ad blocker can do that. Press play to try again';
+      if (!this.#ready) this.status = 'paused';
+    }, 9000);
+  }
+  #say(text, seconds) { this.note = text; if (seconds) setTimeout(() => { if (this.note === text) this.note = ''; }, seconds * 1000); }
+  #claim() { this.#wait(); this.#gaveWay = false; this.#tabs?.postMessage('play'); }
   #giveWay() {
     if (!this.song) return;
+    if (this.going) this.note = 'playing in another tab';
     this.#gaveWay = true;
     this.status = 'paused';
     if (this.#ready) this.#youtube.pauseVideo();
@@ -108,14 +122,19 @@ export class Player {
     window.onYouTubeIframeAPIReady = () => {
       this.#youtube = new YT.Player(box, {
         width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0 },
-        events: { onReady: () => { this.#ready = true; if (this.song) this.#load(); }, onStateChange: (e) => this.#changed(e.data), onError: (e) => this.#failed(e.data) },
+        events: { onReady: () => { this.#ready = true; this.note = ''; if (this.song && this.going) this.#load(); else if (this.song) this.#ended = true; }, onStateChange: (e) => this.#changed(e.data), onError: (e) => this.#failed(e.data) },
       });
     };
-    const script = document.createElement('script');
-    script.src = 'https://www.youtube.com/iframe_api';
-    document.head.append(script);
+    this.#script();
     setInterval(() => { this.#follow(); this.#tick(); }, 500);
     document.addEventListener('visibilitychange', () => this.#follow());
+  }
+  #script() {
+    document.querySelector('script[data-youtube]')?.remove();
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api'; script.dataset.youtube = '';
+    script.onerror = () => { if (!this.going) return; clearTimeout(this.#patience); this.status = 'paused'; this.note = navigator.onLine === false ? 'you are offline' : 'YouTube did not load. An ad blocker can do that. Press play to try again'; };
+    document.head.append(script);
   }
   #changed(state) {
     // Late news about the video before this one is not about this song.
@@ -124,7 +143,7 @@ export class Player {
       // Another tab plays. Only a click inside YouTube's own frame may take over.
       if (this.#gaveWay && !(document.hasFocus() && document.activeElement?.tagName === 'IFRAME')) { this.#youtube.pauseVideo(); return; }
       if (this.status !== 'playing' && this.status !== 'loading') this.#claim(); // play was pressed inside YouTube's own frame
-      this.status = 'playing';
+      this.status = 'playing'; this.note = '';
     }
     if (state === 2 && Date.now() - this.#since > 800) this.status = 'paused';
     if (state === 0 && !this.#gaveWay && Date.now() - this.#since > 1500) this.#finish();
@@ -132,11 +151,13 @@ export class Player {
   #failed(code) {
     if (!this.video) return;
     // Gone, private, or not allowed outside YouTube. Anything else can be the network: do not blame the song.
-    if (![100, 101, 150].includes(code)) { this.status = 'paused'; this.#ended = true; return; }
+    if (![100, 101, 150].includes(code)) { this.status = 'paused'; this.#ended = true; this.#say('YouTube had a problem. Press play to try again'); return; }
     this.dead.add(this.video.v);
     refuse(this.video.v);
     if (this.#gaveWay) { this.#ended = true; return; }
     if (this.play(this.song)) return;
+    const gone = `${this.song.title} is gone from YouTube`;
+    setTimeout(() => this.#say(gone, 5));
     // Nothing plays this song here. Without autoplay, do not start one that nobody asked for.
     if (!this.autoplay) this.clear(); else if (!this.turn(1)) this.onend();
   }

@@ -9,13 +9,16 @@ export const LOOKS = [
   { name: 'pink haze', sky: ['#2a0f3a', '#d03c78', '#ffd3c2'], other: '#5f4fd0', leak: '#ff5a86', blur: 0.62, glow: 0.8, wash: 0.8, grain: 0.35, echo: 0.5, smear: 0.4, lift: 0.06 },
   { name: 'pastel', sky: ['#544f9c', '#e884ac', '#fff1e2'], other: '#6fa3e8', leak: '#ffa98e', blur: 0.42, glow: 0.6, wash: 0.74, grain: 0.2, echo: 0.3, smear: 0.14, lift: 0.22 },
   { name: 'noise', sky: ['#0c0614', '#a52a48', '#ffa468'], other: '#3a3596', leak: '#fe5402', blur: 0.4, glow: 0.4, wash: 0.72, grain: 0.9, echo: 0.75, smear: 1, lift: 0 },
-  // `trip` pulls the color channels apart, `ripple` bends the picture like water.
+  // `trip` pulls the color channels apart, `ripple` bends the picture like water,
+  // `drain` takes the color out first, `crush` makes it darker and harder, `rough` turns the grain into cheap paper.
   { name: 'feedback', sky: ['#3a0526', '#ff2f6e', '#ffc3cf'], other: '#c01fa8', leak: '#ff2a4a', blur: 0.7, glow: 0.75, wash: 0.95, grain: 0.5, echo: 0.85, smear: 1.9, lift: 0.08, trip: 0.15, ripple: 0.1 },
   { name: 'color trip', sky: ['#1b0b5c', '#ff3fa0', '#fff06a'], other: '#00b8d8', leak: '#ff7a1a', blur: 0.4, glow: 0.6, wash: 0.5, grain: 0.25, echo: 0.6, smear: 0.35, lift: 0.04, trip: 1, ripple: 0.25 },
   { name: 'undertow', sky: ['#04202e', '#1f7f94', '#d9f5e4'], other: '#3a4fae', leak: '#66d6c0', blur: 0.55, glow: 0.6, wash: 0.85, grain: 0.25, echo: 0.55, smear: 0.4, lift: 0.08, trip: 0.2, ripple: 1 },
   { name: 'cathedral', sky: ['#6b5a78', '#e9bfa6', '#fffbee'], other: '#b9a6dc', leak: '#ffe2a8', blur: 0.6, glow: 1, wash: 0.7, grain: 0.15, echo: 0.45, smear: 0.2, lift: 0.26, trip: 0, ripple: 0 },
   { name: 'four track', sky: ['#1f2a22', '#8f8a4e', '#f3e3b4'], other: '#4f7a68', leak: '#d9682a', blur: 0.38, glow: 0.35, wash: 0.8, grain: 0.75, echo: 0.2, smear: 0.25, lift: 0.18, trip: 0.3, ripple: 0.05 },
   { name: 'winter', sky: ['#0a0f1c', '#6d7c92', '#f2f5fa'], other: '#495a80', leak: '#aebfe0', blur: 0.5, glow: 0.5, wash: 1, grain: 0.6, echo: 0.8, smear: 0.7, lift: 0.03, trip: 0, ripple: 0 },
+  { name: 'rust', sky: ['#0a0d09', '#7c4120', '#cdb27c'], other: '#4d5c36', leak: '#7a2c12', blur: 0.45, glow: 0.3, wash: 0.95, grain: 0.45, echo: 0.45, smear: 0.7, lift: 0.03, drain: 0.45, crush: 0.6, rough: 0.25 },
+  { name: 'no sleep', sky: ['#040404', '#5a5a5a', '#ededed'], other: '#4a4a4a', leak: '#3c3c3c', blur: 0.3, glow: 0.3, wash: 1, grain: 0.85, echo: 0.3, smear: 0.35, lift: 0, drain: 1, crush: 0.85, rough: 1 },
 ];
 export const KNOBS = ['blur', 'glow', 'wash', 'grain', 'echo'];
 
@@ -30,7 +33,7 @@ const BLUR = `${HEAD} uniform vec2 dir;
 void main(){ vec3 c=vec3(0.); float n=0.; for(int i=-10;i<=10;i++){ float w=exp(-float(i*i)/40.); c+=texture(src,uv+dir*float(i)).rgb*w; n+=w; } o=vec4(c/n,1.); }`;
 const FINAL = `${HEAD}
 uniform sampler2D soft, glowing; uniform vec2 flip, size; uniform vec3 low, mid, high, other, leak;
-uniform float blur, glow, wash, grain, echo, smear, lift, trip, ripple, seed, moment; uniform int taps;
+uniform float blur, glow, wash, grain, echo, smear, lift, trip, ripple, drain, crush, rough, seed, moment; uniform int taps;
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 float cloud(vec2 p){ float v=0.,a=.5; for(int i=0;i<4;i++){ v+=a*noise(p); p=p*2.+7.3; a*=.5; } return v; }
@@ -56,6 +59,8 @@ void main(){
   vec3 one=mix(at((q-.5)*.94+.5+away),mist,.35), two=mix(at((q-.5)*.88+.5-away*1.3),mist,.6);
   c=screen(c*(1.-.2*echo),one*mix(vec3(1.),other*1.5,.7)*.62*echo); c=screen(c,two*mix(vec3(1.),leak,.7)*.42*echo);
   c=screen(c,texture(glowing,uv).rgb*mix(vec3(1.),high,.5)*glow*.85);
+  c=mix(c,vec3(dot(c,vec3(.3,.59,.11))),drain);
+  c=mix(c,smoothstep(.1,1.02,c*c*(1.9-.9*c)),crush);
   // The colours: the light of the picture picks a place between shadow, middle and light.
   float l=clamp(dot(c,vec3(.3,.59,.11)),0.,1.); l=mix(l,smoothstep(.06,.94,l),.75*wash);
   vec2 wide=uv*vec2(size.x/size.y,1.); float drift=cloud(wide*vec2(1.1,2.1)+seed*17.+cloud(wide*1.7+seed*5.));
@@ -69,7 +74,11 @@ void main(){
   c=c*(1.-lift)+mix(low,mid,.35)*lift+lift*.12;
   vec2 v=(uv-.5)*2.; c=mix(c,c*mix(low,vec3(.5),.4)*1.3,smoothstep(.55,1.9,dot(v,v))*.6*max(wash,blur));
   float scale=max(size.x,size.y)/1000.; vec2 g=floor(uv*size/max(1.,scale))+moment*61.;
-  float dust=(hash(g)+hash(g+9.7)+hash(g*1.7+3.1))/3.-.5; c+=dust*grain*.42*(1.-.55*l);
+  float dust=(hash(g)+hash(g+9.7)+hash(g*1.7+3.1))/3.-.5; 
+  // Rough: bigger grains with the threads of the paper in them, strongest in the greys.
+  vec2 t=floor(uv*size/max(1.,scale*1.7)); float thread=(hash(vec2(t.x,floor(t.y/5.)))+hash(vec2(floor(t.x/4.),t.y)))*.5-.5, lump=hash(t+moment*37.)-.5;
+  dust=mix(dust,lump*.62+thread*.5,rough);
+  c+=dust*grain*.42*(1.-.55*l)*mix(1.,smoothstep(.0,.22,l)*1.25,rough);
   o=vec4(clamp(c,0.,1.),1.);
 }`;
 
@@ -120,6 +129,8 @@ export function makeHaze(canvas) {
       }
       bind(0, src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
     },
+    // The whole look at once, for the small previews.
+    preview(look, seed) { this.draw({ look, knobs: look, seed, taps: 8 }); },
     draw({ look, knobs, seed = 0, moment = 0, taps = 24 }) {
       if (!W || gl.isContextLost()) return;
       const wash = ([into, other], bright, spread, rounds) => {
@@ -135,7 +146,7 @@ export function makeHaze(canvas) {
         bind(0, src); gl.uniform1i(at('src'), 0); bind(1, soft); gl.uniform1i(at('soft'), 1); bind(2, glowing); gl.uniform1i(at('glowing'), 2);
         flips(at); gl.uniform2f(at('size'), W, H); gl.uniform1i(at('taps'), taps);
         ['low', 'mid', 'high'].forEach((n, i) => gl.uniform3fv(at(n), hex(look.sky[i]))); gl.uniform3fv(at('leak'), hex(look.leak)); gl.uniform3fv(at('other'), hex(look.other));
-        for (const n of [...KNOBS, 'smear', 'lift', 'trip', 'ripple']) gl.uniform1f(at(n), knobs[n] || 0);
+        for (const n of [...KNOBS, 'smear', 'lift', 'trip', 'ripple', 'drain', 'crush', 'rough']) gl.uniform1f(at(n), knobs[n] || 0);
         gl.uniform1f(at('seed'), seed); gl.uniform1f(at('moment'), moment);
       });
     },
