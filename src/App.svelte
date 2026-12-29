@@ -3,6 +3,7 @@
   import Crate from './lib/Crate.svelte';
   import Icon from './lib/Icon.svelte';
   import Bar from './lib/Bar.svelte';
+  import Menu from './lib/Menu.svelte';
   import SongRow from './lib/SongRow.svelte';
   import Shelf from './lib/Shelf.svelte';
   import Rate from './lib/Rate.svelte';
@@ -60,13 +61,15 @@
   let crateSeen = $state(true);
   const floating = $derived(!!player.song && (art || !isPlaying || !crateSeen));
   const watch = (node) => { const o = new IntersectionObserver((e) => { crateSeen = e.at(-1).intersectionRatio > 0.35; }, { threshold: [0, 0.35, 0.7] }); o.observe(node); return () => o.disconnect(); };
-  let crate, strip, shelf, rate, feel, search, wanted = null, index = $state();
+  let menu, crate, strip, shelf, rate, feel, search, wanted = null, index = $state();
 
   const song = $derived(records[centre] || null);
   const isPlaying = $derived(player.song && song === player.song);
   const live = $derived(isPlaying && player.going);
   const shown = $derived(list ? records : all.filter((s) => s.letter === letter));
   const changes = $derived(own.includes(list) || list?.mood || list === tofind ? unsaved(everySong) : []);
+  // A link holds about 250 changes. The rest shows up again after the first ones are saved.
+  const keepLink = (some) => `https://github.com/emersondemetrio/shoegaze/issues/new?title=wall&body=${encodeURIComponent(some.slice(0, 250).join('\n'))}`;
   const everySong = new Map([...byId, ...missing.map((s) => [s.id, s])]);
   const other = (l) => (l === '#' ? 'Other letters' : l);
 
@@ -218,7 +221,8 @@
     if (!s) return;
     if (!player.shuffle) flip('shuffle');
     if (player.song) past.push({ song: player.song, queue: player.queue, list: player.list, to: s });
-    player.setQueue(p.songs, p); player.play(s); look(records.indexOf(s), true);
+    player.setQueue(p.songs, p); player.play(s);
+    if (p === list && !art) look(records.indexOf(s), true); else { wanted = s; visit(p); }
   }
   // Plays a song from another list. The page follows by itself.
   function hop(s, songs, p) { player.setQueue(songs, p); player.play(s); }
@@ -267,6 +271,14 @@
     ontouchend: (e) => { const t = e.changedTouches[0], x = t.clientX - down?.clientX, y = t.clientY - down?.clientY; if (Math.abs(x) > 45 && Math.abs(x) > 2 * Math.abs(y)) look(centre + (x < 0 ? 1 : -1)); },
   };
 
+  /* ---------- the menu on a phone ---------- */
+  // Opens the list of everything in there, once the page is on it.
+  function browse(p) {
+    if (!p === !list) { shelf.open(); return; }
+    addEventListener('hashchange', () => shelf.open(), { once: true });
+    visit(p);
+  }
+
   /* ---------- links ---------- */
   const q = $derived(song ? encodeURIComponent(`${song.name} ${song.title}`) : '');
   const site = (name, search) => [song.links[name], song.artistLinks[name]].find((u) => /^https:/.test(u || '')) || search + q;
@@ -292,12 +304,14 @@
 <div id="sky" class={{ lists: list, art }} data-mood={list?.mood}>
   <Sky mood={list?.mood} />
   <header>
+    <button id="menu-open" aria-label="Menu" aria-haspopup="dialog" onclick={() => menu.open()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h12" /></svg></button>
     <h1><a href="#{home.n}" onclick={(e) => { e.preventDefault(); goHome(); }}>shoegaze</a></h1>
     <div id="modes">
       <button id="mode-lists" aria-pressed={!art && !!list && !list.artist} onclick={() => { if (art && list) leaveArt(); else if (!list || list.artist) visit(find(store.get('list')) || home); }}>playlists</button>
       <button id="mode-all" aria-pressed={!art && !list} onclick={() => visit(null)}>A to Z</button>
       <button id="art-open" aria-pressed={art} aria-label="Shoegaze yourself" title="shoegaze yourself" onclick={() => { if (art) leaveArt(); else { location.hash = 'art'; } }}><Icon name="art" /></button>
       <button id="search-open" aria-label="Search" title="search" aria-haspopup="dialog" onclick={() => search.open()}><Icon name="find" /></button>
+      <button id="art-leave" aria-label="Back to the music" onclick={leaveArt}><Icon name="close" /></button>
     </div>
   </header>
   <nav id="strip" aria-label="Jump to" bind:this={strip}>
@@ -320,20 +334,22 @@
   {/if}
   <div id="where">
     <button id="shelf-open" aria-haspopup="dialog" onclick={() => shelf.open()}><b id="list-name">{list ? list.name : 'All songs'}</b><Icon name="down" /></button>{#if list?.mood && records.length}<button id="mood-play" aria-label="Play {list.mood} songs" title="play something {list.mood}" onclick={() => playMood(list)}><Icon name="go" />play</button>{/if}
-    <span id="list-size">{list === tofind ? `${label(missing.length)} without a video` : records.length ? label(records.length) : list?.empty || ''}</span>
+    <span id="list-size" class={{ some: records.length }}>{list === tofind ? `${label(missing.length)} without a video` : records.length ? label(records.length) : list?.empty || ''}</span>
     {#if list?.artist}
-      <span id="more">more on {#each elsewhere as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</span>
+      {@render more()}
     {/if}
     {#if changes.length}
-      <!-- A link holds about 250 changes. The rest shows up again after the first ones are saved. -->
-      <a id="keep" target="_blank" rel="noopener" href="https://github.com/emersondemetrio/shoegaze/issues/new?title=wall&body={encodeURIComponent(changes.slice(0, 250).join('\n'))}">{changes.length} {changes.length === 1 ? 'change' : 'changes'} only in this browser. keep on github</a>
+      <a id="keep" target="_blank" rel="noopener" href={keepLink(changes)}>{changes.length} {changes.length === 1 ? 'change' : 'changes'} only in this browser. keep on github</a>
     {/if}
   </div>
   <nav id="moods" class="moods" aria-label="Moods">{#each moods as p (p.n)}<button class={p.mood} aria-current={p === list ? 'page' : undefined} onclick={() => { if (p !== list) visit(p); else visit(beforeMood || home); }}>{p.mood}</button>{/each}</nav>
   <div id="stage" class={{ none: list === tofind }} {@attach watch}><Crate bind:this={crate} songs={records} {player} {floating} bind:centre {settled} {tapped} /></div>
   {#if art}<Art close={leaveArt} />{/if}
-  {#if heard}<Bar song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} feel={(s) => feel.open(s)} {autoplay} yolo={yoloButton} />{/if}
+  {#if song && floating && !art}<div id="front" aria-hidden="true" {...swipe}><b>{song.name}</b><span>{song.title}</span></div>{/if}
+  {#if heard}<Bar mini={floating || art} {swipe} song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} feel={(s) => feel.open(s)} {autoplay} yolo={yoloButton} />{/if}
 </div>
+
+{#snippet more()}<span id="more">more on {#each elsewhere as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</span>{/snippet}
 
 {#snippet yoloButton()}<button class="yolo" title="a random moment of a random compilation" aria-label="YOLO: a random moment of a random compilation" onclick={yolo}>{dropped && dropped === player.song ? 'again!' : 'YOLO'}</button>{/snippet}
 
@@ -350,6 +366,7 @@
       {/if}
     </div>
     <div id="acts">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</div>
+    {#if list?.artist}<div class="phone">{@render more()}</div>{/if}
   </div>
 {/if}
 
@@ -364,6 +381,8 @@
   </div>
 {/if}
 
+<Menu bind:this={menu} {own} {moods} {list} {art} {player} {flip} {visit} {playMood} {yolo} home={goHome} picture={() => { location.hash = 'art'; }}
+  playlists={() => browse(list || find(store.get('list')) || home)} atoz={() => browse(null)} keep={() => { const some = unsaved(everySong); return { count: some.length, url: keepLink(some) }; }} />
 <Shelf bind:this={shelf} {own} {moods} {mine} {tofind} {volumes} {all} {list} {song} {player} {visit} {pick} rate={(s) => rate.open(s)} />
 <Search bind:this={search} {all} lists={[...own, ...moods, ...mine, ...volumes]} {artists} {song} {player} {visit} pick={found} rate={(s) => rate.open(s)} />
 <Rate bind:this={rate} />

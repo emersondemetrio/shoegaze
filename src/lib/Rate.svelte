@@ -1,6 +1,6 @@
 <script>
   import Icon from './Icon.svelte';
-  import { gradeOf, setGrade } from './marks.svelte.js';
+  import { MOODS, moodsOf, toggleMood, gradeOf, setGrade } from './marks.svelte.js';
   let box, song = $state.raw(null);
   const grade = $derived(song ? gradeOf(song) : 0);
   export function open(s) { song = s; box.showModal(); }
@@ -14,6 +14,7 @@
     <p>{song.title}</p>
     <div id="rate-n">{#each { length: 10 }, i}<button aria-pressed={grade === i + 1} onclick={() => give(i + 1)}>{i + 1}</button>{/each}</div>
     {#if grade}<button id="rate-none" onclick={() => give(0)}>no grade</button>{/if}
+    <div class="phone"><h3>how does it feel?</h3><div class="moods">{#each MOODS as m (m)}<button class={m} aria-pressed={moodsOf(song).includes(m)} onclick={() => toggleMood(song, m)}>{m}</button>{/each}</div></div>
   {/if}
   <button id="rate-close" aria-label="Close" onclick={() => box.close()}><Icon name="close" /></button>
 </dialog>

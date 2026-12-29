@@ -1,11 +1,12 @@
 <script>
   // The player. One bar, always in the same place, always about the song that was started.
+  // On a phone it fills the lower half of the first screen, and `mini` folds it into a small bar.
   // The video sits on its record. When that record is out of sight, the video takes the left end of this bar.
   import Icon from './Icon.svelte';
   import Marks from './Marks.svelte';
   import { moodsOf } from './marks.svelte.js';
   import { paint } from './skies.js';
-  let { song, player, floating, back, turn, play, flip, rate, feel, autoplay, yolo } = $props();
+  let { song, player, floating, back, turn, play, flip, rate, feel, autoplay, yolo, mini, swipe } = $props();
   const going = $derived(player.going);
   let held = $state(null); // the spot under your finger while you drag
   const at = $derived(held ?? player.time);
@@ -13,9 +14,9 @@
   const cover = (node) => { paint(node, song.artist); };
 </script>
 
-<div id="bar" role="region" aria-label="Player">
+<div id="bar" class={{ mini }} role="region" aria-label="Player">
   {#if player.note}<p id="note" role="status">{player.note}</p>{/if}
-  <div class="what">
+  <div class="what" {...swipe}>
     <canvas class="slot" width="96" height="96" {@attach cover}></canvas>
     <button id="back" onclick={back} disabled={!player.song} title="go to this song"><b>{song.name}</b><span>{song.title}</span></button>
     <Marks {song} {rate} />

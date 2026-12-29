@@ -15,6 +15,9 @@
   const turned = (i) => { const c = Math.max(-1, Math.min(1, i - pos)); return `translateX(${c * 16}%) rotateY(${-c * 48}deg)`; };
   const playingAt = $derived(player.song ? songs.indexOf(player.song) : -1);
 
+  // On a phone the video is as wide as the screen: while it is in front, no record looks out from behind it.
+  const still = $derived(!floating && playingAt >= 0 && Math.abs(pos - playingAt) < 0.05);
+
   const last = () => songs.length - 1;
   const clamp = (i) => Math.max(0, Math.min(last(), i));
   // Measured across the whole row: a rounded pixel per record adds up over thousands.
@@ -61,9 +64,9 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<ul id="crate" bind:this={crate} tabindex="0" aria-label="Records" onscroll={scrolled} ontouchstart={grab} ontouchend={drop} ontouchcancel={drop} onwheel={wheel}>
+<ul id="crate" class={{ still }} bind:this={crate} tabindex="0" aria-label="Records" onscroll={scrolled} ontouchstart={grab} ontouchend={drop} ontouchcancel={drop} onwheel={wheel}>
   {#each songs as song, i (song.id)}
-    <li aria-label="{song.name}, {song.title}" class={{ on: i === centre }} style:z-index={i >= from && i <= to ? depth(i) : null}>
+    <li aria-label="{song.name}, {song.title}" class={{ on: i === centre, here: i === playingAt && !floating }} style:z-index={i >= from && i <= to ? depth(i) : null}>
       {#if i >= from && i <= to}
         <div class="turn" style:transform={turned(i)}><Record {song} front={i === centre && song !== player.song} onclick={() => tapped(i)} /></div>
       {/if}

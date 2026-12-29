@@ -10,7 +10,8 @@ for(let j=0;j<N;j++)for(let i=0;i<N;i++){let u=i/N,v=j/N,below=v>sea;if(below)v=
 const d=Math.hypot((u-sun[0])*1.1,v-sun[1]),glow=Math.exp(-d*d*9);let k=(flip?1-v:v)*.42+(c-.3)*1.25+glow*.34-.06;if(below)k=k*.8+noise(u*9+ox,j*.75)*.16-.05;k=Math.max(0,Math.min(.999,k))*3;
 const a=sky[k|0],b=sky[(k|0)+1],f=k%1,o=(j*N+i)*4;for(let e=0;e<3;e++)im.data[o+e]=a[e]+(b[e]-a[e])*f;im.data[o+3]=255}
 x.putImageData(im,0,0)};
-// The sky behind the page. Every mood has three skies and drifts from one to the next, very slowly.
+// The sky behind the page. It never ends and never comes back: every mood has three skies, and each new one is
+// a different blend of two of them with its colours turned a little, so it stays in its mood.
 // One sky: [stops from top to bottom], near clouds, far clouds, how much cloud.
 const DUSKS={
 none:[['#50528c,#61609f,#7468a6,#6985b8,#c2797e,#fe4623,#fe5a08,#b8473c','#e8626f','#94669f',.9],
@@ -28,12 +29,19 @@ dark:[['#0e0a16,#150f20,#1c1226,#24142a,#3a1722,#7c1f12,#b83408,#4a1c1a','#3d1a3
 melancholic:[['#26344f,#32466a,#415a80,#547294,#7389a3,#8b9cb0,#75859b,#434a60','#7f93b3','#3f5682',.85],
 ['#2c2f50,#3d4068,#52567f,#696f95,#8486a2,#9a98ae,#807e98,#48465f','#9a8fb0','#4a4c80',.85],
 ['#1f3a48,#2b4f5f,#3c6675,#527e8a,#728f98,#8fa2a4,#788c92,#434f5c','#86a5a8','#34607a',.85]]};
+const hex=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)),blend=(a,b,f)=>a.map((v,e)=>v+(b[e]-v)*f);
+const luck=(n,k)=>{let h=Math.imul(n+1,374761393)+Math.imul(k+7,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+// Turns a colour around the grey axis, and makes it a little lighter or darker.
+const turn=([r,g,b],rad,lum)=>{const c=Math.cos(rad),q=(1-c)/3,w=Math.sin(rad)*Math.sqrt(1/3),d=c+q;return[r*d+g*(q-w)+b*(q+w),r*(q+w)+g*d+b*(q-w),r*(q-w)+g*(q+w)+b*d].map(v=>Math.max(0,Math.min(255,v*lum)))};
+// Sky number n of a mood: [stops, near clouds, far clouds, how much cloud].
+const skyOf=(skies,n)=>{const [a,near,far,much]=skies[n%3],[b,near2,far2]=skies[(n+1+(luck(n,1)>.5))%3],f=luck(n,2)*.5,rad=(luck(n,3)-.5)*.55,lum=.93+luck(n,4)*.12,one=(x,y)=>turn(blend(hex(x),hex(y),f),rad,lum),bs=b.split(',');
+return[[...a.split(',').map((c,k)=>one(c,bs[k])),hex('#2b1720')],one(near,near2),one(far,far2),much]};
 const AT=[0,.28,.52,.74,.83,.88,.92,.95,1];
-// `at` is the time in steps: a new sky every 4 steps, clouds move a little with each one. `top` and `end`: only these rows.
-export const dusk=(cv,mood,at=0,top=0,end=cv.height)=>{const skies=DUSKS[mood]||DUSKS.none,i=Math.floor(at/4)%3,[stops,near,far,much]=skies[i],[stops2,near2,far2]=skies[(i+1)%3],go=at/4%1,move=at*.05;const W=cv.width,H=cv.height,x=cv.getContext('2d'),im=x.createImageData(W,end-top);
+// `at` is the time in steps: a new sky every 4 steps, clouds move a little with each one, unless `still`. `top` and `end`: only these rows.
+export const dusk=(cv,mood,at=0,top=0,end=cv.height,still=false)=>{const skies=DUSKS[mood]||DUSKS.none,i=Math.floor(at/4),[stops,near,far,much]=skyOf(skies,i),[stops2,near2,far2]=skyOf(skies,i+1),go=at/4%1,move=still?0:at*.05;const W=cv.width,H=cv.height,x=cv.getContext('2d'),im=x.createImageData(W,end-top);
 const R=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},S=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=u*u*(3-2*u),t=v*v*(3-2*v),p=R(i,j),q=R(i,j+1);return(p+(R(i+1,j)-p)*s)*(1-t)+(q+(R(i+1,j+1)-q)*s)*t},F=(a,b)=>S(a,b)*.5+S(a*2+5,b*2+9)*.27+S(a*4+3,b*4+1)*.15+S(a*8,b*8+7)*.08;
-const C=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));const mix=(a,b,f)=>a.map((v,e)=>v+(b[e]-v)*f),clip=v=>Math.max(0,Math.min(1,v));
-const other=(stops2+',#2b1720').split(','),G=(stops+',#2b1720').split(',').map((c,k)=>[AT[k],mix(C(c),C(other[k]),go)]),pink=mix(C(near),C(near2),go),mauve=mix(C(far),C(far2),go);
+const mix=blend,clip=v=>Math.max(0,Math.min(1,v));
+const G=stops.map((c,k)=>[AT[k],mix(c,stops2[k],go)]),pink=mix(near,near2,go),mauve=mix(far,far2,go);
 for(let j=top;j<end;j++)for(let i=0;i<W;i++){const u=i/W,v=j/H,x0=u+move,w=F(x0*3,v*5+move),y=clip(v+(w-.5)*.05*(v<.95));let k=1;while(k<G.length-1&&G[k][0]<y)k++;
 let c=mix(G[k-1][1],G[k][1],clip((y-G[k-1][0])/(G[k][0]-G[k-1][0])));const z=F(x0*2.2+w,(v-u*.32)*7+w*1.4),veil=clip((z-.42)*3.4)*clip((v-.05)*3)*clip((.9-v)*9);
 c=mix(c,mix(mauve,pink,clip(v*1.5-.25+u*.15)),veil*much);const o=((j-top)*W+i)*4;im.data.set([...c,255],o)}

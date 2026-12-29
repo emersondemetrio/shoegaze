@@ -106,9 +106,10 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 #### The sky
 
 - No video and no image files. The sky is noise painted on a small canvas, 260 x 170, and stretched until it blurs.
-- Every mood has three skies, and so does the page without a mood. The colours slide from one to the next while the clouds drift, and a full round takes about five minutes.
+- It never ends and never comes back. Every mood has three skies, and so does the page without a mood. Each new sky is a different blend of two of them, with the colours turned a little. One slides into the next in under two minutes while the clouds drift.
+- It goes by the clock, so a reload does not start it over.
 - A new sky is painted every 25 seconds, ten rows at a time while the browser is idle. Then it fades in over the old one, so it never gets in the way of the music.
-- It stays still if your device asks for less motion.
+- If your device asks for less motion, the clouds stay put and only the colours change.
 
 #### Shoegaze yourself
 
@@ -129,7 +130,8 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 | | |
 |---|---|
 | `src/App.svelte` | the page: what is open and what comes next |
-| `src/lib/Bar.svelte` | the player bar |
+| `src/lib/Bar.svelte` | the player: a bar on a computer, half the screen on a phone |
+| `src/lib/Menu.svelte` | the menu on a phone |
 | `src/lib/Crate.svelte` | the row of records |
 | `src/lib/skies.js` | the painted covers and the colours of every sky |
 | `src/lib/Sky.svelte` | the slow drift |

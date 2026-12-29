@@ -1,5 +1,6 @@
 <script>
-  // The sky drifts. The next one is painted in slices while nothing else happens, then fades in over the old one for 25 seconds, so it costs almost nothing.
+  // The sky drifts forever. It goes by the clock, so a reload or another mood does not start it over.
+  // The next one is painted in slices while nothing else happens, then fades in over the old one for 25 seconds, so it costs almost nothing.
   import { fade } from 'svelte/transition';
   import { dusk } from './skies.js';
   let { mood } = $props();
@@ -8,14 +9,13 @@
 
   function drift(box) {
     const [under, over] = box.children, its = mood;
-    let at = 0, row = 0, fading, stopped = false;
-    dusk(under, its, at);
-    if (calm.matches) return;
+    let at = Math.max(0, Math.floor((Date.now() - Date.UTC(2026, 11, 1)) / STEP)), row = 0, fading, stopped = false;
+    dusk(under, its, at, 0, under.height, calm.matches); // with less motion the clouds stay put, and only the colours change
     const later = window.requestIdleCallback || ((f) => setTimeout(f, 200));
     const next = () => {
       if (stopped) return;
       if (!row) at++;
-      dusk(over, its, at, row, Math.min(row + 10, over.height));
+      dusk(over, its, at, row, Math.min(row + 10, over.height), calm.matches);
       row += 10;
       if (row < over.height) { later(next); return; }
       row = 0;
