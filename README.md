@@ -93,6 +93,7 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 - Only a click starts a song. Scrolling just looks around.
 - One player per browser. Tabs talk through a `BroadcastChannel`, and the one that starts playing pauses the others.
 - A video that YouTube refuses is skipped and remembered for a week.
+- Random likes high grades. Every grade is turned into odds with a softmax, so a 10 comes up a lot and a 2 almost never. The dice next to it turns that off.
 - YOLO rolls a compilation and then a second inside it, skipping the first and last 5%, and always leaves you at least 40 seconds of the song.
 - There is always a next song. After a compilation comes the next one, and other lists start over.
 
