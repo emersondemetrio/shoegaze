@@ -11,6 +11,7 @@ export class Player {
   repeat = $state(false);  // the same song again
   shuffle = $state(false); // the next song can be any song
   dice = $state(false);    // true random: grades do not count
+  similar = $state(false); // the next song sounds like this one
   onshuffle = () => false; // plays one, and says if it did
   note = $state('');       // what is going on, when it is not simply playing
   onend = () => {};        // the list is over and autoplay wants more
@@ -93,6 +94,7 @@ export class Player {
       if (!this.#ready) this.status = 'paused';
     }, 9000);
   }
+  say(text) { this.#say(text, 5); }
   #say(text, seconds) { this.note = text; if (seconds) setTimeout(() => { if (this.note === text) this.note = ''; }, seconds * 1000); }
   #claim() { this.#wait(); this.#gaveWay = false; this.#tabs?.postMessage('play'); }
   #giveWay() {

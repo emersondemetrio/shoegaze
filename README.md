@@ -98,6 +98,16 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 - YOLO rolls a compilation and then a second inside it, skipping the first and last 5%, and always leaves you at least 40 seconds of the song.
 - There is always a next song. After a compilation comes the next one, and other lists start over.
 
+#### Follow the rabbit
+
+Shoegaze is repetition. Turn on **play similar** and the song you hear becomes the start of a chain: every next song sounds like the one before it.
+
+- "Sounds like" is measured, not guessed from tags. [`tools/sound.js`](tools/sound.js) listens to 15 seconds of a preview and writes down 87 numbers: the colour of the sound, how much is tone and how much is fuzz, brightness, drums, tempo, harmony, stereo, and how much it repeats itself. No audio is kept.
+- Those are squeezed into 24 numbers per song in `public/data/sound.json`. Two songs are close when their numbers point the same way.
+- A link in the chain is the closest song to the last one (55%), and it keeps an eye on the song you started from (45%), or it would drift away. A band comes back after five other songs at the earliest, and songs you graded below 4 stay out.
+- Does it hear anything? Take a song, and look for another one by the same band among everything measured. It is in the closest 5% about 30% of the time, and luck would be 5%. All of this is one genre, so everything is a bit alike to begin with.
+- Not every song has a preview. Those can start a chain, with another song by the band standing in, but they are never a link in one.
+
 #### The records
 
 - The list can hold thousands of records, but only the ones near the middle are built.
@@ -131,7 +141,8 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 |---|---|
 | `src/App.svelte` | the page: what is open and what comes next |
 | `src/lib/Bar.svelte` | the player: a bar on a computer, half the screen on a phone |
-| `src/lib/Menu.svelte` | the menu on a phone |
+| `src/lib/Menu.svelte` | the side menu |
+| `src/lib/rabbit.svelte.js` | play similar: the chain of songs |
 | `src/lib/Crate.svelte` | the row of records |
 | `src/lib/skies.js` | the painted covers and the colours of every sky |
 | `src/lib/Sky.svelte` | the slow drift |

@@ -1,5 +1,5 @@
 <script>
-  // Phones only: everything that is not the player.
+  // Everything that is not the player. It comes in from the right, and on a phone from the left.
   import Icon from './Icon.svelte';
   let { own, moods, list, art, player, flip, playlists, atoz, visit, playMood, yolo, picture, home, keep } = $props();
   let box, up = $state(false);

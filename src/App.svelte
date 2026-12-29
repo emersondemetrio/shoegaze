@@ -13,6 +13,7 @@
   import { Player } from './lib/player.svelte.js';
   import { MOODS, moodsOf, oddsOf, loved, gradeOf, unsaved } from './lib/marks.svelte.js';
   import { store } from './lib/store.js';
+  import { follow, rabbit, wake } from './lib/rabbit.svelte.js';
   import Sky from './lib/Sky.svelte';
   import Art from './lib/Art.svelte';
 
@@ -25,7 +26,14 @@
   player.repeat = store.get('repeat') === 'on';
   player.shuffle = store.get('shuffle') === 'on';
   player.dice = store.get('dice') === 'on';
-  const flip = (what) => { player[what] = !player[what]; store.set(what, player[what] ? 'on' : 'off'); };
+  player.similar = store.get('similar') === 'on' && !player.shuffle;
+  const flip = (what) => {
+    player[what] = !player[what]; store.set(what, player[what] ? 'on' : 'off');
+    // Random and the rabbit both choose the next song, so only one of them can be on.
+    if (what === 'shuffle' && player.shuffle && player.similar) { flip('similar'); return; }
+    if (what !== 'similar') return;
+    if (player.similar) { if (player.shuffle) flip('shuffle'); dig(); } else climbOut();
+  };
 
   /* ---------- lists ---------- */
   const favorites = { n: 'favorites', name: 'Favorites', videos: [], empty: 'tap the star on a song and it lands here',
@@ -37,16 +45,10 @@
   const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: 'tap the face in the player while a song plays and it lands here',
     get songs() { return all.filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
   const tofind = { n: 'to-find', name: 'Songs to find', videos: [], songs: missing };
-  const find = (n) => (n?.startsWith('artist/') ? artists.get(n.slice(7)) : [...own, ...moods, tofind, ...mine, ...volumes].find((p) => p.n === n));
+  const find = (n) => (n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('artist/') ? artists.get(n.slice(7)) : [...own, ...moods, tofind, ...mine, ...volumes].find((p) => p.n === n));
   const home = volumes[0];
   function leaveArt() { if (player.song && following) { wanted = player.song; visit(player.list); } else visit(list); }
   function goHome() { wanted = home.songs[0]; visit(home); }
-  // Compilations come in tens: pick a group on top, then one below. A to Z works the same way.
-  const tens = [];
-  for (const p of volumes) (tens[Math.min(Math.ceil(p.n / 10), 10) - 1] ??= []).push(p);
-  const letters = ['ABCDE', 'FGHIJ', 'KLMNO', 'PQRST', 'UVWXYZ', '#'].map((g) => [...g]);
-  const letterHas = new Set(all.map((s) => s.letter));
-  const span = (g, f = (x) => x) => (g.length > 1 ? `${f(g[0])}-${f(g.at(-1))}` : f(g[0]));
 
   /* ---------- what is open ---------- */
   let art = $state(false);          // the picture page covers the records, and the music goes on
@@ -55,13 +57,12 @@
   let records = $state.raw([]);     // its songs, in the order they had when it was opened
   let centre = $state(0);
   let letter = $state('A');
-  let group = $state.raw([]);
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   // The player floats at the bottom while its record is not in front of you.
   let crateSeen = $state(true);
   const floating = $derived(!!player.song && (art || !isPlaying || !crateSeen));
   const watch = (node) => { const o = new IntersectionObserver((e) => { crateSeen = e.at(-1).intersectionRatio > 0.35; }, { threshold: [0, 0.35, 0.7] }); o.observe(node); return () => o.disconnect(); };
-  let menu, crate, strip, shelf, rate, feel, search, wanted = null, index = $state();
+  let menu, crate, shelf, rate, feel, search, wanted = null, index = $state();
 
   const song = $derived(records[centre] || null);
   const isPlaying = $derived(player.song && song === player.song);
@@ -73,25 +74,19 @@
   const everySong = new Map([...byId, ...missing.map((s) => [s.id, s])]);
   const other = (l) => (l === '#' ? 'Other letters' : l);
 
-  let beforeMood = null; // tapping the mood you are in leads back
   function open(next, start) {
-    if (list && !list.mood && next?.mood) beforeMood = list;
     list = next;
     records = list === tofind ? [] : (list ? list.songs : all).filter((s) => player.playable(s));
     const playing = player.song;
-    group = list ? tens.find((g) => g.includes(list)) || [] : letters.find((g) => g.includes(letter));
-    if (!list?.artist) { store.set('mode', list ? list.n : 'all'); if (list) store.set('list', list.n); }
+    if (!list?.artist && !list?.like) { store.set('mode', list ? list.n : 'all'); if (list) store.set('list', list.n); }
     // A song that was asked for comes first, then the one that plays, then the last place in this list.
     const s = wanted || (records.includes(playing) ? playing : records[start] || records.find((x) => player.playable(x)) || records[0]);
     const i = Math.max(0, records.indexOf(s));
     wanted = null;
     centre = i; following = !playing || s === playing;
-    if (!list && records[i]) turnTo(records[i].letter);
+    if (!list && records[i]) letter = records[i].letter;
     crate.reset(i);
-    showStrip();
   }
-  function turnTo(l) { letter = l; group = letters.find((g) => g.includes(l)); showStrip(); }
-  async function showStrip() { await tick(); const b = strip.querySelector('[aria-current]'); if (b) strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2 }); }
   const visit = (p) => { scrollTo({ top: 0 }); const h = '#' + (p ? p.n : 'all'); if (location.hash === h) route(); else location.hash = h; };
   function route() {
     const asked = decodeURIComponent(location.hash.slice(1));
@@ -99,8 +94,41 @@
     if (art && records.length) return;
     const h = (!art && asked) || store.get('mode') || '';
     if (h === 'all') { open(null); return; }
+    // A link into a rabbit hole: the sounds have to be here first.
+    if (h.startsWith('like/') && !rabbit.ready && !rabbit.failed) { if (!list) open(home); wake().then(() => { if (location.hash.slice(1) === h) route(); }); return; }
     const p = find(h) || home;
-    open(p, own.includes(p) || p.artist ? undefined : Math.min(Number(store.get('at.' + p.n)) || 0, p.songs.length - 1));
+    open(p, own.includes(p) || p.artist || p.like ? undefined : Math.min(Number(store.get('at.' + p.n)) || 0, p.songs.length - 1));
+  }
+
+  /* ---------- follow the rabbit ---------- */
+  // Play similar is a switch, like random. It plays nothing by itself: the song goes on, and what follows sounds like it.
+  // The chain is a list like any other, so the records show where it leads. A click on a song elsewhere starts a new one.
+  const holes = new Map();
+  function burrow(from, before = []) {
+    if (!from) return undefined;
+    if (!before.length && holes.has(from.id)) return holes.get(from.id);
+    const songs = follow(from, all, volumes, (s) => player.playable(s) && !(gradeOf(s) && gradeOf(s) < 4), before);
+    if (!songs) return undefined;
+    const p = { n: 'like/' + from.id, name: `Like ${from.title}`, like: from, videos: [], songs, came: null };
+    holes.set(from.id, p);
+    return p;
+  }
+  function dig(before) {
+    if (!player.similar || !player.song || (player.list?.like && !before)) return;
+    if (!rabbit.ready) { if (!rabbit.failed) wake().then(() => { if (rabbit.ready) dig(); else player.say('the rabbit did not load. try again'); if (following) showPlaying(); }); return; }
+    const came = player.list?.like ? player.list.came : player.list, p = burrow(player.song, before);
+    if (!p) { player.say('nobody listened to this one yet, so the rabbit waits for the next song'); return; }
+    p.came = came;
+    player.setQueue(p.songs, p);
+    if (following) showPlaying();
+  }
+  // Out again: the song goes on, in the list where it began if it is in there, or in the compilation it comes from.
+  function climbOut() {
+    const s = player.song, came = player.list?.came;
+    if (!s || !player.list?.like) { if (list?.like && !s) visit(home); return; }
+    const p = came?.songs.includes(s) ? came : volumes.find((x) => x.songs.includes(s)) || mine.find((x) => x.songs.includes(s)) || null;
+    player.setQueue(p ? p.songs : all, p);
+    if (following || list?.like) { following = true; if (!art) showPlaying(); }
   }
 
   /* ---------- the rule: only a click plays or changes the song. Scrolling just looks around ---------- */
@@ -111,12 +139,12 @@
     const s = player.song;
     if (!s || art) return;
     following = true;
-    if ((list === player.list || !list) && records.includes(s)) crate.go(records.indexOf(s)); else { wanted = s; place(player.list); open(player.list); }
+    if ((list === player.list || (!list && !player.list?.like)) && records.includes(s)) crate.go(records.indexOf(s)); else { wanted = s; place(player.list); open(player.list); }
   }
   // A new song: the page goes along. Only if you are busy looking around somewhere else, it waits until the next one.
   let touched = 0;
   const busyElsewhere = () => !following && Date.now() - touched < 20000;
-  $effect(() => { if (player.song) untrack(() => { if (!busyElsewhere()) showPlaying(); }); });
+  $effect(() => { if (player.song) untrack(() => { dig(); if (!busyElsewhere()) showPlaying(); }); });
   onMount(() => {
     const hands = ['pointerdown', 'keydown', 'wheel', 'touchmove'], touch = () => { touched = Date.now(); };
     for (const h of hands) addEventListener(h, touch, { passive: true });
@@ -124,8 +152,8 @@
     document.addEventListener('visibilitychange', seen);
     return () => { for (const h of hands) removeEventListener(h, touch); document.removeEventListener('visibilitychange', seen); };
   });
-  $effect(() => { if (!list && song && song.letter !== letter) turnTo(song.letter); });
-  $effect(() => { if (list && song) store.set('at.' + list.n, centre); });
+  $effect(() => { if (!list && song && song.letter !== letter) letter = song.letter; });
+  $effect(() => { if (list && !list.like && song) store.set('at.' + list.n, centre); });
   // YouTube refused a song. It leaves the page, and the others close the gap.
   $effect(() => {
     if (!player.dead.size) return;
@@ -169,6 +197,8 @@
     return near ? [source, near] : beyond(by, source, source.songs, last);
   }
   function playBeyond(by) {
+    // The end of the chain: a new one from there, without the songs you just heard.
+    if (player.list?.like && by > 0) { const heard = player.queue; dig(heard); if (player.queue !== heard && player.turn(1)) return; }
     const from = player.list, [p, s] = beyond(by, from, player.queue, player.song);
     if (!s) { player.clear(); return; }
     if (p === from) { player.play(s); return; }
@@ -257,7 +287,6 @@
       return;
     }
   }
-  function pickLetter(l) { turnTo(l); look(records.findIndex((s) => s.letter === l), true); }
   function keys(e) {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (e.target.id !== 'crate' || (!by && e.key !== 'Enter')) return;
@@ -306,35 +335,14 @@
   <header>
     <button id="menu-open" aria-label="Menu" aria-haspopup="dialog" onclick={() => menu.open()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h12" /></svg></button>
     <h1><a href="#{home.n}" onclick={(e) => { e.preventDefault(); goHome(); }}>shoegaze</a></h1>
-    <div id="modes">
-      <button id="mode-lists" aria-pressed={!art && !!list && !list.artist} onclick={() => { if (art && list) leaveArt(); else if (!list || list.artist) visit(find(store.get('list')) || home); }}>playlists</button>
-      <button id="mode-all" aria-pressed={!art && !list} onclick={() => visit(null)}>A to Z</button>
-      <button id="art-open" aria-pressed={art} aria-label="Shoegaze yourself" title="shoegaze yourself" onclick={() => { if (art) leaveArt(); else { location.hash = 'art'; } }}><Icon name="art" /></button>
+    <div id="tools">
       <button id="search-open" aria-label="Search" title="search" aria-haspopup="dialog" onclick={() => search.open()}><Icon name="find" /></button>
       <button id="art-leave" aria-label="Back to the music" onclick={leaveArt}><Icon name="close" /></button>
     </div>
   </header>
-  <nav id="strip" aria-label="Jump to" bind:this={strip}>
-    {#if list}
-      {#each own as p (p.n)}<button aria-current={p === list || undefined} onclick={() => visit(p)}>{p.name}</button>{/each}
-      <button aria-current={mine.includes(list) || list === tofind || undefined} onclick={() => shelf.open(true)}>My playlists</button>
-      {#each tens as g (g[0].n)}<button aria-label="Playlists {span(g, (p) => p.n)}" aria-current={g === group || undefined} onclick={() => { group = g; showStrip(); }}>{span(g, (p) => p.n)}</button>{/each}
-    {:else}
-      {#each letters as g (g[0])}<button aria-current={g === group || undefined} onclick={() => { if (g.length > 1) { group = g; showStrip(); } else pickLetter(g[0]); }}>{span(g)}</button>{/each}
-    {/if}
-  </nav>
-  {#if group.length}
-    <nav id="tens" aria-label="In this group">
-      {#if list}
-        {#each group as p (p.n)}<button aria-label={p.name} aria-current={p === list ? 'page' : undefined} onclick={() => visit(p)}>{p.n}</button>{/each}
-      {:else}
-        {#each group as l (l)}<button aria-label={other(l)} aria-current={l === letter ? 'page' : undefined} disabled={!letterHas.has(l)} onclick={() => pickLetter(l)}>{l}</button>{/each}
-      {/if}
-    </nav>
-  {/if}
   <div id="where">
     <button id="shelf-open" aria-haspopup="dialog" onclick={() => shelf.open()}><b id="list-name">{list ? list.name : 'All songs'}</b><Icon name="down" /></button>{#if list?.mood && records.length}<button id="mood-play" aria-label="Play {list.mood} songs" title="play something {list.mood}" onclick={() => playMood(list)}><Icon name="go" />play</button>{/if}
-    <span id="list-size" class={{ some: records.length }}>{list === tofind ? `${label(missing.length)} without a video` : records.length ? label(records.length) : list?.empty || ''}</span>
+    <span id="list-size" class={{ some: records.length }}>{list === tofind ? `${label(missing.length)} without a video` : list?.like ? 'each song sounds like the one before' : records.length ? label(records.length) : list?.empty || ''}</span>
     {#if list?.artist}
       {@render more()}
     {/if}
@@ -342,11 +350,10 @@
       <a id="keep" target="_blank" rel="noopener" href={keepLink(changes)}>{changes.length} {changes.length === 1 ? 'change' : 'changes'} only in this browser. keep on github</a>
     {/if}
   </div>
-  <nav id="moods" class="moods" aria-label="Moods">{#each moods as p (p.n)}<button class={p.mood} aria-current={p === list ? 'page' : undefined} onclick={() => { if (p !== list) visit(p); else visit(beforeMood || home); }}>{p.mood}</button>{/each}</nav>
   <div id="stage" class={{ none: list === tofind }} {@attach watch}><Crate bind:this={crate} songs={records} {player} {floating} bind:centre {settled} {tapped} /></div>
   {#if art}<Art close={leaveArt} />{/if}
   {#if song && floating && !art}<div id="front" aria-hidden="true" {...swipe}><b>{song.name}</b><span>{song.title}</span></div>{/if}
-  {#if heard}<Bar mini={floating || art} {swipe} song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} feel={(s) => feel.open(s)} {autoplay} yolo={yoloButton} />{/if}
+  {#if heard}<Bar mini={floating || art} {swipe} song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} feel={(s) => feel.open(s)} yolo={yoloButton} />{/if}
 </div>
 
 {#snippet more()}<span id="more">more on {#each elsewhere as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</span>{/snippet}
