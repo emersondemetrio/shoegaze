@@ -14,7 +14,7 @@
   const to = $derived(Math.min(songs.length - 1, Math.ceil(pos) + 7));
   const depth = (i) => 100 - Math.round(Math.abs(i - pos) * 2);
   const turned = (i) => { const c = Math.max(-1, Math.min(1, i - pos)); return `translateX(${c * 16}%) rotateY(${-c * 48}deg)`; };
-  const playingAt = $derived(player.song ? songs.indexOf(player.song) : -1);
+  const playingAt = $derived(player.song && !player.kept ? songs.indexOf(player.song) : -1);
 
   // On a phone the video is as wide as the screen: while it is in front, no record looks out from behind it.
   const still = $derived(!floating && playingAt >= 0 && Math.abs(pos - playingAt) < 0.05);
@@ -76,9 +76,9 @@
   {#each songs as song, i (song.id)}
     <li aria-label="{song.name}, {song.title}" class={{ on: i === centre, here: i === playingAt && !floating }} style:z-index={i >= from && i <= to ? depth(i) : null}>
       {#if i >= from && i <= to}
-        <div class="turn" style:transform={turned(i)}><Record {song} front={i === centre && song !== player.song} onclick={() => tapped(i)} /></div>
+        <div class="turn" style:transform={turned(i)}><Record {song} front={i === centre && (song !== player.song || player.kept)} onclick={() => tapped(i)} /></div>
       {/if}
     </li>
   {/each}
-  <div id="tv" class={{ away: !player.song, floating }} style:--x="{Math.max(playingAt, 0) * step}px" {@attach holder}></div>
+  <div id="tv" class={{ away: !player.song || player.kept, floating }} style:--x="{Math.max(playingAt, 0) * step}px" {@attach holder}></div>
 </ul>

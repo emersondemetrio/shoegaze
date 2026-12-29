@@ -97,6 +97,7 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 - Random likes high grades. Every grade is turned into odds with a softmax, so a 10 comes up a lot and a 2 almost never. The dice next to it turns that off.
 - On a phone the player has random, previous, play and next. Grade, mood, play similar, repeat and true random are behind the dots.
 - Links are short: `#90` is a compilation, `#2e7q` a playlist, `#a/t6gbk1` a band. The old long ones still work.
+- Refresh the page and press play: the song goes on from the second you left it, in the same playlist.
 - The media keys of a computer work: previous, play and next (F7, F8 and F9 on a MacBook).
 - Thumbs down is the opposite of a star: the next song starts at once, and this one goes to a playlist called Renegade Shoegaze. Random, moods and YOLO give a renegade a twentieth of its chance, true random too. Play similar never picks one. In a normal playlist it keeps its place.
 - YOLO rolls a compilation and then a second inside it, skipping the first and last 5%, and always leaves you at least 40 seconds of the song.

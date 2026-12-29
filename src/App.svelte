@@ -118,8 +118,9 @@
     holes.set(from.id, p);
     return p;
   }
+  let rejoining = false; // the last visit was in a chain, and its sounds are on their way
   function dig(before) {
-    if (!player.similar || !player.song || (player.list?.like && !before)) return;
+    if (rejoining || !player.similar || !player.song || (player.list?.like && !before)) return;
     if (!rabbit.ready) { if (!rabbit.failed) wake().then(() => { if (rabbit.ready) dig(); else player.say('the rabbit did not load. try again'); if (following) showPlaying(); }); return; }
     const came = player.list?.like ? player.list.came : player.list, p = burrow(player.song, before);
     if (!p) { player.say('nobody listened to this one yet, so the rabbit waits for the next song'); return; }
@@ -348,7 +349,35 @@
   });
   const google = $derived(song && 'https://www.google.com/search?q=' + encodeURIComponent(['shoegaze song', song.title === 'title unknown' ? '' : `"${song.title}"`, `by band "${song.name}"`, song.album, song.year].filter(Boolean).join(' ')));
   const label = (n) => `${n.toLocaleString('en')} ${n === 1 ? 'song' : 'songs'}`;
-  onMount(route);
+
+  /* ---------- the last visit ---------- */
+  // Every second, so a refresh costs nothing.
+  const second = $derived(Math.floor(player.time));
+  $effect(() => {
+    if (player.song && !player.kept) store.set('last', JSON.stringify({ id: player.song.id, list: player.list ? player.list.n : 'all', time: second, length: Math.round(player.length) }));
+  });
+  function remember() {
+    let last;
+    try { last = JSON.parse(store.get('last')); } catch { /* nothing to remember */ }
+    const s = last && byId.get(last.id);
+    if (!s) return;
+    const chain = !!last.list?.startsWith('like/');
+    const p = last.list === 'all' ? null : [!chain && find(last.list), ...volumes, ...mine].find((x) => x && x.songs.includes(s)) || null;
+    // The page stays where the link says, unless the link says nothing. It goes to the song if that is in this list.
+    const here = () => { if (!art && records.includes(s) && list === player.list) { wanted = s; open(list); } };
+    touched = Date.now(); following = !art && !location.hash; rejoining = chain;
+    player.setQueue(p ? p.songs : all, p);
+    // The last seconds of a song are not worth coming back to.
+    if (!player.keep(s, last.length && last.time > last.length - 5 ? 0 : last.time || 0, last.length || 0)) { rejoining = false; return; }
+    here();
+    // The sounds take a moment. Then the song is back in its chain, or starts a new one.
+    if (chain) wake().then(() => {
+      rejoining = false;
+      const q = player.song === s && rabbit.ready && find(last.list);
+      if (q && q.songs.includes(s)) { player.setQueue(q.songs, q); here(); if (following) showPlaying(); } else dig();
+    });
+  }
+  onMount(() => { route(); remember(); });
 </script>
 
 <svelte:window onhashchange={() => { route(); scrollTo({ top: 0 }); }} onkeydown={keys} />
@@ -376,7 +405,7 @@
   <div id="stage" class={{ none: list === tofind }} {@attach watch}><Crate bind:this={crate} songs={records} {player} {floating} bind:centre {settled} {tapped} /></div>
   {#if art}<Art close={leaveArt} />{/if}
   {#if song && floating && !art}<div id="front" aria-hidden="true" {...swipe}><b>{song.name}</b><span>{song.title}</span></div>{/if}
-  {#if heard}<Bar mini={floating || art} started={!!player.song} {swipe} song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s, all) => rate.open(s, all)} feel={(s) => feel.open(s)} yolo={yoloButton} {nope} {sent} {undo} />{/if}
+  {#if heard}<Bar mini={floating || art} started={!!player.song && !player.kept} {swipe} song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s, all) => rate.open(s, all)} feel={(s) => feel.open(s)} yolo={yoloButton} {nope} {sent} {undo} />{/if}
 </div>
 
 {#snippet more()}<span id="more">more on {#each elsewhere as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</span>{/snippet}

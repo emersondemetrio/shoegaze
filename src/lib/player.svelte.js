@@ -17,6 +17,7 @@ export class Player {
   onend = () => {};        // the list is over and autoplay wants more
   time = $state(0);        // seconds into the song, not into the video
   length = $state(0);
+  kept = $state(false);    // from the last visit: the song waits at its second, and nothing is loaded until you press play
   #ended = false;
   // One player per browser: the tab that starts a song tells the others to pause.
   #tabs = 'BroadcastChannel' in window ? new BroadcastChannel('shoegaze') : null;
@@ -48,13 +49,22 @@ export class Player {
     const video = this.pick(song);
     if (!video) return false;
     this.song = song; this.video = video; this.status = 'loading';
-    this.#ended = false; this.time = this.#from = from; this.length = video.e ? video.e - video.t : 0;
+    this.#ended = this.kept = false; this.time = this.#from = from; this.length = video.e ? video.e - video.t : 0;
     this.#claim();
     this.#load();
     return true;
   }
+  // Puts a song back where it was, without a sound.
+  keep(song, time, length) {
+    const video = this.pick(song);
+    if (this.song || !video) return false;
+    this.kept = true; this.song = song; this.video = video; this.status = 'paused';
+    this.time = time; this.length = video.e ? video.e - video.t : length;
+    return true;
+  }
   toggle() {
     if (!this.song) return;
+    if (this.kept) { if (!this.play(this.song, this.time)) this.next(); return; }
     if (!this.#ready) { if (this.going) this.status = 'paused'; else { this.status = 'loading'; this.#claim(); this.#script(); } return; }
     if (this.#ended) { if (!this.play(this.song)) this.next(); return; } // a blocked song leads to the next one
     if (this.going) { this.status = 'paused'; this.#youtube.pauseVideo(); } else { this.status = 'loading'; this.#claim(); this.#youtube.playVideo(); }
@@ -62,7 +72,7 @@ export class Player {
   // Puts the player away.
   clear() {
     if (!this.song) return;
-    this.song = this.video = null; this.status = 'idle';
+    this.song = this.video = null; this.status = 'idle'; this.kept = false;
     if (this.#ready) this.#youtube.pauseVideo();
   }
   next() { if (!this.turn(1)) this.onend(); }
@@ -74,6 +84,7 @@ export class Player {
   turn(by) { if (by > 0 && this.shuffle && this.onshuffle()) return true; const song = this.near(this.song, by); return song ? this.play(song) : false; }
 
   seek(seconds) {
+    if (this.kept) { this.time = seconds; return; }
     if (!this.#ready || !this.song || !this.#isOurs()) return;
     this.time = seconds; this.#ended = false; this.#since = Date.now();
     this.#youtube.seekTo(this.video.t + seconds, true);
