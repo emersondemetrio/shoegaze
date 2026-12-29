@@ -138,7 +138,7 @@
       crate.reset(centre).then(() => { if (following) showPlaying(); });
     });
   });
-  function settled(i) { following = records[i] === player.song; }
+  function settled(i) { touched = Date.now(); following = records[i] === player.song; }
   function look(i, jump) { i = Math.max(0, Math.min(records.length - 1, i)); following = records[i] === player.song; crate.go(i, jump); }
   function start(s) {
     if (s === player.song) player.toggle(); else { player.setQueue(records, list); player.play(s); }

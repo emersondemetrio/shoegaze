@@ -8,6 +8,7 @@
 
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   let crate, frame = 0, timer = 0, held = false, byHand = false, aim = 0;
+  let going = false, near = 0; // the page moves the row to `aim`, and how close it came
   let pos = $state(0), step = $state(1);
   const from = $derived(Math.max(0, Math.floor(pos) - 7));
   const to = $derived(Math.min(songs.length - 1, Math.ceil(pos) + 7));
@@ -27,7 +28,7 @@
   }
   function look() { frame = 0; pos = Math.min(Math.max(crate.scrollLeft / step, 0), Math.max(last(), 0)); centre = clamp(Math.round(pos)); }
   export function go(i, jump) {
-    aim = clamp(i); byHand = false;
+    aim = clamp(i); byHand = false; going = true; near = Math.abs(crate.scrollLeft / step - aim);
     crate.scrollTo({ left: aim * step, behavior: jump || document.hidden || calm.matches || Math.abs(aim - pos) > 12 ? 'auto' : 'smooth' });
     wait();
   }
@@ -35,7 +36,14 @@
   export async function reset(i) { await tick(); measure(); go(i, true); look(); }
 
   const wait = (ms = 180) => { clearTimeout(timer); timer = setTimeout(rest, ms); };
-  function scrolled() { frame ||= requestAnimationFrame(look); wait(); }
+  // Over the video, YouTube's frame gets the wheel and the finger, and this page only sees the row move.
+  // So any move that the page did not start is yours, and so is one that goes the other way.
+  function scrolled() {
+    frame ||= requestAnimationFrame(look); wait();
+    const off = Math.abs(crate.scrollLeft / step - aim);
+    if (going) { near = Math.min(near, off); if (off < 0.03) going = false; else if (off > near + 0.5) { going = false; byHand = true; } }
+    else if (off > 0.03) byHand = true;
+  }
   function rest() {
     if (held) return;
     const at = crate.scrollLeft / step, i = clamp(Math.round(at));
@@ -45,9 +53,9 @@
     aim = i; look();
     if (byHand) { byHand = false; settled(i); }
   }
-  const grab = () => { held = byHand = true; };
+  const grab = () => { held = byHand = true; going = false; };
   const drop = () => { held = false; wait(200); };
-  const wheel = () => { byHand = true; };
+  const wheel = (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) { byHand = true; going = false; } };
   const holder = (node) => { player.attach(node); };
   onMount(() => {
     measure();
