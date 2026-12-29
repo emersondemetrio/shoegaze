@@ -170,6 +170,7 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 | `src/lib/others.js` | SoundCloud's and Bandcamp's players |
 | `src/lib/bands.svelte.js`, `Band.svelte`, `Works.svelte` | a band's page |
 | `src/lib/plays.svelte.js` | how often a song was played, and finished. Saved in the browser |
+| `src/lib/sync.svelte.js`, `server/` | adds up the plays of all my devices, in a Postgres database |
 | `src/lib/keys.svelte.js` | the media keys: previous, play and next |
 | `src/lib/rabbit.svelte.js` | play similar: the chain of songs |
 | `src/lib/Crate.svelte` | the row of records |

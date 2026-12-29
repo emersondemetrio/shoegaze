@@ -1,5 +1,6 @@
 // Stars and grades. Kept in this browser at once, and in the repo after "keep on github".
 import { store } from './store.js';
+import { playsOf } from './plays.svelte.js';
 
 let saved = {};
 try { saved = JSON.parse(store.get('marks')) || {}; } catch { /* start clean */ }
@@ -49,7 +50,8 @@ export const toggleMood = (song, mood) => set(song, { moods: MOODS.filter((m) =>
 // A renegade gets a twentieth of its chance, also when grades do not count.
 export const RARE = 1 / 20;
 export function oddsOf(song, dice) {
-  const grade = gradeOf(song) || (loved(song) ? 8 : 5.5);
+  // Every time you finish a song counts like half a grade more, up to two grades.
+  const grade = (gradeOf(song) || (loved(song) ? 8 : 5.5)) + Math.min(2, (playsOf(song)?.f || 0) / 2);
   return (dice ? 1 : Math.exp((grade - 5.5) / 1.6)) * (renegade(song) ? RARE : 1);
 }
 export const setGrade = (song, grade) => set(song, { grade });

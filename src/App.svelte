@@ -22,7 +22,9 @@
   import { unsavedPages, wakeBands } from './lib/bands.svelte.js';
   import { mediaKeys } from './lib/keys.svelte.js';
   import { MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, renegade, sendAway, forgive, marksOf, putBack } from './lib/marks.svelte.js';
-  import { countPlays, mostPlayed, said } from './lib/plays.svelte.js';
+  import { countPlays, mostPlayed, neverFinished, said, starts } from './lib/plays.svelte.js';
+  import { startSync } from './lib/sync.svelte.js';
+  import Sync from './lib/Sync.svelte';
   import { store } from './lib/store.js';
   import { follow, rabbit, wake } from './lib/rabbit.svelte.js';
 
@@ -31,6 +33,7 @@
   const { all, missing, byId, artists, volumes, mine, blocked } = catalog;
   const player = new Player(blocked);
   countPlays(player);
+  startSync();
 
   player.autoplay = store.get('autoplay') !== 'off';
   player.repeat = store.get('repeat') === 'on';
@@ -54,7 +57,9 @@
     get songs() { return all.filter(renegade).sort((a, b) => renegade(b).localeCompare(renegade(a))); } };
   const most = { n: 'most-played', name: 'Most played', videos: [], empty: 'songs you play show up here', note: said,
     get songs() { return mostPlayed(all); } };
-  const own = [favorites, best, most, renegades];
+  const never = { n: 'never-finished', name: 'Never finished', videos: [], empty: 'songs you start 3 times and never finish show up here', note: starts,
+    get songs() { return neverFinished(all); } };
+  const own = [favorites, best, most, never, renegades];
   // The songs you add yourself come first.
   const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: "set this mood on a song's page to add it",
     get songs() { return all.filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
@@ -80,6 +85,7 @@
   function read(asked) {
     if (!asked) return { kind: 'home', at: '' };
     if (asked === 'art' || asked === 'records' || asked === 'bands') return { kind: asked, at: asked };
+    if (asked === 'sync' || asked.startsWith('sync/')) return { kind: 'sync', at: 'sync', given: asked.slice(5) };
     if (asked === 'all') return { kind: 'list', at: asked, list: null };
     if (asked.startsWith('s/')) { const song = byId.get(asked.slice(2)); return song ? { kind: 'song', at: asked, song } : { kind: 'home', at: '' }; }
     // A link into a rabbit hole: the sounds have to be here first.
@@ -361,6 +367,7 @@
       <Works {band} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} />
     {/snippet}
     {#snippet tofind()}<Top name="Songs to find" {keep}>{#snippet sub()}{missing.length} songs{/snippet}</Top><Missing songs={missing} />{/snippet}
+    {#snippet sync({ given })}<Sync {given} />{/snippet}
     {#snippet wait()}<Top name="loading" />{/snippet}
     {#snippet art()}<Art close={() => view.leave()} />{/snippet}
     {#snippet records()}

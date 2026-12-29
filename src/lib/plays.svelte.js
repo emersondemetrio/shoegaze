@@ -1,4 +1,5 @@
-// How often you play a song, and how often you hear it from start to finish. Only in this browser, until there is a database.
+// How often you play a song, and how often you hear it from start to finish. Saved in this browser.
+// sync.svelte.js adds what your other devices counted.
 //   s  started:  5 seconds heard          p  played: 30 seconds heard, or half of a short song
 //   f  finished: at least 80% heard, up to the end          l  the last time
 // Only seconds that really played count. A jump in the song does not.
@@ -6,11 +7,23 @@ import { untrack } from 'svelte';
 import { store } from './store.js';
 
 const read = (key) => { try { return JSON.parse(store.get(key)) || {}; } catch { return {}; } };
-const plays = $state(read('plays'));
-export const playsOf = (song) => plays[song.id];
-export const said = (song) => { const x = plays[song.id]; return x?.p ? `${x.p} played, ${x.f || 0} finished` : ''; };
+const plays = $state(read('plays'));   // from this browser
+let others = $state.raw(read('others')); // from your other devices, added up
+export const myPlays = () => read('plays');
+export const setOthers = (x) => { others = x; store.set('others', JSON.stringify(x)); };
+let tell = () => {};
+export const onplay = (f) => { tell = f; };
+export function playsOf(song) {
+  const x = plays[song.id], y = others[song.id];
+  if (!x || !y) return x || y;
+  return { s: (x.s || 0) + y.s, p: (x.p || 0) + y.p, f: (x.f || 0) + y.f, l: x.l > y.l ? x.l : y.l };
+}
+export const said = (song) => { const x = playsOf(song); return x?.p ? `${x.p} played, ${x.f || 0} finished` : ''; };
 // Finished counts first, then played, then the latest.
-export const mostPlayed = (songs) => songs.filter((s) => plays[s.id]?.p).sort((a, b) => { const x = plays[a.id], y = plays[b.id]; return (y.f || 0) - (x.f || 0) || y.p - x.p || y.l.localeCompare(x.l); });
+export const mostPlayed = (songs) => songs.map((s) => [s, playsOf(s)]).filter(([, x]) => x?.p).sort(([, x], [, y]) => (y.f || 0) - (x.f || 0) || y.p - x.p || y.l.localeCompare(x.l)).map(([s]) => s);
+// Started three times or more, and never heard to the end.
+export const neverFinished = (songs) => songs.map((s) => [s, playsOf(s)]).filter(([, x]) => x?.s > 2 && !x.f).sort(([, x], [, y]) => y.s - x.s || y.l.localeCompare(x.l)).map(([s]) => s);
+export const starts = (song) => `${playsOf(song)?.s || 0} started, 0 finished`;
 
 function add(id, what) {
   // Another tab may have counted too, so the saved numbers are the ones to go on from.
@@ -18,6 +31,7 @@ function add(id, what) {
   all[id] = { ...all[id], [what]: (all[id]?.[what] || 0) + 1, l: new Date().toISOString() };
   store.set('plays', JSON.stringify(all));
   plays[id] = all[id];
+  tell();
 }
 
 // Listens to the player. Call it once, while a component starts.
