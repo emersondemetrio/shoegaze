@@ -2,8 +2,10 @@
 // The ones found by name alone go to a list for Emerson to look at: node tools/bands.mjs EXPORT.json [GUESSES.json]
 import { readFile, writeFile } from 'node:fs/promises';
 import { load, save } from './lib.mjs';
+import { SAME } from '../src/lib/catalog.js';
 
 const { found, cand, info, urls, records = {}, people = {} } = JSON.parse(await readFile(process.argv[2], 'utf8'));
+for (const [old, key] of Object.entries(SAME)) if (found[old]) { const all = found[key] ??= {}; for (const [id, n] of Object.entries(found[old])) all[id] = (all[id] || 0) + n; delete found[old]; }
 const bands = await load('bands');
 const GOOD = /^(official homepage|bandcamp|soundcloud|youtube|youtube music|free streaming|streaming|social network|last\.fm|discogs|purchase for download)$/;
 const HOST = /(^|\.)(youtube\.com|bandcamp\.com|soundcloud\.com|open\.spotify\.com|instagram\.com|facebook\.com|last\.fm|discogs\.com)$/;

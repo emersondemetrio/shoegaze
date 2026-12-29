@@ -5,7 +5,7 @@
   import { bandOf, recordsOf } from './bands.svelte.js';
   import { rabbit, alike } from './rabbit.svelte.js';
   import { paint } from './skies.js';
-  let { band, artists, all, player, pick, visit, rate } = $props();
+  let { band, artists, all, player, pick, visit, rate, homesOf, toPlaylist } = $props();
   const key = $derived(band.songs[0].by);
   const records = $derived(recordsOf(band));
   const missed = $derived(records.filter((r) => !r.songs.length).length);
@@ -38,6 +38,7 @@
         {#each band.songs as s, i (s.id)}
           <div class="row">
             <button class="pick" aria-current={s === player.song || undefined} onclick={() => pick(s)}><i>{i + 1}</i><div>{s.title}<small>{s.album || ''}</small></div></button>
+            <span class="in">{#each homesOf(s).slice(0, 2) as p (p.n)}<button title="go to its record in {p.name}" onclick={() => toPlaylist(s, p)}>{p.name.replace('Shoegaze Compilation ', '')}</button>{/each}</span>
             <Marks song={s} {rate} />
           </div>
         {/each}

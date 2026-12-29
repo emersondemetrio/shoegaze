@@ -17,7 +17,9 @@
   const people = $derived(words.length ? best(names, 6) : []);
   const playlists = $derived(words.length ? best(titles, 4) : []);
   const songs = $derived(words.length ? all.filter((s) => has(s.text) && player.playable(s)).map((s) => [Math.min(rank(s.title), rank(s.name)), s]).sort((a, b) => a[0] - b[0]).map((x) => x[1]) : []);
-  const count = (l) => `${l.songs.length} ${l.songs.length === 1 ? 'song' : 'songs'}`;
+  // Two bands can have the same name. Then a song tells them apart.
+  const twin = (l) => people.some((x) => x !== l && fold(x.name) === fold(l.name));
+  const count = (l) => twin(l) ? l.songs[0].title : `${l.songs.length} ${l.songs.length === 1 ? 'song' : 'songs'}`;
 
   export function open() { box.showModal(); input.select(); }
   const go = (l) => { box.close(); visit(l); };

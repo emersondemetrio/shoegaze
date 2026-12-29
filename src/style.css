@@ -350,15 +350,15 @@ body:has(#bar) footer{padding-bottom:130px}body:has(#bar) #reload{bottom:112px}
 
 /* A band's page */
 .band #where{display:none}
-#band{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;padding:10px 50px 30px}
+#band{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;padding:10px max(4vw,16px) 30px}
 #band h2{margin:0;font-size:clamp(70px,9.6vw,118px);line-height:.9;letter-spacing:-.065em;overflow-wrap:anywhere;text-shadow:-7px 1px 7px rgb(107 129 180/.85),8px -1px 8px rgb(254 84 2/.6)}#band h2.long{font-size:clamp(46px,6.2vw,76px)}#band h2.longer{font-size:clamp(34px,4.4vw,54px)}
 #band p{margin:16px 0 18px;font-size:18px}#band .go{display:flex;flex-wrap:wrap;gap:10px}#band .go button{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 20px;border-radius:24px;background:rgb(43 23 32/.42)}#band .go svg{width:21px;height:21px}
 #band .go .p{background:linear-gradient(#f05c5e,#fe5a1a);color:var(--night);font-size:18px;font-weight:700;box-shadow:0 4px 18px rgb(43 23 32/.35)}#band .go [aria-pressed=true]{background:#ffb38a;color:var(--night);font-weight:700}
 #band .keep{display:inline-block;margin-top:10px;padding:8px 0;color:var(--ink);font-size:15px;text-underline-offset:3px}
 #band .homes{flex:none;display:grid;grid-template-columns:auto auto;gap:2px 26px;padding:12px 20px;border-radius:14px;background:rgb(43 23 32/.5)}
 #band .homes :is(a,button){display:flex;align-items:center;gap:10px;min-height:42px;padding:0;border-radius:0;background:none;color:var(--ink);font-size:16px;text-decoration:none}#band .homes svg{width:21px;height:21px;flex:none}#band .homes a:hover span{text-decoration:underline;text-underline-offset:4px}#band .homes :is(.look,button){color:rgb(255 241 234/.62)}
-#works{max-width:1240px;margin:0 auto;padding:24px 50px 40px}#works h2{margin:0 0 12px;font-size:21px;letter-spacing:-.02em}#works h2 small{display:inline;margin-left:8px;font-weight:400;font-size:14px;letter-spacing:0;color:var(--soft)}
-#records{display:flex;gap:16px;margin:0 -50px 24px;padding:0 50px 10px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:rgb(255 241 234/.3) transparent}
+#works{--side:max(4vw,16px);padding:24px var(--side) 40px}#works h2{margin:0 0 12px;font-size:21px;letter-spacing:-.02em}#works h2 small{display:inline;margin-left:8px;font-weight:400;font-size:14px;letter-spacing:0;color:var(--soft)}
+#records{display:flex;gap:16px;margin:0 calc(-1*var(--side)) 24px;padding:0 var(--side) 10px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:rgb(255 241 234/.3) transparent}
 #records>*{flex:0 0 126px;display:block;width:126px;min-height:0;padding:0;border-radius:3px;background:none;color:var(--ink);font-size:15px;line-height:1.25;text-align:left;text-decoration:none;align-self:flex-start}#records canvas{display:block;width:126px;height:126px;margin-bottom:8px;border-radius:3px;box-shadow:0 8px 20px rgb(20 8 14/.5);transition:transform .2s}#records>:hover canvas{transform:translateY(-3px)}
 #works small{display:block;color:var(--soft);font-size:13px}#records .no canvas{filter:grayscale(.75) brightness(.55)}#records .no small{color:var(--peach)}
 #works .two{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:50px}#band-songs{columns:2;column-gap:36px}#band-songs .row{display:flex;align-items:center;break-inside:avoid}#band-songs .pick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:50px;padding:4px 0;border-radius:0;background:none;font-size:16px;line-height:1.2;text-align:left}#band-songs i{flex:none;width:22px;font-style:normal;font-size:14px;text-align:right;color:var(--soft)}#band-songs [aria-current]{color:var(--peach)}#band-songs .pick div{overflow-wrap:anywhere}
@@ -374,3 +374,6 @@ body:has(#bar) footer{padding-bottom:130px}body:has(#bar) #reload{bottom:112px}
   #works{padding:18px 18px 110px}#records{margin:0 -18px 18px;padding:0 18px 8px;gap:12px;scrollbar-width:none}#records>*{flex-basis:112px;width:112px}#records canvas{width:112px;height:112px}#band-songs{columns:1}
 }
 #sky.band{min-height:0!important;height:auto!important}
+#band-songs .in{flex:none;display:flex;gap:6px}#band-songs .in button{min-height:32px;max-width:120px;padding:0 10px;border-radius:16px;background:rgb(255 244 234/.09);color:var(--soft);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#band-songs .in button:hover{color:var(--ink);background:rgb(255 244 234/.18)}
+#shelf-too{display:grid;place-items:center;width:44px;padding:0;background:none}#shelf-too svg{width:27px;height:27px}@media(max-width:600px){#shelf-too{display:none}#band-songs .in button{max-width:76px;padding:0 8px}#band-songs .in button+button{display:none}}
+#tools{display:flex;align-items:center;gap:4px}

@@ -11,6 +11,7 @@
   import Search from './lib/Search.svelte';
   import Missing from './lib/Missing.svelte';
   import { Player } from './lib/player.svelte.js';
+  import { SAME, tiny } from './lib/catalog.js';
   import Band from './lib/Band.svelte';
   import Works from './lib/Works.svelte';
   import Follows from './lib/Follows.svelte';
@@ -52,8 +53,11 @@
   const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: 'tap the face in the player while a song plays and it lands here',
     get songs() { return all.filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
   const tofind = { n: 'to-find', name: 'Songs to find', videos: [], songs: missing };
-  const find = (n) => (n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('a/') ? bands.get(n) : n?.startsWith('artist/') ? artists.get(n.slice(7)) : [...own, ...moods, tofind, ...mine, ...volumes].find((p) => p.n === n || p.was === n));
+  const moved = {};
+  const find = (n) => (n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('a/') ? bands.get(n) : n?.startsWith('artist/') ? artists.get(n.slice(7)) || moved[n] : [...own, ...moods, tofind, ...mine, ...volumes].find((p) => p.n === n || p.was === n));
   const bands = new Map([...artists.values()].map((a) => [a.n, a]));
+  // Links to a band that turned out to be the same as another one.
+  for (const [old, key] of Object.entries(SAME)) if (artists.has(key)) { bands.set('a/' + tiny(old), artists.get(key)); artists.has(old) || (moved['artist/' + old] = artists.get(key)); }
   const home = volumes[0];
   function leaveArt() { if (player.song && following) { wanted = player.song; visit(player.list); } else visit(list); }
   function goHome() { wanted = home.songs[0]; visit(home); }
@@ -108,7 +112,7 @@
     // A link into a rabbit hole: the sounds have to be here first.
     if (h.startsWith('like/') && !rabbit.ready && !rabbit.failed) { if (!list) open(home); wake().then(() => { if (location.hash.slice(1) === h) route(); }); return; }
     const p = find(h) || home;
-    if (asked && p.was === asked) place(p); // an old, long link
+    if (asked && (p.was === asked || (p.artist && p.n !== asked))) place(p); // an old, long link
     open(p, own.includes(p) || p.artist || p.like ? undefined : Math.min(Number(store.get('at.' + p.n) ?? store.get('at.' + p.was)) || 0, p.songs.length - 1));
   }
 
@@ -219,8 +223,15 @@
   }
   player.onend = () => playBeyond(1);
   // Back to the song that plays, in the list it plays from.
-  function back() { scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); if (band && band === player.list) return; if (!art && !band && records.includes(player.song)) look(records.indexOf(player.song)); else { wanted = player.song; visit(player.list); } }
+  function back() { scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); if (band) { toPlaylist(player.song); return; } if (!art && records.includes(player.song)) look(records.indexOf(player.song)); else { wanted = player.song; visit(player.list); } }
   function openArtist(s) { wanted = s; visit(artists.get(s.by)); }
+  // The playlists a song is in. From a band's page a song leads to its record in there, and the music goes on from it.
+  const homesOf = (s) => [...volumes, ...mine].filter((p) => p.songs.includes(s));
+  function toPlaylist(s, p) {
+    p ??= player.list && !player.list.artist ? player.list : homesOf(s)[0] || null;
+    if (s === player.song && p !== player.list) player.setQueue(p ? p.songs : all, p);
+    wanted = s; visit(p);
+  }
   const bandPlays = $derived(band && player.song && band.songs.includes(player.song) && player.going);
   function playBand() { if (player.song && band.songs.includes(player.song)) player.toggle(); else start(records.find((s) => player.flows(s)) || records[0]); }
   function rabbitFrom() {
@@ -397,6 +408,7 @@
     <button id="menu-open" aria-label="Menu" aria-haspopup="dialog" onclick={() => menu.open()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h12" /></svg></button>
     <h1><a href="#{home.n}" onclick={(e) => { e.preventDefault(); goHome(); }}>shoegaze</a></h1>
     <div id="tools">
+      {#if band}<button id="shelf-too" aria-label="Playlists" title="playlists" aria-haspopup="dialog" onclick={() => shelf.open()}><Icon name="list" /></button>{/if}
       <button id="search-open" aria-label="Search" title="search" aria-haspopup="dialog" onclick={() => search.open()}><Icon name="find" /></button>
       <button id="art-leave" aria-label="Back to the music" onclick={leaveArt}><Icon name="close" /></button>
     </div>
@@ -434,7 +446,7 @@
 {/if}
 
 {#if art}<!-- only the picture -->{:else if band}
-  {#key band}<Works {band} {artists} {all} {player} pick={start} {visit} rate={(s) => rate.open(s)} />{/key}
+  {#key band}<Works {band} {artists} {all} {player} pick={start} {visit} {homesOf} {toPlaylist} rate={(s) => rate.open(s)} />{/key}
 {:else if list === tofind}
   <Missing songs={missing} />
 {:else if shown.length}

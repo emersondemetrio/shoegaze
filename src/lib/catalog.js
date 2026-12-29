@@ -6,7 +6,9 @@ const sortKey = (artist) => artist.replace(/^the\s+/i, '').replace(/^[^\p{L}\p{N
 // For matching text: no case, no accents, one space between words.
 export const fold = (text) => String(text ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 // The same band written in two ways ("Lazy Room", "LAZYROOM") is one artist.
-const artistKey = (artist) => fold(artist).replaceAll(' ', '') || artist;
+// So are these. A number like "Mira (2)" in a tracklist is mostly another band with the same name, so only the ones Emerson knows are here.
+export const SAME = { thewhisperer2: 'thewhisperer', thebilindabutchers: 'bilindabutchers', depreciationguild: 'thedepreciationguild', thefleetingjoys: 'fleetingjoys' };
+export const artistKey = (artist) => { const key = fold(artist).replaceAll(' ', '') || artist; return SAME[key] || key; };
 
 // A band's name is no good in a link: long, and all percent signs outside of English. Six letters and numbers made from it are.
 export function tiny(text) {
