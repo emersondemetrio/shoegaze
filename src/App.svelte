@@ -38,6 +38,7 @@
   const tofind = { n: 'to-find', name: 'Songs to find', videos: [], songs: missing };
   const find = (n) => (n?.startsWith('artist/') ? artists.get(n.slice(7)) : [...own, ...moods, tofind, ...mine, ...volumes].find((p) => p.n === n));
   const home = volumes[0];
+  function leaveArt() { if (player.song && following) { wanted = player.song; visit(player.list); } else visit(list); }
   function goHome() { wanted = home.songs[0]; visit(home); }
   // Compilations come in tens: pick a group on top, then one below. A to Z works the same way.
   const tens = [];
@@ -102,7 +103,24 @@
   /* ---------- the rule: only a click plays or changes the song. Scrolling just looks around ---------- */
   // While you stay on the song that plays, the records follow it to the next one. Look elsewhere and they stay put.
   let following = true;
-  $effect(() => { const i = player.song ? records.indexOf(player.song) : -1; if (i >= 0 && following) untrack(() => crate.go(i)); });
+  // The one place that puts the page on the song that plays. It never asks the scroll position: that can be on its way somewhere.
+  function showPlaying() {
+    const s = player.song;
+    if (!s || art) return;
+    following = true;
+    if ((list === player.list || !list) && records.includes(s)) crate.go(records.indexOf(s)); else { wanted = s; place(player.list); open(player.list); }
+  }
+  // A new song: the page goes along. Only if you are busy looking around somewhere else, it waits until the next one.
+  let touched = 0;
+  const busyElsewhere = () => !following && Date.now() - touched < 20000;
+  $effect(() => { if (player.song) untrack(() => { if (!busyElsewhere()) showPlaying(); }); });
+  onMount(() => {
+    const hands = ['pointerdown', 'keydown', 'wheel', 'touchmove'], touch = () => { touched = Date.now(); };
+    for (const h of hands) addEventListener(h, touch, { passive: true });
+    const seen = () => { if (!document.hidden && following) showPlaying(); };
+    document.addEventListener('visibilitychange', seen);
+    return () => { for (const h of hands) removeEventListener(h, touch); document.removeEventListener('visibilitychange', seen); };
+  });
   $effect(() => { if (!list && song && song.letter !== letter) turnTo(song.letter); });
   $effect(() => { if (list && song) store.set('at.' + list.n, centre); });
   // YouTube refused a song. It leaves the page, and the others close the gap.
@@ -114,7 +132,7 @@
       const i = left.includes(at) ? left.indexOf(at) : Math.min(centre, left.length - 1);
       records = left; centre = Math.max(0, i);
       if (list === player.list) player.queue = left;
-      crate.reset(centre);
+      crate.reset(centre).then(() => { if (following) showPlaying(); });
     });
   });
   function settled(i) { following = records[i] === player.song; }
@@ -151,9 +169,7 @@
     const from = player.list, [p, s] = beyond(by, from, player.queue, player.song);
     if (!s) { player.clear(); return; }
     if (p === from) { player.play(s); return; }
-    const watching = list === from;
     player.setQueue(p.songs, p); player.play(s);
-    if (watching) { wanted = s; place(p); open(p); }
   }
   player.onend = () => playBeyond(1);
   // Back to the song that plays, in the list it plays from.
@@ -163,7 +179,9 @@
   function pick(s) { if (s !== player.song || !player.going) start(s); else look(records.indexOf(s)); scrollTo({ top: 0, behavior: 'smooth' }); }
   // The bar is about the song that was started. Before the first one it is about the record in front.
   const heard = $derived(player.song || song);
+  // Pressing next or previous always brings the page to the song.
   function turn(by) {
+    if (player.song) following = true;
     if (!player.song) {
       if (by < 0 || !player.shuffle) { skip(by); return; }
       const [s, p] = anySong();
@@ -202,20 +220,15 @@
     if (player.song) past.push({ song: player.song, queue: player.queue, list: player.list, to: s });
     player.setQueue(p.songs, p); player.play(s); look(records.indexOf(s), true);
   }
-  // Plays a song from another list. The page comes along only if you were on the song that played.
-  function hop(s, songs, p) {
-    const watching = isPlaying;
-    player.setQueue(songs, p); player.play(s);
-    if (!watching) return;
-    if (p === list) look(records.indexOf(s), true); else { wanted = s; place(p); open(p); }
-  }
+  // Plays a song from another list. The page follows by itself.
+  function hop(s, songs, p) { player.setQueue(songs, p); player.play(s); }
   const past = []; // where random came from, so previous leads back
   player.onshuffle = () => {
     const [s, p] = anySong();
     if (!s) return false;
     const from = { song: player.song, queue: player.queue, list: player.list, to: s };
     past.push(from);
-    if (!list && isPlaying) hop(s, all, null); else hop(s, p.songs, p);
+    if (!list && following) hop(s, all, null); else hop(s, p.songs, p);
     return true;
   };
   // YOLO: a random second of a random compilation. A click that plays, so the page goes there too.
@@ -281,9 +294,9 @@
   <header>
     <h1><a href="#{home.n}" onclick={(e) => { e.preventDefault(); goHome(); }}>shoegaze</a></h1>
     <div id="modes">
-      <button id="mode-lists" aria-pressed={!art && !!list && !list.artist} onclick={() => { if (art && list) visit(list); else if (!list || list.artist) visit(find(store.get('list')) || home); }}>playlists</button>
+      <button id="mode-lists" aria-pressed={!art && !!list && !list.artist} onclick={() => { if (art && list) leaveArt(); else if (!list || list.artist) visit(find(store.get('list')) || home); }}>playlists</button>
       <button id="mode-all" aria-pressed={!art && !list} onclick={() => visit(null)}>A to Z</button>
-      <button id="art-open" aria-pressed={art} aria-label="Shoegaze yourself" title="shoegaze yourself" onclick={() => { if (art) visit(list); else { location.hash = 'art'; } }}><Icon name="art" /></button>
+      <button id="art-open" aria-pressed={art} aria-label="Shoegaze yourself" title="shoegaze yourself" onclick={() => { if (art) leaveArt(); else { location.hash = 'art'; } }}><Icon name="art" /></button>
       <button id="search-open" aria-label="Search" title="search" aria-haspopup="dialog" onclick={() => search.open()}><Icon name="find" /></button>
     </div>
   </header>
@@ -318,7 +331,7 @@
   </div>
   <nav id="moods" class="moods" aria-label="Moods">{#each moods as p (p.n)}<button class={p.mood} aria-current={p === list ? 'page' : undefined} onclick={() => { if (p !== list) visit(p); else visit(beforeMood || home); }}>{p.mood}</button>{/each}</nav>
   <div id="stage" class={{ none: list === tofind }} {@attach watch}><Crate bind:this={crate} songs={records} {player} {floating} bind:centre {settled} {tapped} /></div>
-  {#if art}<Art close={() => visit(list)} />{/if}
+  {#if art}<Art close={leaveArt} />{/if}
   {#if heard}<Bar song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} feel={(s) => feel.open(s)} {autoplay} yolo={yoloButton} />{/if}
 </div>
 

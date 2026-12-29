@@ -91,6 +91,7 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 [`src/lib/player.svelte.js`](src/lib/player.svelte.js) is the only file that talks to YouTube.
 
 - Only a click starts a song. Scrolling just looks around.
+- The page follows the song. If you wander off to look at other records it leaves you alone, and comes back with a later song or when you press next.
 - One player per browser. Tabs talk through a `BroadcastChannel`, and the one that starts playing pauses the others.
 - A video that YouTube refuses is skipped and remembered for a week.
 - Random likes high grades. Every grade is turned into odds with a softmax, so a 10 comes up a lot and a 2 almost never. The dice next to it turns that off.
