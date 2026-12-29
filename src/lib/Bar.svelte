@@ -4,10 +4,14 @@
   // The video sits on its record. When that record is out of sight, the video takes the left end of this bar.
   import Icon from './Icon.svelte';
   import Marks from './Marks.svelte';
-  import { moodsOf } from './marks.svelte.js';
+  import { MediaQuery } from 'svelte/reactivity';
+  import { moodsOf, gradeOf, renegade } from './marks.svelte.js';
   import { paint } from './skies.js';
-  let { song, player, floating, back, turn, play, flip, rate, feel, yolo, mini, swipe } = $props();
+  let { song, player, floating, back, turn, play, flip, rate, feel, yolo, mini, swipe, nope, sent, undo } = $props();
   const going = $derived(player.going);
+  // On a phone the name opens the grade and the mood, because there is no room for more buttons.
+  const phone = new MediaQuery('max-width: 600px');
+  const opens = $derived(phone.current && !mini);
   let held = $state(null); // the spot under your finger while you drag
   const at = $derived(held ?? player.time);
   const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -15,11 +19,12 @@
 </script>
 
 <div id="bar" class={{ mini }} role="region" aria-label="Player">
-  {#if player.note}<p id="note" role="status">{player.note}</p>{/if}
+  {#if sent}<p id="note" class="sent" role="status">{sent.song.name} went renegade<button onclick={undo}>undo</button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
   <div class="what" {...swipe}>
     <canvas class="slot" width="96" height="96" {@attach cover}></canvas>
-    <button id="back" onclick={back} disabled={!player.song} title="go to this song"><b>{song.name}</b> <span>{song.title}</span></button>
+    <button id="back" onclick={() => (opens ? rate(song) : back())} disabled={!opens && !player.song} title={opens ? 'grade and mood' : 'go to this song'}><b>{song.name}</b> <span>{song.title}{#if opens}<i class={{ set: gradeOf(song) }}>{gradeOf(song) || ''}<Icon name="rank" /></i>{/if}</span></button>
     <Marks {song} {rate} />
+    <button class="nope" title={renegade(song) ? 'forgive it' : 'less of this: next song, please'} aria-label="{renegade(song) ? 'Forgive' : 'Less of this'}: {song.name}, {song.title}" aria-pressed={!!renegade(song)} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
     <button class={['feel', { set: moodsOf(song).length }]} title="mood" aria-label="Mood: {song.name}, {song.title}" onclick={() => feel(song)}><Icon name="mood" /></button>
     {@render similar()}
   </div>

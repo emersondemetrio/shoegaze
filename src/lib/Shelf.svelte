@@ -36,7 +36,7 @@
         {#if title}<h3>{title}</h3>{/if}
         {#each lists as p (p.n)}
           <button class={{ vol: volumes.includes(p), own: own.includes(p) || p.mood }} aria-current={p === list || undefined} onclick={() => { box.close(); visit(p); }}>
-            <i style:background={paint(p)}>{#if own.includes(p)}<Icon name={p === own[0] ? 'starred' : 'rank'} />{:else if p === tofind}<Icon name="find" />{:else}{Number(p.n) || p.name.match(/[\p{L}\p{N}]/u)[0].toUpperCase()}{/if}</i>
+            <i style:background={paint(p)}>{#if own.includes(p)}<Icon name={['starred', 'rank', 'nope'][own.indexOf(p)]} />{:else if p === tofind}<Icon name="find" />{:else}{Number(p.n) || p.name.match(/[\p{L}\p{N}]/u)[0].toUpperCase()}{/if}</i>
             <span>{p.name}<small>{about(p)}</small></span>
           </button>
         {/each}

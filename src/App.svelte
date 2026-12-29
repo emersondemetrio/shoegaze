@@ -11,7 +11,7 @@
   import Search from './lib/Search.svelte';
   import Missing from './lib/Missing.svelte';
   import { Player } from './lib/player.svelte.js';
-  import { MOODS, moodsOf, oddsOf, loved, gradeOf, unsaved } from './lib/marks.svelte.js';
+  import { MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, renegade, sendAway, forgive, marksOf, putBack } from './lib/marks.svelte.js';
   import { store } from './lib/store.js';
   import { follow, rabbit, wake } from './lib/rabbit.svelte.js';
   import Sky from './lib/Sky.svelte';
@@ -40,7 +40,9 @@
     get songs() { return all.filter(loved).sort((a, b) => loved(b).localeCompare(loved(a))); } };
   const best = { n: 'best', name: 'Best songs', videos: [], empty: 'grade a song and it lands here',
     get songs() { return all.filter(gradeOf).sort((a, b) => gradeOf(b) - gradeOf(a) || !!loved(b) - !!loved(a) || a.key.localeCompare(b.key, 'en')); } };
-  const own = [favorites, best];
+  const renegades = { n: 'renegade', name: 'Renegade Shoegaze', videos: [], empty: 'press thumbs down on a song and it lands here',
+    get songs() { return all.filter(renegade).sort((a, b) => renegade(b).localeCompare(renegade(a))); } };
+  const own = [favorites, best, renegades];
   // The songs you add yourself come first.
   const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: 'tap the face in the player while a song plays and it lands here',
     get songs() { return all.filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
@@ -107,7 +109,7 @@
   function burrow(from, before = []) {
     if (!from) return undefined;
     if (!before.length && holes.has(from.id)) return holes.get(from.id);
-    const songs = follow(from, all, volumes, (s) => player.playable(s) && !(gradeOf(s) && gradeOf(s) < 4), before);
+    const songs = follow(from, all, volumes, (s) => player.playable(s) && !renegade(s) && !(gradeOf(s) && gradeOf(s) < 4), before);
     if (!songs) return undefined;
     const p = { n: 'like/' + from.id, name: `Like ${from.title}`, like: from, videos: [], songs, came: null };
     holes.set(from.id, p);
@@ -231,7 +233,7 @@
   // Random is a switch. It plays nothing by itself: it makes the next song any song from any playlist.
   // Your grades weigh in, unless true random is on.
   function weighted(songs) {
-    const odds = songs.map((s) => (player.dice ? 1 : oddsOf(s)));
+    const odds = songs.map((s) => oddsOf(s, player.dice));
     let left = Math.random() * odds.reduce((a, b) => a + b, 0);
     return songs[odds.findIndex((o) => (left -= o) < 0)] || songs.at(-1);
   }
@@ -255,7 +257,7 @@
     if (p === list && !art) look(records.indexOf(s), true); else { wanted = s; visit(p); }
   }
   // Plays a song from another list. The page follows by itself.
-  function hop(s, songs, p) { player.setQueue(songs, p); player.play(s); }
+  function hop(s, songs, p, from) { player.setQueue(songs, p); player.play(s, from); }
   const past = []; // where random came from, so previous leads back
   player.onshuffle = () => {
     const [s, p] = anySong();
@@ -278,7 +280,7 @@
       const first = Math.min(...cuts.map((x) => x.t)), long = Math.max(...cuts.map((x) => x.e)) - first;
       const second = first + long * (0.05 + Math.random() * 0.9);
       const cut = cuts.find((x) => second >= x.t && second < x.e);
-      if (!cut) { pool.push(p); continue; } // a hole between two songs: roll again
+      if (!cut || (renegade(cut.s) && Math.random() > RARE)) { pool.push(p); continue; } // a hole between two songs, or a renegade: roll again
       // At least 40 seconds of the song are left.
       const { s, t, e } = cut, from = Math.floor(Math.max(0, Math.min(second, e - 40) - t));
       if (player.song) past.push({ song: player.song, queue: player.queue, list: player.list, to: s });
@@ -286,6 +288,23 @@
       if (!art) { if (p === list) look(records.indexOf(s), true); else { wanted = s; visit(p); } }
       return;
     }
+  }
+  // Thumbs down: off to Renegade Shoegaze, and on to what is next. A second press forgives. It can be undone for a few seconds.
+  let sent = $state.raw(null), sentUntil;
+  function nope() {
+    const s = heard;
+    if (renegade(s)) { forgive(s); player.say('forgiven'); return; }
+    const x = { song: s, marks: marksOf(s), on: player.song === s && { queue: player.queue, list: player.list, time: player.time } };
+    sendAway(s);
+    // Chains that were made before could still have it.
+    for (const [id, p] of holes) if (p !== player.list && p !== list) holes.delete(id);
+    turn(1);
+    sent = x; clearTimeout(sentUntil); sentUntil = setTimeout(() => { sent = null; }, 7000);
+  }
+  function undo() {
+    const { song: s, marks, on } = sent;
+    sent = null; putBack(s, marks);
+    if (on) { if (past.at(-1)?.song === s) past.pop(); following = true; hop(s, on.queue, on.list, on.time); } else if (records.includes(s)) look(records.indexOf(s));
   }
   function keys(e) {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -353,7 +372,7 @@
   <div id="stage" class={{ none: list === tofind }} {@attach watch}><Crate bind:this={crate} songs={records} {player} {floating} bind:centre {settled} {tapped} /></div>
   {#if art}<Art close={leaveArt} />{/if}
   {#if song && floating && !art}<div id="front" aria-hidden="true" {...swipe}><b>{song.name}</b><span>{song.title}</span></div>{/if}
-  {#if heard}<Bar mini={floating || art} {swipe} song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} feel={(s) => feel.open(s)} yolo={yoloButton} />{/if}
+  {#if heard}<Bar mini={floating || art} {swipe} song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} feel={(s) => feel.open(s)} yolo={yoloButton} {nope} {sent} {undo} />{/if}
 </div>
 
 {#snippet more()}<span id="more">more on {#each elsewhere as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</span>{/snippet}

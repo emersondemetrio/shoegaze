@@ -14,7 +14,7 @@
     <div class="head"><button class="name" onclick={then(home)}>shoegaze</button><button class="shut" aria-label="Close" onclick={() => box.close()}><Icon name="close" /></button></div>
     <button class="line" onclick={then(playlists)}><Icon name="list" />Playlists</button>
     <button class="line" aria-current={!art && !list ? 'page' : undefined} onclick={then(atoz)}><b>A</b>A to Z</button>
-    {#each own as p, i (p.n)}<button class="line" aria-current={!art && p === list ? 'page' : undefined} onclick={then(() => visit(p))}><Icon name={i ? 'rank' : 'starred'} />{p.name}</button>{/each}
+    {#each own as p, i (p.n)}<button class="line" aria-current={!art && p === list ? 'page' : undefined} onclick={then(() => visit(p))}><Icon name={['starred', 'rank', 'nope'][i]} />{p.name}</button>{/each}
     <h2>play something</h2>
     <div class="feels">{#each moods as p (p.n)}<button class={p.mood} onclick={then(() => playMood(p))}>{p.mood}</button>{/each}<button class="any" aria-label="YOLO: a random moment of a random compilation" onclick={then(yolo)}>YOLO</button></div>
     <div class="end">

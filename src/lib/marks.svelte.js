@@ -14,7 +14,17 @@ function set(song, mark) {
   marks[song.id] = { ...marks[song.id], ...mark };
   store.set('marks', JSON.stringify(marks));
 }
-export const toggleStar = (song) => set(song, { star: loved(song) ? '' : new Date().toISOString() });
+export const toggleStar = (song) => set(song, loved(song) ? { star: '' } : { star: new Date().toISOString(), ...(renegade(song) && { nope: '' }) });
+// Thumbs down: the song goes to Renegade Shoegaze. It cannot be a favorite at the same time.
+export const renegade = (song) => marks[song.id]?.nope ?? song.renegade ?? '';
+export const sendAway = (song) => set(song, { nope: new Date().toISOString(), ...(loved(song) && { star: '' }) });
+export const forgive = (song) => set(song, { nope: '' });
+// For undo: the marks as they were.
+export const marksOf = (song) => marks[song.id] && { ...marks[song.id] };
+export function putBack(song, before) {
+  if (before) marks[song.id] = before; else delete marks[song.id];
+  store.set('marks', JSON.stringify(marks));
+}
 // A YouTube link that Emerson found for a song without a video.
 export const setVideo = (song, video) => set(song, { video });
 export const pastedLinks = () => Object.fromEntries(Object.entries(saved).filter(([, m]) => m.video).map(([id, m]) => [id, m.video]));
@@ -29,9 +39,11 @@ export function readLink(text) {
 export const toggleMood = (song, mood) => set(song, { moods: MOODS.filter((m) => moodsOf(song).includes(m) !== (m === mood)) });
 // How often random picks a song. No grade counts as the middle, a star without a grade as an 8.
 // Every 1.6 grades make it almost three times as likely (a softmax), so a low grade is rare and never impossible.
-export function oddsOf(song) {
+// A renegade gets a twentieth of its chance, also when grades do not count.
+export const RARE = 1 / 20;
+export function oddsOf(song, dice) {
   const grade = gradeOf(song) || (loved(song) ? 8 : 5.5);
-  return Math.exp((grade - 5.5) / 1.6);
+  return (dice ? 1 : Math.exp((grade - 5.5) / 1.6)) * (renegade(song) ? RARE : 1);
 }
 export const setGrade = (song, grade) => set(song, { grade });
 
@@ -42,6 +54,7 @@ export const unsaved = (byId) => Object.entries(marks).flatMap(([id, m]) => {
   return [
     ...(m.video && !song.saved?.some((x) => x.v === m.video.v) ? [`video ${id} https://www.youtube.com/watch?v=${m.video.v}&t=${m.video.t}s`] : []),
     ...(m.star !== undefined && !m.star !== !song.loved ? [`${m.star ? 'love' : 'unlove'} ${id}`] : []),
+    ...(m.nope !== undefined && !m.nope !== !song.renegade ? [`${m.nope ? 'renegade' : 'forgive'} ${id}`] : []),
     ...(m.moods && String(m.moods) !== String(song.moods ?? song.guess) ? [`mood ${id} ${m.moods.join(',') || 'none'}`] : []),
     ...(m.grade !== undefined && m.grade !== (song.grade || 0) ? [`grade ${id} ${m.grade}`] : []),
   ];

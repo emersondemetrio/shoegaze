@@ -41,7 +41,7 @@ async function lookUp(site, link) {
 }
 
 for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
-  const [, verb, rest] = line.match(/^(video|grade|mood|love|unlove|skip|unskip|add)\s+(.+)$/) || [];
+  const [, verb, rest] = line.match(/^(video|grade|mood|love|unlove|renegade|forgive|skip|unskip|add)\s+(.+)$/) || [];
   if (!verb) continue;
   if (verb === 'add') {
     let x;
@@ -73,6 +73,8 @@ for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
     }
     if (verb === 'love') { song.loved ??= today; delete song.skipped; }
     if (verb === 'unlove') delete song.loved;
+    if (verb === 'renegade') { song.renegade ??= today; delete song.loved; }
+    if (verb === 'forgive') delete song.renegade;
     if (verb === 'skip') song.skipped = today;
     if (verb === 'unskip') delete song.skipped;
   }

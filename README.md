@@ -95,6 +95,7 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 - One player per browser. Tabs talk through a `BroadcastChannel`, and the one that starts playing pauses the others.
 - A video that YouTube refuses is skipped and remembered for a week.
 - Random likes high grades. Every grade is turned into odds with a softmax, so a 10 comes up a lot and a 2 almost never. The dice next to it turns that off.
+- Thumbs down is the opposite of a star: the next song starts at once, and this one goes to a playlist called Renegade Shoegaze. Random, moods and YOLO give a renegade a twentieth of its chance, true random too. Play similar never picks one. In a normal playlist it keeps its place.
 - YOLO rolls a compilation and then a second inside it, skipping the first and last 5%, and always leaves you at least 40 seconds of the song.
 - There is always a next song. After a compilation comes the next one, and other lists start over.
 
@@ -147,7 +148,7 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 | `src/lib/skies.js` | the painted covers and the colours of every sky |
 | `src/lib/Sky.svelte` | the slow drift |
 | `src/lib/Art.svelte`, `haze.js`, `scene.js` | shoegaze yourself |
-| `src/lib/marks.svelte.js` | stars, grades and moods |
+| `src/lib/marks.svelte.js` | stars, thumbs down, grades and moods |
 | `public/data/songs.json` | every song |
 | `public/data/moods.json` | a first guess of which song has which mood, picked from titles. Your own choice wins |
 | `public/data/playlists.json`, `mine.json` | the lists, as song ids |
@@ -164,7 +165,7 @@ node tools/guard.mjs    # stops if a song, a link, a video or a note would be lo
 
 The scripts only add. Nothing leaves this list by accident.
 
-Stars, grades and moods are saved in the browser. The "keep on github" link opens an issue with the changes, and a workflow writes them to `songs.json`. It only listens to the owner of the repo.
+Stars, thumbs down, grades and moods are saved in the browser. The "keep on github" link opens an issue with the changes, and a workflow writes them to `songs.json`. It only listens to the owner of the repo.
 
 <br>
 
