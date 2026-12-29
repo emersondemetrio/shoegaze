@@ -16,7 +16,7 @@
 
   const touch = matchMedia('(pointer:coarse)').matches;
   const fit = (w, h, most) => { const k = Math.min(1, most / Math.max(w, h)); return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))]; };
-  const now = () => { const k = plain ? 0 : power; return { ...Object.fromEntries(KNOBS.map((n) => [n, knobs[n] * k])), smear: look.smear * k, lift: look.lift * k }; };
+  const now = () => { const k = plain ? 0 : power; return { ...Object.fromEntries(KNOBS.map((n) => [n, knobs[n] * k])), smear: look.smear * k, lift: look.lift * k, trip: (look.trip || 0) * k, ripple: (look.ripple || 0) * k }; };
   function draw() { haze?.draw({ look, knobs: now(), seed, taps: mode === 'camera' ? 10 : 24, moment: mode === 'camera' ? (performance.now() % 1000) / 1000 : 0 }); }
   $effect(() => { now(); look; seed; if (mode === 'photo') { const id = requestAnimationFrame(draw); return () => cancelAnimationFrame(id); } });
 

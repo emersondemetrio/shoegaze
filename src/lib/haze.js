@@ -9,6 +9,13 @@ export const LOOKS = [
   { name: 'pink haze', sky: ['#2a0f3a', '#d03c78', '#ffd3c2'], other: '#5f4fd0', leak: '#ff5a86', blur: 0.62, glow: 0.8, wash: 0.8, grain: 0.35, echo: 0.5, smear: 0.4, lift: 0.06 },
   { name: 'pastel', sky: ['#544f9c', '#e884ac', '#fff1e2'], other: '#6fa3e8', leak: '#ffa98e', blur: 0.42, glow: 0.6, wash: 0.74, grain: 0.2, echo: 0.3, smear: 0.14, lift: 0.22 },
   { name: 'noise', sky: ['#0c0614', '#a52a48', '#ffa468'], other: '#3a3596', leak: '#fe5402', blur: 0.4, glow: 0.4, wash: 0.72, grain: 0.9, echo: 0.75, smear: 1, lift: 0 },
+  // `trip` pulls the color channels apart, `ripple` bends the picture like water.
+  { name: 'feedback', sky: ['#3a0526', '#ff2f6e', '#ffc3cf'], other: '#c01fa8', leak: '#ff2a4a', blur: 0.7, glow: 0.75, wash: 0.95, grain: 0.5, echo: 0.85, smear: 1.9, lift: 0.08, trip: 0.15, ripple: 0.1 },
+  { name: 'color trip', sky: ['#1b0b5c', '#ff3fa0', '#fff06a'], other: '#00b8d8', leak: '#ff7a1a', blur: 0.4, glow: 0.6, wash: 0.5, grain: 0.25, echo: 0.6, smear: 0.35, lift: 0.04, trip: 1, ripple: 0.25 },
+  { name: 'undertow', sky: ['#04202e', '#1f7f94', '#d9f5e4'], other: '#3a4fae', leak: '#66d6c0', blur: 0.55, glow: 0.6, wash: 0.85, grain: 0.25, echo: 0.55, smear: 0.4, lift: 0.08, trip: 0.2, ripple: 1 },
+  { name: 'cathedral', sky: ['#6b5a78', '#e9bfa6', '#fffbee'], other: '#b9a6dc', leak: '#ffe2a8', blur: 0.6, glow: 1, wash: 0.7, grain: 0.15, echo: 0.45, smear: 0.2, lift: 0.26, trip: 0, ripple: 0 },
+  { name: 'four track', sky: ['#1f2a22', '#8f8a4e', '#f3e3b4'], other: '#4f7a68', leak: '#d9682a', blur: 0.38, glow: 0.35, wash: 0.8, grain: 0.75, echo: 0.2, smear: 0.25, lift: 0.18, trip: 0.3, ripple: 0.05 },
+  { name: 'winter', sky: ['#0a0f1c', '#6d7c92', '#f2f5fa'], other: '#495a80', leak: '#aebfe0', blur: 0.5, glow: 0.5, wash: 1, grain: 0.6, echo: 0.8, smear: 0.7, lift: 0.03, trip: 0, ripple: 0 },
 ];
 export const KNOBS = ['blur', 'glow', 'wash', 'grain', 'echo'];
 
@@ -23,24 +30,30 @@ const BLUR = `${HEAD} uniform vec2 dir;
 void main(){ vec3 c=vec3(0.); float n=0.; for(int i=-10;i<=10;i++){ float w=exp(-float(i*i)/40.); c+=texture(src,uv+dir*float(i)).rgb*w; n+=w; } o=vec4(c/n,1.); }`;
 const FINAL = `${HEAD}
 uniform sampler2D soft, glowing; uniform vec2 flip, size; uniform vec3 low, mid, high, other, leak;
-uniform float blur, glow, wash, grain, echo, smear, lift, seed, moment; uniform int taps;
+uniform float blur, glow, wash, grain, echo, smear, lift, trip, ripple, seed, moment; uniform int taps;
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 float cloud(vec2 p){ float v=0.,a=.5; for(int i=0;i<4;i++){ v+=a*noise(p); p=p*2.+7.3; a*=.5; } return v; }
 vec3 screen(vec3 a,vec3 b){ return 1.-(1.-a)*(1.-b); }
 vec3 at(vec2 p){ vec2 off=(p-.5)*.012*(blur+smear); vec2 a=mix(p+off,1.-p-off,flip),b=mix(p,1.-p,flip),c=mix(p-off,1.-p+off,flip);
   return vec3(texture(src,a).r,texture(src,b).g,texture(src,c).b); }
+vec2 bend(vec2 p){ return p+ripple*vec2(.022*sin(p.y*19.+seed*20.+2.*noise(p*3.)),.012*sin(p.x*13.+seed*11.)); }
 void main(){
+  vec2 q=bend(uv);
   float turn=.35+seed*.9; vec2 way=vec2(cos(turn),sin(turn))*vec2(size.y/size.x,1.)*.045*smear;
   float shake=hash(uv*size+seed)-.5; vec3 sharp=vec3(0.); float n=0.;
-  for(int i=0;i<taps;i++){ float k=(float(i)+shake*.9)/float(taps-1)-.5, w=1.-abs(k)*1.2; sharp+=at(uv+way*k*2.)*w; n+=w; }
+  for(int i=0;i<taps;i++){ float k=(float(i)+shake*.9)/float(taps-1)-.5, w=1.-abs(k)*1.2; sharp+=at(q+way*k*2.)*w; n+=w; }
   sharp/=n;
-  vec3 mist=texture(soft,uv).rgb;
+  vec3 mist=texture(soft,q).rgb;
+  // The trip: red, green and blue come from different places, twice.
+  vec2 apart=vec2(cos(seed*5.),.6*sin(seed*5.))*.045*trip;
+  vec3 torn=vec3(at(q+apart).r,at(q-apart*.35).g,at(q-apart).b);
+  sharp=mix(sharp,torn,min(1.,trip*1.6)); mist=mix(mist,vec3(texture(soft,q+apart*1.8).r,mist.g,texture(soft,q-apart*1.8).b),min(1.,trip*1.6));
   vec3 c=mix(sharp,mist,blur*.72);
   c=mix(c,max(c,mist),blur*.5);
   // The echo: two larger, moved copies, like a guitar with too much delay.
   vec2 away=vec2(cos(seed*6.),.35*sin(seed*9.))*.13*echo;
-  vec3 one=mix(at((uv-.5)*.94+.5+away),mist,.35), two=mix(at((uv-.5)*.88+.5-away*1.3),mist,.6);
+  vec3 one=mix(at((q-.5)*.94+.5+away),mist,.35), two=mix(at((q-.5)*.88+.5-away*1.3),mist,.6);
   c=screen(c*(1.-.2*echo),one*mix(vec3(1.),other*1.5,.7)*.62*echo); c=screen(c,two*mix(vec3(1.),leak,.7)*.42*echo);
   c=screen(c,texture(glowing,uv).rgb*mix(vec3(1.),high,.5)*glow*.85);
   // The colours: the light of the picture picks a place between shadow, middle and light.
@@ -49,6 +62,7 @@ void main(){
   vec3 middle=mix(mid,other,smoothstep(.36,.66,drift+(.5-uv.x)*.18));
   vec3 dyed=l<.5?mix(low,middle,l*2.):mix(middle,high,l*2.-1.);
   float was=dot(c,vec3(.3,.59,.11)); c=clamp(mix(vec3(was),c,1.+.2*wash)*mix(1.,(l+.02)/(was+.02),.8),0.,1.);
+  c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.+.9*trip);
   c=mix(c,dyed,wash*.84);
   float veil=smoothstep(.55,.85,cloud(wide*vec2(.9,1.6)+seed*31.+4.));
   c=screen(c,leak*veil*wash*.6);
@@ -121,7 +135,7 @@ export function makeHaze(canvas) {
         bind(0, src); gl.uniform1i(at('src'), 0); bind(1, soft); gl.uniform1i(at('soft'), 1); bind(2, glowing); gl.uniform1i(at('glowing'), 2);
         flips(at); gl.uniform2f(at('size'), W, H); gl.uniform1i(at('taps'), taps);
         ['low', 'mid', 'high'].forEach((n, i) => gl.uniform3fv(at(n), hex(look.sky[i]))); gl.uniform3fv(at('leak'), hex(look.leak)); gl.uniform3fv(at('other'), hex(look.other));
-        for (const n of [...KNOBS, 'smear', 'lift']) gl.uniform1f(at(n), knobs[n]);
+        for (const n of [...KNOBS, 'smear', 'lift', 'trip', 'ripple']) gl.uniform1f(at(n), knobs[n] || 0);
         gl.uniform1f(at('seed'), seed); gl.uniform1f(at('moment'), moment);
       });
     },
