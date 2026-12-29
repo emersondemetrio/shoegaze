@@ -191,7 +191,7 @@ node tools/guard.mjs    # stops if a song, a link, a video or a note would be lo
 
 The scripts only add. Nothing leaves this list by accident.
 
-Stars, thumbs down, grades and moods are saved in the browser. The "keep on github" link opens an issue with the changes, and a workflow writes them to `songs.json`. It only listens to the owner of the repo.
+Stars, thumbs down, grades and moods are saved in the browser. The "save to github" link opens an issue with the changes, and a workflow writes them to `songs.json`. It only listens to the owner of the repo.
 
 <br>
 

@@ -46,9 +46,9 @@
       <div class="rows">
         {#each songs.slice(0, LIMIT) as s (s.id)}<Row song={s} {player} play={pick} {rate} />{/each}
       </div>
-      {#if songs.length > LIMIT}<p>{(songs.length - LIMIT).toLocaleString('en')} more. add a word to narrow it down.</p>{/if}
+      {#if songs.length > LIMIT}<p>{(songs.length - LIMIT).toLocaleString('en')} more</p>{/if}
     {:else if words.length && !people.length && !playlists.length}
-      <p>nothing with "{text.trim()}" here.</p>
+      <p>no results</p>
     {/if}
   </div>
 </dialog>

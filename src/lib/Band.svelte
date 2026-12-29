@@ -7,8 +7,8 @@
   let { band, playing, similar, play, rabbit, keep } = $props(); // band is the list of its songs
   const key = $derived(band.songs[0].by);
   const about = $derived(bandOf(key)), pages = $derived(pagesOf(key));
-  const years = $derived(about.from && about.to ? (about.from === about.to ? about.from : `${about.from} to ${about.to}`) : about.from ? `since ${about.from}` : about.to ? `until ${about.to}` : about.over ? 'not together anymore' : '');
-  const line = $derived([[about.place, years].filter(Boolean).join(', '), `${band.songs.length} ${band.songs.length === 1 ? 'song' : 'songs'} here`].filter(Boolean).join('. '));
+  const years = $derived(about.from && about.to ? (about.from === about.to ? about.from : `${about.from} to ${about.to}`) : about.from ? `since ${about.from}` : about.to ? `until ${about.to}` : about.over ? 'split up' : '');
+  const line = $derived([[about.place, years].filter(Boolean).join(', '), `${band.songs.length} ${band.songs.length === 1 ? 'song' : 'songs'}`].filter(Boolean).join('. '));
   // The four that matter are always there. A dim one is a search, because nobody saved the page yet.
   const homes = $derived.by(() => {
     const a = encodeURIComponent(band.name), has = (site) => pages.some(([name]) => name === site);
@@ -28,18 +28,18 @@
   {#snippet sub()}{line}{/snippet}
   {#snippet go()}
     <button class="p" onclick={play}><Icon name={playing ? 'pause' : 'go'} />{playing ? 'pause' : 'play'}</button>
-    <button role="switch" aria-checked={similar} title="follow the rabbit: songs that sound like them" onclick={rabbit}><Icon name="rabbit" />similar</button>
+    <button role="switch" aria-checked={similar} title="play similar songs" onclick={rabbit}><Icon name="rabbit" />similar</button>
     <button aria-pressed={!!follows(key)} onclick={() => toggleFollow(key)}><Icon name={follows(key) ? 'starred' : 'star'} />{follows(key) ? 'following' : 'follow'}</button>
   {/snippet}
   {#snippet side()}
     <div class="homes">
-      {#each homes as [name, url, look] (url)}<a class={{ look }} target="_blank" rel="noopener" href={url} title={look ? `look for them on ${name}` : name} aria-label={look ? `Look for them on ${name}` : name}><Icon name={icons[name] ? name : 'site'} /><span>{name}</span></a>{/each}
-      <button onclick={ask} title="add a page" aria-label="Add a page of {band.name}"><Icon name="plus" /><span>add a page</span></button>
+      {#each homes as [name, url, look] (url)}<a class={{ look }} target="_blank" rel="noopener" href={url} title={look ? `search ${name}` : name} aria-label={look ? `Search ${name}` : name}><Icon name={icons[name] ? name : 'site'} /><span>{name}</span></a>{/each}
+      <button onclick={ask} title="add link" aria-label="Add a link to {band.name}"><Icon name="plus" /><span>add link</span></button>
     </div>
   {/snippet}
 </Top>
 
-<dialog class="paste" bind:this={box} aria-label="Add a page of {band.name}">
+<dialog class="paste" bind:this={box} aria-label="Add a link to {band.name}">
   <form onsubmit={save}>
     <h2>{band.name}</h2>
     <input type="text" inputmode="url" bind:value={text} placeholder="bandcamp, youtube, instagram, their site" aria-label="Link to a page of the band" />

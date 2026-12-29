@@ -14,7 +14,7 @@
     <h2 class={{ long: name.length > 12, longer: name.length > 24 }}>{name}</h2>
     <p>{@render sub?.()}</p>
     <div class="go">{@render go?.()}</div>
-    {#if keep?.count}<a class="keep" target="_blank" rel="noopener" href={keep.url}>{keep.count} {keep.count === 1 ? 'change' : 'changes'} only in this browser. keep on github</a>{/if}
+    {#if keep?.count}<a class="keep" target="_blank" rel="noopener" href={keep.url}>save {keep.count} {keep.count === 1 ? 'change' : 'changes'} to github</a>{/if}
   </div>
   {@render side?.()}
 </section>

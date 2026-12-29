@@ -15,11 +15,11 @@
     <p>{song.name}</p>
     <div id="rate-n">{#each { length: 10 }, i}<button aria-pressed={grade === i + 1} onclick={() => give(i + 1)}>{i + 1}</button>{/each}</div>
     {#if grade}<button id="rate-none" onclick={() => give(0)}>no grade</button>{/if}
-    <h3>how does it feel?</h3><div class="moods">{#each MOODS as m (m)}<button class={m} aria-pressed={moodsOf(song).includes(m)} onclick={() => toggleMood(song, m)}>{m}</button>{/each}</div>
+    <h3>mood</h3><div class="moods">{#each MOODS as m (m)}<button class={m} aria-pressed={moodsOf(song).includes(m)} onclick={() => toggleMood(song, m)}>{m}</button>{/each}</div>
       {#if all}<div id="rate-more">
         <button role="switch" aria-checked={player.similar} onclick={() => { flip('similar'); box.close(); }}><Icon name="rabbit" />play similar</button>
         <button role="switch" aria-checked={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" />repeat this song</button>
-        {#if player.shuffle}<button role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><Icon name="dice" />true random, ignore grades</button>{/if}
+        {#if player.shuffle}<button role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><Icon name="dice" />ignore grades</button>{/if}
       </div>{/if}
   {/if}
   <button id="rate-close" aria-label="Close" onclick={() => box.close()}><Icon name="close" /></button>

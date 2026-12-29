@@ -8,7 +8,6 @@ button,.btn{min-height:44px;padding:9px 18px;border:0;border-radius:23px;backgro
 a{color:inherit;text-underline-offset:4px;text-decoration-color:rgb(255 241 234/.45)}a:hover{text-decoration-color:currentColor}
 svg{display:block;width:24px;height:24px;flex:none}small{display:block;font-size:14px;color:var(--soft)}
 :focus-visible{outline:3px solid var(--teal);outline-offset:3px}[hidden]{display:none!important}
-footer{padding:26px 16px 40px;text-align:center;font-size:15px;color:var(--soft)}
 
 /* The top of the window */
 header{position:relative;z-index:2;display:flex;align-items:center;gap:4px;padding:18px var(--side) 6px}

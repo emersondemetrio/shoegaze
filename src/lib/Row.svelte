@@ -17,7 +17,7 @@
   {#if !own}<span class="al">{song.album !== song.title ? song.album : ''}</span>{/if}
   {#if homes}<span class="lists">{#each homes as p (p.n)}<a href="#{p.n}" title={p.name}>{p.name.replace('Shoegaze Compilation ', '')}</a>{/each}</span>{/if}
   <span class="marks">
-    {#if renegade(song)}<button class="nope" title="a renegade. press to forgive it" aria-label="Forgive: {song.name}, {song.title}" onclick={() => forgive(song)}><Icon name="noped" /></button>{/if}
+    {#if renegade(song)}<button class="nope" title="remove from Renegade Shoegaze" aria-label="Remove from Renegade Shoegaze: {song.name}, {song.title}" onclick={() => forgive(song)}><Icon name="noped" /></button>{/if}
     <Marks {song} {rate} />
   </span>
 </div>

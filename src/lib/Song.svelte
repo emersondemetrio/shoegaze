@@ -23,10 +23,10 @@
   {#snippet sub()}by <a href={bandLink(song)}>{song.name}</a>{#if song.album && song.album !== song.title}, from {song.album}{/if}{#if song.year}, {song.year}{/if}{/snippet}
   {#snippet go()}
     <button class="p" onclick={play}><Icon name={going ? 'pause' : 'go'} />{going ? 'pause' : 'play'}</button>
-    <button role="switch" aria-checked={player.similar && here} title="follow the rabbit: the next songs sound like this one" aria-label="Similar" class="similar" onclick={similar}><Icon name="rabbit" /><span class="word">similar</span></button>
+    <button role="switch" aria-checked={player.similar && here} title="play similar songs" aria-label="Similar" class="similar" onclick={similar}><Icon name="rabbit" /><span class="word">similar</span></button>
     <button class="only" aria-pressed={!!loved(song)} aria-label="Favorite" title="favorite" onclick={() => toggleStar(song)}><Icon name={loved(song) ? 'starred' : 'star'} /></button>
     <button class="only" aria-pressed={!!gradeOf(song)} aria-label="Grade" title="grade" onclick={() => rate(song)}>{#if gradeOf(song)}<b>{gradeOf(song)}</b>{:else}<Icon name="rank" />{/if}</button>
-    <button class="only" aria-pressed={!!renegade(song)} aria-label={renegade(song) ? 'Forgive' : 'Less of this'} title={renegade(song) ? 'forgive it' : 'less of this'} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
+    <button class="only" aria-pressed={!!renegade(song)} aria-label={renegade(song) ? 'Remove from Renegade Shoegaze' : 'Thumbs down'} title={renegade(song) ? 'remove from Renegade Shoegaze' : 'thumbs down'} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
   {/snippet}
 </Top>
 
@@ -34,13 +34,13 @@
   <div>
     <h3>grade</h3>
     <div class="chips grades">{#each { length: 10 }, i}<button aria-pressed={gradeOf(song) === i + 1} onclick={() => setGrade(song, gradeOf(song) === i + 1 ? 0 : i + 1)}>{i + 1}</button>{/each}</div>
-    <h3>how does it feel?</h3>
+    <h3>mood</h3>
     <div class="chips moods">{#each MOODS as m (m)}<button class={m} aria-pressed={moodsOf(song).includes(m)} onclick={() => toggleMood(song, m)}>{m}</button>{/each}</div>
-    {#if homes.length}<h3>in these playlists</h3><div class="chips">{#each homes as p (p.n)}<a href="#{p.n}">{p.name}</a>{/each}</div>{/if}
-    <h3>find it on</h3>
+    {#if homes.length}<h3>playlists</h3><div class="chips">{#each homes as p (p.n)}<a href="#{p.n}">{p.name}</a>{/each}</div>{/if}
+    <h3>links</h3>
     <div class="chips">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}<a target="_blank" rel="noopener" href={google}><Icon name="find" />google</a></div>
   </div>
   <div>
-    {#if like.length}<h3>sounds like it</h3><div class="rows">{#each like as s (s.id)}<Row song={s} {player} play={playSong} {rate} />{/each}</div>{/if}
+    {#if like.length}<h3>similar songs</h3><div class="rows">{#each like as s (s.id)}<Row song={s} {player} play={playSong} {rate} />{/each}</div>{/if}
   </div>
 </main>

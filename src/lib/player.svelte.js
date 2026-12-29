@@ -119,7 +119,7 @@ export class Player {
     clearTimeout(this.#patience); this.note = '';
     this.#patience = setTimeout(() => {
       if (this.status !== 'loading') return;
-      this.note = navigator.onLine === false ? 'you are offline' : this.#ready ? `${this.#site} is slow today, still trying` : `${this.#site} did not load. An ad blocker can do that. Press play to try again`;
+      this.note = navigator.onLine === false ? 'you are offline' : this.#ready ? `${this.#site} is still loading` : `${this.#site} did not load. check your ad blocker and press play`;
       if (!this.#ready) this.status = 'paused';
     }, 9000);
   }
@@ -176,7 +176,7 @@ export class Player {
     document.querySelector('script[data-youtube]')?.remove();
     const script = document.createElement('script');
     script.src = 'https://www.youtube.com/iframe_api'; script.dataset.youtube = '';
-    script.onerror = () => { if (!this.going || this.where !== 'youtube') return; clearTimeout(this.#patience); this.status = 'paused'; this.note = navigator.onLine === false ? 'you are offline' : 'YouTube did not load. An ad blocker can do that. Press play to try again'; };
+    script.onerror = () => { if (!this.going || this.where !== 'youtube') return; clearTimeout(this.#patience); this.status = 'paused'; this.note = navigator.onLine === false ? 'you are offline' : 'YouTube did not load. check your ad blocker and press play'; };
     document.head.append(script);
   }
   #changed(state, from) {
@@ -195,13 +195,13 @@ export class Player {
   #failed(code, from) {
     if (!this.video || from !== this.where) return;
     // Gone, private, or not allowed outside YouTube. Anything else can be the network: do not blame the song.
-    if (![100, 101, 150].includes(code)) { this.status = 'paused'; this.#ended = true; this.#say(`${this.#site} had a problem. Press play to try again`); return; }
+    if (![100, 101, 150].includes(code)) { this.status = 'paused'; this.#ended = true; this.#say(`${this.#site} error. press play to try again`); return; }
     this.dead.add(this.video.v);
     refuse(this.video.v);
     this.#streak.push({ song: this.song, v: this.video.v });
     if (this.#streak.length > 5) { this.#shut(); return; }
     if (this.#gaveWay) { this.#ended = true; return; }
-    const gone = `${this.song.title} is gone from ${this.#site}`;
+    const gone = `${this.song.title} is not available on ${this.#site}`;
     if (this.flows(this.song) && this.play(this.song)) return;
     setTimeout(() => this.#say(gone, 5));
     // Nothing plays this song here. Without autoplay, do not start one that nobody asked for.
@@ -216,7 +216,7 @@ export class Player {
     clearTimeout(this.#patience);
     this.song = all[0].song; this.video = this.pick(this.song);
     this.status = 'paused'; this.#ended = true; this.time = this.#from = 0;
-    this.#say(`${site} refuses every song on this connection. A VPN can do that. Press play to try again`, 12);
+    this.#say(`${site} is blocking this connection. turn off your VPN and press play`, 12);
   }
   // Many songs live inside one long video. This keeps the page and the video on the same song,
   // also after a phone slept through the end of a song, or after a jump inside YouTube's own bar.

@@ -7,7 +7,7 @@
   import { renegade } from './marks.svelte.js';
   import { paint } from './skies.js';
   import { bandLink, songLink } from './catalog.js';
-  let { song, player, big, open, started, turn, play, flip, rate, yolo, again, nope, sent, undo, leave, grow } = $props(); // open: this is the records page. big: and what plays is in front
+  let { song, player, big, open, started, turn, play, flip, rate, yolo, nope, sent, undo, leave, grow } = $props(); // open: this is the records page. big: and what plays is in front
   const going = $derived(player.going);
   let held = $state(null); // the spot under your finger while you drag
   const at = $derived(held ?? player.time);
@@ -20,16 +20,16 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <div id="bar" class={{ mini: !big, started }} role="region" aria-label="Player" onclick={tap}>
-  {#if sent}<p id="note" class="sent" role="status">{sent.song.title} went renegade<button onclick={undo}>undo</button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
+  {#if sent}<p id="note" class="sent" role="status">{sent.song.title} moved to Renegade Shoegaze<button onclick={undo}>undo</button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
   <div class="what">
     <button class="slot" aria-label="{going ? 'Pause' : 'Play'} {song.title}" onclick={play}><canvas width="96" height="96" {@attach cover}></canvas></button>
     <div id="names"><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a></div>
     <Marks {song} {rate} />
-    <button class="nope" title={renegade(song) ? 'forgive it' : 'less of this: next song, please'} aria-label="{renegade(song) ? 'Forgive' : 'Less of this'}: {song.name}, {song.title}" aria-pressed={!!renegade(song)} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
+    <button class="nope" title={renegade(song) ? 'remove from Renegade Shoegaze' : 'thumbs down'} aria-label="{renegade(song) ? 'Remove from Renegade Shoegaze' : 'Thumbs down'}: {song.name}, {song.title}" aria-pressed={!!renegade(song)} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
   </div>
   <div class="how">
-    {#if player.shuffle}<button class="side" id="dice" aria-label="True random: ignore my grades" title={player.dice ? 'true random: every song has the same chance' : 'random likes your high grades. Press for true random'} aria-pressed={player.dice} onclick={() => flip('dice')}><Icon name="dice" /></button>{/if}
-    <button class="side" id="any" aria-label="Random" title="random: the next song comes from any playlist" aria-pressed={player.shuffle} onclick={() => flip('shuffle')}><Icon name="any" /></button>
+    {#if player.shuffle}<button class="side" id="dice" aria-label="Random ignores grades" title="random ignores grades" aria-pressed={player.dice} onclick={() => flip('dice')}><Icon name="dice" /></button>{/if}
+    <button class="side" id="any" aria-label="Random" title="random" aria-pressed={player.shuffle} onclick={() => flip('shuffle')}><Icon name="any" /></button>
     <button class="skip" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)}><Icon name="prev" /></button>
     <button id="play" class={{ going, waiting: player.status === 'loading' }} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>
     <button class="skip" id="next" aria-label="Next song" title="next" onclick={() => turn(1)}><Icon name="next" /></button>
@@ -44,8 +44,8 @@
     <span>{player.length ? clock(player.length) : '-:--'}</span>
   </div>
   <div class="then">
-    <button class="similar" role="switch" aria-checked={player.similar} aria-label="Play similar" title="follow the rabbit: the next songs sound like this one" onclick={() => flip('similar')}><Icon name="rabbit" /></button>
+    <button class="similar" role="switch" aria-checked={player.similar} aria-label="Play similar" title="play similar songs" onclick={() => flip('similar')}><Icon name="rabbit" /></button>
     <a class="btn" id="records-open" href="#records" aria-current={open || undefined} onclick={(e) => { if (open) { e.preventDefault(); e.stopPropagation(); leave(); } }}>records</a>
-    <button class="yolo" title="a random moment of a random compilation" aria-label="YOLO: a random moment of a random compilation" onclick={yolo}>{again ? 'again!' : 'YOLO'}</button>
+    <button class="yolo" title="a random moment of a random compilation" aria-label="YOLO: a random moment of a random compilation" onclick={yolo}>YOLO</button>
   </div>
 </div>

@@ -19,7 +19,7 @@ const start = () => loadCatalog(Object.keys(refused()), pastedLinks())
   .catch((error) => {
     console.error(error);
     const again = document.createElement('button'), text = document.createElement('p');
-    text.textContent = navigator.onLine === false ? 'you are offline. the songs are waiting.' : 'the songs did not load.';
+    text.textContent = navigator.onLine === false ? 'you are offline' : 'the songs did not load';
     again.textContent = 'try again'; again.onclick = () => location.reload();
     const box = document.createElement('div'); box.id = 'wait'; box.className = 'failed'; box.append(text, again);
     target.replaceChildren(box);

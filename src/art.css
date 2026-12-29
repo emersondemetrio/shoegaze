@@ -1,6 +1,6 @@
 /* Shoegaze yourself */
 /* The picture is the page: a wall made of it, the frame, a strip of looks, one row of buttons. */
-.art{height:calc(100svh - var(--bar) - var(--foot))}body:has(#art) footer{display:none}
+.art{height:calc(100svh - var(--bar) - var(--foot))}
 #art{position:absolute;inset:0;padding:74px 18px 14px;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto;gap:14px 22px;align-items:center}
 .art>header{position:relative;z-index:2}
 #art-back{position:absolute;z-index:-1;inset:-8%;width:116%;height:116%;filter:blur(38px) saturate(1.15) brightness(.62);pointer-events:none}#art{overflow:hidden}

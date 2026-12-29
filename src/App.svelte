@@ -43,15 +43,15 @@
   };
 
   /* ---------- lists ---------- */
-  const favorites = { n: 'favorites', name: 'Favorites', videos: [], empty: 'tap the star on a song and it lands here',
+  const favorites = { n: 'favorites', name: 'Favorites', videos: [], empty: 'star a song to add it',
     get songs() { return all.filter(loved).sort((a, b) => loved(b).localeCompare(loved(a))); } };
-  const best = { n: 'best', name: 'Best songs', videos: [], empty: 'grade a song and it lands here',
+  const best = { n: 'best', name: 'Best songs', videos: [], empty: 'grade a song to add it',
     get songs() { return all.filter(gradeOf).sort((a, b) => gradeOf(b) - gradeOf(a) || !!loved(b) - !!loved(a) || a.key.localeCompare(b.key, 'en')); } };
-  const renegades = { n: 'renegade', name: 'Renegade Shoegaze', videos: [], empty: 'press thumbs down on a song and it lands here',
+  const renegades = { n: 'renegade', name: 'Renegade Shoegaze', videos: [], empty: 'thumbs down a song to add it',
     get songs() { return all.filter(renegade).sort((a, b) => renegade(b).localeCompare(renegade(a))); } };
   const own = [favorites, best, renegades];
   // The songs you add yourself come first.
-  const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: 'pick a mood on the page of a song and it lands here',
+  const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: "set this mood on a song's page to add it",
     get songs() { return all.filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
   const tofind = { n: 'to-find', name: 'Songs to find', videos: [], songs: missing };
   const everySong = new Map([...byId, ...missing.map((s) => [s.id, s])]);
@@ -226,7 +226,6 @@
     return true;
   };
   // YOLO: a random second of a random compilation. The page stays where it is.
-  let dropped = $state.raw(null);
   function yolo() {
     const alive = (v) => !player.dead.has(v);
     const pool = volumes.filter((p) => p !== player.list && p.videos.some((x) => alive(x.v)));
@@ -242,14 +241,14 @@
       // At least 40 seconds of the song are left.
       const { s, t, e } = cut, from = Math.floor(Math.max(0, Math.min(second, e - 40) - t));
       if (player.song) past.push({ song: player.song, queue: player.queue, list: player.list, to: s });
-      player.setQueue(p.songs, p); player.play(s, from); dropped = s;
+      player.setQueue(p.songs, p); player.play(s, from);
       return;
     }
   }
   // Thumbs down: off to Renegade Shoegaze, and on to what is next. A second press forgives. It can be undone for a few seconds.
   let sent = $state.raw(null), sentUntil;
   function nope(s = heard) {
-    if (renegade(s)) { forgive(s); player.say('forgiven'); return; }
+    if (renegade(s)) { forgive(s); player.say('removed from Renegade Shoegaze'); return; }
     const x = { song: s, marks: marksOf(s), on: player.song === s && { queue: player.queue, list: player.list, time: player.time } };
     sendAway(s);
     // Chains that were made before could still have it.
@@ -279,9 +278,9 @@
   let rejoining = false; // the last visit was in a chain, and its sounds are on their way
   function dig(before) {
     if (rejoining || !player.similar || !player.song || (player.list?.like && !before)) return;
-    if (!rabbit.ready) { if (!rabbit.failed) wake().then(() => { if (rabbit.ready) dig(); else player.say('the rabbit did not load. try again'); }); return; }
+    if (!rabbit.ready) { if (!rabbit.failed) wake().then(() => { if (rabbit.ready) dig(); else player.say('similar songs did not load. try again'); }); return; }
     const came = player.list?.like ? player.list.came : player.list, p = burrow(player.song, before);
-    if (!p) { player.say('nobody listened to this one yet, so the rabbit waits for the next song'); return; }
+    if (!p) { player.say('no sound data for this song. similar starts with the next one'); return; }
     p.came = came;
     player.setQueue(p.songs, p);
   }
@@ -365,12 +364,12 @@
   <div id="stage" class={{ away: !records }}><Crate bind:this={crate} songs={records ? line : []} {player} {place} bind:centre {settled} {tapped} /></div>
   {#if records}
     <div id="front" class={{ other: front !== player.song }} {...swipe}><a class="t" href={songLink(front)}>{front.title}</a><a class="b" href={bandLink(front)}>{front.name}</a>
-      <p>{#if player.song}from {#if player.list}<a href="#{player.list.n}">{player.list.name}</a>{:else}<a href="#all">all songs</a>{/if}{player.shuffle ? '. random is on, so the next one is a surprise' : ''}{:else}<a href="#{home.n}">{home.name}</a>{/if}</p></div>
+      <p>{#if player.song}from {#if player.list}<a href="#{player.list.n}">{player.list.name}</a>{:else}<a href="#all">all songs</a>{/if}{:else}<a href="#{home.n}">{home.name}</a>{/if}</p></div>
   {:else if art}<Art close={leave} />
   {:else if page.kind === 'home'}<!-- below -->
   {:else if band}{#key band}<Band {band} playing={bandPlays} similar={player.similar && band.songs.includes(player.song)} play={playBand} rabbit={() => similarTo(bandSong(), band.songs, band)} {keep} />{/key}
-  {:else if page.kind === 'tofind'}<Top name="Songs to find" {keep}>{#snippet sub()}{missing.length} songs that play nowhere yet. find one, and add its link{/snippet}</Top>
-  {:else if page.kind === 'wait'}<Top name="following the rabbit" />{/if}
+  {:else if page.kind === 'tofind'}<Top name="Songs to find" {keep}>{#snippet sub()}{missing.length} songs{/snippet}</Top>
+  {:else if page.kind === 'wait'}<Top name="loading" />{/if}
   <div id="page">
     {#if page.kind === 'home'}<Home song={player.song} {player} {own} {moods} {mine} {volumes} {tofind} {artists} {every} play={playHeard} {playList} {playMood} {yolo} {flip} {keep} />
     {:else if page.kind === 'bands'}<Bands bands={every} {player} {playList} {keep} />
@@ -379,10 +378,9 @@
     {:else if band}{#key band}<Works {band} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} />{/key}
     {:else if page.kind === 'tofind'}<Missing songs={missing} />{/if}
   </div>
-  <Bar open={records} big={records && front === heard} grow={() => { if (records) { touched = 0; crate.go(line.indexOf(heard)); } else location.hash = 'records'; }} started={!!player.song && !player.kept} song={heard} {player} {turn} play={playHeard} {flip} rate={openRate} {yolo} again={dropped && dropped === player.song} nope={() => nope()} {sent} {undo} {leave} />
+  <Bar open={records} big={records && front === heard} grow={() => { if (records) { touched = 0; crate.go(line.indexOf(heard)); } else location.hash = 'records'; }} started={!!player.song && !player.kept} song={heard} {player} {turn} play={playHeard} {flip} rate={openRate} {yolo} nope={() => nope()} {sent} {undo} {leave} />
 </div>
 
 <Menu bind:this={menu} {own} {moods} at={page.at} {player} {flip} {playMood} {yolo} keep={() => ({ ...keep, count: changes.length })} />
 <Search bind:this={search} {all} lists={[...own, ...moods, ...mine, ...volumes]} {artists} {player} pick={playSong} rate={openRate} />
 <Rate bind:this={rate} {player} {flip} />
-{#if !art && !records}<footer>the noise belongs to the bands. if a song stays with you, buy it from them.</footer>{/if}

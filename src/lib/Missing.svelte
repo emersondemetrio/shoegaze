@@ -27,7 +27,7 @@
   </div>
 </main>
 {#if plays}<div id="reload"><button onclick={() => location.reload()}>{plays} added. reload to play {plays === 1 ? 'it' : 'them'}</button></div>
-{:else if later}<div id="reload"><button onclick={() => scrollTo({ top: 0 })}>added. a bandcamp song plays after "keep on github"</button></div>{/if}
+{:else if later}<div id="reload"><button onclick={() => scrollTo({ top: 0 })}>added. bandcamp songs play after you save to github</button></div>{/if}
 
 <dialog id="paste" bind:this={box} aria-labelledby="paste-h">
   <form onsubmit={save}>

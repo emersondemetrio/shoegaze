@@ -111,7 +111,7 @@
   async function take(blob) {
     if (!blob || broken) return;
     const named = /\.(jpe?g|png|webp|gif|avif|bmp|hei[cf])$/i.test(blob.name || '');
-    if (!blob.type.startsWith('image/') && !named) { oops = 'That is not a picture. Try a JPG or a PNG.'; return; }
+    if (!blob.type.startsWith('image/') && !named) { oops = 'Not a picture. Try a JPG or a PNG.'; return; }
     const mine = ++task;
     oops = done = ''; busy = 'photo';
     await nextFrame();
@@ -123,7 +123,7 @@
     } catch { c = null; }
     if (mine !== task) return; // you picked another one in the meantime
     busy = '';
-    if (!c) { oops = /hei[cf]/i.test(blob.type + blob.name) ? 'This browser cannot open HEIC photos. Save it as a JPG first.' : 'I could not open that picture. Try a JPG or a PNG.'; return; }
+    if (!c) { oops = /hei[cf]/i.test(blob.type + blob.name) ? 'This browser cannot open HEIC photos. Save it as a JPG first.' : 'Could not open that picture. Try a JPG or a PNG.'; return; }
     stop(); demo?.stop();
     if (await ready()) hang(c);
   }
@@ -131,7 +131,7 @@
   function dropped(e) {
     e.preventDefault(); over = false;
     const files = [...(e.dataTransfer?.files || [])];
-    if (files.length) take(files.find((f) => f.type.startsWith('image/')) || files[0]); else oops = 'That was a link, not a file. Save the picture first.';
+    if (files.length) take(files.find((f) => f.type.startsWith('image/')) || files[0]); else oops = 'Save the picture first, then drop the file.';
   }
 
   /* ---------- the camera ---------- */
@@ -148,7 +148,7 @@
       const got = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing ? 'user' : 'environment', width: { ideal: 1280 }, height: { ideal: 960 } } });
       if (mine !== turn) { got.getTracks().forEach((t) => t.stop()); return; } // cancelled, or left
       stream = got; front = facing; video.srcObject = got;
-      got.getTracks().forEach((t) => { t.onended = () => { if (mine === turn) fail('The camera stopped. Another app may have taken it.'); }; });
+      got.getTracks().forEach((t) => { t.onended = () => { if (mine === turn) fail('The camera stopped.'); }; });
       await video.play();
       if (mine !== turn) return;
       navigator.mediaDevices.enumerateDevices?.().then((all) => { cameras = all.filter((x) => x.kind === 'videoinput').length; }).catch(() => {});
@@ -234,20 +234,20 @@
 
   <div id="art-view" style:--shape={shape}>
     <div id="frame">
-      {#key wall}<canvas id="photo" bind:this={canvas} aria-label="Your picture, very blurry" onpointerdown={press} onpointermove={pull} onpointerup={drop_} onpointercancel={drop_} oncontextmenu={(e) => { if (touch) e.preventDefault(); }}
+      {#key wall}<canvas id="photo" bind:this={canvas} aria-label="Your picture" onpointerdown={press} onpointermove={pull} onpointerup={drop_} onpointercancel={drop_} oncontextmenu={(e) => { if (touch) e.preventDefault(); }}
         onwebglcontextlost={lost} onwebglcontextrestored={wake}></canvas>{/key}
       {#if mode === 'empty'}
-        <div id="art-hello"><h2 id="art-h">Shoegaze yourself</h2><p>{broken ? 'This browser cannot draw the haze. It needs WebGL2: try Chrome, Firefox or Safari, up to date.' : 'A photo goes in. Haze comes out.'}</p></div>
+        <div id="art-hello"><h2 id="art-h">Shoegaze yourself</h2><p>{broken ? 'This needs WebGL2. Update your browser.' : 'Shoegaze filters for your photo'}</p></div>
       {:else}
         <h2 id="art-h" class="unseen">Shoegaze yourself</h2>
         {#if says || done}<b id="art-says" role="status">{says || done}</b>{:else if !known && !busy && !oops}<span id="art-hint">drag for more haze, hold for the original</span>{/if}
       {/if}
       {#key flash}{#if flash}<i id="flash"></i>{/if}{/key}
-      {#if over}<div id="art-drop">let it go</div>
+      {#if over}<div id="art-drop">drop it here</div>
       {:else if busy || asleep}
         <div id="art-wait" class={busy} role="status"><i class="orb"></i>
-          <b>{asleep ? 'one moment' : { photo: 'opening your photo', camera: 'waking up the camera', saving: 'saving' }[busy]}</b>
-          {#if busy === 'camera'}<span>say yes if the browser asks</span><button onclick={leave}>cancel</button>{/if}
+          <b>{asleep ? 'loading' : { photo: 'opening your photo', camera: 'starting the camera', saving: 'saving' }[busy]}</b>
+          {#if busy === 'camera'}<span>allow the camera if the browser asks</span><button onclick={leave}>cancel</button>{/if}
         </div>
       {/if}
       {#if oops}<button id="art-oops" role="alert" title="close" onclick={() => { oops = ''; }}>{oops}</button>{/if}
@@ -267,19 +267,19 @@
     {#if mode === 'empty'}
       <button class="big" disabled={broken || !!busy} onclick={() => file.click()}><Icon name="image" />Choose a photo</button>
       <button class="big second" disabled={broken || !!busy} onclick={() => look_()}><Icon name="camera" />Use the camera</button>
-      <small>{touch ? '' : 'or drop one here, or paste it. '}it never leaves your device</small>
+      <small>{touch ? '' : 'or drop one here, or paste it. '}your photo stays on your device</small>
     {:else if mode === 'photo'}
       <button class="round" aria-label="Choose a photo" title="another photo" disabled={!!busy} onclick={() => file.click()}><Icon name="image" /></button>
       <button class="round" aria-label="Use the camera" title="use the camera" disabled={!!busy} onclick={() => look_()}><Icon name="camera" /></button>
       <button id="art-save" class="big" disabled={!!busy} onclick={save}><Icon name="save" />{touch ? 'Save' : 'Download'}</button>
-      <button class="round" aria-label="Surprise me" title="surprise me" onclick={surprise}><Icon name="dice" /></button>
+      <button class="round" aria-label="Random look" title="random look" onclick={surprise}><Icon name="dice" /></button>
     {:else}
       <button class="round" aria-label="Close the camera" title="close the camera" onclick={leave}><Icon name="close" /></button>
-      <button class="round" aria-label="Surprise me" title="surprise me" onclick={surprise}><Icon name="dice" /></button>
+      <button class="round" aria-label="Random look" title="random look" onclick={surprise}><Icon name="dice" /></button>
       <button id="shoot" aria-label="Take the picture" title="take the picture" disabled={!!busy} onclick={still}></button>
       <button class="round" aria-label="Turn the camera around" title="turn the camera around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)}><Icon name="flip" /></button>
     {/if}
     {#if mode !== 'empty'}<button class="round" aria-label="Fine tuning" title="fine tuning" aria-pressed={tuning} onclick={() => { tuning = !tuning; }}><Icon name="tune" /></button>{/if}
   </div>
-  <button id="art-close" aria-label="Back to the records" title="back to the records" onclick={close}><Icon name="close" /></button>
+  <button id="art-close" aria-label="Close" title="close" onclick={close}><Icon name="close" /></button>
 </section>

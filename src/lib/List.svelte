@@ -16,7 +16,7 @@
 </script>
 
 <Top name={list ? list.name : 'All songs'} {keep}>
-  {#snippet sub()}{songs.length ? count(songs.length) : empty}{#if list?.like}. each one sounds like the one before{/if}{/snippet}
+  {#snippet sub()}{songs.length ? count(songs.length) : empty}{/snippet}
   {#snippet go()}{#if songs.length}
     <button class="p" onclick={play}><Icon name={live ? 'pause' : 'go'} />{live ? 'pause' : 'play'}</button>
     {#if !list?.like}<button role="switch" aria-checked={player.shuffle} title="the next song comes from any playlist" onclick={() => flip('shuffle')}><Icon name="any" />random</button>{/if}

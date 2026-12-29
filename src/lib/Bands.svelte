@@ -12,7 +12,7 @@
   const shown = $derived(bands.filter((a) => a.songs[0].letter === letter));
 </script>
 
-<Top name="All bands" {keep}>{#snippet sub()}{bands.length.toLocaleString('en')} bands. every one has a page{/snippet}</Top>
+<Top name="Bands" {keep}>{#snippet sub()}{bands.length.toLocaleString('en')} bands{/snippet}</Top>
 <main class="body">
   <nav id="letters" aria-label="Letters">{#each letters as l (l)}<button aria-current={l === letter || undefined} aria-label={l === '#' ? 'Other letters' : l} onclick={() => { letter = last = l; }}>{l}</button>{/each}</nav>
   <div class="tiles round">{#each shown as a (a.n)}<Tile list={a} {player} play={playList} />{/each}</div>
