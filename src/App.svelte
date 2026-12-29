@@ -65,7 +65,7 @@
   const playable = (songs) => songs.filter((s) => player.playable(s));
 
   /* ---------- pages ----------
-     One rule everywhere: a cover plays, a name takes you there. The music never changes the page, and the page never changes the music.
+     One rule everywhere: a cover plays, a name takes you there. The page of the song that plays follows the music, every other page stays.
        #            home            #90, #2e7q, #favorites, #all, #like/ID   a list
        #bands       every band      #a/ID   a band      #s/ID                                    a song
        #records     what plays, as records                    #art           shoegaze yourself */
@@ -96,6 +96,21 @@
     await tick();
     scrollTo(0, y);
   }
+  // The page of the song that plays goes along with the music: next song, next page, next address.
+  // Any other page stays where it is.
+  let played = null;
+  $effect(() => {
+    const now = player.song;
+    untrack(() => {
+      const last = played; played = now;
+      if (!last || !now || last === now) return;
+      const old = songLink(last).slice(1), at = songLink(now).slice(1);
+      if (before === old) before = at;
+      if (page.kind !== 'song' || page.song !== last) return;
+      history.replaceState(null, '', '#' + at);
+      clicked = true; route();
+    });
+  });
   // The photo page and the records close to the page that was open before.
   const leave = () => { location.hash = before; };
   const list = $derived(page.list ?? null), art = $derived(page.kind === 'art'), records = $derived(page.kind === 'records'), band = $derived(page.kind === 'band' ? page.list : null);

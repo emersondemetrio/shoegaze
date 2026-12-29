@@ -73,7 +73,7 @@ A push to `main` runs the tests, builds the site and publishes it to GitHub Page
 
 #### One rule
 
-A cover plays, a name takes you there. The same on every page: a band's name opens the band, a song's name opens the song, a playlist's name opens the playlist. The music never changes the page, and the page never changes the music.
+A cover plays, a name takes you there. The same on every page: a band's name opens the band, a song's name opens the song, a playlist's name opens the playlist. The page of the song that plays follows the music: next song, next page. Every other page stays where it is.
 
 | | |
 |---|---|
