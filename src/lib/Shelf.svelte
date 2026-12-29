@@ -18,7 +18,7 @@
   const jump = (title) => { box.scrollTop = [...box.querySelectorAll('h3')].find((h) => h.textContent === title).offsetTop - box.querySelector('.top').offsetHeight; };
   const letters = $derived([...new Set(all.map((s) => s.letter))]);
   const paint = (p) => {
-    const n = Number(p.n) || seed(p.n) % 97, c = SKIES[(n * 3) % 7].map((x) => `rgb(${x})`);
+    const n = Number(p.n) || seed(p.was || p.n) % 97, c = SKIES[(n * 3) % 7].map((x) => `rgb(${x})`);
     return `radial-gradient(75% 55% at ${20 + n * 37 % 60}% ${35 + n * 23 % 40}%,${c[3]},transparent),linear-gradient(${n * 47 % 360}deg,${c[1]},${c[2]})`;
   };
   const about = (p) => (!p.songs.length ? p.empty : `${p.songs.length} ${p.songs.length === 1 ? 'song' : 'songs'}`);

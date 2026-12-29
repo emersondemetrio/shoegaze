@@ -11,7 +11,7 @@
   const has = (hay) => words.every((w) => hay.includes(w));
   // Names that start with what you typed come first.
   const rank = (name) => { const f = fold(name), q = words.join(' '); return f === q ? 0 : f.startsWith(q) ? 1 : ` ${f}`.includes(` ${q}`) ? 2 : 3; };
-  const names = $derived([...artists.values()].map((a) => ({ list: a, text: `${fold(a.name)} ${a.n.slice(7)}` })));
+  const names = $derived([...artists.values()].map((a) => ({ list: a, text: `${fold(a.name)} ${a.songs[0].by}` })));
   const titles = $derived(lists.map((l) => ({ list: l, text: fold(l.name) })));
   const best = (some, n) => some.filter((x) => has(x.text)).sort((a, b) => rank(a.list.name) - rank(b.list.name) || b.list.songs.length - a.list.songs.length).slice(0, n).map((x) => x.list);
   const people = $derived(words.length ? best(names, 6) : []);

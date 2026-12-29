@@ -8,6 +8,13 @@ export const fold = (text) => String(text ?? '').normalize('NFKD').replace(/\p{M
 // The same band written in two ways ("Lazy Room", "LAZYROOM") is one artist.
 const artistKey = (artist) => fold(artist).replaceAll(' ', '') || artist;
 
+// A band's name is no good in a link: long, and all percent signs outside of English. Six letters and numbers made from it are.
+export function tiny(text) {
+  let h = 0xcbf29ce484222325n;
+  for (const byte of new TextEncoder().encode(text)) h = ((h ^ BigInt(byte)) * 0x100000001b3n) & 0xffffffffffffffffn;
+  return ((h ^ (h >> 32n)) % 36n ** 6n).toString(36).padStart(6, '0');
+}
+
 // Only songs that can play are shown. The rest stays in the data files until it gets a video.
 // `dead` holds videos that YouTube refused on this device in the last days.
 // `links` holds YouTube links pasted on this device: { songId: { v, t } }.
@@ -34,10 +41,10 @@ export async function loadCatalog(dead, links_ = {}) {
   for (const s of all) {
     s.by = artistKey(s.artist);
     s.text = ` ${fold(`${s.name} ${s.title} ${s.album || ''}`)}`;
-    if (!artists.has(s.by)) artists.set(s.by, { n: 'artist/' + s.by, name: s.name, artist: true, videos: [], songs: [] });
+    if (!artists.has(s.by)) artists.set(s.by, { n: 'a/' + tiny(s.by), was: 'artist/' + s.by, name: s.name, artist: true, videos: [], songs: [] });
     artists.get(s.by).songs.push(s);
   }
-  const list = (p) => ({ ...p, n: String(p.n), songs: p.songs.map((id) => byId.get(id)).filter(Boolean) });
+  const list = (p) => ({ ...p, n: p.id || String(p.n), was: p.id && p.n, songs: p.songs.map((id) => byId.get(id)).filter(Boolean) });
   const full = (l) => l.songs.length;
   const name = (s) => s.artist.replace(/\s+\(\d+\)$/, '');
   const missing = data.songs.filter((s) => !plays(s) && s.title !== 'title unknown').map((s) => ({ ...s, name: name(s), key: sortKey(s.artist) })).sort((a, b) => a.key.localeCompare(b.key, 'en'));

@@ -48,7 +48,8 @@
   const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: 'tap the face in the player while a song plays and it lands here',
     get songs() { return all.filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
   const tofind = { n: 'to-find', name: 'Songs to find', videos: [], songs: missing };
-  const find = (n) => (n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('artist/') ? artists.get(n.slice(7)) : [...own, ...moods, tofind, ...mine, ...volumes].find((p) => p.n === n));
+  const find = (n) => (n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('a/') ? bands.get(n) : n?.startsWith('artist/') ? artists.get(n.slice(7)) : [...own, ...moods, tofind, ...mine, ...volumes].find((p) => p.n === n || p.was === n));
+  const bands = new Map([...artists.values()].map((a) => [a.n, a]));
   const home = volumes[0];
   function leaveArt() { if (player.song && following) { wanted = player.song; visit(player.list); } else visit(list); }
   function goHome() { wanted = home.songs[0]; visit(home); }
@@ -100,7 +101,8 @@
     // A link into a rabbit hole: the sounds have to be here first.
     if (h.startsWith('like/') && !rabbit.ready && !rabbit.failed) { if (!list) open(home); wake().then(() => { if (location.hash.slice(1) === h) route(); }); return; }
     const p = find(h) || home;
-    open(p, own.includes(p) || p.artist || p.like ? undefined : Math.min(Number(store.get('at.' + p.n)) || 0, p.songs.length - 1));
+    if (asked && p.was === asked) place(p); // an old, long link
+    open(p, own.includes(p) || p.artist || p.like ? undefined : Math.min(Number(store.get('at.' + p.n) ?? store.get('at.' + p.was)) || 0, p.songs.length - 1));
   }
 
   /* ---------- follow the rabbit ---------- */
@@ -374,7 +376,7 @@
   <div id="stage" class={{ none: list === tofind }} {@attach watch}><Crate bind:this={crate} songs={records} {player} {floating} bind:centre {settled} {tapped} /></div>
   {#if art}<Art close={leaveArt} />{/if}
   {#if song && floating && !art}<div id="front" aria-hidden="true" {...swipe}><b>{song.name}</b><span>{song.title}</span></div>{/if}
-  {#if heard}<Bar mini={floating || art} {swipe} song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} feel={(s) => feel.open(s)} yolo={yoloButton} {nope} {sent} {undo} />{/if}
+  {#if heard}<Bar mini={floating || art} started={!!player.song} {swipe} song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s, all) => rate.open(s, all)} feel={(s) => feel.open(s)} yolo={yoloButton} {nope} {sent} {undo} />{/if}
 </div>
 
 {#snippet more()}<span id="more">more on {#each elsewhere as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</span>{/snippet}
@@ -389,7 +391,7 @@
     <p id="album">{[song.album !== song.title && song.album, song.year].filter(Boolean).join(', ')}</p>
     <div id="seek">{@render autoplay()}{#if player.shuffle}<button class="autoplay dice" role="switch" aria-checked={player.dice} title="ignore my grades" onclick={() => flip('dice')}>true random<i></i></button>{/if}<a id="find" target="_blank" rel="noopener" href={google}><Icon name="find" />Find this song</a>
       <button id="to-list" aria-label="Go to the full list" title="full list" onclick={() => index.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })}><Icon name="list" /></button>
-      {#if !(list?.artist && list.n === 'artist/' + song.by)}
+      {#if !(list?.artist && list === artists.get(song.by))}
         <button id="by" onclick={() => openArtist(song)}>{artists.get(song.by).songs.length > 1 ? `all ${artists.get(song.by).songs.length} by` : 'more by'} {song.name}</button>
       {/if}
     </div>
@@ -413,6 +415,6 @@
   playlists={() => browse(list || find(store.get('list')) || home)} atoz={() => browse(null)} keep={() => { const some = unsaved(everySong); return { count: some.length, url: keepLink(some) }; }} />
 <Shelf bind:this={shelf} {own} {moods} {mine} {tofind} {volumes} {all} {list} {song} {player} {visit} {pick} rate={(s) => rate.open(s)} />
 <Search bind:this={search} {all} lists={[...own, ...moods, ...mine, ...volumes]} {artists} {song} {player} {visit} pick={found} rate={(s) => rate.open(s)} />
-<Rate bind:this={rate} />
+<Rate bind:this={rate} {player} {flip} />
 <Mood bind:this={feel} />
 <footer>the noise belongs to the bands. if a song stays with you, buy it from them.</footer>

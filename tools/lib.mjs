@@ -88,3 +88,11 @@ export function parseLine(line) {
   const name = splitName(time && time.index > 4 ? text.slice(0, time.index) : text);
   return { n, ...name, t: time && !cut ? seconds(time[1], time[2], time[3]) : null, cut };
 }
+
+// A tiny name for a link, like k7f2. It has a letter and a number, so it is never a word or a compilation.
+export function tiny(taken) {
+  for (;;) {
+    const id = Array.from({ length: 4 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
+    if (/[a-z]/.test(id) && /\d/.test(id) && !taken.has(id)) return id;
+  }
+}

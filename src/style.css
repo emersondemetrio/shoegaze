@@ -309,18 +309,18 @@ body:has(#bar) footer{padding-bottom:130px}body:has(#bar) #reload{bottom:112px}
   /* listening */
   #bar:not(.mini){position:absolute;height:calc(var(--big) + var(--foot));padding:0 12px var(--foot);grid-template:"what" 66px "when" 62px "how" 92px/minmax(0,1fr);align-content:start;background:linear-gradient(transparent,rgb(43 23 32/.55) 26%,#2b1720 82%);box-shadow:none}
   #bar:not(.mini) .what{display:grid;grid-template-columns:48px minmax(0,1fr) 48px}#bar:not(.mini) .slot,#bar .feel{display:none}
-  #bar:not(.mini) .nope{order:-1}#bar:not(.mini) .star{order:1}#bar:not(.mini) .grade{display:none}#bar:not(.mini) :is(.star,.nope){width:48px;height:48px;color:var(--ink)}#back i{display:inline-flex;align-items:center;gap:3px;margin-left:7px;font-style:normal;font-weight:700;color:var(--soft);vertical-align:-2px}#back i.set{color:#ffb38a}#back i svg{width:17px;height:17px}#bar:not(.mini) :is(.star,.nope)[aria-pressed=true]{color:#ffb38a}
+  #bar:not(.mini) .nope{order:-1}#bar:not(.mini) .star{order:1}#bar:not(.mini) .grade{display:none}#bar:not(.mini) :is(.star,.nope){width:48px;height:48px;color:var(--ink)}#bar:not(.mini) :is(.star,.nope)[aria-pressed=true]{color:#ffb38a}
   #bar:not(.mini) :is(.star,.nope) svg{width:26px;height:26px}#bar:not(.mini) #back{width:100%;text-align:center}
   #bar:not(.mini) .when{display:grid;grid-template:"line line" 28px "at long" 18px/1fr 1fr;gap:0;padding:0 12px}#bar:not(.mini) input{grid-area:line;width:100%}#bar:not(.mini) .when span{width:auto;font-size:13px;line-height:18px;text-align:left}#bar:not(.mini) .when span:last-child{text-align:right}
-  #bar .how .yolo,#bar .what .similar{display:none!important}
-  #bar:not(.mini)>.similar{display:flex;position:absolute;left:50%;top:99px;translate:-50%;height:34px;padding:0 13px 0 9px;font-size:14px;gap:6px}#bar:not(.mini)>.similar svg{width:19px;height:19px}
+  #bar .how .yolo,#bar .what .similar,#bar #dice,#bar #repeat{display:none!important}#bar:not(.mini) #more-open{display:grid;place-items:center}#bar:not(.mini) #more-open.set{background:#ffb38a;color:var(--night)}
   #bar:not(.mini) .how{justify-content:space-between}#bar:not(.mini) .how button{width:52px;height:52px}#bar:not(.mini) .side svg{width:25px;height:25px}#bar:not(.mini) .skip svg{width:32px;height:32px}#bar:not(.mini) .how #play{width:76px;height:76px}#bar:not(.mini) #play svg{width:34px;height:34px}
   /* looking around: the song that plays waits in a small bar */
   #bar.mini,.art #bar.mini{inset:auto 10px calc(10px + var(--foot));height:68px;padding:0 6px 0 8px;grid-template:"what how" 68px/minmax(0,1fr) auto;align-content:start;column-gap:2px;border-radius:14px;box-shadow:0 8px 34px rgb(10 4 10/.5)}
   #bar.mini :is(.nope,.star,.grade,#any,#prev,#repeat){display:none}#bar.mini .how{gap:0}#bar.mini .how button{width:48px;height:48px}#bar.mini #play{background:none;color:var(--ink)}#bar.mini #play svg{width:28px;height:28px}
   #bar.mini .when,.art #bar.mini .when{display:block!important;position:absolute;inset:auto 14px 0;height:3px;pointer-events:none}#bar.mini .when span{display:none}#bar.mini input{display:block;width:100%;height:3px}#bar.mini input::-webkit-slider-thumb{opacity:0}#bar.mini input::-moz-range-thumb{opacity:0}
   #tv.floating,.art #tv.floating{left:18px;bottom:calc(18px + var(--foot));border-radius:8px}#bar.mini .slot{border-radius:8px}
-  .art{--bar:84px!important}
+  .art{--bar:84px!important}.art:not(:has(.started)){--bar:0px!important}.art #bar:not(.started){display:none}
+  #rate-more{display:grid;gap:8px;margin-top:20px}#rate-more button{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;border-radius:12px;font-size:16px;text-align:left;background:rgb(255 244 234/.14)}#rate-more svg{width:23px;height:23px;flex:none}#rate-more [aria-checked=true]{background:#ffb38a;color:var(--night);font-weight:700}
   #seek .autoplay{display:none}body:has(#bar) footer{padding-bottom:110px}body:has(#bar) #reload{bottom:92px}
   #rate h3{margin:20px 0 10px;font-size:16px;font-weight:400;color:var(--soft)}#rate .moods{display:grid;grid-template-columns:1fr 1fr}#rate .moods button{min-height:48px;font-size:16px;background:rgb(255 244 234/.14)}#rate .moods [aria-pressed=true]{background:#ffb38a}
   #jump.abc button{min-width:40px;padding:6px 10px}
@@ -332,7 +332,7 @@ body:has(#bar) footer{padding-bottom:130px}body:has(#bar) #reload{bottom:112px}
 #jump{display:flex;gap:4px;flex:1 0 100%;flex-wrap:wrap;margin:6px -6px 0}#jump button{min-height:38px;padding:4px 13px;font-size:15px}#shelf .top{flex-wrap:wrap}#jump.abc button{min-width:34px;padding:4px 6px;background:none}#jump.abc button:hover{background:rgb(255 244 234/.2)}}
 /* Follow the rabbit */
 #bar .similar{display:flex;align-items:center;gap:8px;flex:none;height:42px;min-height:0;margin-left:8px;padding:0 16px 0 11px;border-radius:21px;font-size:15px;white-space:nowrap;color:var(--ink);background:rgb(255 241 234/.1)}#bar .similar svg{width:22px;height:22px}
-#bar .similar[aria-checked=true],#bar .similar[aria-checked=true]:hover{background:#ffb38a;color:var(--night);font-weight:700}#bar>.similar{display:none}
+#bar .similar[aria-checked=true],#bar .similar[aria-checked=true]:hover{background:#ffb38a;color:var(--night);font-weight:700}
 @media(min-width:601px) and (max-width:760px){#bar .what .similar{width:40px;padding:0;margin-left:2px;justify-content:center;font-size:0;gap:0}}
 /* On a computer: the name on one line, and what you can do with the song under it. */
 @media(min-width:761px){#bar{grid-template-columns:minmax(412px,1fr) minmax(230px,min(520px,100vw - 900px)) minmax(80px,1fr)}#bar .what{display:grid;grid-template:"slot name name name name name" 32px "slot star nope grade feel like" 40px/auto 36px 36px 36px 36px minmax(0,1fr);gap:0 2px;align-items:center}
@@ -342,4 +342,10 @@ body:has(#bar) footer{padding-bottom:130px}body:has(#bar) #reload{bottom:112px}
 /* Thumbs down */
 #bar .nope,:is(#index,#song-list,#found-songs) .row .nope{flex:none;width:40px;min-height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:none;color:var(--soft)}#bar .nope svg{width:23px;height:23px}#bar .nope:hover,:is(#index,#song-list,#found-songs) .row .nope:hover{color:var(--ink)}#bar .nope[aria-pressed=true],:is(#index,#song-list,#found-songs) .row .nope{color:#ffb38a}
 #note.sent{padding:4px 5px 4px 18px;display:flex;align-items:center;gap:12px}#note.sent button{flex:none;min-height:40px;padding:4px 16px;border-radius:20px;background:#ffb38a;color:var(--night);font-weight:700}
-@media(max-width:600px){#bar.mini .nope,.art #bar .nope{display:none}}.art #bar .nope{display:none}
+@media(max-width:600px){#bar.mini .nope,.art #bar .nope{display:none}}
+/* Only the first screen of a phone has these dots. */
+@media(min-width:601px){#more-open{display:none!important}}#bar.mini #more-open{display:none}
+/* The photo page is only the photo. */
+.art #where{display:none}
+#art-hint{font-size:14px;max-width:none;white-space:nowrap;animation:hint 5s forwards}@keyframes hint{85%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(max-width:350px){#art-save svg{display:none}#art-hint{font-size:13px;padding:8px 12px}#rate .moods button{font-size:14px}}

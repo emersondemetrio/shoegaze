@@ -1,7 +1,7 @@
 // Brings in what was read from Spotify (public/data/spotify-tracks.json) and YouTube (public/data/youtube-lists.json):
 // album and Spotify link for the songs we have, the volumes that have no video, and Emerson's own playlists (public/data/mine.json).
 // Run it after import.mjs. It only adds.
-import { load, save, plain, remember } from './lib.mjs';
+import { load, save, plain, remember, tiny } from './lib.mjs';
 
 const today = new Date().toISOString().slice(0, 10);
 const data = await load('songs');
@@ -37,7 +37,7 @@ const track = ([title, artist, album, id]) => ({ artist, title, album, links: id
 const mine = new Map(old.map((l) => [l.n, l]));
 function list(name, songs, extra) {
   const n = plain(name), was = mine.get(n);
-  mine.set(n, { ...was, n, name, ...extra, videos: was?.videos || extra.videos || [], songs: [...new Set([...(was?.songs || []), ...songs])] });
+  mine.set(n, { ...was, n, id: was?.id || tiny(new Set([...mine.values()].map((l) => l.id))), name, ...extra, videos: was?.videos || extra.videos || [], songs: [...new Set([...(was?.songs || []), ...songs])] });
 }
 
 for (const l of youtube) {
