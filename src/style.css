@@ -30,7 +30,7 @@ h1{margin:0 auto 0 0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-
 .homes :is(a,button){display:flex;align-items:center;gap:10px;min-height:42px;padding:0;border-radius:0;background:none;font-size:16px;text-decoration:none}.homes svg{width:21px;height:21px}.homes a:hover span{text-decoration:underline}.homes :is(.look,button){color:var(--dim)}
 
 /* Lists */
-.body{padding:24px var(--side) 40px}.body h3{margin:26px 0 10px;font-size:21px;line-height:1.2;letter-spacing:-.02em}.body h3:first-child{margin-top:0}.body h3 small{display:inline;margin-left:8px;font-weight:400;letter-spacing:0}
+.body{min-height:calc(100vh - var(--sky,300px) - var(--bar));padding:24px var(--side) 40px}.body h3{margin:26px 0 10px;font-size:21px;line-height:1.2;letter-spacing:-.02em}.body h3:first-child{margin-top:0}.body h3 small{display:inline;margin-left:8px;font-weight:400;letter-spacing:0}
 .row{display:grid;grid-template-columns:44px minmax(0,2fr) minmax(0,1fr) auto;align-items:center;gap:0 16px;min-height:58px;padding:5px 0;border-bottom:1px solid rgb(255 241 234/.07);line-height:1.25;cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 58px}.row:hover{background:linear-gradient(90deg,transparent,rgb(255 244 234/.05) 4% 96%,transparent)}
 .row:has(.lists){grid-template-columns:44px minmax(0,1fr) auto auto}
 .names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:center}.row .t,.row .b{justify-self:start;max-width:100%;padding:6px 0;overflow-wrap:anywhere;text-decoration:none}.row a:hover{text-decoration:underline}.row .t{font-weight:700}.row .b{text-decoration:underline;text-decoration-color:rgb(255 241 234/.3)}
