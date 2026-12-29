@@ -11,6 +11,7 @@
   import Search from './lib/Search.svelte';
   import Missing from './lib/Missing.svelte';
   import { Player } from './lib/player.svelte.js';
+  import { mediaKeys } from './lib/keys.svelte.js';
   import { MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, renegade, sendAway, forgive, marksOf, putBack } from './lib/marks.svelte.js';
   import { store } from './lib/store.js';
   import { follow, rabbit, wake } from './lib/rabbit.svelte.js';
@@ -225,6 +226,7 @@
     } else if (by < 0 && past.at(-1)?.to === player.song) { const x = past.pop(); hop(x.song, x.queue, x.list); }
     else if (!player.turn(by)) playBeyond(by);
   }
+  mediaKeys(player, turn);
   function skip(by) {
     if (records[centre + by]) { look(centre + by); return; }
     const [p, s] = beyond(by, list, records, song);

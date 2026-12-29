@@ -95,6 +95,7 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 - One player per browser. Tabs talk through a `BroadcastChannel`, and the one that starts playing pauses the others.
 - A video that YouTube refuses is skipped and remembered for a week.
 - Random likes high grades. Every grade is turned into odds with a softmax, so a 10 comes up a lot and a 2 almost never. The dice next to it turns that off.
+- The media keys of a computer work: previous, play and next (F7, F8 and F9 on a MacBook).
 - Thumbs down is the opposite of a star: the next song starts at once, and this one goes to a playlist called Renegade Shoegaze. Random, moods and YOLO give a renegade a twentieth of its chance, true random too. Play similar never picks one. In a normal playlist it keeps its place.
 - YOLO rolls a compilation and then a second inside it, skipping the first and last 5%, and always leaves you at least 40 seconds of the song.
 - There is always a next song. After a compilation comes the next one, and other lists start over.
@@ -143,6 +144,7 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 | `src/App.svelte` | the page: what is open and what comes next |
 | `src/lib/Bar.svelte` | the player: a bar on a computer, half the screen on a phone |
 | `src/lib/Menu.svelte` | the side menu |
+| `src/lib/keys.svelte.js` | the media keys: previous, play and next |
 | `src/lib/rabbit.svelte.js` | play similar: the chain of songs |
 | `src/lib/Crate.svelte` | the row of records |
 | `src/lib/skies.js` | the painted covers and the colours of every sky |
