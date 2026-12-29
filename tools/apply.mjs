@@ -1,5 +1,5 @@
 // Applies the lines of a "wall" issue to public/data/songs.json.
-//   band KEY LINK (a page of a band, saved in bands.json) | video ID LINK (YouTube, SoundCloud or Bandcamp) | grade ID 1-10 (0 takes the grade away) | love ID | unlove ID | skip ID | unskip ID | mood ID hazy,dark (or none) | add {"url","artist","title","album","note"}
+//   band KEY LINK (a page of a band, saved in bands.json) | follow KEY | unfollow KEY | video ID LINK (YouTube, SoundCloud or Bandcamp) | grade ID 1-10 (0 takes the grade away) | love ID | unlove ID | skip ID | unskip ID | mood ID hazy,dark (or none) | add {"url","artist","title","album","note"}
 import { load, save, splitName, siteOf, remember } from './lib.mjs';
 
 const text = (x) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -41,13 +41,16 @@ async function lookUp(site, link) {
 }
 
 for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
-  const [, verb, rest] = line.match(/^(video|grade|mood|love|unlove|renegade|forgive|skip|unskip|add|band)\s+(.+)$/) || [];
+  const [, verb, rest] = line.match(/^(video|grade|mood|love|unlove|renegade|forgive|skip|unskip|add|band|follow|unfollow)\s+(.+)$/) || [];
   if (!verb) continue;
   if (verb === 'band') {
     const [key, url] = rest.split(/\s+/), name = decodeURIComponent(key);
     if (!siteOf(url)) throw new Error(`Not a link: ${line}`);
     const band = bands[name] ??= {};
     band.pages = [...new Set([url, ...(band.pages || [])])];
+  } else if (verb === 'follow' || verb === 'unfollow') {
+    const name = decodeURIComponent(rest.trim());
+    if (verb === 'follow') (bands[name] ??= {}).follow ??= today; else if (bands[name]) delete bands[name].follow;
   } else if (verb === 'add') {
     let x;
     try { x = JSON.parse(rest); } catch { throw new Error(`Could not read: ${line}`); }

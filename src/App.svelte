@@ -12,7 +12,9 @@
   import Missing from './lib/Missing.svelte';
   import { Player } from './lib/player.svelte.js';
   import Band from './lib/Band.svelte';
-  import { unsavedPages } from './lib/bands.svelte.js';
+  import Works from './lib/Works.svelte';
+  import Follows from './lib/Follows.svelte';
+  import { unsavedPages, wakeBands } from './lib/bands.svelte.js';
   import { mediaKeys } from './lib/keys.svelte.js';
   import { MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, renegade, sendAway, forgive, marksOf, putBack } from './lib/marks.svelte.js';
   import { store } from './lib/store.js';
@@ -66,9 +68,12 @@
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   // The player floats at the bottom while its record is not in front of you.
   let crateSeen = $state(true);
-  const floating = $derived(!!player.song && (art || !isPlaying || !crateSeen));
+  // A band has a page of its own. Like the photo page, it stays where it is while the music goes on.
+  const band = $derived(!art && list?.artist ? list : null);
+  $effect(() => { if (band) { wakeBands(); wake(); } });
+  const floating = $derived(!!player.song && (art || band || !isPlaying || !crateSeen));
   const watch = (node) => { const o = new IntersectionObserver((e) => { crateSeen = e.at(-1).intersectionRatio > 0.35; }, { threshold: [0, 0.35, 0.7] }); o.observe(node); return () => o.disconnect(); };
-  let menu, crate, shelf, rate, feel, search, wanted = null, index = $state();
+  let bandList, menu, crate, shelf, rate, feel, search, wanted = null, index = $state();
 
   const song = $derived(records[centre] || null);
   const isPlaying = $derived(player.song && song === player.song);
@@ -145,7 +150,7 @@
   // The one place that puts the page on the song that plays. It never asks the scroll position: that can be on its way somewhere.
   function showPlaying() {
     const s = player.song;
-    if (!s || art) return;
+    if (!s || art || band) return;
     following = true;
     if ((list === player.list || (!list && !player.list?.like)) && records.includes(s)) crate.go(records.indexOf(s)); else { wanted = s; place(player.list); open(player.list); }
   }
@@ -214,8 +219,15 @@
   }
   player.onend = () => playBeyond(1);
   // Back to the song that plays, in the list it plays from.
-  function back() { scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); if (!art && records.includes(player.song)) look(records.indexOf(player.song)); else { wanted = player.song; visit(player.list); } }
+  function back() { scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); if (band && band === player.list) return; if (!art && !band && records.includes(player.song)) look(records.indexOf(player.song)); else { wanted = player.song; visit(player.list); } }
   function openArtist(s) { wanted = s; visit(artists.get(s.by)); }
+  const bandPlays = $derived(band && player.song && band.songs.includes(player.song) && player.going);
+  function playBand() { if (player.song && band.songs.includes(player.song)) player.toggle(); else start(records.find((s) => player.flows(s)) || records[0]); }
+  function rabbitFrom() {
+    if (player.similar && player.song) { flip('similar'); return; }
+    if (!player.song || !band.songs.includes(player.song)) start(records.find((s) => player.flows(s)) || records[0]);
+    if (!player.similar) flip('similar'); else dig();
+  }
   const tapped = (i) => start(records[i]);
   function pick(s) { if (s !== player.song || !player.going) start(s); else look(records.indexOf(s)); scrollTo({ top: 0, behavior: 'smooth' }); }
   // The bar is about the song that was started. Before the first one it is about the record in front.
@@ -379,7 +391,7 @@
 
 <svelte:window onhashchange={() => { route(); scrollTo({ top: 0 }); }} onkeydown={keys} />
 
-<div id="sky" class={{ lists: list, art }} data-mood={list?.mood}>
+<div id="sky" class={{ lists: list, art, band }} data-mood={list?.mood}>
   <Sky mood={list?.mood} />
   <header>
     <button id="menu-open" aria-label="Menu" aria-haspopup="dialog" onclick={() => menu.open()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h12" /></svg></button>
@@ -392,24 +404,22 @@
   <div id="where">
     <button id="shelf-open" aria-haspopup="dialog" onclick={() => shelf.open()}><b id="list-name">{list ? list.name : 'All songs'}</b><Icon name="down" /></button>{#if list?.mood && records.length}<button id="mood-play" aria-label="Play {list.mood} songs" title="play something {list.mood}" onclick={() => playMood(list)}><Icon name="go" />play</button>{/if}
     <span id="list-size" class={{ some: records.length }}>{list === tofind ? `${label(missing.length)} that cannot play yet` : list?.like ? 'each song sounds like the one before' : records.length ? label(records.length) : list?.empty || ''}</span>
-    {#if list?.artist}
-      <Band band={list} short />
-    {/if}
     {#if changes.length}
       <a id="keep" target="_blank" rel="noopener" href={keepLink(changes)}>{changes.length} {changes.length === 1 ? 'change' : 'changes'} only in this browser. keep on github</a>
     {/if}
   </div>
   <div id="stage" class={{ none: list === tofind }} {@attach watch}><Crate bind:this={crate} songs={records} {player} {floating} bind:centre {settled} {tapped} /></div>
   {#if art}<Art close={leaveArt} />{/if}
-  {#if song && floating && !art}<div id="front" aria-hidden="true" {...swipe}><b>{song.name}</b><span>{song.title}</span></div>{/if}
-  {#if heard}<Bar mini={floating || art} started={!!player.song && !player.kept} {swipe} song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s, all) => rate.open(s, all)} feel={(s) => feel.open(s)} yolo={yoloButton} {nope} {sent} {undo} />{/if}
+  {#if band}{#key band}<Band {band} playing={bandPlays} similar={player.similar} play={playBand} rabbit={rabbitFrom} keep={{ count: changes.length, url: keepLink(changes) }} />{/key}{/if}
+  {#if song && floating && !art && !band}<div id="front" aria-hidden="true" {...swipe}><b>{song.name}</b><span>{song.title}</span></div>{/if}
+  {#if heard}<Bar mini={floating || art || !!band} started={!!player.song && !player.kept} {swipe} song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s, all) => rate.open(s, all)} feel={(s) => feel.open(s)} yolo={yoloButton} {nope} {sent} {undo} />{/if}
 </div>
 
 {#snippet yoloButton()}<button class="yolo" title="a random moment of a random compilation" aria-label="YOLO: a random moment of a random compilation" onclick={yolo}>{dropped && dropped === player.song ? 'again!' : 'YOLO'}</button>{/snippet}
 
 {#snippet autoplay()}<button class="autoplay" role="switch" aria-checked={player.autoplay} title="keep playing what is next" onclick={() => flip('autoplay')}>autoplay<i></i></button>{/snippet}
 
-{#if song && !art}
+{#if song && !art && !band}
   <section id="now" class="unseen" aria-label="This record" aria-live="polite"><h2 id="artist">{song.name}</h2><p id="song">{song.title}</p></section>
   <div id="about" {...swipe}>
     <p id="album">{[song.album !== song.title && song.album, song.year].filter(Boolean).join(', ')}</p>
@@ -420,11 +430,12 @@
       {/if}
     </div>
     <div id="acts">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</div>
-    {#if list?.artist}<Band band={list} />{/if}
   </div>
 {/if}
 
-{#if art}<!-- only the picture -->{:else if list === tofind}
+{#if art}<!-- only the picture -->{:else if band}
+  {#key band}<Works {band} {artists} {all} {player} pick={start} {visit} rate={(s) => rate.open(s)} />{/key}
+{:else if list === tofind}
   <Missing songs={missing} />
 {:else if shown.length}
   <div id="index" bind:this={index}>
@@ -436,9 +447,10 @@
 {/if}
 
 <Menu bind:this={menu} {own} {moods} {list} {art} {player} {flip} {visit} {playMood} {yolo} home={goHome} picture={() => { location.hash = 'art'; }}
-  playlists={() => browse(list || find(store.get('list')) || home)} atoz={() => browse(null)} keep={() => { const some = unsaved(everySong); return { count: some.length, url: keepLink(some) }; }} />
+  playlists={() => browse(list || find(store.get('list')) || home)} atoz={() => browse(null)} follows={() => bandList.open()} keep={() => { const some = [...unsaved(everySong), ...unsavedPages()]; return { count: some.length, url: keepLink(some) }; }} />
 <Shelf bind:this={shelf} {own} {moods} {mine} {tofind} {volumes} {all} {list} {song} {player} {visit} {pick} rate={(s) => rate.open(s)} />
 <Search bind:this={search} {all} lists={[...own, ...moods, ...mine, ...volumes]} {artists} {song} {player} {visit} pick={found} rate={(s) => rate.open(s)} />
 <Rate bind:this={rate} {player} {flip} />
 <Mood bind:this={feel} />
+<Follows bind:this={bandList} {artists} {visit} />
 <footer>the noise belongs to the bands. if a song stays with you, buy it from them.</footer>

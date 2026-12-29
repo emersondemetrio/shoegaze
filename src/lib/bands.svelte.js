@@ -1,6 +1,7 @@
 // Where every band lives online. public/data/bands.json comes from MusicBrainz and from what Emerson adds by hand.
 // Pages added here are kept in this browser at once, and in the repo after "keep on github".
 import { store } from './store.js';
+import { fold } from './catalog.js';
 
 let added = {};
 try { added = JSON.parse(store.get('pages')) || {}; } catch { /* start clean */ }
@@ -28,5 +29,27 @@ export function addPage(key, text) {
   return true;
 }
 // Lines that tools/apply.mjs understands.
-export const unsavedPages = () => Object.entries(mine).flatMap(([key, urls]) => urls.filter((u) => !bandOf(key).pages?.includes(u)).map((u) => `band ${encodeURIComponent(key)} ${u}`));
-export const anyPages = () => Object.keys(mine).length > 0;
+export const unsavedPages = () => [
+  ...Object.entries(mine).flatMap(([key, urls]) => urls.filter((u) => !bandOf(key).pages?.includes(u)).map((u) => `band ${encodeURIComponent(key)} ${u}`)),
+  ...Object.entries(followed).filter(([key, when]) => !when !== !bandOf(key).follow).map(([key, when]) => `${when ? 'follow' : 'unfollow'} ${encodeURIComponent(key)}`),
+];
+
+let before = {};
+try { before = JSON.parse(store.get('follows')) || {}; } catch { /* start clean */ }
+const followed = $state(before);
+export const follows = (key) => followed[key] ?? bandOf(key).follow ?? '';
+export function toggleFollow(key) { followed[key] = follows(key) ? '' : new Date().toISOString(); store.set('follows', JSON.stringify(followed)); }
+
+// Every record: the ones our songs are on, and the albums and EPs that MusicBrainz knows.
+const plain = (title) => fold(title.replace(/\s*[([].*?[)\]]/g, '').replace(/\s+-?\s*(ep|single|lp)$/i, '')) || fold(title);
+export function recordsOf(band) {
+  const by = new Map(), known = bandOf(band.songs[0].by).records || [];
+  for (const [title, kind, year] of known) if (!by.has(plain(title))) by.set(plain(title), { title, kind, year, songs: [] });
+  for (const s of band.songs) {
+    if (!s.album) continue;
+    const k = plain(s.album);
+    if (!by.has(k)) by.set(k, { title: s.album, kind: '', year: s.year ? String(s.year) : '', songs: [] });
+    by.get(k).songs.push(s);
+  }
+  return [...by.values()].filter((r) => r.songs.length || r.kind !== 'Single').sort((a, b) => (a.year || '9').localeCompare(b.year || '9'));
+}

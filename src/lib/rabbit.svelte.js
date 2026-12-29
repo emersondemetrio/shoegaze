@@ -43,3 +43,22 @@ export function follow(start, all, lists, fits, before = []) {
   }
   return chain.length > 1 ? chain : null;
 }
+
+// The bands that sound closest to one band. A band with a few songs here is measured better than one with a single song.
+let middles = null;
+export function alike(key, all, many = 6) {
+  if (!middles) {
+    const sums = new Map();
+    for (const s of all) {
+      const v = sounds.get(s.id);
+      if (!v) continue;
+      if (!sums.has(s.by)) sums.set(s.by, { n: 0, v: new Float32Array(v.length) });
+      const m = sums.get(s.by); m.n++; v.forEach((x, i) => { m.v[i] += x; });
+    }
+    for (const m of sums.values()) m.v = m.v.map((x) => x / m.n);
+    middles = sums;
+  }
+  const me = middles.get(key);
+  if (!me) return [];
+  return [...middles].filter(([k]) => k !== key).map(([k, m]) => [k, far(m.v, me.v) * (m.n > 1 ? 0.85 : 1)]).sort((a, b) => a[1] - b[1]).slice(0, many).map(([k]) => k);
+}
