@@ -10,6 +10,7 @@ export class Player {
   autoplay = $state(true); // off: stop when the song ends
   repeat = $state(false);  // the same song again
   shuffle = $state(false); // the next song can be any song
+  dice = $state(false);    // true random: grades do not count
   onshuffle = () => false; // plays one, and says if it did
   onend = () => {};        // the list is over and autoplay wants more
   time = $state(0);        // seconds into the song, not into the video

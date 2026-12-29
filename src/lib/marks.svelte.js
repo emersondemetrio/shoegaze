@@ -27,6 +27,12 @@ export function readLink(text) {
   } catch { return null; }
 }
 export const toggleMood = (song, mood) => set(song, { moods: MOODS.filter((m) => moodsOf(song).includes(m) !== (m === mood)) });
+// How often random picks a song. No grade counts as the middle, a star without a grade as an 8.
+// Every 1.6 grades make it almost three times as likely (a softmax), so a low grade is rare and never impossible.
+export function oddsOf(song) {
+  const grade = gradeOf(song) || (loved(song) ? 8 : 5.5);
+  return Math.exp((grade - 5.5) / 1.6);
+}
 export const setGrade = (song, grade) => set(song, { grade });
 
 // What the repo does not have yet, as lines that tools/apply.mjs understands.

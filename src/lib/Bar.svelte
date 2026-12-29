@@ -21,6 +21,7 @@
     <button class={['feel', { set: moodsOf(song).length }]} title="mood" aria-label="Mood: {song.name}, {song.title}" onclick={() => feel(song)}><Icon name="mood" /></button>
   </div>
   <div class="how">
+    {#if player.shuffle}<button class="side" id="dice" aria-label="True random: ignore my grades" title={player.dice ? 'true random: every song has the same chance' : 'random likes your high grades. Press for true random'} aria-pressed={player.dice} onclick={() => flip('dice')}><Icon name="dice" /></button>{/if}
     <button class="side" id="any" aria-label="Random" title="random: the next song comes from any playlist" aria-pressed={player.shuffle} onclick={() => flip('shuffle')}><Icon name="any" /></button>
     <button class="skip" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)}><Icon name="prev" /></button>
     <button id="play" class={{ going }} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>

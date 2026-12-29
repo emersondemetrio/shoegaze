@@ -10,7 +10,7 @@
   import Search from './lib/Search.svelte';
   import Missing from './lib/Missing.svelte';
   import { Player } from './lib/player.svelte.js';
-  import { MOODS, moodsOf, loved, gradeOf, unsaved } from './lib/marks.svelte.js';
+  import { MOODS, moodsOf, oddsOf, loved, gradeOf, unsaved } from './lib/marks.svelte.js';
   import { store } from './lib/store.js';
   import Sky from './lib/Sky.svelte';
   import Art from './lib/Art.svelte';
@@ -23,6 +23,7 @@
   player.autoplay = store.get('autoplay') !== 'off';
   player.repeat = store.get('repeat') === 'on';
   player.shuffle = store.get('shuffle') === 'on';
+  player.dice = store.get('dice') === 'on';
   const flip = (what) => { player[what] = !player[what]; store.set(what, player[what] ? 'on' : 'off'); };
 
   /* ---------- lists ---------- */
@@ -177,13 +178,29 @@
     if (p === list) look(records.indexOf(s), true); else if (s) { wanted = s; visit(p); }
   }
   // Random is a switch. It plays nothing by itself: it makes the next song any song from any playlist.
-  function anySong() {
+  // Your grades weigh in, unless true random is on.
+  function weighted(songs) {
+    const odds = songs.map((s) => (player.dice ? 1 : oddsOf(s)));
+    let left = Math.random() * odds.reduce((a, b) => a + b, 0);
+    return songs[odds.findIndex((o) => (left -= o) < 0)] || songs.at(-1);
+  }
+  function anySong(here = player.song ? player.list : list) {
     // Inside a mood it stays in that mood.
-    const here = player.song ? player.list : list, everywhere = here?.mood ? [here] : [...volumes, ...mine], late = new Set(past.slice(-60).map((x) => x.song));
-    const some = [...new Set(everywhere.flatMap((p) => p.songs))].filter((s) => s !== song && s !== player.song && !late.has(s) && player.playable(s));
-    const one = (x) => x[Math.floor(Math.random() * x.length)], s = one(some);
+    const everywhere = here?.mood ? [here] : [...volumes, ...mine], pool = [...new Set(everywhere.flatMap((p) => p.songs))].filter((s) => player.playable(s));
+    // Not the ones you just heard. A short list has a short memory, or the low grades would have to fill in.
+    const late = new Set(past.slice(-Math.min(60, Math.ceil(pool.length * 0.12))).map((x) => x.song));
+    const some = pool.filter((s) => s !== song && s !== player.song && !late.has(s));
+    const one = (x) => x[Math.floor(Math.random() * x.length)], s = weighted(some);
     if (!s) return [];
     return [s, one(everywhere.filter((p) => p.songs.includes(s)))];
+  }
+  // The play button of a mood: a song that fits, and random stays on so the next ones do too.
+  function playMood(p) {
+    const [s] = anySong(p);
+    if (!s) return;
+    if (!player.shuffle) flip('shuffle');
+    if (player.song) past.push({ song: player.song, queue: player.queue, list: player.list, to: s });
+    player.setQueue(p.songs, p); player.play(s); look(records.indexOf(s), true);
   }
   // Plays a song from another list. The page comes along only if you were on the song that played.
   function hop(s, songs, p) {
@@ -289,7 +306,7 @@
     </nav>
   {/if}
   <div id="where">
-    <button id="shelf-open" aria-haspopup="dialog" onclick={() => shelf.open()}><b id="list-name">{list ? list.name : 'All songs'}</b><Icon name="down" /></button>
+    <button id="shelf-open" aria-haspopup="dialog" onclick={() => shelf.open()}><b id="list-name">{list ? list.name : 'All songs'}</b><Icon name="down" /></button>{#if list?.mood && records.length}<button id="mood-play" aria-label="Play {list.mood} songs" title="play something {list.mood}" onclick={() => playMood(list)}><Icon name="go" />play</button>{/if}
     <span id="list-size">{list === tofind ? `${label(missing.length)} without a video` : records.length ? label(records.length) : list?.empty || ''}</span>
     {#if list?.artist}
       <span id="more">more on {#each elsewhere as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}</span>
@@ -313,7 +330,7 @@
   <section id="now" class="unseen" aria-label="This record" aria-live="polite"><h2 id="artist">{song.name}</h2><p id="song">{song.title}</p></section>
   <div id="about" {...swipe}>
     <p id="album">{[song.album !== song.title && song.album, song.year].filter(Boolean).join(', ')}</p>
-    <div id="seek">{@render autoplay()}<a id="find" target="_blank" rel="noopener" href={google}><Icon name="find" />Find this song</a>
+    <div id="seek">{@render autoplay()}{#if player.shuffle}<button class="autoplay dice" role="switch" aria-checked={player.dice} title="ignore my grades" onclick={() => flip('dice')}>true random<i></i></button>{/if}<a id="find" target="_blank" rel="noopener" href={google}><Icon name="find" />Find this song</a>
       <button id="to-list" aria-label="Go to the full list" title="full list" onclick={() => index.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })}><Icon name="list" /></button>
       {#if !(list?.artist && list.n === 'artist/' + song.by)}
         <button id="by" onclick={() => openArtist(song)}>{artists.get(song.by).songs.length > 1 ? `all ${artists.get(song.by).songs.length} by` : 'more by'} {song.name}</button>
