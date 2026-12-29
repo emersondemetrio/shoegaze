@@ -13,7 +13,7 @@
   // A failure never takes away what was on the wall before.
   import { onMount, tick } from 'svelte';
   import Icon from './Icon.svelte';
-  import { makeHaze, LOOKS, KNOBS } from './haze.js';
+  import { makeHaze, smearOf, LOOKS, KNOBS } from './haze.js';
   import { scene } from './scene.js';
   let { close } = $props();
 
@@ -32,7 +32,7 @@
 
   const touch = matchMedia('(pointer:coarse)').matches;
   const fit = (w, h, most) => { const k = Math.min(1, most / Math.max(w, h)); return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))]; };
-  const now = () => { const k = plain ? 0 : power; return { ...Object.fromEntries(KNOBS.map((n) => [n, knobs[n] * k])), ...Object.fromEntries(['smear', 'lift', 'trip', 'ripple', 'drain', 'crush', 'rough'].map((n) => [n, Math.min(look[n] || 0, 2) * k])) }; };
+  const now = () => { const k = plain ? 0 : power; return { ...Object.fromEntries(KNOBS.map((n) => [n, knobs[n] * k])), ...Object.fromEntries(['lift', 'trip', 'ripple', 'drain', 'crush', 'rough'].map((n) => [n, (look[n] || 0) * k])), smear: smearOf(look, knobs.blur) * k }; };
   let behind = $state(), beat = 0;
   function draw() { paint(); if (behind && (mode !== 'camera' || beat++ % 8 === 0)) behind.getContext('2d').drawImage(canvas, 0, 0, 48, 48); }
   function paint() { haze?.draw({ look, knobs: now(), seed, taps: mode === 'camera' ? 10 : 24, moment: mode === 'camera' ? (performance.now() % 1000) / 1000 : 0 }); }

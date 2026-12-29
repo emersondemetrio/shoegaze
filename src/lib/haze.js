@@ -22,6 +22,8 @@ export const LOOKS = [
   { name: 'pastel', sky: ['#544f9c', '#e884ac', '#fff1e2'], other: '#6fa3e8', leak: '#ffa98e', blur: 0.42, glow: 0.6, wash: 0.74, grain: 0.2, echo: 0.3, smear: 0.14, lift: 0.22 },
   { name: 'noise', sky: ['#0c0614', '#a52a48', '#ffa468'], other: '#3a3596', leak: '#fe5402', blur: 0.4, glow: 0.4, wash: 0.72, grain: 0.9, echo: 0.75, smear: 1, lift: 0 },
 ];
+// The smear is part of the blur: no blur, no smear.
+export const smearOf = (look, blur) => Math.min(2.4, look.smear * Math.min(1.7, blur / look.blur));
 export const KNOBS = ['blur', 'glow', 'wash', 'grain', 'echo'];
 
 const VERT = `#version 300 es
@@ -30,7 +32,7 @@ const HEAD = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o; uniform sampler2D src;`;
 // The first pass also crops nothing: it only copies, mirrors a front camera, and keeps the bright parts when asked.
 const COPY = `${HEAD} uniform float bright; uniform vec2 flip;
-void main(){ vec3 c=texture(src,mix(uv,1.-uv,flip)).rgb; float l=dot(c,vec3(.3,.59,.11)); o=vec4(c*mix(1.,smoothstep(.45,.95,l),bright),1.); }`;
+void main(){ vec3 c=texture(src,mix(uv,1.-uv,flip)).rgb; float l=dot(c,vec3(.3,.59,.11)); o=vec4(c*mix(1.,smoothstep(.34,.86,l),bright),1.); }`;
 const BLUR = `${HEAD} uniform vec2 dir;
 void main(){ vec3 c=vec3(0.); float n=0.; for(int i=-10;i<=10;i++){ float w=exp(-float(i*i)/40.); c+=texture(src,uv+dir*float(i)).rgb*w; n+=w; } o=vec4(c/n,1.); }`;
 const FINAL = `${HEAD}
@@ -40,27 +42,30 @@ float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); retu
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 float cloud(vec2 p){ float v=0.,a=.5; for(int i=0;i<4;i++){ v+=a*noise(p); p=p*2.+7.3; a*=.5; } return v; }
 vec3 screen(vec3 a,vec3 b){ return 1.-(1.-a)*(1.-b); }
-vec3 at(vec2 p){ vec2 off=(p-.5)*.012*(blur+smear); vec2 a=mix(p+off,1.-p-off,flip),b=mix(p,1.-p,flip),c=mix(p-off,1.-p+off,flip);
-  return vec3(texture(src,a).r,texture(src,b).g,texture(src,c).b); }
+// l is how small a copy of the picture to read from: a long smear with few steps needs a softer one, or the steps show.
+vec3 at(vec2 p,float l){ vec2 off=(p-.5)*.012*(blur+smear); vec2 a=mix(p+off,1.-p-off,flip),b=mix(p,1.-p,flip),c=mix(p-off,1.-p+off,flip);
+  return vec3(textureLod(src,a,l).r,textureLod(src,b,l).g,textureLod(src,c,l).b); }
 vec2 bend(vec2 p){ return p+ripple*vec2(.022*sin(p.y*19.+seed*20.+2.*noise(p*3.)),.012*sin(p.x*13.+seed*11.)); }
 void main(){
   vec2 q=bend(uv);
   float turn=.35+seed*.9; vec2 way=vec2(cos(turn),sin(turn))*vec2(size.y/size.x,1.)*.045*smear;
+  float far=clamp(log2(max(1.,length(way*2.*size)/float(taps)))+.2,0.,6.);
+  float ghost=max(far,blur*blur*4.6);
   float shake=hash(uv*size+seed)-.5; vec3 sharp=vec3(0.); float n=0.;
-  for(int i=0;i<taps;i++){ float k=(float(i)+shake*.9)/float(taps-1)-.5, w=1.-abs(k)*1.2; sharp+=at(q+way*k*2.)*w; n+=w; }
+  for(int i=0;i<taps;i++){ float k=(float(i)+shake*.9)/float(taps-1)-.5, w=1.-abs(k)*1.2; sharp+=at(q+way*k*2.,far)*w; n+=w; }
   sharp/=n;
   vec3 mist=texture(soft,q).rgb;
   // The trip: red, green and blue come from different places, twice.
   vec2 apart=vec2(cos(seed*5.),.6*sin(seed*5.))*.045*trip;
-  vec3 torn=vec3(at(q+apart).r,at(q-apart*.35).g,at(q-apart).b);
-  sharp=mix(sharp,torn,min(1.,trip*1.6)); mist=mix(mist,vec3(texture(soft,q+apart*1.8).r,mist.g,texture(soft,q-apart*1.8).b),min(1.,trip*1.6));
-  vec3 c=mix(sharp,mist,blur*.72);
+  vec3 torn=vec3(at(q+apart,ghost).r,at(q-apart*.35,ghost).g,at(q-apart,ghost).b);
+  sharp=mix(sharp,torn,min(1.,trip*1.6)*(1.-.5*blur*blur)); mist=mix(mist,vec3(texture(soft,q+apart*1.8).r,mist.g,texture(soft,q-apart*1.8).b),min(1.,trip*1.6));
+  vec3 c=mix(sharp,mist,blur*.7+blur*blur*blur*.27);
   c=mix(c,max(c,mist),blur*.5);
   // The echo: two larger, moved copies, like a guitar with too much delay.
   vec2 away=vec2(cos(seed*6.),.35*sin(seed*9.))*.13*echo;
-  vec3 one=mix(at((q-.5)*.94+.5+away),mist,.35), two=mix(at((q-.5)*.88+.5-away*1.3),mist,.6);
+  vec3 one=mix(at((q-.5)*.94+.5+away,ghost+1.),mist,.35), two=mix(at((q-.5)*.88+.5-away*1.3,ghost+1.),mist,.6);
   c=screen(c*(1.-.2*echo),one*mix(vec3(1.),other*1.5,.7)*.62*echo); c=screen(c,two*mix(vec3(1.),leak,.7)*.42*echo);
-  c=screen(c,texture(glowing,uv).rgb*mix(vec3(1.),high,.5)*glow*.85);
+  c=screen(c,texture(glowing,uv).rgb*mix(vec3(1.),high,.5)*(.75*glow+.75*glow*glow*glow));
   c=mix(c,vec3(dot(c,vec3(.3,.59,.11))),drain);
   c=mix(c,smoothstep(.1,1.02,c*c*(1.9-.9*c)),crush);
   // The colours: the light of the picture picks a place between shadow, middle and light.
@@ -99,14 +104,14 @@ export function makeHaze(canvas) {
     const names = {};
     return { p, at: (n) => (names[n] ??= gl.getUniformLocation(p, n)) };
   };
-  const texture = () => {
+  const texture = (small = true) => {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, small ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     return t;
   };
   const copy = program(COPY), blur = program(BLUR), final = program(FINAL);
   gl.bindVertexArray(gl.createVertexArray());
-  const src = texture();
+  const src = texture(false);
   const pads = [0, 1, 2, 3].map(() => ({ t: texture(), f: gl.createFramebuffer() }));
   let W = 0, H = 0, w = 0, h = 0, mirror = false;
 
@@ -129,7 +134,7 @@ export function makeHaze(canvas) {
           gl.bindFramebuffer(gl.FRAMEBUFFER, pad.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pad.t, 0);
         }
       }
-      bind(0, src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+      bind(0, src); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture); gl.generateMipmap(gl.TEXTURE_2D);
     },
     // The whole look at once, for the small previews.
     preview(look, seed) { this.draw({ look, knobs: look, seed, taps: 8 }); },
@@ -143,7 +148,7 @@ export function makeHaze(canvas) {
         }
         return into.t;
       };
-      const soft = wash(pads.slice(0, 2), 0, 0.5 + knobs.blur * 1.4, 2), glowing = wash(pads.slice(2, 4), 1, 2.6, 2);
+      const soft = wash(pads.slice(0, 2), 0, 0.5 + knobs.blur * 1.2 + knobs.blur ** 3 * 1.6, 2), glowing = wash(pads.slice(2, 4), 1, 2.6 + knobs.glow * 1.6, 2);
       run(final, null, W, H, (at) => {
         bind(0, src); gl.uniform1i(at('src'), 0); bind(1, soft); gl.uniform1i(at('soft'), 1); bind(2, glowing); gl.uniform1i(at('glowing'), 2);
         flips(at); gl.uniform2f(at('size'), W, H); gl.uniform1i(at('taps'), taps);
