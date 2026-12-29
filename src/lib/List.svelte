@@ -26,6 +26,6 @@
 
 {#snippet rows()}
   {#if letters.length}<nav id="letters" aria-label="Letters">{#each letters as l (l)}<button aria-current={l === letter || undefined} aria-label={l === '#' ? 'Other letters' : l} onclick={() => { letter = last = l; }}>{l}</button>{/each}</nav>{/if}
-  <div class="rows">{#each shown as s (s.id)}<Row song={s} {player} play={playSong} {rate} />{/each}</div>
+  <div class="rows">{#each shown as s (s.id)}<Row song={s} {player} play={playSong} {rate} note={list?.note?.(s)} />{/each}</div>
 {/snippet}
 <main class="body">{@render rows()}</main>

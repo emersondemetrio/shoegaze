@@ -6,6 +6,7 @@
   import Row from './Row.svelte';
   import { MOODS, moodsOf, toggleMood, gradeOf, setGrade, loved, toggleStar, renegade } from './marks.svelte.js';
   import { rabbit, wake, closest } from './rabbit.svelte.js';
+  import { playsOf, said } from './plays.svelte.js';
   import { cover } from './covers.js';
   import { bandLink } from './catalog.js';
   let { song, player, all, homes, sites, google, play, playSong, similar, nope, rate, keep, seen = $bindable() } = $props();
@@ -36,6 +37,7 @@
     <div class="chips grades">{#each { length: 10 }, i}<button aria-pressed={gradeOf(song) === i + 1} onclick={() => setGrade(song, gradeOf(song) === i + 1 ? 0 : i + 1)}>{i + 1}</button>{/each}</div>
     <h3>mood</h3>
     <div class="chips moods">{#each MOODS as m (m)}<button class={m} aria-pressed={moodsOf(song).includes(m)} onclick={() => toggleMood(song, m)}>{m}</button>{/each}</div>
+    {#if said(song)}<h3>plays</h3><p class="plays">{said(song)}, last on {new Date(playsOf(song).l).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })}</p>{/if}
     {#if homes.length}<h3>playlists</h3><div class="chips">{#each homes as p (p.n)}<a href="#{p.n}">{p.name}</a>{/each}</div>{/if}
     <h3>links</h3>
     <div class="chips">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}<a target="_blank" rel="noopener" href={google}><Icon name="find" />google</a></div>

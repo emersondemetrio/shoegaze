@@ -6,7 +6,7 @@
   import { renegade, forgive } from './marks.svelte.js';
   import { cover } from './covers.js';
   import { bandLink, songLink } from './catalog.js';
-  let { song, player, play, rate, own, homes } = $props(); // own: on the band's own page, so its name is not needed. homes: the playlists it is in
+  let { song, player, play, rate, own, homes, note } = $props(); // own: on the band's own page, so its name is not needed. homes: the playlists it is in. note: shown in place of the album
   const here = $derived(player.song === song), going = $derived(here && player.going);
 </script>
 
@@ -14,7 +14,7 @@
 <div class={['row', { here, own }]} onclick={(e) => { if (!e.target.closest('a,button')) play(song); }}>
   <button class="cov" aria-label="{going ? 'Pause' : 'Play'} {song.title}, {song.name}" onclick={() => play(song)}><canvas width="60" height="60" {@attach cover(own ? `${song.name} ${song.album || song.title}` : song.artist)}></canvas><Icon name={going ? 'pause' : 'go'} /></button>
   <div class="names"><a class="t" href={songLink(song)}>{song.title}</a>{#if own}{#if song.album}<small>{song.album}</small>{/if}{:else}<a class="b" href={bandLink(song)}>{song.name}</a>{/if}</div>
-  {#if !own}<span class="al">{song.album !== song.title ? song.album : ''}</span>{/if}
+  {#if !own}<span class={['al', { note }]}>{note || (song.album !== song.title ? song.album : '')}</span>{/if}
   {#if homes}<span class="lists">{#each homes as p (p.n)}<a href="#{p.n}" title={p.name}>{p.name.replace('Shoegaze Compilation ', '')}</a>{/each}</span>{/if}
   <span class="marks">
     {#if renegade(song)}<button class="nope" title="remove from Renegade Shoegaze" aria-label="Remove from Renegade Shoegaze: {song.name}, {song.title}" onclick={() => forgive(song)}><Icon name="noped" /></button>{/if}

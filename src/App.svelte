@@ -22,6 +22,7 @@
   import { unsavedPages, wakeBands } from './lib/bands.svelte.js';
   import { mediaKeys } from './lib/keys.svelte.js';
   import { MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, renegade, sendAway, forgive, marksOf, putBack } from './lib/marks.svelte.js';
+  import { countPlays, mostPlayed, said } from './lib/plays.svelte.js';
   import { store } from './lib/store.js';
   import { follow, rabbit, wake } from './lib/rabbit.svelte.js';
 
@@ -29,6 +30,7 @@
   // svelte-ignore state_referenced_locally
   const { all, missing, byId, artists, volumes, mine, blocked } = catalog;
   const player = new Player(blocked);
+  countPlays(player);
 
   player.autoplay = store.get('autoplay') !== 'off';
   player.repeat = store.get('repeat') === 'on';
@@ -50,7 +52,9 @@
     get songs() { return all.filter(gradeOf).sort((a, b) => gradeOf(b) - gradeOf(a) || !!loved(b) - !!loved(a) || a.key.localeCompare(b.key, 'en')); } };
   const renegades = { n: 'renegade', name: 'Renegade Shoegaze', videos: [], empty: 'thumbs down a song to add it',
     get songs() { return all.filter(renegade).sort((a, b) => renegade(b).localeCompare(renegade(a))); } };
-  const own = [favorites, best, renegades];
+  const most = { n: 'most-played', name: 'Most played', videos: [], empty: 'songs you play show up here', note: said,
+    get songs() { return mostPlayed(all); } };
+  const own = [favorites, best, most, renegades];
   // The songs you add yourself come first.
   const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: "set this mood on a song's page to add it",
     get songs() { return all.filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
