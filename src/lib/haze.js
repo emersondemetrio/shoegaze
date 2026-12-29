@@ -6,19 +6,21 @@ const hex = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16) / 255);
 
 // `sky` goes from the shadows to the light, in the colours of the site's sunset, and `other` mixes in like its clouds. `smear` and `lift` belong to the look.
 export const LOOKS = [
+  // Named after records, for how they feel. The colors are our own, not taken from the sleeves.
+  // `trip` pulls the color channels apart, `ripple` bends the picture like water,
+  // `drain` takes the color out first, `crush` makes it darker and harder, `rough` turns the grain into cheap paper.
+  { name: 'loveless', by: 'mbv', sky: ['#3a0526', '#ff2f6e', '#ffc3cf'], other: '#c01fa8', leak: '#ff2a4a', blur: 0.7, glow: 0.75, wash: 0.95, grain: 0.5, echo: 0.85, smear: 1.9, lift: 0.08, trip: 0.15, ripple: 0.1 },
+  { name: 'colour trip', by: 'ringo deathstarr', sky: ['#1b0b5c', '#ff3fa0', '#fff06a'], other: '#00b8d8', leak: '#ff7a1a', blur: 0.4, glow: 0.6, wash: 0.5, grain: 0.25, echo: 0.6, smear: 0.35, lift: 0.04, trip: 1, ripple: 0.25 },
+  { name: 'souvlaki', by: 'slowdive', sky: ['#04202e', '#1f7f94', '#d9f5e4'], other: '#3a4fae', leak: '#66d6c0', blur: 0.55, glow: 0.6, wash: 0.85, grain: 0.25, echo: 0.55, smear: 0.4, lift: 0.08, trip: 0.2, ripple: 1 },
+  { name: 'treasure', by: 'cocteau twins', sky: ['#6b5a78', '#e9bfa6', '#fffbee'], other: '#b9a6dc', leak: '#ffe2a8', blur: 0.6, glow: 1, wash: 0.7, grain: 0.15, echo: 0.45, smear: 0.2, lift: 0.26, trip: 0, ripple: 0 },
+  { name: 'stratosphere', by: 'duster', sky: ['#1f2a22', '#8f8a4e', '#f3e3b4'], other: '#4f7a68', leak: '#d9682a', blur: 0.38, glow: 0.35, wash: 0.8, grain: 0.75, echo: 0.2, smear: 0.25, lift: 0.18, trip: 0.3, ripple: 0.05 },
+  { name: 'nowhere', by: 'ride', sky: ['#0a0f1c', '#6d7c92', '#f2f5fa'], other: '#495a80', leak: '#aebfe0', blur: 0.5, glow: 0.5, wash: 1, grain: 0.6, echo: 0.8, smear: 0.7, lift: 0.03, trip: 0, ripple: 0 },
+  { name: 'pipe dreams', by: 'whirr', sky: ['#0a0d09', '#7c4120', '#cdb27c'], other: '#4d5c36', leak: '#7a2c12', blur: 0.45, glow: 0.3, wash: 0.95, grain: 0.45, echo: 0.45, smear: 0.7, lift: 0.03, drain: 0.45, crush: 0.6, rough: 0.25 },
+  { name: 'around', by: 'whirr', sky: ['#040404', '#5a5a5a', '#ededed'], other: '#4a4a4a', leak: '#3c3c3c', blur: 0.3, glow: 0.3, wash: 1, grain: 0.85, echo: 0.3, smear: 0.35, lift: 0, drain: 1, crush: 0.85, rough: 1 },
+  // And three without a record.
   { name: 'pink haze', sky: ['#2a0f3a', '#d03c78', '#ffd3c2'], other: '#5f4fd0', leak: '#ff5a86', blur: 0.62, glow: 0.8, wash: 0.8, grain: 0.35, echo: 0.5, smear: 0.4, lift: 0.06 },
   { name: 'pastel', sky: ['#544f9c', '#e884ac', '#fff1e2'], other: '#6fa3e8', leak: '#ffa98e', blur: 0.42, glow: 0.6, wash: 0.74, grain: 0.2, echo: 0.3, smear: 0.14, lift: 0.22 },
   { name: 'noise', sky: ['#0c0614', '#a52a48', '#ffa468'], other: '#3a3596', leak: '#fe5402', blur: 0.4, glow: 0.4, wash: 0.72, grain: 0.9, echo: 0.75, smear: 1, lift: 0 },
-  // `trip` pulls the color channels apart, `ripple` bends the picture like water,
-  // `drain` takes the color out first, `crush` makes it darker and harder, `rough` turns the grain into cheap paper.
-  { name: 'feedback', sky: ['#3a0526', '#ff2f6e', '#ffc3cf'], other: '#c01fa8', leak: '#ff2a4a', blur: 0.7, glow: 0.75, wash: 0.95, grain: 0.5, echo: 0.85, smear: 1.9, lift: 0.08, trip: 0.15, ripple: 0.1 },
-  { name: 'color trip', sky: ['#1b0b5c', '#ff3fa0', '#fff06a'], other: '#00b8d8', leak: '#ff7a1a', blur: 0.4, glow: 0.6, wash: 0.5, grain: 0.25, echo: 0.6, smear: 0.35, lift: 0.04, trip: 1, ripple: 0.25 },
-  { name: 'undertow', sky: ['#04202e', '#1f7f94', '#d9f5e4'], other: '#3a4fae', leak: '#66d6c0', blur: 0.55, glow: 0.6, wash: 0.85, grain: 0.25, echo: 0.55, smear: 0.4, lift: 0.08, trip: 0.2, ripple: 1 },
-  { name: 'cathedral', sky: ['#6b5a78', '#e9bfa6', '#fffbee'], other: '#b9a6dc', leak: '#ffe2a8', blur: 0.6, glow: 1, wash: 0.7, grain: 0.15, echo: 0.45, smear: 0.2, lift: 0.26, trip: 0, ripple: 0 },
-  { name: 'four track', sky: ['#1f2a22', '#8f8a4e', '#f3e3b4'], other: '#4f7a68', leak: '#d9682a', blur: 0.38, glow: 0.35, wash: 0.8, grain: 0.75, echo: 0.2, smear: 0.25, lift: 0.18, trip: 0.3, ripple: 0.05 },
-  { name: 'winter', sky: ['#0a0f1c', '#6d7c92', '#f2f5fa'], other: '#495a80', leak: '#aebfe0', blur: 0.5, glow: 0.5, wash: 1, grain: 0.6, echo: 0.8, smear: 0.7, lift: 0.03, trip: 0, ripple: 0 },
-  { name: 'rust', sky: ['#0a0d09', '#7c4120', '#cdb27c'], other: '#4d5c36', leak: '#7a2c12', blur: 0.45, glow: 0.3, wash: 0.95, grain: 0.45, echo: 0.45, smear: 0.7, lift: 0.03, drain: 0.45, crush: 0.6, rough: 0.25 },
-  { name: 'no sleep', sky: ['#040404', '#5a5a5a', '#ededed'], other: '#4a4a4a', leak: '#3c3c3c', blur: 0.3, glow: 0.3, wash: 1, grain: 0.85, echo: 0.3, smear: 0.35, lift: 0, drain: 1, crush: 0.85, rough: 1 },
 ];
 export const KNOBS = ['blur', 'glow', 'wash', 'grain', 'echo'];
 

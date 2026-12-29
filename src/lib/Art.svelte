@@ -249,7 +249,7 @@
     </div>
   </div>
 
-  <div id="looks" role="group" aria-label="Look" bind:this={strip}>{#each LOOKS as x, i (x.name)}<button aria-pressed={x === look} onclick={() => { demo?.stop(); choose(x); reveal(); }}><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{x.name}</button>{/each}</div>
+  <div id="looks" role="group" aria-label="Look" bind:this={strip}>{#each LOOKS as x, i (x.name)}<button aria-pressed={x === look} onclick={() => { demo?.stop(); choose(x); reveal(); }}><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{x.name}{#if x.by}<small>{x.by}</small>{/if}</button>{/each}</div>
 
   {#if tuning && mode !== 'empty'}
     <div id="knobs">
