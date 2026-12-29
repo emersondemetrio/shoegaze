@@ -1,3 +1,6 @@
+<script module>
+  let last = 'A'; // the way back leads to the letter you were on
+</script>
 <script>
   // A playlist: its name, play, and every song in it.
   import Icon from './Icon.svelte';
@@ -8,7 +11,7 @@
   const count = (n) => `${n.toLocaleString('en')} ${n === 1 ? 'song' : 'songs'}`;
   // Thousands of songs come one letter at a time.
   const letters = $derived(list ? [] : [...new Set(songs.map((s) => s.letter))]);
-  let letter = $state('A');
+  let letter = $state(last);
   const shown = $derived(list ? songs : songs.filter((s) => s.letter === letter));
 </script>
 
@@ -21,7 +24,7 @@
 </Top>
 
 {#snippet rows()}
-  {#if letters.length}<nav id="letters" aria-label="Letters">{#each letters as l (l)}<button aria-current={l === letter || undefined} aria-label={l === '#' ? 'Other letters' : l} onclick={() => { letter = l; }}>{l}</button>{/each}</nav>{/if}
+  {#if letters.length}<nav id="letters" aria-label="Letters">{#each letters as l (l)}<button aria-current={l === letter || undefined} aria-label={l === '#' ? 'Other letters' : l} onclick={() => { letter = last = l; }}>{l}</button>{/each}</nav>{/if}
   <div class="rows">{#each shown as s (s.id)}<Row song={s} {player} play={playSong} {rate} />{/each}</div>
 {/snippet}
 <main class="body">{@render rows()}</main>

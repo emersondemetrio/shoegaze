@@ -80,7 +80,7 @@ A cover plays, a name takes you there. The same on every page: a band's name ope
 | `#` | home: where you left off, every playlist, the bands you follow |
 | `#90`, `#2e7q`, `#favorites`, `#all` | a list |
 | `#s/ff38a2206c` | a song: the video, grade, mood, its playlists, where to find it, and what sounds like it |
-| `#a/t6gbk1` | a band |
+| `#bands`, `#a/t6gbk1` | every band, and a band |
 | `#records` | what plays, as records |
 | `#art` | shoegaze yourself |
 
@@ -106,7 +106,7 @@ The player checks YouTube's clock twice a second. That keeps the names right, gi
 - Only a click starts a song. Flipping through the records just looks around, and they come back with a later song.
 - The video sits on its record, on the page of its song, or in the player. It is always the same one, so it never starts over.
 - One player per browser. Tabs talk through a `BroadcastChannel`, and the one that starts playing pauses the others.
-- A video that YouTube refuses is skipped and remembered for a week.
+- A video that YouTube refuses is skipped and remembered for a week. Six in a row means it refuses your connection, not the songs: then nothing is remembered, and it stops and says so.
 - Random likes high grades. Every grade is turned into odds with a softmax, so a 10 comes up a lot and a 2 almost never. The dice next to it turns that off.
 - On a phone the player is a small bar. Tap it, and it opens.
 - Old, long links still work.
@@ -162,7 +162,8 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 |---|---|
 | `src/App.svelte` | which page is open, and what comes next |
 | `src/lib/Top.svelte`, `Row.svelte` | the top of every page, and a song in every list |
-| `src/lib/Home.svelte`, `List.svelte`, `Song.svelte` | the pages |
+| `src/lib/Home.svelte`, `List.svelte`, `Song.svelte`, `Bands.svelte` | the pages |
+| `src/lib/Tile.svelte` | a playlist or a band as a cover |
 | `src/lib/Bar.svelte` | the player: a bar on a computer, half the screen on a phone |
 | `src/lib/Menu.svelte` | the side menu |
 | `src/lib/others.js` | SoundCloud's and Bandcamp's players |

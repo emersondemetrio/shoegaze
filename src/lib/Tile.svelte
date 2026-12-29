@@ -1,0 +1,13 @@
+<script>
+  // A cover with a name under it, for a playlist or a band. The cover plays, the name opens.
+  import Icon from './Icon.svelte';
+  import { cover } from './covers.js';
+  let { list, icon, player, play } = $props();
+  const live = $derived(player.going && player.list === list);
+  const count = $derived(list.songs.length ? `${list.songs.length} ${list.songs.length === 1 ? 'song' : 'songs'}` : 'nothing yet');
+</script>
+
+<div class="tile">
+  <button aria-label="{live ? 'Pause' : 'Play'} {list.name}" disabled={!list.songs.length} onclick={() => play(list)}><canvas width="130" height="130" {@attach cover(list.artist ? list.songs[0].artist : 'list ' + (list.was || list.n))}></canvas>{#if Number(list.n)}<b>#{list.n}</b>{:else if icon}<Icon name={icon} />{/if}<i><Icon name={live ? 'pause' : 'go'} /></i></button>
+  <a href="#{list.n}">{Number(list.n) ? `Compilation #${list.n}` : list.name}</a><small>{count}</small>
+</div>

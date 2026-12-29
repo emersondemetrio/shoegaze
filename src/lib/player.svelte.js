@@ -1,7 +1,7 @@
 // The one player. It is YouTube's own, or SoundCloud's or Bandcamp's for a song that is not on YouTube.
 // Everything on the page reads from here, and only this file talks to them.
 import { SvelteSet } from 'svelte/reactivity';
-import { refuse } from './store.js';
+import { refuse, forgive } from './store.js';
 import { SoundCloud, Bandcamp } from './others.js';
 
 export class Player {
@@ -39,6 +39,7 @@ export class Player {
   #since = 0;
   #patience = 0;
   #from = 0;
+  #streak = []; // refused one after the other, with nothing heard in between
 
   constructor(blocked) {
     if (this.#tabs) this.#tabs.onmessage = () => this.#giveWay();
@@ -110,6 +111,7 @@ export class Player {
     const { t, e } = this.video, end = e || this.#youtube.getDuration?.() || 0;
     this.length = Math.max(0, end - t);
     this.time = Math.min(this.length, Math.max(0, this.#youtube.getCurrentTime() - t));
+    if (this.status === 'playing' && this.time > this.#from) this.#streak = [];
   }
 
   // Loading for too long is a state too.
@@ -196,12 +198,25 @@ export class Player {
     if (![100, 101, 150].includes(code)) { this.status = 'paused'; this.#ended = true; this.#say(`${this.#site} had a problem. Press play to try again`); return; }
     this.dead.add(this.video.v);
     refuse(this.video.v);
+    this.#streak.push({ song: this.song, v: this.video.v });
+    if (this.#streak.length > 5) { this.#shut(); return; }
     if (this.#gaveWay) { this.#ended = true; return; }
     const gone = `${this.song.title} is gone from ${this.#site}`;
     if (this.flows(this.song) && this.play(this.song)) return;
     setTimeout(() => this.#say(gone, 5));
     // Nothing plays this song here. Without autoplay, do not start one that nobody asked for.
     if (!this.autoplay) this.clear(); else if (!this.turn(1)) this.onend();
+  }
+  // Six in a row is not six lost songs: YouTube refuses this connection, as it does with some VPNs.
+  // So nothing is struck off the lists, and it waits at the song that was asked for.
+  #shut() {
+    const all = this.#streak, site = this.#site; this.#streak = [];
+    for (const { v } of all) this.dead.delete(v);
+    forgive(all.map((x) => x.v));
+    clearTimeout(this.#patience);
+    this.song = all[0].song; this.video = this.pick(this.song);
+    this.status = 'paused'; this.#ended = true; this.time = this.#from = 0;
+    this.#say(`${site} refuses every song on this connection. A VPN can do that. Press play to try again`, 12);
   }
   // Many songs live inside one long video. This keeps the page and the video on the same song,
   // also after a phone slept through the end of a song, or after a jump inside YouTube's own bar.

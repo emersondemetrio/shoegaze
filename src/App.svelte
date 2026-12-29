@@ -10,6 +10,7 @@
   import Top from './lib/Top.svelte';
   import Home from './lib/Home.svelte';
   import List from './lib/List.svelte';
+  import Bands from './lib/Bands.svelte';
   import Song from './lib/Song.svelte';
   import Band from './lib/Band.svelte';
   import Works from './lib/Works.svelte';
@@ -60,19 +61,20 @@
   for (const [old, key] of Object.entries(SAME)) if (artists.has(key)) { bands.set('a/' + tiny(old), artists.get(key)); moved['artist/' + old] = artists.get(key); }
   const find = (n) => (n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('a/') ? bands.get(n) : n?.startsWith('artist/') ? artists.get(n.slice(7)) || moved[n] : [...own, ...moods, tofind, ...mine, ...volumes].find((p) => p.n === n || p.was === n));
   const homesOf = (s) => [...volumes, ...mine].filter((p) => p.songs.includes(s));
+  const every = $derived([...artists.values()].filter((a) => a.songs.some((s) => player.playable(s))).sort((a, b) => a.songs[0].key.localeCompare(b.songs[0].key, 'en')));
   const playable = (songs) => songs.filter((s) => player.playable(s));
 
   /* ---------- pages ----------
      One rule everywhere: a cover plays, a name takes you there. The music never changes the page, and the page never changes the music.
        #            home            #90, #2e7q, #favorites, #all, #like/ID   a list
-       #a/ID        a band          #s/ID                                    a song
+       #bands       every band      #a/ID   a band      #s/ID                                    a song
        #records     what plays, as records                    #art           shoegaze yourself */
   let page = $state.raw({ kind: 'home', at: '' });
   let menu, search, rate;
   function read() {
     const asked = decodeURIComponent(location.hash.slice(1));
     if (!asked) return { kind: 'home', at: '' };
-    if (asked === 'art' || asked === 'records') return { kind: asked, at: asked };
+    if (asked === 'art' || asked === 'records' || asked === 'bands') return { kind: asked, at: asked };
     if (asked === 'all') return { kind: 'list', at: asked, list: null };
     if (asked.startsWith('s/')) { const song = byId.get(asked.slice(2)); return song ? { kind: 'song', at: asked, song } : { kind: 'home', at: '' }; }
     // A link into a rabbit hole: the sounds have to be here first.
@@ -370,7 +372,8 @@
   {:else if page.kind === 'tofind'}<Top name="Songs to find" {keep}>{#snippet sub()}{missing.length} songs that play nowhere yet. find one, and add its link{/snippet}</Top>
   {:else if page.kind === 'wait'}<Top name="following the rabbit" />{/if}
   <div id="page">
-    {#if page.kind === 'home'}<Home song={player.song} {player} {own} {moods} {mine} {volumes} {tofind} {artists} play={playHeard} {playList} {playMood} {yolo} {flip} {keep} />
+    {#if page.kind === 'home'}<Home song={player.song} {player} {own} {moods} {mine} {volumes} {tofind} {artists} {every} play={playHeard} {playList} {playMood} {yolo} {flip} {keep} />
+    {:else if page.kind === 'bands'}<Bands bands={every} {player} {playList} {keep} />
     {:else if page.kind === 'list'}{#key list}<List {list} songs={playable(list ? list.songs : all)} {player} play={() => playList(list)} playSong={(s) => play(s, list ? list.songs : all, list)} {flip} rate={openRate} {keep} empty={list?.empty || ''} />{/key}
     {:else if page.kind === 'song'}{#key page.song}<Song song={page.song} {player} {all} homes={homesOf(page.song)} sites={sitesOf(page.song)} google={google(page.song)} play={() => playSong(page.song)} {playSong} similar={() => { const p = homesOf(page.song)[0] || null; similarTo(page.song, p ? p.songs : all, p); }} nope={() => nope(page.song)} rate={openRate} {keep} bind:seen={screenSeen} />{/key}
     {:else if band}{#key band}<Works {band} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} />{/key}

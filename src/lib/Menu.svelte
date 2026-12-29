@@ -13,7 +13,8 @@
   <div class="in">
     <div class="head"><a class="name" href="#">shoegaze</a><button class="shut" aria-label="Close" onclick={() => box.close()}><Icon name="close" /></button></div>
     <a class="line" href="#" aria-current={at === '' ? 'page' : undefined}><Icon name="list" />Playlists</a>
-    <a class="line" href="#all" aria-current={at === 'all' ? 'page' : undefined}><b>A</b>A to Z</a>
+    <a class="line" href="#bands" aria-current={at === 'bands' ? 'page' : undefined}><Icon name="band" />Bands</a>
+    <a class="line" href="#all" aria-current={at === 'all' ? 'page' : undefined}><b>A</b>All songs</a>
     {#each own as p, i (p.n)}<a class="line" href="#{p.n}" aria-current={at === p.n ? 'page' : undefined}><Icon name={['starred', 'rank', 'nope'][i]} />{p.name}</a>{/each}
     <h2>play something</h2>
     <div class="feels">{#each moods as p (p.n)}<button class={p.mood} onclick={then(() => playMood(p))}>{p.mood}</button>{/each}<button class="any" aria-label="YOLO: a random moment of a random compilation" onclick={then(yolo)}>YOLO</button></div>
