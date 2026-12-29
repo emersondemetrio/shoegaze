@@ -18,6 +18,8 @@ the ones i loved stay here. 4,269 of them, and 4,206 can play.
 
 flip through the records, press play, leave it on. star the ones that hurt, grade them from 1 to 10. or pick a mood: hazy, colorful, dark, melancholic. the sky follows.
 
+or press YOLO: a random second of a random compilation. good luck.
+
 <br>
 
 ### h o w &nbsp; i t &nbsp; s o u n d s
@@ -91,6 +93,7 @@ The player checks YouTube's clock twice a second. That keeps the page on the son
 - Only a click starts a song. Scrolling just looks around.
 - One player per browser. Tabs talk through a `BroadcastChannel`, and the one that starts playing pauses the others.
 - A video that YouTube refuses is skipped and remembered for a week.
+- YOLO rolls a compilation and then a second inside it, skipping the first and last 5%, and always leaves you at least 40 seconds of the song.
 - There is always a next song. After a compilation comes the next one, and other lists start over.
 
 #### The records

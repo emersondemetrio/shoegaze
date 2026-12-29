@@ -283,3 +283,9 @@ body:has(#bar) footer{padding-bottom:130px}body:has(#bar) #reload{bottom:112px}
 @media(min-width:900px){#art:has(#art-tools){display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:0 26px;align-items:start}#art-top,#art-oops{grid-column:1/-1}#art:has(#art-tools) #art-tools{margin-top:12px}#knobs{grid-template-columns:1fr}#looks{gap:5px;flex-wrap:nowrap;justify-content:space-between}#looks button{padding-right:12px;font-size:15px;gap:6px}#looks i{width:26px;height:26px}}
 @media(max-width:899px){#art-view{position:sticky;top:8px;z-index:3}}
 @media(max-width:600px){#art-view canvas{--most:calc(100svh - var(--bar) - 210px)}#art-save,#shoot{flex:1;justify-content:center}#modes button{padding:6px clamp(5px,2vw,10px)!important}#search-open,#art-open{padding-inline:7px!important}h1{font-size:clamp(20px,6.6vw,30px)!important}#looks{flex-wrap:nowrap;justify-content:space-between}#looks button{padding:4px 10px 4px 5px;font-size:15px;gap:6px}#looks i{width:24px;height:24px}}
+/* YOLO: in the row of buttons on a phone, next to autoplay on a computer */
+#bar .yolo{flex:none;width:74px;height:42px;min-height:0;padding:0;border-radius:21px;font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--ink);background:rgb(255 241 234/.1);text-shadow:-.09em 0 .1em rgb(132 158 235/.8),.09em .02em .12em rgb(255 110 84/.8)}
+#bar .yolo:hover{background:#ffb38a;color:var(--night);text-shadow:none}#bar .then{gap:4px}#bar .how .yolo{display:none}
+@media(max-width:760px){#bar .how .yolo{display:block;width:62px;height:40px;font-size:15px}}
+@media(max-width:760px){#bar .how{gap:0;justify-content:space-between}}
+@media(max-width:360px){#bar .how button{width:40px}#bar #play{width:50px}#bar .how .yolo{width:56px;font-size:14px}#modes button{font-size:15px!important}h1{font-size:19px!important}}

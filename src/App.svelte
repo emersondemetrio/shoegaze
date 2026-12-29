@@ -201,6 +201,28 @@
     if (!list && isPlaying) hop(s, all, null); else hop(s, p.songs, p);
     return true;
   };
+  // YOLO: a random second of a random compilation. A click that plays, so the page goes there too.
+  let dropped = $state.raw(null);
+  function yolo() {
+    const alive = (v) => !player.dead.has(v);
+    const pool = volumes.filter((p) => p !== player.list && p.videos.some((x) => alive(x.v)));
+    while (pool.length) {
+      const [p] = pool.splice(Math.floor(Math.random() * pool.length), 1);
+      const cuts = p.songs.flatMap((s) => s.videos.filter((x) => alive(x.v) && x.e && p.videos.some((y) => y.v === x.v)).map((x) => ({ s, t: x.t, e: x.e })));
+      if (!cuts.length) continue;
+      // Not the first or the last 5%.
+      const first = Math.min(...cuts.map((x) => x.t)), long = Math.max(...cuts.map((x) => x.e)) - first;
+      const second = first + long * (0.05 + Math.random() * 0.9);
+      const cut = cuts.find((x) => second >= x.t && second < x.e);
+      if (!cut) { pool.push(p); continue; } // a hole between two songs: roll again
+      // At least 40 seconds of the song are left.
+      const { s, t, e } = cut, from = Math.floor(Math.max(0, Math.min(second, e - 40) - t));
+      if (player.song) past.push({ song: player.song, queue: player.queue, list: player.list, to: s });
+      player.setQueue(p.songs, p); player.play(s, from); dropped = s;
+      if (!art) { if (p === list) look(records.indexOf(s), true); else { wanted = s; visit(p); } }
+      return;
+    }
+  }
   function pickLetter(l) { turnTo(l); look(records.findIndex((s) => s.letter === l), true); }
   function keys(e) {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -280,8 +302,10 @@
   <nav id="moods" class="moods" aria-label="Moods">{#each moods as p (p.n)}<button class={p.mood} aria-current={p === list ? 'page' : undefined} onclick={() => { if (p !== list) visit(p); else visit(beforeMood || home); }}>{p.mood}</button>{/each}</nav>
   <div id="stage" class={{ none: list === tofind }} {@attach watch}><Crate bind:this={crate} songs={records} {player} {floating} bind:centre {settled} {tapped} /></div>
   {#if art}<Art close={() => visit(list)} />{/if}
-  {#if heard}<Bar song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} feel={(s) => feel.open(s)} {autoplay} />{/if}
+  {#if heard}<Bar song={heard} {player} {floating} {back} {turn} play={() => { if (player.song) player.toggle(); else start(song); }} {flip} rate={(s) => rate.open(s)} feel={(s) => feel.open(s)} {autoplay} yolo={yoloButton} />{/if}
 </div>
+
+{#snippet yoloButton()}<button class="yolo" title="a random moment of a random compilation" aria-label="YOLO: a random moment of a random compilation" onclick={yolo}>{dropped && dropped === player.song ? 'again!' : 'YOLO'}</button>{/snippet}
 
 {#snippet autoplay()}<button class="autoplay" role="switch" aria-checked={player.autoplay} title="keep playing what is next" onclick={() => flip('autoplay')}>autoplay<i></i></button>{/snippet}
 

@@ -5,7 +5,7 @@
   import Marks from './Marks.svelte';
   import { moodsOf } from './marks.svelte.js';
   import { paint } from './skies.js';
-  let { song, player, floating, back, turn, play, flip, rate, feel, autoplay } = $props();
+  let { song, player, floating, back, turn, play, flip, rate, feel, autoplay, yolo } = $props();
   const going = $derived(player.going);
   let held = $state(null); // the spot under your finger while you drag
   const at = $derived(held ?? player.time);
@@ -26,6 +26,7 @@
     <button id="play" class={{ going }} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>
     <button class="skip" id="next" aria-label="Next song" title="next" onclick={() => turn(1)}><Icon name="next" /></button>
     <button class="side" id="repeat" aria-label="Repeat this song" title="repeat this song" aria-pressed={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" /></button>
+    {@render yolo()}
   </div>
   <div class="when">
     <span>{clock(at)}</span>
@@ -33,5 +34,5 @@
       style:--at="{player.length ? at / player.length * 100 : 0}%" oninput={(e) => { held = Number(e.target.value); }} onchange={(e) => { player.seek(Number(e.target.value)); held = null; }} />
     <span>{player.length ? clock(player.length) : '-:--'}</span>
   </div>
-  <div class="then">{@render autoplay()}</div>
+  <div class="then">{@render yolo()}{@render autoplay()}</div>
 </div>

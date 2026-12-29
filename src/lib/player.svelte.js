@@ -23,6 +23,7 @@ export class Player {
   #youtube = null;
   #ready = false;
   #since = 0;
+  #from = 0;
 
   constructor(blocked) {
     if (this.#tabs) this.#tabs.onmessage = () => this.#giveWay();
@@ -38,11 +39,12 @@ export class Player {
   playable(song) { return !!this.pick(song); }
 
   setQueue(songs, list) { this.queue = songs; this.list = list; }
-  play(song) {
+  // `from`: seconds into the song.
+  play(song, from = 0) {
     const video = this.pick(song);
     if (!video) return false;
     this.song = song; this.video = video; this.status = 'loading';
-    this.#ended = false; this.time = 0; this.length = video.e ? video.e - video.t : 0;
+    this.#ended = false; this.time = this.#from = from; this.length = video.e ? video.e - video.t : 0;
     this.#claim();
     this.#load();
     return true;
@@ -89,7 +91,7 @@ export class Player {
     if (!this.#ready) return;
     this.#since = Date.now();
     const { v, t, e } = this.video;
-    this.#youtube.loadVideoById({ videoId: v, startSeconds: t, ...(e && { endSeconds: e }) });
+    this.#youtube.loadVideoById({ videoId: v, startSeconds: t + this.#from, ...(e && { endSeconds: e }) });
   }
   #isOurs() { return this.video && this.#youtube.getVideoData?.()?.video_id === this.video.v; }
   #finish() {
