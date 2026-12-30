@@ -8,8 +8,12 @@ const OK = {
     video: (x) => !!x && typeof x === 'object' && JSON.stringify(x).length < 800 && (x.on === undefined ? /^[\w-]{11}$/.test(x.v) && x.t >= 0
       : (x.on === 'soundcloud' || x.on === 'bandcamp') && url(x.link) && new RegExp('(^|\\.)' + x.on + '\\.com$', 'i').test(host(x.link))) },
   bands: { follow: day, pages: (x) => Array.isArray(x) && x.length <= 40 && x.every(url) },
+  lists: { name: (x) => typeof x === 'string' && x.trim().length > 0 && x.length <= 100, songs: (x) => Array.isArray(x) && x.length <= 1000 && x.every((id) => NAME.songs.test(id)), gone: (x) => typeof x === 'boolean' },
 };
-const NAME = { songs: /^[0-9a-f]{10}$/, bands: /^[^\s]{1,200}$/ };
+const NAME = { songs: /^[0-9a-f]{10}$/, bands: /^[^\s]{1,200}$/, lists: /^[0-9a-z]{4,12}$/ };
+// These change the site for everybody, so only the admin has them.
+const SITE = ['gone', 'video', 'pages'];
+const TABLE = { songs: ['marks', 'song'], bands: ['bands', 'band'], lists: ['playlists', 'list'] };
 const DEVICE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -24,9 +28,9 @@ function row(app, table, filter, params) {
 }
 const admin = (app) => row(app, 'users', "role = 'admin'", {});
 
-// The admin's stars, grades and the rest, as the site wants them. What was never said is left out.
-function wall(app) {
-  const out = { ready: false, songs: {}, bands: {} }, who = admin(app);
+// Somebody's stars, grades, playlists and the rest, as the site wants them. Without a name: the admin's. What was never said is left out.
+function wall(app, somebody) {
+  const out = { ready: false, songs: {}, bands: {}, lists: {} }, who = somebody || admin(app);
   if (!who) return out;
   out.ready = true;
   const when = (r, field) => (r.getString(field) === 'yes' ? r.getString(field + '_at') || 'yes' : '');
@@ -46,6 +50,10 @@ function wall(app) {
     if (r.getString('pages')) x.pages = r.getString('pages').split('\n').filter(url);
     out.bands[r.getString('band')] = x;
   }
+  for (const r of app.findRecordsByFilter('playlists', 'user = {:u}', '', 0, 0, { u: who.id })) {
+    const gone = r.getString('removed') === 'yes';
+    out.lists[r.getString('list')] = { name: r.getString('name'), songs: gone ? [] : r.getString('songs').split(/\s+/).filter((id) => NAME.songs.test(id)), at: r.getString('created'), ...(gone && { gone }) };
+  }
   return out;
 }
 
@@ -59,12 +67,12 @@ function track(link) {
 
 // Saves all of it, or nothing.
 function save(user, x) {
-  const list = [], names = x.names || {};
-  for (const kind of ['songs', 'bands']) for (const id of Object.keys(x[kind] || {})) {
+  const list = [], names = x.names || {}, boss = user.getString('role') === 'admin';
+  for (const kind of ['songs', 'bands', 'lists']) for (const id of Object.keys(x[kind] || {})) {
     const news = x[kind][id] || {};
     if (!NAME[kind].test(id)) throw new BadRequestError('not saved: ' + id.slice(0, 40));
     for (const field of Object.keys(news)) {
-      if (!has(OK[kind], field) || !OK[kind][field](news[field])) throw new BadRequestError('not saved: ' + String(field).slice(0, 20) + ' of ' + id.slice(0, 40));
+      if (!has(OK[kind], field) || (kind !== 'lists' && !boss && SITE.indexOf(field) >= 0) || !OK[kind][field](news[field])) throw new BadRequestError('not saved: ' + String(field).slice(0, 20) + ' of ' + id.slice(0, 40));
     }
     if (news.video && news.video.on === 'bandcamp' && !news.video.v) {
       const n = track(news.video.link);
@@ -75,14 +83,21 @@ function save(user, x) {
   if (list.length > 6000) throw new BadRequestError('too much');
   $app.runInTransaction((app) => {
     for (const [kind, id, news] of list) {
-      const song = kind === 'songs', table = song ? 'marks' : 'bands', key = song ? 'song' : 'band';
+      const song = kind === 'songs', [table, key] = TABLE[kind];
       let r = row(app, table, 'user = {:u} && ' + key + ' = {:id}', { u: user.id, id });
+      if (!r && kind === 'lists' && app.findRecordsByFilter('playlists', 'user = {:u}', '', 0, 0, { u: user.id }).length >= 500) throw new BadRequestError('too many playlists');
       if (!r) { r = new Record(app.findCollectionByNameOrId(table)); r.set('user', user.id); r.set(key, id); }
       const flag = (field, value) => { r.set(field, value ? 'yes' : 'no'); if (field !== 'removed') r.set(field + '_at', value); };
+      if (kind === 'lists') {
+        if (!r.getString('name') && !news.name) throw new BadRequestError('a playlist needs a name');
+        if (has(news, 'name')) r.set('name', news.name.trim());
+        if (has(news, 'songs')) r.set('songs', news.songs.join(' '));
+        if (has(news, 'gone')) r.set('removed', news.gone ? 'yes' : 'no');
+      }
       if (song && typeof names[id] === 'string') r.set('name', names[id].slice(0, 400));
       if (has(news, 'star')) flag('star', news.star);
       if (has(news, 'nope')) flag('thumbs_down', news.nope);
-      if (has(news, 'gone')) flag('removed', news.gone);
+      if (song && has(news, 'gone')) flag('removed', news.gone);
       if (has(news, 'grade')) r.set('grade', news.grade ? String(news.grade) : 'none');
       if (has(news, 'moods')) r.set('moods', news.moods.join(', ') || 'none');
       if (has(news, 'video')) r.set('video', JSON.stringify(news.video));
@@ -90,7 +105,7 @@ function save(user, x) {
       if (has(news, 'pages')) r.set('pages', news.pages.join('\n'));
       app.save(r);
       const h = new Record(app.findCollectionByNameOrId('history'));
-      h.set('user', user.id); h.set('about', (song && r.getString('name')) || id); h.set('what', JSON.stringify(news));
+      h.set('user', user.id); h.set('about', (kind !== 'bands' && r.getString('name')) || id); h.set('what', JSON.stringify(news));
       app.save(h);
     }
   });
@@ -127,4 +142,15 @@ function otherPlays(user, device) {
   }
   return out;
 }
-module.exports = { body, admin, wall, save, savePlays, otherPlays, DEVICE };
+// A new account starts with the admin's favorites. From then on they are its own.
+function seed(app, user) {
+  const who = admin(app);
+  if (!who) return;
+  for (const from of app.findRecordsByFilter('marks', "user = {:u} && star = 'yes'", '', 0, 0, { u: who.id })) {
+    const r = new Record(app.findCollectionByNameOrId('marks'));
+    r.set('user', user.id);
+    for (const field of ['song', 'name', 'star', 'star_at']) r.set(field, from.getString(field));
+    app.save(r);
+  }
+}
+module.exports = { seed, body, admin, wall, save, savePlays, otherPlays, DEVICE };

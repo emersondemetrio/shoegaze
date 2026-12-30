@@ -14,6 +14,42 @@ routerAdd('POST', '/api/shoegaze/wall', (e) => {
   save(e.auth, body(e));
   return e.json(200, wall($app));
 }, $apis.requireAuth('users'), $apis.bodyLimit(2000000));
+// Everybody has their own stars, grades and playlists. For the admin they are the same as the site's.
+routerAdd('GET', '/api/shoegaze/mine', (e) => {
+  const { wall } = require(`${__hooks}/lib.js`);
+  e.response.header().set('Cache-Control', 'no-store');
+  return e.json(200, wall($app, e.auth));
+}, $apis.requireAuth('users'));
+routerAdd('POST', '/api/shoegaze/mine', (e) => {
+  const { body, save, wall } = require(`${__hooks}/lib.js`);
+  save(e.auth, body(e));
+  return e.json(200, wall($app, e.auth));
+}, $apis.requireAuth('users'), $apis.bodyLimit(2000000));
+// Sign up. The site signs in with the same email and password right after.
+routerAdd('POST', '/api/shoegaze/join', (e) => {
+  const { body, seed } = require(`${__hooks}/lib.js`), x = body(e);
+  const email = String(x.email || '').trim(), password = String(x.password || '');
+  if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BadRequestError('that is not an email');
+  if (password.length < 8 || password.length > 70) throw new BadRequestError('use 8 to 70 characters');
+  let there = true;
+  try { $app.findAuthRecordByEmail('users', email); } catch (error) { there = false; }
+  if (there) throw new ApiError(409, 'this email has an account. sign in', {});
+  $app.runInTransaction((app) => {
+    const user = new Record(app.findCollectionByNameOrId('users'));
+    user.setEmail(email); user.setPassword(password);
+    app.save(user);
+    seed(app, user);
+  });
+  return e.json(200, { ok: true });
+}, $apis.bodyLimit(5000));
+// Deletes an account and everything it said. Not the admin's: the site is made of that.
+routerAdd('POST', '/api/shoegaze/leave', (e) => {
+  const { body } = require(`${__hooks}/lib.js`), x = body(e);
+  if (e.auth.getString('role') === 'admin') throw new ForbiddenError('not the admin');
+  if (!e.auth.validatePassword(String(x.password || ''))) throw new BadRequestError('the password is wrong');
+  $app.delete(e.auth);
+  return e.json(200, { ok: true });
+}, $apis.requireAuth('users'), $apis.bodyLimit(5000));
 // Plays belong to whoever is signed in.
 routerAdd('POST', '/api/shoegaze/plays', (e) => {
   const { body, savePlays, otherPlays } = require(`${__hooks}/lib.js`), x = body(e);

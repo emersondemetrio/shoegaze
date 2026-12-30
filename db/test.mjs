@@ -46,7 +46,7 @@ await t('nobody writes past the routes', async () => { for (const x of ['users',
 await t('the same password opens the dashboard', async () => { const r = await api('collections/_superusers/auth-with-password', { identity: me.email, password: me.password }); is(r, 200); boss = r.token; });
 await t('dashboard sees one admin, no leftover, and the settings', async () => {
   const a = await api('collections/_superusers/records', null, boss, 'GET'); assert.equal(a.items.length, 1, JSON.stringify(a.items.map((x) => x.email)));
-  const s = await api('settings', null, boss, 'GET'); assert.deepEqual([s.backups.cron, s.backups.cronMaxKeep, s.rateLimits.enabled, s.rateLimits.rules.length, s.trustedProxy.headers[0], s.meta.appName], ['0 6 * * *', 14, true, 4, 'X-Forwarded-For', 'shoegaze']);
+  const s = await api('settings', null, boss, 'GET'); assert.deepEqual([s.backups.cron, s.backups.cronMaxKeep, s.rateLimits.enabled, s.rateLimits.rules.length, s.trustedProxy.headers[0], s.meta.appName], ['0 6 * * *', 14, true, 6, 'X-Forwarded-For', 'shoegaze']);
   const h = await api('collections/history/records?perPage=1', null, boss, 'GET'); assert.ok(h.totalItems > 400, h.totalItems);
 });
 await t('a backup can be made', async () => { const r = await api('backups', { name: 'try.zip' }, boss); is(r, 204); const l = await fetch(DB + '/api/backups', { headers: { authorization: boss } }).then((x) => x.json()); assert.ok(l.some((x) => x.key === 'try.zip' && x.size > 1000)); });
@@ -55,4 +55,33 @@ await t('guessing passwords stops', async () => { const all = []; for (let i = 0
 await pause(61);
 await t('new password signs out the old session', async () => { is(await api('shoegaze/password', { old: 'x', password: 'third-password' }, token), 400); is(await api('shoegaze/password', { old: me.password, password: 'third-password' }, token), 200); is(await api('shoegaze/plays', { device: D, plays: {} }, token), 401); me.password = 'third-password'; const r = await enter(); is(r, 200); token = r.token; is(await api('collections/_superusers/auth-with-password', { identity: me.email, password: 'third-password' }), 200); });
 await t('sign out everywhere', async () => { is(await api('shoegaze/signout', {}, token), 200); is(await api('collections/users/auth-refresh', {}, token), 401); });
+await pause(61);
+const she = { email: 'she@example.com', password: 'her-password' }; let hers;
+const songs = async (t) => (await api('shoegaze/mine', null, t, 'GET')).songs;
+await t('anybody signs up, and starts with the favorites', async () => {
+  is(await api('shoegaze/join', { email: 'nope', password: 'long-enough' }), 400); is(await api('shoegaze/join', { ...she, password: 'short' }), 400);
+  is(await api('shoegaze/join', she), 200); is(await api('shoegaze/join', she), 409);
+  const r = await api('collections/users/auth-with-password', { identity: she.email, password: she.password }); is(r, 200); hers = r.token; assert.ok(!r.record.role);
+  const own = await songs(hers), site = (await api('shoegaze/wall', null, null, 'GET')).songs, stars = (x) => Object.keys(x).filter((id) => x[id].star).sort();
+  assert.ok(stars(own).length > 0); assert.deepEqual(stars(own), stars(site)); assert.ok(Object.values(own).every((x) => x.grade === undefined && x.moods === undefined));
+});
+await t('her changes are hers', async () => {
+  const site = JSON.stringify((await api('shoegaze/wall', null, null, 'GET')).songs), id = Object.keys(await songs(hers))[0];
+  is(await api('shoegaze/mine', { songs: { [id]: { star: '', grade: 3 } }, lists: { abcd: { name: 'Hers', songs: [S] } } }, hers), 200);
+  const own = await api('shoegaze/mine', null, hers, 'GET'); assert.equal(own.songs[id].star, ''); assert.equal(own.songs[id].grade, 3); assert.deepEqual(own.lists.abcd.songs, [S]);
+  const now = await api('shoegaze/wall', null, null, 'GET'); assert.equal(JSON.stringify(now.songs), site); assert.deepEqual(now.lists, {});
+});
+await t('she cannot change the site', async () => {
+  is(await api('shoegaze/wall', { songs: { [S]: { star: '' } } }, hers), 403);
+  for (const x of [{ songs: { [S]: { gone: L } } }, { songs: { [S]: { video: { v: 'abcdefghijk', t: 0 } } } }, { bands: { whirr: { pages: ['https://a.b'] } } }, { lists: { abcd: { songs: ['x'] } } }, { lists: { 'a b': { name: 'x' } } }, { lists: { wxyz: { songs: [] } } }]) is(await api('shoegaze/mine', x, hers), 400);
+});
+const r2 = await enter(); token = r2.token;
+await t('the admin\'s playlists are the site\'s, and can go and come back', async () => {
+  is(await api('shoegaze/wall', { lists: { late: { name: 'Late night', songs: [S, S] } } }, token), 200);
+  assert.equal((await api('shoegaze/wall', null, null, 'GET')).lists.late.name, 'Late night');
+  is(await api('shoegaze/wall', { lists: { late: { gone: true } } }, token), 200); assert.equal((await api('shoegaze/wall', null, null, 'GET')).lists.late.gone, true);
+  is(await api('shoegaze/wall', { lists: { late: { gone: false } } }, token), 200); assert.deepEqual((await api('shoegaze/wall', null, null, 'GET')).lists.late.songs, [S, S]);
+  assert.equal((await api('shoegaze/mine', null, hers, 'GET')).lists.late, undefined);
+});
+await t('she can delete her account, the admin cannot', async () => { is(await api('shoegaze/leave', { password: 'x' }, hers), 400); is(await api('shoegaze/leave', { password: me.password }, token), 403); is(await api('shoegaze/leave', { password: she.password }, hers), 200); is(await api('shoegaze/mine', null, hers, 'GET'), 401); });
 console.log(`done: ${ok} ok, ${bad} bad`);
