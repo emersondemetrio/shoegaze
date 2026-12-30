@@ -32,10 +32,12 @@ function shades({ sky: [dark, middle, pale], other, leak }) {
 }
 
 const find = (name) => LOOKS.find((l) => l.name === name);
-export const colors = $state({ name: find(store.get('colors')) ? store.get('colors') : 'sunset' });
-let left = []; // every palette comes once before one comes back
+const HOME = 'sunset'; // the colors in style.css and skies.js, so nothing is made for it
+export const colors = $state({ name: find(store.get('colors')) ? store.get('colors') : HOME });
+// In the order of the photo page. The sunset is the last one, and then it starts again.
+export const PALETTES = LOOKS.map(({ name, by, sky, other, leak }) => ({ name, by, four: name === HOME ? ['#66629d', '#ac6ca0', '#f05c5e', '#fe5402'] : [other, sky[1], sky[2], leak] }));
 function put(name) {
-  const look = find(name), made = look && shades(look), root = document.documentElement;
+  const look = find(name), made = name !== HOME && look && shades(look), root = document.documentElement;
   wear(made); // the skies and covers that are painted from now on
   for (const key of [...root.style].filter((k) => k.startsWith('--') && k !== '--sky')) root.style.removeProperty(key);
   if (made) for (const [key, value] of Object.entries(made.vars)) root.style.setProperty(key, value);
@@ -46,9 +48,9 @@ function put(name) {
   store.set('colors', name); colors.name = name;
 }
 put(colors.name);
+export const wearColors = put;
 export function nextColors() {
-  if (!left.length) left = ['sunset', ...LOOKS.map((l) => l.name)].filter((n) => n !== colors.name).sort(() => Math.random() - 0.5);
-  put(left.pop());
-  const by = find(colors.name)?.by;
-  return by ? `${colors.name}, ${by}` : colors.name;
+  const { name, by } = PALETTES[(PALETTES.findIndex((p) => p.name === colors.name) + 1) % PALETTES.length];
+  put(name);
+  return by ? `${name}, ${by}` : name;
 }

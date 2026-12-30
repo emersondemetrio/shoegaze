@@ -25,7 +25,7 @@
   import { countPlays, mostPlayed, neverFinished, said, starts } from './lib/plays.svelte.js';
   import { startSync } from './lib/sync.svelte.js';
   import Sync from './lib/Sync.svelte';
-  import { colors, nextColors } from './lib/colors.svelte.js';
+  import Colors from './lib/Colors.svelte';
   import { store } from './lib/store.js';
   import { follow, rabbit, wake } from './lib/rabbit.svelte.js';
 
@@ -372,7 +372,7 @@
   <header>
     <button id="menu-open" aria-label="Menu" aria-haspopup="dialog" onclick={() => menu.open()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h12" /></svg></button>
     <h1><a href="#">shoegaze</a></h1>
-    <button id="colors" aria-label="Change the colors" title="colors: {colors.name}" onclick={() => player.say(nextColors())}><i></i></button>
+    <Colors say={(what) => player.say(what)} />
     {#if art || records}<button id="leave" aria-label="Close" title="close" onclick={() => view.leave()}><Icon name="close" /></button>
     {:else}<button id="search-open" aria-label="Search" title="search" aria-haspopup="dialog" onclick={() => search.open()}><Icon name="find" /></button>{/if}
   </header>

@@ -17,10 +17,11 @@ export const LOOKS = [
   { name: 'nowhere', by: 'ride', sky: ['#0a0f1c', '#6d7c92', '#f2f5fa'], other: '#495a80', leak: '#aebfe0', blur: 0.5, glow: 0.5, wash: 1, grain: 0.6, echo: 0.8, smear: 0.7, lift: 0.03, trip: 0, ripple: 0 },
   { name: 'pipe dreams', by: 'whirr', sky: ['#0a0d09', '#7c4120', '#cdb27c'], other: '#4d5c36', leak: '#7a2c12', blur: 0.45, glow: 0.3, wash: 0.95, grain: 0.45, echo: 0.45, smear: 0.7, lift: 0.03, drain: 0.45, crush: 0.6, rough: 0.25 },
   { name: 'around', by: 'whirr', sky: ['#040404', '#5a5a5a', '#ededed'], other: '#4a4a4a', leak: '#3c3c3c', blur: 0.3, glow: 0.3, wash: 1, grain: 0.85, echo: 0.3, smear: 0.35, lift: 0, drain: 1, crush: 0.85, rough: 1 },
-  // And three without a record.
+  // And four without a record. Sunset is what the site wears at first.
   { name: 'pink haze', sky: ['#2a0f3a', '#d03c78', '#ffd3c2'], other: '#5f4fd0', leak: '#ff5a86', blur: 0.62, glow: 0.8, wash: 0.8, grain: 0.35, echo: 0.5, smear: 0.4, lift: 0.06 },
   { name: 'pastel', sky: ['#544f9c', '#e884ac', '#fff1e2'], other: '#6fa3e8', leak: '#ffa98e', blur: 0.42, glow: 0.6, wash: 0.74, grain: 0.2, echo: 0.3, smear: 0.14, lift: 0.22 },
   { name: 'noise', sky: ['#0c0614', '#a52a48', '#ffa468'], other: '#3a3596', leak: '#fe5402', blur: 0.4, glow: 0.4, wash: 0.72, grain: 0.9, echo: 0.75, smear: 1, lift: 0 },
+  { name: 'sunset', sky: ['#33285a', '#f05c5e', '#ffdcb4'], other: '#6b81b4', leak: '#fe5402', blur: 0.5, glow: 0.7, wash: 0.85, grain: 0.35, echo: 0.45, smear: 0.6, lift: 0.07 },
 ];
 // The smear is part of the blur: no blur, no smear.
 export const smearOf = (look, blur) => Math.min(2.4, look.smear * Math.min(1.7, blur / look.blur));

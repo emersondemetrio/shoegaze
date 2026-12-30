@@ -153,7 +153,7 @@ Shoegaze is repetition. Turn on **play similar** and the song you hear becomes t
 4. The light of the picture picks a color from the sunset, with violet and pink drifting through it like clouds.
 5. Light leaks, a soft edge and grain.
 
-There are eleven looks. Eight are named after shoegaze records: loveless, colour trip, souvlaki, treasure, stratosphere, nowhere, pipe dreams and around. They are about how those records feel, and no sleeve was copied. Each one is a list of numbers and five colors in that file. Drag on the photo to change the haze, hold it to see the original.
+There are twelve looks. Eight are named after shoegaze records: loveless, colour trip, souvlaki, treasure, stratosphere, nowhere, pipe dreams and around. They are about how those records feel, and no sleeve was copied. Sunset has the colors of the site. Each one is a list of numbers and five colors in that file. Drag on the photo to change the haze, hold it to see the original.
 
 The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page can be in. One rule holds for all of them: a failure never takes away the photo you had.
 

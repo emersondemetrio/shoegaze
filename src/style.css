@@ -12,7 +12,7 @@ svg{display:block;width:24px;height:24px;flex:none}small{display:block;font-size
 /* The top of the window */
 header{position:relative;z-index:2;display:flex;align-items:center;gap:4px;padding:18px var(--side) 6px}
 h1{margin:0 auto 0 0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-shadow:-.13em 0 .12em rgb(var(--g1)/.75),.12em .03em .14em rgb(var(--g2)/.75)}h1 a{text-decoration:none}
-#menu-open{order:3}#search-open,#leave{order:2}#colors{order:1}#colors i{width:25px;height:25px;border-radius:50%;border:2px solid var(--ink);background:conic-gradient(var(--c1),var(--c2),var(--c3),var(--c4),var(--c1))}:is(#menu-open,#search-open,#leave,#colors){display:grid;place-items:center;flex:none;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:none}:is(#menu-open,#search-open,#leave,#colors):hover{background:rgb(var(--dark)/.3)}:is(#menu-open,#search-open,#leave) svg{width:26px;height:26px}
+#menu-open{order:3}#search-open,#leave{order:2}#colors{order:1;position:relative}#colors>button{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}#colors i{display:block;flex:none;width:25px;height:25px;border-radius:50%;border:2px solid var(--ink);background:conic-gradient(var(--c1),var(--c2),var(--c3),var(--c4),var(--c1))}:is(#menu-open,#search-open,#leave,#colors>button){display:grid;place-items:center;flex:none;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:none}:is(#menu-open,#search-open,#leave,#colors>button):hover{background:rgb(var(--dark)/.3)}:is(#menu-open,#search-open,#leave) svg{width:26px;height:26px}
 /* The sky ends where the top of the page ends. --sky is measured in Top.svelte. */
 #sky{position:relative;isolation:isolate;z-index:1}
 .dusk{position:absolute;z-index:-1;inset:0 0 auto;height:var(--sky,330px)}.dusk canvas{position:absolute;inset:0;width:100%;height:100%}.dusk canvas+canvas{opacity:0}
@@ -106,6 +106,7 @@ h1{margin:0 auto 0 0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* The menu */
+#colors .all{position:fixed;inset:var(--top) var(--right) auto auto;margin:0;border:0;width:300px;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:8px;border-radius:16px;background:var(--night);box-shadow:0 10px 40px rgb(10 4 10/.55)}#colors .all button{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:10px;background:none;font-size:15px;text-align:left;color:var(--ink)}#colors .all button[aria-pressed=true]{background:rgb(255 241 234/.14)}
 #menu{position:fixed;inset:0 0 0 auto;width:min(320px,84vw);height:100dvh;max-height:none;margin:0;padding:0;border:0;background:var(--night);color:var(--ink);box-shadow:0 0 60px rgb(10 4 10/.5)}#menu::backdrop{background:rgb(18 8 16/.66)}
 #menu[open]{animation:slide .2s ease-out}@keyframes slide{from{transform:translateX(40%);opacity:0}}
 #menu .in{display:flex;flex-direction:column;min-height:100%;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
@@ -148,7 +149,7 @@ h1{margin:0 auto 0 0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-
 @media(max-width:900px) and (min-width:601px){.slot{width:var(--slot)}#tv.floating{width:var(--slot)}#bar .grade,#bar .nope,.then .btn{display:none}.row .al{display:none}.row{grid-template-columns:44px minmax(0,1fr) auto}#top{align-items:start;flex-direction:column}}
 @media(max-width:600px){
   :root{--bar:84px;--slot:52px;--side:18px;--head:56px;--big:240px}
-  header{display:grid;grid-template-columns:48px 42px 1fr 42px 48px;height:var(--head);padding:6px 8px 0}h1{margin:0;text-align:center;font-size:28px}#menu-open{order:0}h1{grid-column:3}#colors{width:42px}
+  header{display:grid;grid-template-columns:48px 42px 1fr 42px 48px;height:var(--head);padding:6px 8px 0}h1{margin:0;text-align:center;font-size:28px}#menu-open{order:0}h1{grid-column:3}#colors,#colors>button{width:42px}#colors .all{inset:var(--top) 12px auto;width:auto}
   #top{display:block;padding:14px 18px 22px}#top h2{font-size:min(clamp(60px,22vw,90px),var(--fit))}#top h2.long{font-size:min(clamp(38px,12.6vw,52px),var(--fit))}#top h2.longer{font-size:min(34px,var(--fit))}#top h2{--fit:max(20px,calc((100vw - 40px)/(var(--word)*.53)))}#top p{margin:12px 0 14px;font-size:16px}
   .go{gap:8px}.go :is(button,.btn){padding:0 15px;gap:7px;min-height:46px;font-size:15px}.go .p{font-size:16px}.go .only{width:46px;padding:0}
   .homes{display:flex;flex-wrap:wrap;gap:0;justify-content:space-between;margin-top:18px;padding:4px 6px}.homes :is(a,button){justify-content:center;width:44px;min-height:44px}.homes span{display:none}.homes svg{width:23px;height:23px}
