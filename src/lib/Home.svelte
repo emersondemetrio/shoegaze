@@ -5,7 +5,7 @@
   import Tile from './Tile.svelte';
   import { follows, wakeBands } from './bands.svelte.js';
   import { bandLink, songLink } from './catalog.js';
-  let { song, player, own, moods, mine, volumes, tofind, artists, every, play, playList, playMood, yolo, flip, keep } = $props(); // song: the one that plays, or that waits from last time
+  let { song, player, own, moods, mine, volumes, tofind, artists, every, play, playList, playMood, yolo, random, keep } = $props(); // song: the one that plays, or that waits from last time
   $effect(() => { wakeBands(); });
   const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const bands = $derived([...artists.values()].filter((a) => follows(a.songs[0].by)).sort((a, b) => follows(b.songs[0].by).localeCompare(follows(a.songs[0].by))));
@@ -20,7 +20,7 @@
   {#snippet go()}
     <button class="p" onclick={play}><Icon name={player.going ? 'pause' : 'go'} />{player.going ? 'pause' : 'play'}</button>
     {#if song}<a class="btn" href={songLink(song)}>details</a>{/if}
-    <button role="switch" aria-checked={player.shuffle} title="the next song comes from any playlist" onclick={() => flip('shuffle')}><Icon name="any" />random</button>
+    <button role="switch" aria-checked={player.shuffle === 'all'} title="random songs from all playlists" onclick={() => random(player.shuffle === 'all' ? '' : 'all')}><Icon name="any" />random all</button>
     <button title="a random moment of a random compilation" onclick={yolo}>YOLO</button>
     {#each moods as p (p.n)}<button class={['mood', p.mood]} title="play {p.mood} songs" onclick={() => playMood(p)}>{p.mood}</button>{/each}
   {/snippet}

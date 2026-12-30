@@ -9,14 +9,13 @@ export class Player {
   video = $state.raw(null);
   status = $state('idle'); // idle, loading, playing, paused
   dead = new SvelteSet();
-  autoplay = $state(true); // off: stop when the song ends
   repeat = $state(false);  // the same song again
-  shuffle = $state(false); // the next song can be any song
+  shuffle = $state('');    // '' in order, 'list' any song of the list, 'all' any song
   dice = $state(false);    // true random: grades do not count
   similar = $state(false); // the next song sounds like this one
   onshuffle = () => false; // plays one, and says if it did
   note = $state('');       // what is going on, when it is not simply playing
-  onend = () => {};        // the list is over and autoplay wants more
+  onend = () => {};        // the list is over, and the music goes on
   time = $state(0);        // seconds into the song, not into the video
   length = $state(0);
   kept = $state(false);    // from the last visit: the song waits at its second, and nothing is loaded until you press play
@@ -153,9 +152,7 @@ export class Player {
   #isOurs() { return this.video && this.#youtube.getVideoData?.()?.video_id === this.video.v; }
   #finish() {
     if (this.repeat) { this.play(this.song); return; }
-    if (this.autoplay) { if (!this.turn(1)) this.onend(); return; }
-    this.#ended = true; this.status = 'paused';
-    this.#youtube.pauseVideo();
+    if (!this.turn(1)) this.onend();
   }
 
   attach(holder) {
@@ -204,8 +201,7 @@ export class Player {
     const gone = `${this.song.title} is not available on ${this.#site}`;
     if (this.flows(this.song) && this.play(this.song)) return;
     setTimeout(() => this.#say(gone, 5));
-    // Nothing plays this song here. Without autoplay, do not start one that nobody asked for.
-    if (!this.autoplay) this.clear(); else if (!this.turn(1)) this.onend();
+    if (!this.turn(1)) this.onend();
   }
   // Six in a row is not six lost songs: YouTube refuses this connection, as it does with some VPNs.
   // So nothing is struck off the lists, and it waits at the song that was asked for.
@@ -224,7 +220,7 @@ export class Player {
     if (!this.#ready || !this.going || Date.now() - this.#since < 1500 || !this.#isOurs() || this.#youtube.getPlayerState() !== 1) return;
     const now = this.#youtube.getCurrentTime(), { v, t, e } = this.video;
     if (now >= t - 3 && !(e && now >= e)) return;
-    if (e && now >= e && (now < e + 8 || this.repeat || !this.autoplay)) { this.#finish(); return; }
+    if (e && now >= e && (now < e + 8 || this.repeat)) { this.#finish(); return; }
     for (const song of this.queue) {
       const video = song.videos.find((x) => x.v === v && now >= x.t && (!x.e || now < x.e));
       if (video) { this.song = song; this.video = video; return; }

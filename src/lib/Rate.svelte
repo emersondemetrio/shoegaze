@@ -19,7 +19,6 @@
       {#if all}<div id="rate-more">
         <button role="switch" aria-checked={player.similar} onclick={() => { flip('similar'); box.close(); }}><Icon name="rabbit" />play similar</button>
         <button role="switch" aria-checked={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" />repeat this song</button>
-        {#if player.shuffle}<button role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><Icon name="dice" />ignore grades</button>{/if}
       </div>{/if}
   {/if}
   <button id="rate-close" aria-label="Close" onclick={() => box.close()}><Icon name="close" /></button>

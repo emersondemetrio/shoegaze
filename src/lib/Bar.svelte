@@ -7,7 +7,7 @@
   import { renegade } from './marks.svelte.js';
   import { paint } from './skies.js';
   import { bandLink, songLink } from './catalog.js';
-  let { song, player, big, open, started, turn, play, flip, rate, yolo, nope, sent, undo, leave, grow } = $props(); // open: this is the records page. big: and what plays is in front
+  let { song, player, big, open, started, turn, play, flip, nextRandom, rate, yolo, nope, sent, undo, leave, grow } = $props(); // open: this is the records page. big: and what plays is in front
   const going = $derived(player.going);
   let held = $state(null); // the spot under your finger while you drag
   const at = $derived(held ?? player.time);
@@ -28,8 +28,7 @@
     <button class="nope" title={renegade(song) ? 'remove from Renegade Shoegaze' : 'thumbs down'} aria-label="{renegade(song) ? 'Remove from Renegade Shoegaze' : 'Thumbs down'}: {song.name}, {song.title}" aria-pressed={!!renegade(song)} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
   </div>
   <div class="how">
-    {#if player.shuffle}<button class="side" id="dice" aria-label="Random ignores grades" title="random ignores grades" aria-pressed={player.dice} onclick={() => flip('dice')}><Icon name="dice" /></button>{/if}
-    <button class="side" id="any" aria-label="Random" title="random" aria-pressed={player.shuffle} onclick={() => flip('shuffle')}><Icon name="any" /></button>
+    <button class="side" id="any" aria-label={{ '': 'Random: off', list: 'Random: this playlist', all: 'Random: all playlists' }[player.shuffle]} title={{ '': 'random: off', list: 'random: this playlist', all: 'random: all playlists' }[player.shuffle]} aria-pressed={!!player.shuffle} onclick={nextRandom}><Icon name="any" />{#if player.shuffle === 'all'}<i>all</i>{/if}</button>
     <button class="skip" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)}><Icon name="prev" /></button>
     <button id="play" class={{ going, waiting: player.status === 'loading' }} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>
     <button class="skip" id="next" aria-label="Next song" title="next" onclick={() => turn(1)}><Icon name="next" /></button>

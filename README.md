@@ -107,7 +107,8 @@ The player checks YouTube's clock twice a second. That keeps the names right, gi
 - The video sits on its record, on the page of its song, or in the player. It is always the same one, so it never starts over.
 - One player per browser. Tabs talk through a `BroadcastChannel`, and the one that starts playing pauses the others.
 - A video that YouTube refuses is skipped and remembered for a week. Six in a row means it refuses your connection, not the songs: then nothing is remembered, and it stops and says so.
-- Random likes high grades. Every grade is turned into odds with a softmax, so a 10 comes up a lot and a 2 almost never. The dice next to it turns that off.
+- Random likes high grades. Every grade is turned into odds with a softmax, so a 10 comes up a lot and a 2 almost never. A switch in the menu turns that off.
+- Random has three states: off plays in order, on stays in the playlist and plays every song once per round, and "all" takes any song from any playlist. The music never stops in any of them.
 - On a phone the player is a small bar. Tap it, and it opens.
 - Old, long links still work.
 - Refresh the page and press play: the song goes on from the second you left it, in the same playlist.

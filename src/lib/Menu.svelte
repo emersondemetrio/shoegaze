@@ -20,8 +20,7 @@
     <div class="feels">{#each moods as p (p.n)}<button class={p.mood} onclick={then(() => playMood(p))}>{p.mood}</button>{/each}<button class="any" aria-label="YOLO: a random moment of a random compilation" onclick={then(yolo)}>YOLO</button></div>
     <div class="end">
       <a class="line" href="#art" aria-current={at === 'art' ? 'page' : undefined}><Icon name="art" />Shoegaze yourself</a>
-      <button class="line autoplay" role="switch" aria-checked={player.autoplay} onclick={() => flip('autoplay')}><Icon name="go" /><span>Autoplay</span><i></i></button>
-      {#if player.shuffle}<button class="line autoplay" role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><Icon name="dice" /><span>Random ignores grades</span><i></i></button>{/if}
+      {#if player.shuffle}<button class="line switch" role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><Icon name="dice" /><span>Random ignores grades</span><i></i></button>{/if}
       {#if waiting?.count}<a class="keep" target="_blank" rel="noopener" href={waiting.url}>save {waiting.count} {waiting.count === 1 ? 'change' : 'changes'} to github</a>{/if}
     </div>
   </div>

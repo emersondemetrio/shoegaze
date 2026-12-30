@@ -35,17 +35,26 @@
   countPlays(player);
   startSync();
 
-  player.autoplay = store.get('autoplay') !== 'off';
   player.repeat = store.get('repeat') === 'on';
-  player.shuffle = store.get('shuffle') === 'on';
+  player.shuffle = { on: 'all', all: 'all', list: 'list' }[store.get('shuffle')] || ''; // it was only on or off before
   player.dice = store.get('dice') === 'on';
   player.similar = store.get('similar') === 'on' && !player.shuffle;
   const flip = (what) => {
     player[what] = !player[what]; store.set(what, player[what] ? 'on' : 'off');
     // Random and the rabbit both choose the next song, so only one of them can be on.
-    if (what === 'shuffle' && player.shuffle && player.similar) { flip('similar'); return; }
     if (what !== 'similar') return;
-    if (player.similar) { if (player.shuffle) flip('shuffle'); dig(); } else climbOut();
+    if (player.similar) { if (player.shuffle) random(''); dig(); } else climbOut();
+  };
+
+  // Random has three states: '' plays in order, 'list' stays in the playlist, 'all' takes any song from any playlist. None of them ever stops.
+  // Random and the rabbit both choose the next song, so only one of them can be on.
+  function random(to) {
+    player.shuffle = to; store.set('shuffle', to || 'off');
+    if (to && player.similar) flip('similar');
+  }
+  const nextRandom = () => {
+    random({ '': 'list', list: 'all', all: '' }[player.shuffle]);
+    player.say({ '': 'random is off', list: 'random in this playlist', all: 'random in all playlists' }[player.shuffle]);
   };
 
   /* ---------- lists ---------- */
@@ -185,44 +194,54 @@
   player.onend = () => playBeyond(1);
   function turn(by) {
     view.choose();
-    if (!player.song) { const [s, p] = player.shuffle ? anySong() : [first.songs.filter((x) => player.flows(x))[by > 0 ? 1 : 0], first]; if (s) play(s, p.songs, p); return; }
+    if (!player.song) { const [s, p] = player.shuffle === 'all' ? anySong() : player.shuffle ? [fresh(first.songs), first] : [first.songs.filter((x) => player.flows(x))[by > 0 ? 1 : 0], first]; if (s) play(s, p.songs, p); return; }
     if (by < 0 && past.at(-1)?.to === player.song) { const x = past.pop(); hop(x.song, x.queue, x.list); } else if (!player.turn(by)) playBeyond(by);
   }
   mediaKeys(player, turn);
-  // Random is a switch. It plays nothing by itself: it makes the next song any song from any playlist.
-  // Your grades weigh in, unless true random is on.
+  // Your grades weigh in, unless random ignores them.
   function weighted(songs) {
     const odds = songs.map((s) => oddsOf(s, player.dice));
     let left = Math.random() * odds.reduce((a, b) => a + b, 0);
     return songs[odds.findIndex((o) => (left -= o) < 0)] || songs.at(-1);
   }
+  // Not the ones you just heard. A short list has a short memory, or the low grades would have to fill in.
+  function fresh(songs) {
+    const pool = songs.filter((s) => player.flows(s)), late = new Set(past.slice(-Math.min(60, Math.ceil(pool.length * 0.12))).map((x) => x.song));
+    return weighted(pool.filter((s) => s !== player.song && !late.has(s)));
+  }
+  // Any song from any playlist. It stays in the list that plays when the song is in there too.
   function anySong(here = player.list) {
-    // Inside a mood it stays in that mood.
-    const everywhere = here?.mood ? [here] : [...volumes, ...mine], pool = [...new Set(everywhere.flatMap((p) => p.songs))].filter((s) => player.flows(s));
-    // Not the ones you just heard. A short list has a short memory, or the low grades would have to fill in.
-    const late = new Set(past.slice(-Math.min(60, Math.ceil(pool.length * 0.12))).map((x) => x.song));
-    const some = pool.filter((s) => s !== player.song && !late.has(s));
-    const one = (x) => x[Math.floor(Math.random() * x.length)], s = weighted(some);
+    const everywhere = [...volumes, ...mine], s = fresh([...new Set(everywhere.flatMap((p) => p.songs))]);
     if (!s) return [];
     const homes = everywhere.filter((p) => p.songs.includes(s));
-    return [s, homes.includes(here) ? here : one(homes)];
+    return [s, homes.includes(here) ? here : homes[Math.floor(Math.random() * homes.length)]];
   }
-  // The play button of a mood: a song that fits, and random stays on so the next ones do too.
+  // A song of the list that plays. Every song comes once, then a new round starts.
+  let round = { list: undefined, heard: new Set() };
+  function listSong() {
+    if (round.list !== player.list) round = { list: player.list, heard: new Set() };
+    round.heard.add(player.song);
+    const pool = player.queue.filter((s) => s !== player.song && player.flows(s));
+    let left = pool.filter((s) => !round.heard.has(s));
+    if (!left.length) { round.heard.clear(); left = pool; }
+    return left.length ? weighted(left) : null;
+  }
+  // The play button of a mood: a song that fits, and the next ones come from that mood too.
   function playMood(p) {
     view.choose();
-    const [s] = anySong(p);
+    const s = fresh(p.songs);
     if (!s) return;
-    if (!player.shuffle) flip('shuffle');
+    if (player.shuffle !== 'list') random('list');
     if (player.song) past.push({ song: player.song, queue: player.queue, list: player.list, to: s });
     hop(s, p.songs, p);
   }
   function hop(s, songs, p, from) { player.setQueue(songs, p); player.play(s, from); }
   const past = []; // where random came from, so previous leads back
   player.onshuffle = () => {
-    const [s, p] = anySong();
+    const [s, songs, p] = player.shuffle === 'list' ? [listSong(), player.queue, player.list] : (([s, p]) => [s, p?.songs, p])(anySong());
     if (!s) return false;
     past.push({ song: player.song, queue: player.queue, list: player.list, to: s });
-    if (!player.list) hop(s, all, null); else hop(s, p.songs, p);
+    hop(s, songs, p);
     return true;
   };
   // YOLO: a random second of a random compilation. The page stays where it is.
@@ -358,9 +377,9 @@
   <!-- Always here, because the video lives in it. Only the records page shows the records. -->
   <div id="stage" class={{ away: !records }}><Crate bind:this={crate} songs={records ? line : []} {player} {place} bind:centre {settled} {tapped} /></div>
   <View bind:this={view} bind:page {read} {player}>
-    {#snippet home()}<Home song={player.song} {player} {own} {moods} {mine} {volumes} tofind={unfound} {artists} {every} play={playHeard} {playList} {playMood} {yolo} {flip} {keep} />{/snippet}
+    {#snippet home()}<Home song={player.song} {player} {own} {moods} {mine} {volumes} tofind={unfound} {artists} {every} play={playHeard} {playList} {playMood} {yolo} {random} {keep} />{/snippet}
     {#snippet bands()}<Bands bands={every} {player} {playList} {keep} />{/snippet}
-    {#snippet list({ list }, aim)}<List {list} songs={playable(list ? list.songs : all)} {player} play={() => playList(list)} playSong={(s) => play(s, list ? list.songs : all, list)} {flip} rate={openRate} {keep} {aim} empty={list?.empty || ''} />{/snippet}
+    {#snippet list({ list }, aim)}<List {list} songs={playable(list ? list.songs : all)} {player} play={() => playList(list)} playSong={(s) => play(s, list ? list.songs : all, list)} {random} rate={openRate} {keep} {aim} empty={list?.empty || ''} />{/snippet}
     {#snippet song({ song })}<Song {song} {player} {all} homes={homesOf(song)} sites={sitesOf(song)} google={google(song)} play={() => playSong(song)} {playSong} similar={() => { const p = homesOf(song)[0] || null; similarTo(song, p ? p.songs : all, p); }} nope={() => nope(song)} rate={openRate} {keep} bind:seen={screenSeen} />{/snippet}
     {#snippet band({ list: band })}
       <Band {band} playing={player.going && band.songs.includes(player.song)} similar={player.similar && band.songs.includes(player.song)} play={() => play(songOf(band), band.songs, band)} rabbit={() => similarTo(songOf(band), band.songs, band)} {keep} />
@@ -375,7 +394,7 @@
         <p>{#if player.song}from {#if player.list}<a href="#{player.list.n}">{player.list.name}</a>{:else}<a href="#all">all songs</a>{/if}{:else}<a href="#{first.n}">{first.name}</a>{/if}</p></div>
     {/snippet}
   </View>
-  <Bar open={records} big={records && front === heard} grow={() => { if (records) { touched = 0; crate.go(line.indexOf(heard)); } else location.hash = 'records'; }} started={!!player.song && !player.kept} song={heard} {player} {turn} play={playHeard} {flip} rate={openRate} {yolo} nope={() => nope()} {sent} {undo} leave={() => view.leave()} />
+  <Bar open={records} big={records && front === heard} grow={() => { if (records) { touched = 0; crate.go(line.indexOf(heard)); } else location.hash = 'records'; }} started={!!player.song && !player.kept} song={heard} {player} {turn} play={playHeard} {flip} {nextRandom} rate={openRate} {yolo} nope={() => nope()} {sent} {undo} leave={() => view.leave()} />
 </div>
 
 <Menu bind:this={menu} {own} {moods} at={page.at} {player} {flip} {playMood} {yolo} keep={() => ({ ...keep, count: changes.length })} />
