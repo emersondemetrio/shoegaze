@@ -3,25 +3,12 @@
   import Top from './Top.svelte';
   import Icon from './Icon.svelte';
   import { icons } from './icons.js';
-  import { bandOf, pagesOf, addPage, follows, toggleFollow } from './bands.svelte.js';
-  let { band, playing, similar, play, rabbit, keep } = $props(); // band is the list of its songs
+  import { follows, toggleFollow, aboutBand, homesOfBand } from './bands.svelte.js';
+  import { me } from './wall.svelte.js';
+  let { band, playing, similar, play, rabbit, keep, addLink } = $props(); // band is the list of its songs
   const key = $derived(band.songs[0].by);
-  const about = $derived(bandOf(key)), pages = $derived(pagesOf(key));
-  const years = $derived(about.from && about.to ? (about.from === about.to ? about.from : `${about.from} to ${about.to}`) : about.from ? `since ${about.from}` : about.to ? `until ${about.to}` : about.over ? 'split up' : '');
-  const line = $derived([[about.place, years].filter(Boolean).join(', '), `${band.songs.length} ${band.songs.length === 1 ? 'song' : 'songs'}`].filter(Boolean).join('. '));
-  // The four that matter are always there. A dim one is a search, because nobody saved the page yet.
-  const homes = $derived.by(() => {
-    const a = encodeURIComponent(band.name), has = (site) => pages.some(([name]) => name === site);
-    const look = [['bandcamp', `https://bandcamp.com/search?q=${a}&item_type=b`], ['youtube', `https://www.youtube.com/results?search_query=${encodeURIComponent(band.name + ' shoegaze')}`], ['spotify', `https://open.spotify.com/search/${a}/artists`],
-      ['instagram', `https://www.google.com/search?q=${encodeURIComponent(`${band.name} shoegaze band instagram`)}`]].filter(([site]) => !has(site)).map(([site, url]) => [site, url, true]);
-    return [...pages.slice(0, 7), ...look];
-  });
-  let box, text = $state(''), wrong = $state('');
-  const ask = () => { text = wrong = ''; box.showModal(); };
-  function save(e) {
-    e.preventDefault();
-    if (addPage(key, text)) box.close(); else wrong = 'paste a link that starts with https://';
-  }
+  const line = $derived([aboutBand(key), `${band.songs.length} ${band.songs.length === 1 ? 'song' : 'songs'}`].filter(Boolean).join('. '));
+  const homes = $derived(homesOfBand(band));
 </script>
 
 <Top name={band.name} {keep}>
@@ -34,16 +21,7 @@
   {#snippet side()}
     <div class="homes">
       {#each homes as [name, url, look] (url)}<a class={{ look }} target="_blank" rel="noopener" href={url} title={look ? `search ${name}` : name} aria-label={look ? `Search ${name}` : name}><Icon name={icons[name] ? name : 'site'} /><span>{name}</span></a>{/each}
-      <button onclick={ask} title="add link" aria-label="Add a link to {band.name}"><Icon name="plus" /><span>add link</span></button>
+      {#if me.who === 'admin'}<button onclick={addLink} title="add link" aria-label="Add a link to {band.name}"><Icon name="plus" /><span>add link</span></button>{/if}
     </div>
   {/snippet}
 </Top>
-
-<dialog class="paste" bind:this={box} aria-label="Add a link to {band.name}">
-  <form onsubmit={save}>
-    <h2>{band.name}</h2>
-    <input type="text" inputmode="url" bind:value={text} placeholder="bandcamp, youtube, instagram, their site" aria-label="Link to a page of the band" />
-    <p role="alert">{wrong}</p>
-    <div><button type="button" onclick={() => box.close()}>cancel</button><button type="submit">save</button></div>
-  </form>
-</dialog>

@@ -60,7 +60,7 @@ export async function loadCatalog(dead, links_ = {}, out = []) {
     artists.get(s.by).songs.push(s);
     s.band = artists.get(s.by).n;
   }
-  const list = (p) => ({ ...p, n: p.id || String(p.n), was: p.id && p.n, songs: p.songs.map((id) => byId.get(id)).filter(Boolean) });
+  const list = (p) => ({ ...p, n: p.id || String(p.n), was: p.id && p.n, ids: p.songs, songs: p.songs.map((id) => byId.get(id)).filter(Boolean) });
   const full = (l) => l.songs.length;
   const name = (s) => s.artist.replace(/\s+\(\d+\)$/, '');
   const missing = data.songs.filter((s) => !plays(s) && s.title !== 'title unknown').map((s) => ({ ...s, name: name(s), key: sortKey(s.artist) })).sort((a, b) => a.key.localeCompare(b.key, 'en'));

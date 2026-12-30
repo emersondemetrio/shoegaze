@@ -1,14 +1,30 @@
-// What Emerson said about songs and bands, from the database (db/). It lies on top of songs.json and bands.json.
+// What the database says (db/).
+//   wall  what Emerson said about songs, bands and playlists. Everybody sees it. It lies on top of songs.json, bands.json and mine.json.
+//   me    who is here: 'guest', 'member' or 'admin', and what a member said. For the admin that is the wall itself.
+// A copy of the site without a database has no accounts. Then whoever is here is the admin of their own browser.
 import { store } from './store.js';
 
 export const SERVER = import.meta.env.VITE_DB || '';
-let last = {};
-try { last = JSON.parse(store.get('wall')) || {}; } catch { /* nothing yet */ }
-export const wall = $state({ songs: last.songs || {}, bands: last.bands || {}, ready: !!last.ready }); // ready: there is an admin
-export function setWall({ songs, bands, ready }) {
+const read = (key) => { try { return JSON.parse(store.get(key)) || {}; } catch { return {}; } };
+const last = read('wall'), kept = read('account'), mine = read('own');
+export const wall = $state({ songs: last.songs || {}, bands: last.bands || {}, lists: last.lists || {}, ready: !!last.ready }); // ready: there is an admin
+export const me = $state({ who: !SERVER || kept.admin ? 'admin' : kept.token ? 'member' : 'guest', songs: mine.songs || {}, bands: mine.bands || {}, lists: mine.lists || {} });
+// What was said by whoever is here.
+export const said = (kind) => (me.who === 'admin' ? wall : me)[kind];
+
+export function setWall({ songs, bands, lists, ready }) {
   if (!songs || !bands) return;
-  wall.songs = songs; wall.bands = bands; wall.ready = !!ready;
-  store.set('wall', JSON.stringify({ songs, bands, ready }));
+  wall.songs = songs; wall.bands = bands; wall.lists = lists || {}; wall.ready = !!ready;
+  store.set('wall', JSON.stringify({ songs, bands, lists: wall.lists, ready }));
+}
+export function setMine({ songs, bands, lists }) {
+  if (!songs || !bands) return;
+  me.songs = songs; me.bands = bands; me.lists = lists || {};
+  store.set('own', JSON.stringify({ songs, bands, lists: me.lists }));
+}
+export function setWho(who) {
+  me.who = who;
+  if (who === 'guest') { me.songs = me.bands = me.lists = {}; store.set('own', ''); }
 }
 // Without an answer the copy of the last visit does it.
 export async function loadWall() {

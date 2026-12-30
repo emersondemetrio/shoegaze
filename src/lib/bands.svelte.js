@@ -2,7 +2,8 @@
 // Pages added here are kept in this browser at once, and in the database when the admin adds them.
 import { store } from './store.js';
 import { fold } from './catalog.js';
-import { wall } from './wall.svelte.js';
+import { wall, me, said } from './wall.svelte.js';
+import { need } from './join.svelte.js';
 
 let added = {};
 try { added = JSON.parse(store.get('pages')) || {}; } catch { /* start clean */ }
@@ -32,16 +33,17 @@ export function addPage(key, text) {
 let before = {};
 try { before = JSON.parse(store.get('follows')) || {}; } catch { /* start clean */ }
 const followed = $state(before);
-export const follows = (key) => followed[key] ?? wall.bands[key]?.follow ?? bandOf(key).follow ?? '';
-export function toggleFollow(key) { followed[key] = follows(key) ? '' : new Date().toISOString(); store.set('follows', JSON.stringify(followed)); }
+const followedBefore = (key) => said('bands')[key]?.follow ?? (me.who === 'admin' ? bandOf(key).follow : undefined);
+export const follows = (key) => followed[key] ?? followedBefore(key) ?? '';
+export function toggleFollow(key) { if (!need('follow', () => { if (!follows(key)) toggleFollow(key); })) return; followed[key] = follows(key) ? '' : new Date().toISOString(); store.set('follows', JSON.stringify(followed)); }
 
 // What differs from the database and bands.json, like unsaved() for songs. bands.json has to be here to tell.
 export const bandsChanged = () => Object.keys(mine).length + Object.keys(followed).length > 0;
 export const unsavedBands = () => {
   const out = {};
   if (!Object.keys(kept.bands).length) return out;
-  for (const [key, urls] of Object.entries(mine)) { const was = wall.bands[key]?.pages || []; if (urls.some((u) => !was.includes(u) && !bandOf(key).pages?.includes(u))) out[key] = { pages: [...new Set([...urls, ...was])] }; }
-  for (const [key, when] of Object.entries(followed)) if (!when !== !(wall.bands[key]?.follow ?? bandOf(key).follow)) (out[key] ??= {}).follow = when;
+  if (me.who === 'admin') for (const [key, urls] of Object.entries(mine)) { const was = wall.bands[key]?.pages || []; if (urls.some((u) => !was.includes(u) && !bandOf(key).pages?.includes(u))) out[key] = { pages: [...new Set([...urls, ...was])] }; }
+  for (const [key, when] of Object.entries(followed)) if (!when !== !followedBefore(key)) (out[key] ??= {}).follow = when;
   return out;
 };
 export const everyFollow = () => Object.fromEntries([...new Set([...Object.keys(kept.bands), ...Object.keys(followed)])].filter((key) => follows(key)).map((key) => [key, { follow: follows(key) }]));
@@ -52,6 +54,7 @@ export function settleBands() {
   for (const key of Object.keys(followed)) if (open[key]?.follow === undefined) delete followed[key];
   store.set('pages', JSON.stringify(mine)); store.set('follows', JSON.stringify(followed));
 }
+export function dropBands() { for (const x of [mine, followed]) for (const key of Object.keys(x)) delete x[key]; store.set('pages', '{}'); store.set('follows', '{}'); }
 export const bandLines = (bands) => Object.entries(bands).flatMap(([key, x]) => [...(x.pages || []).map((u) => `band ${encodeURIComponent(key)} ${u}`), ...(x.follow === undefined ? [] : [`${x.follow ? 'follow' : 'unfollow'} ${encodeURIComponent(key)}`])]);
 
 // Every record: the ones our songs are on, and the albums and EPs that MusicBrainz knows.
@@ -66,4 +69,17 @@ export function recordsOf(band) {
     by.get(k).songs.push(s);
   }
   return [...by.values()].filter((r) => r.songs.length || r.kind !== 'Single').sort((a, b) => (a.year || '9').localeCompare(b.year || '9'));
+}
+
+// Where they are from, and since when.
+export function aboutBand(key) {
+  const x = bandOf(key), years = x.from && x.to ? (x.from === x.to ? x.from : `${x.from} to ${x.to}`) : x.from ? `since ${x.from}` : x.to ? `until ${x.to}` : x.over ? 'split up' : '';
+  return [x.place, years].filter(Boolean).join(', ');
+}
+// Their pages: [site, link, look]. The four that matter are always there. With `look` it is a search, because nobody saved the page yet.
+export function homesOfBand(band) {
+  const pages = pagesOf(band.songs[0].by), a = encodeURIComponent(band.name), has = (site) => pages.some(([name]) => name === site);
+  const look = [['bandcamp', `https://bandcamp.com/search?q=${a}&item_type=b`], ['youtube', `https://www.youtube.com/results?search_query=${encodeURIComponent(band.name + ' shoegaze')}`], ['spotify', `https://open.spotify.com/search/${a}/artists`],
+    ['instagram', `https://www.google.com/search?q=${encodeURIComponent(`${band.name} shoegaze band instagram`)}`]].filter(([site]) => !has(site)).map(([site, url]) => [site, url, true]);
+  return [...pages.slice(0, 7), ...look];
 }

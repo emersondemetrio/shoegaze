@@ -11,4 +11,7 @@ if [ ! -x /pb/bin/pocketbase-$V ]; then
   echo "$SUM  pb.zip" | sha256sum -c -
   unzip -oq pb.zip pocketbase && mv pocketbase /pb/bin/pocketbase-$V && chmod +x /pb/bin/pocketbase-$V
 fi
+# A copy of everything before the tables change. Nothing runs yet, so the files are whole.
+M=$(ls /pb/code/pb_migrations | md5sum | cut -c1-8)
+if [ -f /pb/data/data.db ] && [ ! -d /pb/before-$M ]; then cp -r /pb/data /pb/copying && mv /pb/copying /pb/before-$M; fi
 exec /pb/bin/pocketbase-$V serve --http=0.0.0.0:8090 --dir=/pb/data --hooksDir=/pb/code/pb_hooks --migrationsDir=/pb/code/pb_migrations --automigrate=false --hooksWatch=false --origins="${ORIGINS:-https://shoegaze.io}"

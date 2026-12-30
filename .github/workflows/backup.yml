@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: |
           curl -fsS --retry 3 https://db.shoegaze.io/api/shoegaze/wall -o new.json
-          node -e "const f=require('fs'),r=(x)=>JSON.parse(f.readFileSync(x)),a=r('new.json'),b=r('backup/wall.json');for(const k of ['songs','bands']){if(!a[k])throw 'no '+k;for(const id in b[k])if(!a[k][id])throw 'the database lost '+id}f.writeFileSync('backup/wall.json',JSON.stringify(a,null,1)+'\n')"
+          node -e "const f=require('fs'),r=(x)=>JSON.parse(f.readFileSync(x)),a=r('new.json'),b=r('backup/wall.json');for(const k of ['songs','bands','lists']){if(!a[k])throw 'no '+k;for(const id in b[k])if(!a[k][id])throw 'the database lost '+id}f.writeFileSync('backup/wall.json',JSON.stringify(a,null,1)+'\n')"
           rm new.json
           git add backup
           git diff --cached --quiet && exit 0

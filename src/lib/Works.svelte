@@ -5,7 +5,7 @@
   import { cover } from './covers.js';
   import { bandOf, recordsOf } from './bands.svelte.js';
   import { rabbit, alike } from './rabbit.svelte.js';
-  let { band, artists, all, player, pick, playList, rate, homesOf } = $props();
+  let { part, band, artists, all, player, pick, playList, rate, homesOf } = $props();
   const key = $derived(band.songs[0].by);
   const records = $derived(recordsOf(band));
   const near = $derived.by(() => {
@@ -29,10 +29,10 @@
     </div>
   {/if}
   <div class="two">
-    <section>
+    {#if part !== 'around'}<section>
       <h3>songs</h3>
       <div class="rows">{#each band.songs as s (s.id)}<Row song={s} {player} own play={pick} {rate} homes={homesOf(s).slice(0, 2)} />{/each}</div>
-    </section>
+    </section>{/if}
     <section>
       {#if near.length}
         <h3>similar bands</h3>
