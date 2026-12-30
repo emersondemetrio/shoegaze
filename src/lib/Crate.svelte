@@ -4,7 +4,7 @@
   // The record you look at comes in front of it.
   import { onMount, tick } from 'svelte';
   import Record from './Record.svelte';
-  let { songs, player, place, centre = $bindable(), settled, tapped } = $props(); // place: 'row' the video is on its record, 'page' on the song's page, 'bar' in the player
+  let { songs, player, place, centre = $bindable(), settled, tapped } = $props(); // place: 'row' the video is on its record, 'page' on the song's page, 'bar' in the player, 'full' in the big player of a phone
 
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   let crate, frame = 0, timer = 0, held = false, byHand = false, aim = 0;
@@ -83,5 +83,5 @@
       {/if}
     </li>
   {/each}
-  <div id="tv" class={[player.where, { away: !player.song || player.kept, floating: place === 'bar', onpage: place === 'page' }]} style:--x="{Math.max(playingAt, 0) * step}px" {@attach holder}></div>
+  <div id="tv" class={[player.where, { away: !player.song || player.kept, floating: place === 'bar', onpage: place === 'page', full: place === 'full' }]} style:--x="{Math.max(playingAt, 0) * step}px" {@attach holder}></div>
 </ul>

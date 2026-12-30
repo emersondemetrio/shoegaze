@@ -1,30 +1,40 @@
 // Stars, grades and the rest. Kept in this browser at once. The admin's changes go on to the database (account.svelte.js) and leave this browser's list.
-// What counts: the changes made here, then the database, then songs.json.
+// What counts: the changes made here, then what you said before (the database), and for the admin songs.json.
+// Emerson's stars and grades are the editorial ones: `lovedThere` and `gradeThere`. A new account starts with a copy of his stars.
 import { store } from './store.js';
-import { wall } from './wall.svelte.js';
+import { wall, me, said } from './wall.svelte.js';
+import { need } from './join.svelte.js';
 import { playsOf } from './plays.svelte.js';
 
 let saved = {};
 try { saved = JSON.parse(store.get('marks')) || {}; } catch { /* start clean */ }
 const marks = $state(saved);
 
-const base = (song, what, first) => wall.songs[song.id]?.[what] ?? first;
-export const loved = (song) => marks[song.id]?.star ?? base(song, 'star', song.loved) ?? '';
-export const gradeOf = (song) => marks[song.id]?.grade ?? base(song, 'grade', song.grade) ?? 0;
+const admin = () => me.who === 'admin';
+const mine = (song, what, first) => marks[song.id]?.[what] ?? said('songs')[song.id]?.[what] ?? (admin() ? first : undefined);
+export const loved = (song) => mine(song, 'star', song.loved) ?? '';
+export const gradeOf = (song) => mine(song, 'grade', song.grade) ?? 0;
+export const lovedThere = (song) => wall.songs[song.id]?.star ?? song.loved ?? '';
+export const gradeThere = (song) => wall.songs[song.id]?.grade ?? song.grade ?? 0;
 export const MOODS = ['hazy', 'colorful', 'dark', 'melancholic'];
-// What Emerson says wins over the first guess.
-export const moodsOf = (song) => marks[song.id]?.moods ?? base(song, 'moods', song.moods) ?? song.guess;
+// Yours, then what Emerson says, then the first guess.
+const moodsBefore = (song) => said('songs')[song.id]?.moods ?? wall.songs[song.id]?.moods ?? song.moods ?? song.guess;
+export const moodsOf = (song) => marks[song.id]?.moods ?? moodsBefore(song);
 function set(song, mark) {
   marks[song.id] = { ...marks[song.id], ...mark };
   store.set('marks', JSON.stringify(marks));
 }
-export const toggleStar = (song) => set(song, loved(song) ? { star: '' } : { star: new Date().toISOString(), ...(renegade(song) && { nope: '' }) });
+const star = (song) => set(song, { star: new Date().toISOString(), ...(renegade(song) && { nope: '' }) });
+export function toggleStar(song) {
+  if (!need('star', () => { if (!loved(song)) star(song); })) return;
+  if (loved(song)) set(song, { star: '' }); else star(song);
+}
 // Thumbs down: the song goes to Renegade Shoegaze. It cannot be a favorite at the same time.
-export const renegade = (song) => marks[song.id]?.nope ?? base(song, 'nope', song.renegade) ?? '';
+export const renegade = (song) => mine(song, 'nope', song.renegade) ?? '';
 export const sendAway = (song) => set(song, { nope: new Date().toISOString(), ...(loved(song) && { star: '' }) });
 export const forgive = (song) => set(song, { nope: '' });
 // Not shoegaze: gone everywhere at once.
-export const removed = (song) => !!(marks[song.id]?.gone ?? base(song, 'gone'));
+export const removed = (song) => !!((admin() ? marks[song.id]?.gone : undefined) ?? wall.songs[song.id]?.gone);
 export const takeOut = (song) => set(song, { gone: new Date().toISOString() });
 export const takenOut = () => [...new Set([...Object.keys(marks), ...Object.keys(wall.songs)])].filter((id) => removed({ id }));
 // For undo: how it was. It is a change like any other, because the first one may be in the database already.
@@ -48,31 +58,33 @@ export function readLink(text) {
     return /(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname) && /^[\w-]{11}$/.test(v || '') ? { v, t: Number(at[1] || 0) * 3600 + Number(at[2] || 0) * 60 + Number(at[3] || 0) } : null;
   } catch { return null; }
 }
-export const toggleMood = (song, mood) => set(song, { moods: MOODS.filter((m) => moodsOf(song).includes(m) !== (m === mood)) });
+export const toggleMood = (song, mood) => need('mood', () => toggleMood(song, mood)) && set(song, { moods: MOODS.filter((m) => moodsOf(song).includes(m) !== (m === mood)) });
 // How often random picks a song. No grade counts as the middle, a star without a grade as an 8.
 // Every 1.6 grades make it almost three times as likely (a softmax), so a low grade is rare and never impossible.
 // A renegade gets a twentieth of its chance, also when grades do not count.
 export const RARE = 1 / 20;
 export function oddsOf(song, dice) {
   // Every time you finish a song counts like half a grade more, up to two grades.
-  const grade = (gradeOf(song) || (loved(song) ? 8 : 5.5)) + Math.min(2, (playsOf(song)?.f || 0) / 2);
+  const guest = me.who === 'guest', given = guest ? gradeThere(song) : gradeOf(song);
+  const grade = (given || ((guest ? lovedThere(song) : loved(song)) ? 8 : 5.5)) + Math.min(2, (playsOf(song)?.f || 0) / 2);
   return (dice ? 1 : Math.exp((grade - 5.5) / 1.6)) * (renegade(song) ? RARE : 1);
 }
-export const setGrade = (song, grade) => set(song, { grade });
+export const setGrade = (song, grade) => need('grade', () => setGrade(song, grade)) && set(song, { grade });
 
 // What differs from the database and songs.json: { songId: { star, grade, ... } }
 export const unsaved = (byId) => {
   const out = {};
   for (const [id, m] of Object.entries(marks)) {
-    const song = byId.get(id), was = wall.songs[id] || {};
-    if (!song) continue;
+    const known = byId.get(id), was = said('songs')[id] || {};
+    if (!known) continue;
+    const song = admin() ? known : {}; // songs.json is Emerson's
     const news = {};
     if (m.star !== undefined && !m.star !== !(was.star ?? song.loved)) news.star = m.star;
     if (m.nope !== undefined && !m.nope !== !(was.nope ?? song.renegade)) news.nope = m.nope;
-    if (m.gone !== undefined && !m.gone !== !was.gone) news.gone = m.gone;
+    if (admin() && m.gone !== undefined && !m.gone !== !was.gone) news.gone = m.gone;
     if (m.grade !== undefined && m.grade !== (was.grade ?? song.grade ?? 0)) news.grade = m.grade;
-    if (m.moods && String(m.moods) !== String(was.moods ?? song.moods ?? song.guess)) news.moods = [...m.moods];
-    if (m.video && (m.video.on ? ![was.video?.page, was.video?.link, song.links?.[m.video.on]].includes(m.video.link) : was.video?.v !== m.video.v && !song.saved?.some((x) => x.v === m.video.v))) news.video = { ...m.video };
+    if (m.moods && String(m.moods) !== String(moodsBefore(known))) news.moods = [...m.moods];
+    if (admin() && m.video && (m.video.on ? ![was.video?.page, was.video?.link, song.links?.[m.video.on]].includes(m.video.link) : was.video?.v !== m.video.v && !song.saved?.some((x) => x.v === m.video.v))) news.video = { ...m.video };
     if (Object.keys(news).length) out[id] = news;
   }
   return out;
@@ -85,6 +97,7 @@ export function settle(byId) {
   for (const id of Object.keys(marks)) if (byId.has(id)) { if (open[id]) marks[id] = open[id]; else delete marks[id]; }
   store.set('marks', JSON.stringify(marks));
 }
+export function dropMarks() { for (const id of Object.keys(marks)) delete marks[id]; store.set('marks', '{}'); }
 // The same as lines for a "wall" issue (tools/apply.mjs). Only for a copy of the site without a server.
 export const asLines = (songs, byId) => Object.entries(songs).flatMap(([id, x]) => {
   if (x.gone) return [`remove ${id} ${byId.get(id).artist} - ${byId.get(id).title}`];

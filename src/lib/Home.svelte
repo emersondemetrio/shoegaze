@@ -30,7 +30,7 @@
 
 <main class="body">
   <h3>my playlists</h3>
-  <div class="tiles">{#each own as p, i (p.n)}<Tile list={p} icon={['starred', 'rank', 'plays', 'unplayed', 'noped'][i]} {player} play={playList} />{/each}{#each mine.filter((p) => !p.mix) as p (p.n)}<Tile list={p} {player} play={playList} />{/each}</div>
+  <div class="tiles">{#each own as p, i (p.n)}<Tile list={p} icon={p.icon} {player} play={playList} />{/each}{#each mine.filter((p) => !p.mix) as p (p.n)}<Tile list={p} {player} play={playList} />{/each}</div>
   {#if bands.length}<h3>bands i follow</h3><div class="tiles round">{#each bands as a (a.n)}<Tile list={a} {player} play={playList} />{/each}</div>{/if}
   <h3>moods</h3>
   <div class="tiles">{#each moods as p (p.n)}<Tile list={p} icon="mood" {player} play={playList} />{/each}</div>

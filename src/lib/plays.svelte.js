@@ -11,6 +11,8 @@ const plays = $state(read('plays'));   // from this browser
 let others = $state.raw(read('others')); // from your other devices, added up
 export const myPlays = () => read('plays');
 export const setOthers = (x) => { others = x; store.set('others', JSON.stringify(x)); };
+// Somebody else is here now. What was counted is in the database.
+export function dropPlays() { for (const id of Object.keys(plays)) delete plays[id]; store.set('plays', '{}'); setOthers({}); }
 let tell = () => {};
 export const onplay = (f) => { tell = f; };
 export function playsOf(song) {

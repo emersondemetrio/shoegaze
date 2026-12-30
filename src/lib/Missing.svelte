@@ -21,7 +21,7 @@
     {#each songs as s (s.id)}
       <div class="line">
         <a href={look(s)} target="_blank" rel="noopener">{s.name}<small>{s.title}</small></a>
-        <button onclick={() => ask(s)}>{done.includes(s.id) ? 'added' : 'add link'}</button>
+        {#if admin}<button onclick={() => ask(s)}>{done.includes(s.id) ? 'added' : 'add link'}</button>{/if}
       </div>
     {/each}
   </div>

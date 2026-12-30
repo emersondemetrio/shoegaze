@@ -57,7 +57,7 @@
     aim = player.song;
     await tick();
     const row = document.querySelector('#page .row.here')?.getBoundingClientRect();
-    if (row && (row.top < 0 || row.bottom > document.querySelector('#bar').getBoundingClientRect().top)) scrollTo(0, scrollY + row.top - innerHeight * 0.35);
+    if (row && (row.top < 0 || row.bottom > document.querySelector('#bar,#foot').getBoundingClientRect().top)) scrollTo(0, scrollY + row.top - innerHeight * 0.35);
   }
   let song = null, list;
   $effect(() => {
@@ -70,7 +70,7 @@
 
   history.scrollRestoration = 'manual';
   open();
-  const touch = (e) => { if (!e.target.closest?.('#bar')) busy = Date.now(); };
+  const touch = (e) => { if (!e.target.closest?.('#bar,#foot')) busy = Date.now(); };
   function link(e) {
     const a = e.target.closest('a[href^="#"]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;

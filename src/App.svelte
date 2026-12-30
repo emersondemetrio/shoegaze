@@ -21,18 +21,35 @@
   import { SAME, tiny, bandLink, songLink } from './lib/catalog.js';
   import { unsavedBands, settleBands, bandLines, bandsChanged, everyFollow, wakeBands } from './lib/bands.svelte.js';
   import { mediaKeys } from './lib/keys.svelte.js';
-  import { MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, settle, everything, asLines, renegade, sendAway, forgive, removed, takeOut, marksOf, putBack } from './lib/marks.svelte.js';
+  import { MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, settle, everything, asLines, lovedThere, gradeThere, renegade, sendAway, forgive, removed, takeOut, marksOf, putBack } from './lib/marks.svelte.js';
   import { countPlays, mostPlayed, neverFinished, said, starts } from './lib/plays.svelte.js';
   import { account, startAccount, save } from './lib/account.svelte.js';
-  import { SERVER } from './lib/wall.svelte.js';
+  import { SERVER, me } from './lib/wall.svelte.js';
   import Account from './lib/Account.svelte';
   import Colors from './lib/Colors.svelte';
+  import Join from './lib/Join.svelte';
+  import AddLink from './lib/AddLink.svelte';
+  import PHome from './phone/Home.svelte';
+  import PLibrary from './phone/Library.svelte';
+  import PList from './phone/List.svelte';
+  import PSearch from './phone/Search.svelte';
+  import PFull from './phone/Full.svelte';
+  import PFoot from './phone/Foot.svelte';
+  import PSheet from './phone/Sheet.svelte';
+  import './phone/phone.css';
+  import { phone } from './lib/phone.svelte.js';
+  import { need, ask } from './lib/join.svelte.js';
+  import { startLists, siteLists, ownLists, makeList, throwAway, bringBack, wantList, unsavedLists, settleLists } from './lib/lists.svelte.js';
+  import { aboutBand, homesOfBand } from './lib/bands.svelte.js';
   import { store } from './lib/store.js';
   import { follow, rabbit, wake } from './lib/rabbit.svelte.js';
 
   let { catalog } = $props();
   // svelte-ignore state_referenced_locally
-  const { all, missing, byId, artists, volumes, mine, blocked, gone } = catalog;
+  const { all, missing, byId, artists, volumes, blocked, gone } = catalog;
+  // svelte-ignore state_referenced_locally
+  startLists(catalog);
+  const mine = $derived([...ownLists(), ...siteLists()]); // every playlist that is not a compilation
   const player = new Player(blocked);
   countPlays(player);
 
@@ -60,17 +77,22 @@
 
   /* ---------- lists ---------- */
   const here = () => all.filter((s) => !removed(s));
-  const favorites = { n: 'favorites', name: 'Favorites', videos: [], empty: 'star a song to add it',
-    get songs() { return here().filter(loved).sort((a, b) => loved(b).localeCompare(loved(a))); } };
-  const best = { n: 'best', name: 'Best songs', videos: [], empty: 'grade a song to add it',
-    get songs() { return here().filter(gradeOf).sort((a, b) => gradeOf(b) - gradeOf(a) || !!loved(b) - !!loved(a) || a.key.localeCompare(b.key, 'en')); } };
-  const renegades = { n: 'renegade', name: 'Renegade Shoegaze', videos: [], empty: 'thumbs down a song to add it',
+  const guest = () => me.who === 'guest';
+  const byStar = (star) => here().filter(star).sort((a, b) => star(b).localeCompare(star(a)));
+  const byGrade = (grade, star) => here().filter(grade).sort((a, b) => grade(b) - grade(a) || !!star(b) - !!star(a) || a.key.localeCompare(b.key, 'en'));
+  // Emerson's favorites are the site's. Who has an account starts with a copy, and changes only that.
+  const favorites = { n: 'favorites', icon: 'starred', videos: [], empty: 'star a song to add it', get name() { return guest() ? 'Favorites (editorial)' : 'Favorites'; },
+    get songs() { return byStar(guest() ? lovedThere : loved); } };
+  const editorial = { n: 'editorial', icon: 'starred', name: 'Favorites (editorial)', videos: [], empty: 'nothing yet', get songs() { return byStar(lovedThere); } };
+  const best = { n: 'best', icon: 'rank', videos: [], empty: 'grade a song to add it', get name() { return guest() ? 'Best songs (editorial)' : 'Best songs'; },
+    get songs() { return guest() ? byGrade(gradeThere, lovedThere) : byGrade(gradeOf, loved); } };
+  const renegades = { n: 'renegade', icon: 'noped', name: 'Renegade Shoegaze', videos: [], empty: 'thumbs down a song to add it',
     get songs() { return here().filter(renegade).sort((a, b) => renegade(b).localeCompare(renegade(a))); } };
-  const most = { n: 'most-played', name: 'Most played', videos: [], empty: 'songs you play show up here', note: said,
+  const most = { n: 'most-played', icon: 'plays', name: 'Most played', videos: [], empty: 'songs you play show up here', note: said,
     get songs() { return mostPlayed(here()); } };
-  const never = { n: 'never-finished', name: 'Never finished', videos: [], empty: 'songs you start 3 times and never finish show up here', note: starts,
+  const never = { n: 'never-finished', icon: 'unplayed', name: 'Never finished', videos: [], empty: 'songs you start 3 times and never finish show up here', note: starts,
     get songs() { return neverFinished(here()); } };
-  const own = [favorites, best, most, never, renegades];
+  const own = $derived([favorites, ...(me.who === 'member' ? [editorial] : []), best, most, never, ...(guest() ? [] : [renegades])]);
   // The songs you add yourself come first.
   const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: "set this mood on a song's page to add it",
     get songs() { return here().filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
@@ -80,7 +102,7 @@
   // Links to a band that turned out to be the same as another one.
   const moved = {};
   for (const [old, key] of Object.entries(SAME)) if (artists.has(key)) { bands.set('a/' + tiny(old), artists.get(key)); moved['artist/' + old] = artists.get(key); }
-  const find = (n) => (n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('a/') ? bands.get(n) : n?.startsWith('artist/') ? artists.get(n.slice(7)) || moved[n] : [...own, ...moods, unfound, ...mine, ...volumes].find((p) => p.n === n || p.was === n));
+  const find = (n) => (n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('a/') ? bands.get(n) : n === 'editorial' ? editorial : n?.startsWith('artist/') ? artists.get(n.slice(7)) || moved[n] : [...own, ...moods, unfound, ...mine, ...volumes].find((p) => p.n === n || p.was === n));
   const homesOf = (s) => [...volumes, ...mine].filter((p) => p.songs.includes(s));
   const every = $derived([...artists.values()].filter((a) => a.songs.some((s) => player.playable(s))).sort((a, b) => a.songs[0].key.localeCompare(b.songs[0].key, 'en')));
   const playable = (songs) => songs.filter((s) => player.playable(s));
@@ -95,6 +117,8 @@
   let view = $state();
   function read(asked) {
     if (!asked) return { kind: 'home', at: '' };
+    if (phone.on && ['library', 'bands', 'compilations'].includes(asked)) return { kind: 'library', at: asked };
+    if (phone.on && asked === 'search') return { kind: asked, at: asked };
     if (asked === 'art' || asked === 'records' || asked === 'bands') return { kind: asked, at: asked };
     if (asked === 'account' || asked === 'admin' || asked === 'signin' || asked.startsWith('sync')) return { kind: 'account', at: 'account' };
     if (asked === 'all') return { kind: 'list', at: asked, list: null };
@@ -112,17 +136,18 @@
 
   // A link holds about 250 changes. The rest shows up again after the first ones are saved.
   const wall = (lines) => `https://github.com/emersondemetrio/shoegaze.io/issues/new?title=wall&body=${encodeURIComponent(lines.join('\n'))}`;
-  // The admin's changes go to the database by themselves. Everybody else's stay in their browser.
-  const admin = $derived(account.admin), news = $derived({ songs: unsaved(everySong), bands: unsavedBands() });
+  // Your changes go to the database by themselves.
+  const admin = $derived(account.admin), news = $derived({ songs: unsaved(everySong), bands: unsavedBands(), lists: unsavedLists() });
+  const size = $derived(Object.values(news).reduce((n, x) => n + Object.keys(x).length, 0));
   startAccount({
     names: (ids) => Object.fromEntries(ids.filter((id) => everySong.has(id)).map((id) => [id, `${everySong.get(id).artist} - ${everySong.get(id).title}`])),
     all: async () => { await wakeBands(); return { songs: everything([...everySong.values()]), bands: everyFollow() }; },
     news: async () => { if (bandsChanged()) await wakeBands(); return $state.snapshot(news); },
-    done: () => { settle(everySong); settleBands(); },
+    done: () => { settle(everySong); settleBands(); settleLists(); },
   });
   let soon;
-  $effect(() => { if (admin && Object.keys(news.songs).length + Object.keys(news.bands).length) { clearTimeout(soon); soon = setTimeout(save, 600); } });
-  const changes = $derived(SERVER ? (admin && account.late ? [...Object.keys(news.songs), ...Object.keys(news.bands)] : []) : [...asLines(news.songs, everySong), ...bandLines(news.bands)]);
+  $effect(() => { if (account.token && size) { clearTimeout(soon); soon = setTimeout(save, 600); } });
+  const changes = $derived(SERVER ? (account.token && account.late ? Array.from({ length: size }) : []) : [...asLines(news.songs, everySong), ...bandLines(news.bands)]);
   const mineToo = $derived(['home', 'song', 'band', 'tofind'].includes(page.kind) || own.includes(list) || !!list?.mood);
   const keep = $derived({ count: mineToo ? changes.length : 0, ...(SERVER ? { again: save } : { url: wall(changes.slice(0, 250)) }) });
 
@@ -147,7 +172,7 @@
   }
   // The video: on its record, on the page of its song, or in the player.
   let screenSeen = $state(false);
-  const place = $derived(records && front === player.song ? 'row' : page.kind === 'song' && page.song === player.song && screenSeen ? 'page' : 'bar');
+  const place = $derived(phone.on && records ? 'full' : records && front === player.song ? 'row' : page.kind === 'song' && page.song === player.song && screenSeen ? 'page' : 'bar');
 
   /* ---------- playing: only a click plays or changes the song ---------- */
   function play(s, songs, p) {
@@ -281,6 +306,7 @@
   // Thumbs down: off to Renegade Shoegaze, and on to what is next. A second press forgives. It can be undone for a few seconds.
   let sent = $state.raw(null), sentUntil;
   function nope(s = heard) {
+    if (!need('nope', () => { if (!renegade(s)) nope(s); })) return;
     view.choose();
     if (renegade(s)) { forgive(s); player.say('removed from Renegade Shoegaze'); return; }
     const x = { song: s, marks: marksOf(s), on: player.song === s && { queue: player.queue, list: player.list, time: player.time } };
@@ -301,6 +327,7 @@
     tell(x, 10);
   }
   function undo() {
+    if (sent.back) { sent.back(); sent = null; return; }
     view.choose();
     const { song: s, marks, on } = sent;
     sent = null; putBack(s, marks);
@@ -378,7 +405,55 @@
     for (const h of hands) addEventListener(h, touch, { passive: true });
     return () => { for (const h of hands) removeEventListener(h, touch); };
   });
-  const openRate = (s, more) => rate.open(s, more);
+  let sheet = $state(), addLink = $state();
+  const openRate = (s, more) => { if (phone.on) sheet.open('song', s); else if (need('grade', () => rate.open(s, more))) rate.open(s, more); };
+
+  /* ---------- on a phone (src/phone) ----------
+     Random is on or off there: a playlist in any order. "Any song" is something you play, like a playlist. */
+  let editing = $state(false), into = $state.raw(null);
+  $effect(() => { void page.at; untrack(() => { editing = false; if (page.kind !== 'search') into = null; }); });
+  $effect(() => { void phone.on; untrack(() => { if (view) view.open(); }); });
+  function playAny() {
+    if (player.going && player.shuffle === 'all') { player.toggle(); return; }
+    view.choose();
+    const [s, p] = anySong();
+    if (!s) return;
+    if (player.song) past.push({ song: player.song, queue: player.queue, list: player.list, to: s });
+    random('all'); hop(s, p.songs, p);
+  }
+  // Leaving "any song" for a playlist or a song: it plays in order again.
+  const orderly = () => { if (phone.on && player.shuffle === 'all') random(''); };
+  const tapList = (p) => { const was = player.shuffle === 'all' && player.going && player.list === p; orderly(); if (!was) playList(p); };
+  const tapSong = (s, songs, p) => { if (s !== player.song) orderly(); if (songs) play(s, songs, p); else playSong(s); };
+  // The random button of a playlist plays it, in any order. While it plays, it is a switch.
+  function mixList(p) {
+    const songs = p ? p.songs : all;
+    if (player.song && player.list === p && songs.includes(player.song) && player.shuffle !== 'all') { random(player.shuffle ? '' : 'list'); player.say(player.shuffle ? 'random is on' : 'random is off'); if (!player.going) playHeard(); return; }
+    random('list');
+    const s = fresh(songs) || playable(songs)[0];
+    if (s) play(s, songs, p);
+  }
+  const flipRandom = () => { random(player.shuffle ? '' : 'list'); player.say(player.shuffle ? 'random is on' : 'random is off'); };
+  // What you had on last, and the ones everybody wants.
+  let recent = $state.raw((store.get('recent') || '').split(' ').filter(Boolean));
+  $effect(() => {
+    const p = player.list, any = player.shuffle === 'all';
+    if (!p || any || player.kept || p.like || p.artist || p.mood) return;
+    untrack(() => { recent = [p.n, ...recent.filter((n) => n !== p.n)].slice(0, 8); store.set('recent', recent.join(' ')); });
+  });
+  const quick = $derived([...new Set([favorites, me.who === 'member' ? editorial : best, ...recent.map(find), ...[...volumes].reverse().slice(0, 2), ...mine.slice(0, 4)])].filter((p) => p && !p.gone && p.songs.length).slice(0, 6));
+  const newList = () => { if (!wantList(newList)) return; const p = makeList('New playlist'); location.hash = p.n; setTimeout(() => { editing = true; }, 60); };
+  function dropList(p) { throwAway(p); editing = false; tell({ text: `${p.name} deleted`, back: () => { bringBack(p); location.hash = p.n; } }, 8); location.replace('#library'); }
+  const addTo = (p) => { into = p; editing = false; location.hash = 'search'; };
+  // A change to the playlist that plays counts for what comes next.
+  $effect(() => { const p = player.list; if (p?.here) { const songs = p.songs; untrack(() => { if (songs.includes(player.song) || !player.song) player.queue = songs; }); } });
+  let went = 0;
+  const back = () => { if (went > 0) history.back(); else location.hash = ''; };
+  const who = () => { if (account.token) sheet.open('me'); else ask(); };
+  const iconOf = (p) => p.icon || (p.mood ? 'mood' : '');
+  // Songs that sound like the one that plays, or that played last.
+  const likeLast = () => { if (!player.song) { playAny(); return; } if (!player.similar) flip('similar'); if (!player.going) playHeard(); location.hash = 'records'; };
+  const tabOf = $derived({ home: '', search: 'search', art: 'art' }[page.kind] ?? 'library');
   // A swipe over the names flips the records too, because the video covers them on a phone.
   let down = null;
   const swipe = {
@@ -387,41 +462,58 @@
   };
 </script>
 
-<svelte:window onkeydown={keys} />
+<svelte:window onkeydown={keys} onhashchange={() => { went++; }} />
 
-<div id="sky" class={[page.kind, { art }]} data-mood={list?.mood}>
-  <Sky mood={list?.mood} />
-  <header>
+<div id="sky" class={[page.kind, { art, phone: phone.on }]} data-mood={list?.mood}>
+  <Sky mood={list?.mood ?? (phone.on && player.song && !player.kept && ['home', 'records'].includes(page.kind) ? player.list?.mood : undefined)} />
+  {#if phone.on}
+    {#if ['song', 'account', 'tofind', 'wait'].includes(page.kind)}<header><button class="i" aria-label="Back" onclick={back}><Icon name="back" /></button><h1><a href="#">shoegaze</a></h1><span></span></header>{/if}
+  {:else}<header>
     <button id="menu-open" aria-label="Menu" aria-haspopup="dialog" onclick={() => menu.open()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h12" /></svg></button>
     <h1><a href="#">shoegaze</a></h1>
     <Colors say={(what) => player.say(what)} />
     {#if art || records}<button id="leave" aria-label="Close" title="close" onclick={() => view.leave()}><Icon name="close" /></button>
     {:else}<button id="search-open" aria-label="Search" title="search" aria-haspopup="dialog" onclick={() => search.open()}><Icon name="find" /></button>{/if}
-  </header>
+  </header>{/if}
   <!-- Always here, because the video lives in it. Only the records page shows the records. -->
-  <div id="stage" class={{ away: !records }}><Crate bind:this={crate} songs={records ? line : []} {player} {place} bind:centre {settled} {tapped} /></div>
+  <div id="stage" class={{ away: !records || phone.on }}><Crate bind:this={crate} songs={records && !phone.on ? line : []} {player} {place} bind:centre {settled} {tapped} /></div>
   <View bind:this={view} bind:page {read} {player}>
-    {#snippet home()}<Home song={player.song} {player} {own} {moods} {mine} {volumes} tofind={unfound} {artists} {every} play={playHeard} {playList} {playMood} {yolo} {nextRandom} {keep} />{/snippet}
+    {#snippet library({ at })}<PLibrary tab={at} lists={[...own, ...moods, ...mine]} icon={iconOf} {every} {volumes} {player} playList={tapList} make={newList} count={every.reduce((n, a) => n + a.songs.length, 0)} tofind={unfound.songs.length} />{/snippet}
+    {#snippet search()}<PSearch {all} lists={[...own, ...moods, ...mine, ...volumes]} {artists} {every} {player} pick={tapSong} playList={tapList} {playAny} rate={openRate} {into} done={back} similar={likeLast} icon={iconOf} />{/snippet}
+    {#snippet home()}{#if phone.on}<PHome {player} count={playable(all).length} {quick} icon={iconOf} {moods} mine={me.who === 'admin' ? mine.filter((p) => !p.mix) : ownLists()} site={me.who === 'admin' ? mine.filter((p) => p.mix) : siteLists()} {volumes} {artists} {every} {playAny} playList={tapList} {yolo} {who} {keep} />{:else}<Home song={player.song} {player} {own} {moods} {mine} {volumes} tofind={unfound} {artists} {every} play={playHeard} {playList} {playMood} {yolo} {nextRandom} {keep} />{/if}{/snippet}
     {#snippet bands()}<Bands bands={every} {player} {playList} {keep} />{/snippet}
-    {#snippet list({ list }, aim)}<List {list} songs={playable(list ? list.songs : all)} {player} play={() => playList(list)} playSong={(s) => play(s, list ? list.songs : all, list)} {nextRandom} rate={openRate} {keep} {aim} empty={list?.empty || ''} />{/snippet}
+    {#snippet list({ list }, aim)}{#if phone.on}<PList {list} songs={playable(list ? list.songs : all)} {player} play={() => tapList(list)} playSong={(s) => tapSong(s, list ? list.songs : all, list)} random={() => mixList(list)} rate={openRate} {aim} empty={list?.empty || ''} {back} add={() => addTo(list)} remove={() => dropList(list)} bind:editing />{:else}<List {list} songs={playable(list ? list.songs : all)} {player} play={() => playList(list)} playSong={(s) => play(s, list ? list.songs : all, list)} {nextRandom} rate={openRate} {keep} {aim} empty={list?.empty || ''} />{/if}{/snippet}
     {#snippet song({ song })}<Song {song} {player} {all} homes={homesOf(song)} sites={sitesOf(song)} google={google(song)} play={() => playSong(song)} {playSong} similar={() => { const p = homesOf(song)[0] || null; similarTo(song, p ? p.songs : all, p); }} nope={() => nope(song)} remove={admin || !SERVER ? () => notShoegaze(song) : null} rate={openRate} {keep} bind:seen={screenSeen} />{/snippet}
     {#snippet band({ list: band })}
       {@const left = playable(band.songs)}{@const shown = left.length && left.length < band.songs.length ? { ...band, songs: left } : band}
-      <Band band={shown} playing={player.going && band.songs.includes(player.song)} similar={player.similar && band.songs.includes(player.song)} play={() => play(songOf(band), band.songs, band)} rabbit={() => similarTo(songOf(band), band.songs, band)} {keep} />
+      {#if phone.on}
+        <PList list={shown} songs={shown.songs} {player} play={() => { orderly(); play(songOf(band), band.songs, band); }} playSong={(s) => tapSong(s, band.songs, band)} random={() => mixList(band)} rate={openRate} {back} similar={() => similarTo(songOf(band), band.songs, band)} isSimilar={player.similar && band.songs.includes(player.song)}
+          about={[aboutBand(band.songs[0].by), `${shown.songs.length} ${shown.songs.length === 1 ? 'song' : 'songs'}`].filter(Boolean).join('. ')} sites={homesOfBand(band)} openIt={admin || !SERVER ? () => addLink.open(band) : null}>
+          {#snippet more()}<Works part="around" band={shown} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} />{/snippet}
+        </PList>
+      {:else}
+      <Band addLink={() => addLink.open(band)} band={shown} playing={player.going && band.songs.includes(player.song)} similar={player.similar && band.songs.includes(player.song)} play={() => play(songOf(band), band.songs, band)} rabbit={() => similarTo(songOf(band), band.songs, band)} {keep} />
       <Works band={shown} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} />
+      {/if}
     {/snippet}
     {#snippet tofind()}<Top name="Songs to find" {keep}>{#snippet sub()}{missing.length} songs{/snippet}</Top><Missing songs={missing} {admin} />{/snippet}
     {#snippet account()}<Account />{/snippet}
     {#snippet wait()}<Top name="loading" />{/snippet}
     {#snippet art()}<Art close={() => view.leave()} />{/snippet}
-    {#snippet records()}
+    {#snippet records()}{#if phone.on}<PFull song={heard} {player} play={playHeard} {turn} random={flipRandom} {flip} nope={() => nope()} sheet={(kind, s) => sheet.open(kind, s)} close={() => (went > 0 ? history.back() : view.leave())} />{:else}
       <div id="front" class={{ other: front !== heard }} {...swipe}><a class="t" href={songLink(front)}>{front.title}</a><a class="b" href={bandLink(front)}>{front.name}</a>
         <p>{#if player.song}from {#if player.list}<a href="#{player.list.n}">{player.list.name}</a>{:else}<a href="#all">all songs</a>{/if}{:else}<a href="#{first.n}">{first.name}</a>{/if}</p></div>
-    {/snippet}
+    {/if}{/snippet}
   </View>
-  <Bar open={records} big={records && front === heard} grow={() => { if (records) { touched = 0; crate.go(line.indexOf(heard)); } else location.hash = 'records'; }} started={!!player.song && !player.kept} song={heard} {player} {turn} play={playHeard} {flip} {nextRandom} rate={openRate} {yolo} nope={() => nope()} {sent} {undo} leave={() => view.leave()} />
+  {#if phone.on}
+    {#if !records}<PFoot song={heard} {player} play={playHeard} {turn} at={tabOf} open={() => { location.hash = 'records'; }} />{/if}
+    {#if sent}<p id="note" class="sent" role="status">{sent.text || `${sent.song.title} ${sent.said}`}<button onclick={undo}>undo</button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
+  {:else}<Bar open={records} big={records && front === heard} grow={() => { if (records) { touched = 0; crate.go(line.indexOf(heard)); } else location.hash = 'records'; }} started={!!player.song && !player.kept} song={heard} {player} {turn} play={playHeard} {flip} {nextRandom} rate={openRate} {yolo} nope={() => nope()} {sent} {undo} leave={() => view.leave()} />{/if}
 </div>
 
 <Menu bind:this={menu} {own} {moods} at={page.at} {player} {flip} {playMood} {yolo} keep={() => ({ ...keep, count: changes.length })} />
 <Search bind:this={search} {all} lists={[...own, ...moods, ...mine, ...volumes]} {artists} {player} pick={playSong} rate={openRate} />
+<PSheet bind:this={sheet} {player} similar={(s) => { const p = homesOf(s)[0] || null; if (player.similar && player.song === s) return; similarTo(s, p ? p.songs : all, p); }} {nope} remove={admin || !SERVER ? notShoegaze : null} playNext={(s) => play(s, player.queue, player.list)} />
+<Join say={(what) => player.say(what)} />
+<AddLink bind:this={addLink} />
 <Rate bind:this={rate} {player} {flip} remove={admin || !SERVER ? notShoegaze : null} />

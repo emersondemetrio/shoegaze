@@ -66,10 +66,10 @@ await t('anybody signs up, and starts with the favorites', async () => {
   assert.ok(stars(own).length > 0); assert.deepEqual(stars(own), stars(site)); assert.ok(Object.values(own).every((x) => x.grade === undefined && x.moods === undefined));
 });
 await t('her changes are hers', async () => {
-  const site = JSON.stringify((await api('shoegaze/wall', null, null, 'GET')).songs), id = Object.keys(await songs(hers))[0];
+  const site = (await api('shoegaze/wall', null, null, 'GET')).songs, id = Object.keys(await songs(hers))[0];
   is(await api('shoegaze/mine', { songs: { [id]: { star: '', grade: 3 } }, lists: { abcd: { name: 'Hers', songs: [S] } } }, hers), 200);
   const own = await api('shoegaze/mine', null, hers, 'GET'); assert.equal(own.songs[id].star, ''); assert.equal(own.songs[id].grade, 3); assert.deepEqual(own.lists.abcd.songs, [S]);
-  const now = await api('shoegaze/wall', null, null, 'GET'); assert.equal(JSON.stringify(now.songs), site); assert.deepEqual(now.lists, {});
+  const now = await api('shoegaze/wall', null, null, 'GET'); assert.deepEqual(now.songs, site); assert.deepEqual(now.lists, {});
 });
 await t('she cannot change the site', async () => {
   is(await api('shoegaze/wall', { songs: { [S]: { star: '' } } }, hers), 403);
