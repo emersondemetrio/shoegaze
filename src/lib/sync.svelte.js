@@ -1,5 +1,5 @@
 // Adds the plays of your other devices to this one. Only a browser with the key does this, everybody else keeps their own.
-// The server is in server/. Each device sends its totals, so a lost answer or a second try does no harm.
+// The server is in server/, and only the copy of the site on my own server has one. Each device sends its totals, so a lost answer or a second try does no harm.
 import { store } from './store.js';
 import { myPlays, setOthers, onplay } from './plays.svelte.js';
 
