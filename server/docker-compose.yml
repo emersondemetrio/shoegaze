@@ -27,11 +27,14 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=root_default
-      - traefik.http.routers.shoegaze.rule=Host(`shoegaze.io`) || Host(`www.shoegaze.io`)
+      - traefik.http.routers.shoegaze.rule=Host(`shoegaze.io`)
       - traefik.http.routers.shoegaze.entrypoints=websecure
       - traefik.http.routers.shoegaze.tls.certresolver=mytlschallenge
       # One address only, because browsers keep stars per address.
-      - traefik.http.routers.shoegaze.middlewares=shoegaze-www
+      - traefik.http.routers.shoegaze-www.rule=Host(`www.shoegaze.io`)
+      - traefik.http.routers.shoegaze-www.entrypoints=websecure
+      - traefik.http.routers.shoegaze-www.tls.certresolver=mytlschallenge
+      - traefik.http.routers.shoegaze-www.middlewares=shoegaze-www
       - traefik.http.middlewares.shoegaze-www.redirectregex.regex=^https://www\.shoegaze\.io/(.*)
       - traefik.http.middlewares.shoegaze-www.redirectregex.replacement=https://shoegaze.io/$${1}
       - traefik.http.middlewares.shoegaze-www.redirectregex.permanent=true
