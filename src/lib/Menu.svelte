@@ -1,6 +1,8 @@
 <script>
   // Everything that is not the player. It comes in from the right, and on a phone from the left.
   import Icon from './Icon.svelte';
+  import { account } from './account.svelte.js';
+  import { SERVER } from './wall.svelte.js';
   let { own, moods, at, player, flip, playMood, yolo, keep } = $props(); // at: the page that is open
   let box, up = $state(false);
   export function open() { up = true; box.showModal(); }
@@ -19,9 +21,10 @@
     <h2>moods</h2>
     <div class="feels">{#each moods as p (p.n)}<button class={p.mood} onclick={then(() => playMood(p))}>{p.mood}</button>{/each}<button class="any" aria-label="YOLO: a random moment of a random compilation" onclick={then(yolo)}>YOLO</button></div>
     <div class="end">
+      {#if SERVER}<a class="line" href="#account" aria-current={at === 'account' ? 'page' : undefined}><Icon name="person" />{account.token ? (account.admin ? 'Account, admin' : 'Account') : 'Sign in'}</a>{/if}
       <a class="line" href="#art" aria-current={at === 'art' ? 'page' : undefined}><Icon name="art" />Shoegaze yourself</a>
       {#if player.shuffle}<button class="line switch" role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><Icon name="dice" /><span>Random ignores grades</span><i></i></button>{/if}
-      {#if waiting?.count}<a class="keep" target="_blank" rel="noopener" href={waiting.url}>save {waiting.count} {waiting.count === 1 ? 'change' : 'changes'} to github</a>{/if}
+      {#if waiting?.count}{#if waiting.url}<a class="keep" target="_blank" rel="noopener" href={waiting.url}>save {waiting.count} {waiting.count === 1 ? 'change' : 'changes'} to github</a>{:else}<button class="keep" onclick={waiting.again}>{waiting.count} {waiting.count === 1 ? 'change' : 'changes'} not saved. try again</button>{/if}{/if}
     </div>
   </div>
 </dialog>

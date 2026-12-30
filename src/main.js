@@ -3,6 +3,7 @@ import './style.css';
 import './art.css';
 import App from './App.svelte';
 import { loadCatalog } from './lib/catalog.js';
+import { loadWall } from './lib/wall.svelte.js';
 import { refused } from './lib/store.js';
 import { pastedLinks, takenOut } from './lib/marks.svelte.js';
 
@@ -14,7 +15,7 @@ fetch(location.pathname, { cache: 'no-cache' }).then((r) => r.text()).then((html
   sessionStorage.setItem('shoegaze.v', build);
   location.reload();
 }).catch(() => {});
-const start = () => loadCatalog(Object.keys(refused()), pastedLinks(), takenOut())
+const start = () => loadWall().then(() => loadCatalog(Object.keys(refused()), pastedLinks(), takenOut()))
   .then((catalog) => { target.replaceChildren(); mount(App, { target, props: { catalog } }); })
   .catch((error) => {
     console.error(error);

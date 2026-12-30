@@ -1,7 +1,8 @@
 // Where every band lives online. public/data/bands.json comes from MusicBrainz and from what Emerson adds by hand.
-// Pages added here are kept in this browser at once, and in the repo after "keep on github".
+// Pages added here are kept in this browser at once, and in the database when the admin adds them.
 import { store } from './store.js';
 import { fold } from './catalog.js';
+import { wall } from './wall.svelte.js';
 
 let added = {};
 try { added = JSON.parse(store.get('pages')) || {}; } catch { /* start clean */ }
@@ -20,7 +21,7 @@ export function siteName(link) {
 }
 const rank = (name) => { const i = SITES.findIndex(([x]) => x === name); return i < 0 ? 5.5 : i; };
 export const bandOf = (key) => kept.bands[key] || {};
-export const pagesOf = (key) => [...new Set([...(mine[key] || []), ...(bandOf(key).pages || [])])].map((url) => [siteName(url), url]).filter(([name]) => name).sort((a, b) => rank(a[0]) - rank(b[0]));
+export const pagesOf = (key) => [...new Set([...(mine[key] || []), ...(wall.bands[key]?.pages || []), ...(bandOf(key).pages || [])])].map((url) => [siteName(url), url]).filter(([name]) => name).sort((a, b) => rank(a[0]) - rank(b[0]));
 export function addPage(key, text) {
   const url = text.trim();
   if (!siteName(url) || /\s/.test(url)) return false;
@@ -28,17 +29,30 @@ export function addPage(key, text) {
   store.set('pages', JSON.stringify(mine));
   return true;
 }
-// Lines that tools/apply.mjs understands.
-export const unsavedPages = () => [
-  ...Object.entries(mine).flatMap(([key, urls]) => urls.filter((u) => !bandOf(key).pages?.includes(u)).map((u) => `band ${encodeURIComponent(key)} ${u}`)),
-  ...Object.entries(followed).filter(([key, when]) => !when !== !bandOf(key).follow).map(([key, when]) => `${when ? 'follow' : 'unfollow'} ${encodeURIComponent(key)}`),
-];
-
 let before = {};
 try { before = JSON.parse(store.get('follows')) || {}; } catch { /* start clean */ }
 const followed = $state(before);
-export const follows = (key) => followed[key] ?? bandOf(key).follow ?? '';
+export const follows = (key) => followed[key] ?? wall.bands[key]?.follow ?? bandOf(key).follow ?? '';
 export function toggleFollow(key) { followed[key] = follows(key) ? '' : new Date().toISOString(); store.set('follows', JSON.stringify(followed)); }
+
+// What differs from the database and bands.json, like unsaved() for songs. bands.json has to be here to tell.
+export const bandsChanged = () => Object.keys(mine).length + Object.keys(followed).length > 0;
+export const unsavedBands = () => {
+  const out = {};
+  if (!Object.keys(kept.bands).length) return out;
+  for (const [key, urls] of Object.entries(mine)) { const was = wall.bands[key]?.pages || []; if (urls.some((u) => !was.includes(u) && !bandOf(key).pages?.includes(u))) out[key] = { pages: [...new Set([...urls, ...was])] }; }
+  for (const [key, when] of Object.entries(followed)) if (!when !== !(wall.bands[key]?.follow ?? bandOf(key).follow)) (out[key] ??= {}).follow = when;
+  return out;
+};
+export const everyFollow = () => Object.fromEntries([...new Set([...Object.keys(kept.bands), ...Object.keys(followed)])].filter((key) => follows(key)).map((key) => [key, { follow: follows(key) }]));
+export function settleBands() {
+  if (!Object.keys(kept.bands).length) return;
+  const open = unsavedBands();
+  for (const key of Object.keys(mine)) if (!open[key]?.pages) delete mine[key];
+  for (const key of Object.keys(followed)) if (open[key]?.follow === undefined) delete followed[key];
+  store.set('pages', JSON.stringify(mine)); store.set('follows', JSON.stringify(followed));
+}
+export const bandLines = (bands) => Object.entries(bands).flatMap(([key, x]) => [...(x.pages || []).map((u) => `band ${encodeURIComponent(key)} ${u}`), ...(x.follow === undefined ? [] : [`${x.follow ? 'follow' : 'unfollow'} ${encodeURIComponent(key)}`])]);
 
 // Every record: the ones our songs are on, and the albums and EPs that MusicBrainz knows.
 const plain = (title) => fold(title.replace(/\s*[([].*?[)\]]/g, '').replace(/\s+-?\s*(ep|single|lp)$/i, '')) || fold(title);

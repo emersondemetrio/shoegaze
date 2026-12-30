@@ -16,7 +16,7 @@
     <h2 style:--word={word} class={{ long: name.length > 12, longer: name.length > 24 }}>{name}</h2>
     <p>{@render sub?.()}</p>
     <div class="go">{@render go?.()}</div>
-    {#if keep?.count}<a class="keep" target="_blank" rel="noopener" href={keep.url}>save {keep.count} {keep.count === 1 ? 'change' : 'changes'} to github</a>{/if}
+    {#if keep?.count}{#if keep.url}<a class="keep" target="_blank" rel="noopener" href={keep.url}>save {keep.count} {keep.count === 1 ? 'change' : 'changes'} to github</a>{:else}<button class="keep" onclick={keep.again}>{keep.count} {keep.count === 1 ? 'change' : 'changes'} not saved. try again</button>{/if}{/if}
   </div>
   {@render side?.()}
 </section>

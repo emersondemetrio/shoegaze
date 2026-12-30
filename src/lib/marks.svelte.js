@@ -1,40 +1,39 @@
-// Stars and grades. Kept in this browser at once, and in the repo after "keep on github".
+// Stars, grades and the rest. Kept in this browser at once. The admin's changes go on to the database (account.svelte.js) and leave this browser's list.
+// What counts: the changes made here, then the database, then songs.json.
 import { store } from './store.js';
+import { wall } from './wall.svelte.js';
 import { playsOf } from './plays.svelte.js';
 
 let saved = {};
 try { saved = JSON.parse(store.get('marks')) || {}; } catch { /* start clean */ }
 const marks = $state(saved);
 
-export const loved = (song) => marks[song.id]?.star ?? song.loved ?? '';
-export const gradeOf = (song) => marks[song.id]?.grade ?? song.grade ?? 0;
+const base = (song, what, first) => wall.songs[song.id]?.[what] ?? first;
+export const loved = (song) => marks[song.id]?.star ?? base(song, 'star', song.loved) ?? '';
+export const gradeOf = (song) => marks[song.id]?.grade ?? base(song, 'grade', song.grade) ?? 0;
 export const MOODS = ['hazy', 'colorful', 'dark', 'melancholic'];
 // What Emerson says wins over the first guess.
-export const moodsOf = (song) => marks[song.id]?.moods ?? song.moods ?? song.guess;
+export const moodsOf = (song) => marks[song.id]?.moods ?? base(song, 'moods', song.moods) ?? song.guess;
 function set(song, mark) {
   marks[song.id] = { ...marks[song.id], ...mark };
   store.set('marks', JSON.stringify(marks));
 }
 export const toggleStar = (song) => set(song, loved(song) ? { star: '' } : { star: new Date().toISOString(), ...(renegade(song) && { nope: '' }) });
 // Thumbs down: the song goes to Renegade Shoegaze. It cannot be a favorite at the same time.
-export const renegade = (song) => marks[song.id]?.nope ?? song.renegade ?? '';
+export const renegade = (song) => marks[song.id]?.nope ?? base(song, 'nope', song.renegade) ?? '';
 export const sendAway = (song) => set(song, { nope: new Date().toISOString(), ...(loved(song) && { star: '' }) });
 export const forgive = (song) => set(song, { nope: '' });
-// Not shoegaze: gone everywhere at once here, and from the data after the issue.
-export const removed = (song) => !!marks[song.id]?.gone;
+// Not shoegaze: gone everywhere at once.
+export const removed = (song) => !!(marks[song.id]?.gone ?? base(song, 'gone'));
 export const takeOut = (song) => set(song, { gone: new Date().toISOString() });
-export const takenOut = () => Object.keys(saved).filter((id) => saved[id].gone);
-export const removeLine = (song) => `remove ${song.id} ${song.artist} - ${song.title}`;
-// For undo: the marks as they were.
-export const marksOf = (song) => marks[song.id] && { ...marks[song.id] };
-export function putBack(song, before) {
-  if (before) marks[song.id] = before; else delete marks[song.id];
-  store.set('marks', JSON.stringify(marks));
-}
+export const takenOut = () => [...new Set([...Object.keys(marks), ...Object.keys(wall.songs)])].filter((id) => removed({ id }));
+// For undo: how it was. It is a change like any other, because the first one may be in the database already.
+export const marksOf = (song) => ({ star: loved(song), nope: renegade(song), gone: '' });
+export const putBack = set;
 // A link that Emerson found for a song without a video. YouTube and SoundCloud play at once.
-// Bandcamp's player wants a number that only the repo can look up, so that one plays after "keep on github".
+// Bandcamp's player wants a number that only the server can look up.
 export const setVideo = (song, video) => set(song, { video });
-export const pastedLinks = () => Object.fromEntries(Object.entries(saved).filter(([, m]) => m.video?.v).map(([id, m]) => [id, m.video]));
+export const pastedLinks = () => Object.fromEntries([...Object.entries(wall.songs), ...Object.entries(marks)].filter(([, m]) => m.video?.v).map(([id, m]) => [id, { ...m.video }]));
 export function readLink(text) {
   try {
     const url = new URL(text.trim()), path = url.pathname.replace(/\/$/, ''), parts = path.split('/').length - 1;
@@ -61,17 +60,34 @@ export function oddsOf(song, dice) {
 }
 export const setGrade = (song, grade) => set(song, { grade });
 
-// What the repo does not have yet, as lines that tools/apply.mjs understands.
-export const unsaved = (byId) => Object.entries(marks).flatMap(([id, m]) => {
-  const song = byId.get(id);
-  if (!song) return [];
-  if (m.gone) return [removeLine(song)];
-  return [
-    ...(m.video && (m.video.on ? song.links?.[m.video.on] !== m.video.link : !song.saved?.some((x) => x.v === m.video.v))
-      ? [`video ${id} ${m.video.on ? m.video.link : `https://www.youtube.com/watch?v=${m.video.v}&t=${m.video.t}s`}`] : []),
-    ...(m.star !== undefined && !m.star !== !song.loved ? [`${m.star ? 'love' : 'unlove'} ${id}`] : []),
-    ...(m.nope !== undefined && !m.nope !== !song.renegade ? [`${m.nope ? 'renegade' : 'forgive'} ${id}`] : []),
-    ...(m.moods && String(m.moods) !== String(song.moods ?? song.guess) ? [`mood ${id} ${m.moods.join(',') || 'none'}`] : []),
-    ...(m.grade !== undefined && m.grade !== (song.grade || 0) ? [`grade ${id} ${m.grade}`] : []),
-  ];
+// What differs from the database and songs.json: { songId: { star, grade, ... } }
+export const unsaved = (byId) => {
+  const out = {};
+  for (const [id, m] of Object.entries(marks)) {
+    const song = byId.get(id), was = wall.songs[id] || {};
+    if (!song) continue;
+    const news = {};
+    if (m.star !== undefined && !m.star !== !(was.star ?? song.loved)) news.star = m.star;
+    if (m.nope !== undefined && !m.nope !== !(was.nope ?? song.renegade)) news.nope = m.nope;
+    if (m.gone !== undefined && !m.gone !== !was.gone) news.gone = m.gone;
+    if (m.grade !== undefined && m.grade !== (was.grade ?? song.grade ?? 0)) news.grade = m.grade;
+    if (m.moods && String(m.moods) !== String(was.moods ?? song.moods ?? song.guess)) news.moods = [...m.moods];
+    if (m.video && (m.video.on ? ![was.video?.page, was.video?.link, song.links?.[m.video.on]].includes(m.video.link) : was.video?.v !== m.video.v && !song.saved?.some((x) => x.v === m.video.v))) news.video = { ...m.video };
+    if (Object.keys(news).length) out[id] = news;
+  }
+  return out;
+};
+// All of it, also what is only in songs.json. For the first time the admin signs in.
+export const everything = (songs) => Object.fromEntries(songs.map((s) => [s.id, { ...(loved(s) && { star: loved(s) }), ...(renegade(s) && { nope: renegade(s) }), ...(gradeOf(s) && { grade: gradeOf(s) }), ...((marks[s.id]?.moods || s.moods) && { moods: [...moodsOf(s)] }), ...(removed(s) && { gone: new Date().toISOString() }) }]).filter(([, x]) => Object.keys(x).length));
+// The database has them now, so this browser lets go. Otherwise an old star here would win over what another device says later.
+export function settle(byId) {
+  const open = unsaved(byId);
+  for (const id of Object.keys(marks)) if (byId.has(id)) { if (open[id]) marks[id] = open[id]; else delete marks[id]; }
+  store.set('marks', JSON.stringify(marks));
+}
+// The same as lines for a "wall" issue (tools/apply.mjs). Only for a copy of the site without a server.
+export const asLines = (songs, byId) => Object.entries(songs).flatMap(([id, x]) => {
+  if (x.gone) return [`remove ${id} ${byId.get(id).artist} - ${byId.get(id).title}`];
+  return [x.video && `video ${id} ${x.video.on ? x.video.link : `https://www.youtube.com/watch?v=${x.video.v}&t=${x.video.t}s`}`, x.star !== undefined && `${x.star ? 'love' : 'unlove'} ${id}`,
+    x.nope !== undefined && `${x.nope ? 'renegade' : 'forgive'} ${id}`, x.moods && `mood ${id} ${x.moods.join(',') || 'none'}`, x.grade !== undefined && `grade ${id} ${x.grade}`].filter(Boolean);
 });

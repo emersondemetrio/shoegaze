@@ -1,0 +1,39 @@
+# PocketBase: accounts, stars, grades and plays. Runs on my server next to the site, at db.shoegaze.io.
+# Its code (db/pb_hooks, db/pb_migrations) comes from the branch "live" when it starts. After a change there: restart this project.
+services:
+  pocketbase:
+    image: alpine:3.22
+    restart: always
+    init: true
+    mem_limit: 512m
+    command:
+      - sh
+      - -c
+      - |
+        rm -rf /tmp/new; mkdir -p /tmp/new /pb/data
+        if wget -qO /tmp/live.tgz https://codeload.github.com/emersondemetrio/shoegaze.io/tar.gz/refs/heads/$$BRANCH && tar xzf /tmp/live.tgz -C /tmp/new --strip-components=1 && [ -f /tmp/new/db/start.sh ]; then rm -rf /pb/code; cp -r /tmp/new/db /pb/code; fi
+        exec sh /pb/code/start.sh
+    environment:
+      BRANCH: live
+      ORIGINS: https://shoegaze.io
+      OLD_SERVER: http://shoegaze:8080
+    volumes:
+      - data:/pb
+    networks: [traefik]
+    healthcheck:
+      test: [CMD, wget, -qO-, http://127.0.0.1:8090/api/health]
+      interval: 30s
+      start_period: 60s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=root_default
+      - traefik.http.routers.shoegaze-db.rule=Host(`db.shoegaze.io`)
+      - traefik.http.routers.shoegaze-db.entrypoints=websecure
+      - traefik.http.routers.shoegaze-db.tls.certresolver=mytlschallenge
+      - traefik.http.services.shoegaze-db.loadbalancer.server.port=8090
+volumes:
+  data:
+networks:
+  traefik:
+    name: root_default
+    external: true

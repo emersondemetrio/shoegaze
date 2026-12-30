@@ -1,5 +1,5 @@
 // How often you play a song, and how often you hear it from start to finish. Saved in this browser.
-// sync.svelte.js adds what your other devices counted.
+// account.svelte.js adds what your other devices counted.
 //   s  started:  5 seconds heard          p  played: 30 seconds heard, or half of a short song
 //   f  finished: at least 80% heard, up to the end          l  the last time
 // Only seconds that really played count. A jump in the song does not.

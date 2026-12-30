@@ -1,0 +1,62 @@
+/// <reference path="../pb_data/types.d.ts" />
+// The routes the site uses. Signing in itself is PocketBase's own: POST /api/collections/users/auth-with-password
+
+// Everybody may see the admin's stars and grades. They are the site's.
+routerAdd('GET', '/api/shoegaze/wall', (e) => {
+  const { wall } = require(`${__hooks}/lib.js`);
+  e.response.header().set('Cache-Control', 'no-store');
+  return e.json(200, wall($app));
+});
+// Only the admin changes them.
+routerAdd('POST', '/api/shoegaze/wall', (e) => {
+  const { body, save, wall } = require(`${__hooks}/lib.js`);
+  if (e.auth.getString('role') !== 'admin') throw new ForbiddenError('only the admin');
+  save(e.auth, body(e));
+  return e.json(200, wall($app));
+}, $apis.requireAuth('users'), $apis.bodyLimit(2000000));
+// Plays belong to whoever is signed in.
+routerAdd('POST', '/api/shoegaze/plays', (e) => {
+  const { body, savePlays, otherPlays } = require(`${__hooks}/lib.js`), x = body(e);
+  savePlays(e.auth, x.device, x.plays, x.names);
+  return e.json(200, { others: otherPlays(e.auth, x.device) });
+}, $apis.requireAuth('users'), $apis.bodyLimit(2000000));
+// A new password signs out every device.
+routerAdd('POST', '/api/shoegaze/password', (e) => {
+  const { body } = require(`${__hooks}/lib.js`), x = body(e);
+  if (!e.auth.validatePassword(String(x.old || ''))) throw new BadRequestError('the current password is wrong');
+  if (String(x.password || '').length < 10) throw new BadRequestError('use at least 10 characters');
+  e.auth.setPassword(String(x.password));
+  $app.save(e.auth);
+  return e.json(200, { ok: true });
+}, $apis.requireAuth('users'), $apis.bodyLimit(5000));
+routerAdd('POST', '/api/shoegaze/signout', (e) => {
+  e.auth.refreshTokenKey();
+  $app.save(e.auth);
+  return e.json(200, { ok: true });
+}, $apis.requireAuth('users'));
+
+// Makes the admin, once. Only the browser that owned the play counts on the old server has the key for it. Its plays come along.
+routerAdd('POST', '/api/shoegaze/setup', (e) => {
+  const { body, admin, savePlays, DEVICE } = require(`${__hooks}/lib.js`), x = body(e);
+  if (admin($app)) throw new ApiError(409, 'there is an admin already', {});
+  const email = String(x.email || '').trim(), password = String(x.password || ''), dashboard = String(x.dashboard || '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BadRequestError('that is not an email');
+  if (password.length < 10 || dashboard.length < 10) throw new BadRequestError('use at least 10 characters');
+  if (password === dashboard) throw new BadRequestError('use two different passwords');
+  if (!/^[0-9a-f]{48}$/.test(x.key || '') || !DEVICE.test(x.device || '')) throw new ForbiddenError('not from this browser');
+  const old = $http.send({ url: $os.getenv('OLD_SERVER') + '/api/plays', method: 'POST', body: JSON.stringify({ device: x.device }), headers: { 'content-type': 'application/json', authorization: 'Bearer ' + x.key }, timeout: 10 });
+  if (old.statusCode !== 200) throw new ForbiddenError('not from this browser');
+  const before = JSON.parse(toString(old.body)).others || {};
+  let user;
+  $app.runInTransaction((app) => {
+    user = new Record(app.findCollectionByNameOrId('users'));
+    user.setEmail(email); user.setPassword(password); user.setVerified(true);
+    user.set('name', String(x.name || '').slice(0, 60)); user.set('role', 'admin');
+    app.save(user);
+    const boss = new Record(app.findCollectionByNameOrId('_superusers'));
+    boss.setEmail(email); boss.setPassword(dashboard);
+    app.save(boss);
+  });
+  savePlays(user, '00000000-0000-4000-8000-000000000000', before, x.names);
+  return e.json(200, { ok: true });
+}, $apis.bodyLimit(500000));

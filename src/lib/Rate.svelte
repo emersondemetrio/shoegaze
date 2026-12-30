@@ -20,7 +20,7 @@
         <button role="switch" aria-checked={player.similar} onclick={() => { flip('similar'); box.close(); }}><Icon name="rabbit" />play similar</button>
         <button role="switch" aria-checked={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" />repeat this song</button>
       </div>{/if}
-      <button class="remove" title="remove this song from the site" onclick={() => { box.close(); remove(song); }}><Icon name="close" />not shoegaze</button>
+      {#if remove}<button class="remove" title="remove this song from the site" onclick={() => { box.close(); remove(song); }}><Icon name="close" />not shoegaze</button>{/if}
   {/if}
   <button id="rate-close" aria-label="Close" onclick={() => box.close()}><Icon name="close" /></button>
 </dialog>

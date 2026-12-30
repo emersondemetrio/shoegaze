@@ -19,12 +19,13 @@
   import Art from './lib/Art.svelte';
   import { Player } from './lib/player.svelte.js';
   import { SAME, tiny, bandLink, songLink } from './lib/catalog.js';
-  import { unsavedPages, wakeBands } from './lib/bands.svelte.js';
+  import { unsavedBands, settleBands, bandLines, bandsChanged, everyFollow, wakeBands } from './lib/bands.svelte.js';
   import { mediaKeys } from './lib/keys.svelte.js';
-  import { MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, renegade, sendAway, forgive, removed, takeOut, removeLine, marksOf, putBack } from './lib/marks.svelte.js';
+  import { MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, settle, everything, asLines, renegade, sendAway, forgive, removed, takeOut, marksOf, putBack } from './lib/marks.svelte.js';
   import { countPlays, mostPlayed, neverFinished, said, starts } from './lib/plays.svelte.js';
-  import { startSync } from './lib/sync.svelte.js';
-  import Sync from './lib/Sync.svelte';
+  import { account, startAccount, save } from './lib/account.svelte.js';
+  import { SERVER } from './lib/wall.svelte.js';
+  import Account from './lib/Account.svelte';
   import Colors from './lib/Colors.svelte';
   import { store } from './lib/store.js';
   import { follow, rabbit, wake } from './lib/rabbit.svelte.js';
@@ -34,7 +35,6 @@
   const { all, missing, byId, artists, volumes, mine, blocked, gone } = catalog;
   const player = new Player(blocked);
   countPlays(player);
-  startSync();
 
   player.repeat = store.get('repeat') === 'on';
   player.shuffle = { on: 'all', all: 'all', list: 'list' }[store.get('shuffle')] || ''; // it was only on or off before
@@ -96,7 +96,7 @@
   function read(asked) {
     if (!asked) return { kind: 'home', at: '' };
     if (asked === 'art' || asked === 'records' || asked === 'bands') return { kind: asked, at: asked };
-    if (asked === 'sync' || asked.startsWith('sync/')) return { kind: 'sync', at: 'sync', given: asked.slice(5) };
+    if (asked === 'account' || asked === 'admin' || asked === 'signin' || asked.startsWith('sync')) return { kind: 'account', at: 'account' };
     if (asked === 'all') return { kind: 'list', at: asked, list: null };
     if (asked.startsWith('s/')) { const song = byId.get(asked.slice(2)); return song && !removed(song) ? { kind: 'song', at: asked, song } : { kind: 'home', at: '' }; }
     // A link into a rabbit hole: the sounds have to be here first.
@@ -112,9 +112,19 @@
 
   // A link holds about 250 changes. The rest shows up again after the first ones are saved.
   const wall = (lines) => `https://github.com/emersondemetrio/shoegaze.io/issues/new?title=wall&body=${encodeURIComponent(lines.join('\n'))}`;
-  const changes = $derived([...unsaved(everySong), ...unsavedPages()]);
+  // The admin's changes go to the database by themselves. Everybody else's stay in their browser.
+  const admin = $derived(account.admin), news = $derived({ songs: unsaved(everySong), bands: unsavedBands() });
+  startAccount({
+    names: (ids) => Object.fromEntries(ids.filter((id) => everySong.has(id)).map((id) => [id, `${everySong.get(id).artist} - ${everySong.get(id).title}`])),
+    all: async () => { await wakeBands(); return { songs: everything([...everySong.values()]), bands: everyFollow() }; },
+    news: async () => { if (bandsChanged()) await wakeBands(); return $state.snapshot(news); },
+    done: () => { settle(everySong); settleBands(); },
+  });
+  let soon;
+  $effect(() => { if (admin && Object.keys(news.songs).length + Object.keys(news.bands).length) { clearTimeout(soon); soon = setTimeout(save, 600); } });
+  const changes = $derived(SERVER ? (admin && account.late ? [...Object.keys(news.songs), ...Object.keys(news.bands)] : []) : [...asLines(news.songs, everySong), ...bandLines(news.bands)]);
   const mineToo = $derived(['home', 'song', 'band', 'tofind'].includes(page.kind) || own.includes(list) || !!list?.mood);
-  const keep = $derived({ count: mineToo ? changes.length : 0, url: wall(changes.slice(0, 250)) });
+  const keep = $derived({ count: mineToo ? changes.length : 0, ...(SERVER ? { again: save } : { url: wall(changes.slice(0, 250)) }) });
 
   /* ---------- the records: what plays, and what is around it ---------- */
   const first = volumes[0];
@@ -281,16 +291,14 @@
     tell({ ...x, said: 'moved to Renegade Shoegaze' }, 7);
   }
   function tell(x, seconds) { sent = x; clearTimeout(sentUntil); sentUntil = setTimeout(() => { sent = null; }, seconds * 1000); }
-  // Not shoegaze: gone from every list at once, and a filled-in issue opens that takes it out of the data (tools/apply.mjs).
-  // Without that issue it stays gone here, and waits in "save changes to github".
+  // Not shoegaze: gone from every list at once. Only for the admin, and it is saved in the database like a star.
   function notShoegaze(s) {
     const x = { song: s, marks: marksOf(s), said: 'removed', on: player.song === s && { queue: player.queue, list: player.list, time: player.time } };
     takeOut(s);
     for (const [id, p] of holes) if (p !== player.list && p !== list) holes.delete(id);
     if (x.on) { view.choose(); turn(1); } else if (page.song === s) location.replace('#' + (homesOf(s)[0]?.n ?? ''));
     for (let i = past.length; i--;) if (past[i].song === s) past.splice(i, 1);
-    tell(x, 30); // longer, because you are on GitHub for a moment
-    window.open(wall([removeLine(s)]), '_blank', 'noopener');
+    tell(x, 10);
   }
   function undo() {
     view.choose();
@@ -396,14 +404,14 @@
     {#snippet home()}<Home song={player.song} {player} {own} {moods} {mine} {volumes} tofind={unfound} {artists} {every} play={playHeard} {playList} {playMood} {yolo} {nextRandom} {keep} />{/snippet}
     {#snippet bands()}<Bands bands={every} {player} {playList} {keep} />{/snippet}
     {#snippet list({ list }, aim)}<List {list} songs={playable(list ? list.songs : all)} {player} play={() => playList(list)} playSong={(s) => play(s, list ? list.songs : all, list)} {nextRandom} rate={openRate} {keep} {aim} empty={list?.empty || ''} />{/snippet}
-    {#snippet song({ song })}<Song {song} {player} {all} homes={homesOf(song)} sites={sitesOf(song)} google={google(song)} play={() => playSong(song)} {playSong} similar={() => { const p = homesOf(song)[0] || null; similarTo(song, p ? p.songs : all, p); }} nope={() => nope(song)} remove={() => notShoegaze(song)} rate={openRate} {keep} bind:seen={screenSeen} />{/snippet}
+    {#snippet song({ song })}<Song {song} {player} {all} homes={homesOf(song)} sites={sitesOf(song)} google={google(song)} play={() => playSong(song)} {playSong} similar={() => { const p = homesOf(song)[0] || null; similarTo(song, p ? p.songs : all, p); }} nope={() => nope(song)} remove={admin || !SERVER ? () => notShoegaze(song) : null} rate={openRate} {keep} bind:seen={screenSeen} />{/snippet}
     {#snippet band({ list: band })}
       {@const left = playable(band.songs)}{@const shown = left.length && left.length < band.songs.length ? { ...band, songs: left } : band}
       <Band band={shown} playing={player.going && band.songs.includes(player.song)} similar={player.similar && band.songs.includes(player.song)} play={() => play(songOf(band), band.songs, band)} rabbit={() => similarTo(songOf(band), band.songs, band)} {keep} />
       <Works band={shown} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} />
     {/snippet}
-    {#snippet tofind()}<Top name="Songs to find" {keep}>{#snippet sub()}{missing.length} songs{/snippet}</Top><Missing songs={missing} />{/snippet}
-    {#snippet sync({ given })}<Sync {given} />{/snippet}
+    {#snippet tofind()}<Top name="Songs to find" {keep}>{#snippet sub()}{missing.length} songs{/snippet}</Top><Missing songs={missing} {admin} />{/snippet}
+    {#snippet account()}<Account />{/snippet}
     {#snippet wait()}<Top name="loading" />{/snippet}
     {#snippet art()}<Art close={() => view.leave()} />{/snippet}
     {#snippet records()}
@@ -416,4 +424,4 @@
 
 <Menu bind:this={menu} {own} {moods} at={page.at} {player} {flip} {playMood} {yolo} keep={() => ({ ...keep, count: changes.length })} />
 <Search bind:this={search} {all} lists={[...own, ...moods, ...mine, ...volumes]} {artists} {player} pick={playSong} rate={openRate} />
-<Rate bind:this={rate} {player} {flip} remove={notShoegaze} />
+<Rate bind:this={rate} {player} {flip} remove={admin || !SERVER ? notShoegaze : null} />

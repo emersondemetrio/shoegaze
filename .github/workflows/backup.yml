@@ -1,0 +1,24 @@
+name: Copy the stars
+# Once a day: what is in the database of my server, so it is never only there.
+on:
+  schedule:
+    # Only what everybody can see on the site anyway. No emails, plays or accounts: this repo is public.
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          curl -fsS --retry 3 https://db.shoegaze.io/api/shoegaze/wall -o new.json
+          node -e "const f=require('fs'),r=(x)=>JSON.parse(f.readFileSync(x)),a=r('new.json'),b=r('backup/wall.json');for(const k of ['songs','bands']){if(!a[k])throw 'no '+k;for(const id in b[k])if(!a[k][id])throw 'the database lost '+id}f.writeFileSync('backup/wall.json',JSON.stringify(a,null,1)+'\n')"
+          rm new.json
+          git add backup
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Copy of the stars"
+          git pull --rebase && git push

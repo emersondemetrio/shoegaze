@@ -1,0 +1,58 @@
+// Tries the real database from start to end, on a throwaway copy. Never on the real one: it makes an account.
+//   DB=http://pocketbase:8090 OLD=http://old:8080 node db/test.mjs
+import assert from 'node:assert/strict';
+const DB = process.env.DB, OLD = process.env.OLD, D = '11111111-1111-4111-8111-111111111111', D2 = '22222222-2222-4222-8222-222222222222', S = 'ff38a2206c', L = '2026-12-29T10:00:00.000Z';
+const ask = async (url, body, token, method = 'POST') => {
+  const r = await fetch(url, { method, headers: { 'content-type': 'application/json', origin: 'https://shoegaze.io', ...(token && { authorization: token }) }, ...(body && { body: JSON.stringify(body) }) });
+  return { status: r.status, cors: r.headers.get('access-control-allow-origin'), ...(await r.json().catch(() => ({}))) };
+};
+const wait = async (url) => { for (let i = 0; i < 90; i++) { try { if ((await fetch(url)).ok) return; } catch { /* not yet */ } await new Promise((r) => setTimeout(r, 2000)); } throw new Error('never came up: ' + url); };
+const pause = (s) => new Promise((r) => setTimeout(r, s * 1000));
+const api = (path, ...x) => ask(`${DB}/api/${path}`, ...x);
+let ok = 0, bad = 0;
+const t = async (name, f) => { try { await f(); ok++; console.log('ok  ', name); } catch (e) { bad++; console.log('BAD ', name, '|', String(e.message).slice(0, 400).replace(/\n/g, ' ')); } };
+const is = (r, status) => assert.equal(r.status, status, JSON.stringify(r).slice(0, 300));
+
+await wait(DB + '/api/health'); await wait(OLD + '/api/health');
+const key = (await ask(OLD + '/api/plays', { claim: true })).key;
+for (const [device, n] of [[D, 3], [D2, 5]]) await ask(OLD + '/api/plays', { device, plays: { [S]: { s: n, p: n, f: 1, l: L } } }, 'Bearer ' + key);
+const me = { email: 'me@example.com', password: 'first-password' }, setup = { key, device: D, ...me, dashboard: 'second-password', names: { [S]: 'Whirr - Drain' } };
+let token, boss;
+const enter = async (password = me.password) => { const r = await api('collections/users/auth-with-password', { identity: me.email, password }); return r; };
+
+await t('empty at first', async () => { const r = await api('shoegaze/wall', null, null, 'GET'); is(r, 200); assert.deepEqual([r.ready, r.songs], [false, {}]); assert.equal(r.cors, 'https://shoegaze.io'); });
+await t('no account without the key', async () => { is(await api('shoegaze/setup', { ...setup, key: '0'.repeat(48) }), 403); is(await api('shoegaze/setup', { ...setup, key: undefined }), 403); });
+await t('no account with a short or the same password', async () => { is(await api('shoegaze/setup', { ...setup, dashboard: 'short' }), 400); });
+await t('nobody signs up', async () => { const r = await api('collections/users/records', { ...me, email: 'x@example.com', passwordConfirm: me.password, role: 'admin' }); assert.ok(r.status >= 400, r.status); });
+await pause(61);
+await t('the admin is made', async () => is(await api('shoegaze/setup', setup), 200));
+await t('only once', async () => is(await api('shoegaze/setup', { ...setup, email: 'thief@example.com' }), 409));
+await t('sign in', async () => { const r = await enter(); is(r, 200); assert.equal(r.record.role, 'admin'); token = r.token; const life = JSON.parse(Buffer.from(token.split('.')[1], 'base64url')).exp - Date.now() / 1000; assert.ok(life > 89 * 86400, 'days ' + life / 86400); });
+await t('wrong password', async () => is(await enter('nope-nope-nope'), 400));
+await t('refresh', async () => is(await api('collections/users/auth-refresh', {}, token), 200));
+await t('old plays came along, a device does not get its own', async () => { const r = await api('shoegaze/plays', { device: D, plays: { [S]: { s: 4, p: 4, f: 2, l: L } } }, token); is(r, 200); assert.deepEqual(r.others[S], { s: 5, p: 5, f: 1, l: L }); });
+await t('a count never goes down', async () => { await api('shoegaze/plays', { device: D, plays: { [S]: { s: 1, l: L } } }, token); const r = await api('shoegaze/plays', { device: D2, plays: {} }, token); assert.equal(r.others[S].s, 9); });
+await t('stars and the rest', async () => {
+  is(await api('shoegaze/wall', { songs: { [S]: { star: L, grade: 9, moods: ['dark', 'hazy'], video: { v: 'bw_g_JRnvMY', t: 0 } } }, bands: { whirr: { follow: L, pages: ['https://whirr.bandcamp.com'] } }, names: { [S]: 'Whirr - Drain' } }, token), 200);
+  is(await api('shoegaze/wall', { songs: { [S]: { star: '', nope: L } } }, token), 200);
+  const r = await api('shoegaze/wall', null, null, 'GET');
+  assert.deepEqual([r.ready, r.songs, r.bands], [true, { [S]: { star: '', nope: L, grade: 9, moods: ['dark', 'hazy'], video: { v: 'bw_g_JRnvMY', t: 0 } } }, { whirr: { follow: L, pages: ['https://whirr.bandcamp.com'] } }]);
+});
+await t('400 songs at once', async () => { const songs = Object.fromEntries(Array.from({ length: 400 }, (_, i) => [i.toString(16).padStart(10, '0'), { star: L }])), a = Date.now(); is(await api('shoegaze/wall', { songs }, token), 200); console.log('     ms', Date.now() - a); });
+await t('nonsense changes nothing', async () => { for (const songs of [{ x: { star: L } }, { [S]: { star: 'x' } }, { [S]: { grade: 11 } }, { [S]: { constructor: 1 } }, { [S]: { video: { on: 'bandcamp', link: 'http://127.0.0.1/x' } } }, { [S]: { grade: 3 }, '0000000001': { grade: 'x' } }]) is(await api('shoegaze/wall', { songs }, token), 400); assert.equal((await api('shoegaze/wall', null, null, 'GET')).songs[S].grade, 9); });
+await t('a stranger changes nothing', async () => { is(await api('shoegaze/wall', { songs: {} }), 401); is(await api('shoegaze/plays', { device: D, plays: {} }), 401); is(await api('shoegaze/wall', { songs: {} }, 'abc'), 401); });
+await t('a stranger reads no accounts, plays or history', async () => { for (const x of ['users', 'plays', 'history', 'marks', 'bands']) { const r = await api(`collections/${x}/records`, null, null, 'GET'); assert.ok(r.status >= 400 || r.totalItems === 0 || r.items?.length === 0, x + JSON.stringify(r).slice(0, 200)); } });
+await t('nobody writes past the routes', async () => { for (const x of ['users', 'plays', 'marks']) { const r = await api(`collections/${x}/records`, { song: S, email: 'q@q.qq', password: 'aaaaaaaaaa', passwordConfirm: 'aaaaaaaaaa', role: 'admin' }, token); assert.ok(r.status >= 400, x); } });
+await t('the dashboard has its own password', async () => { const r = await api('collections/_superusers/auth-with-password', { identity: me.email, password: 'second-password' }); is(r, 200); boss = r.token; });
+await t('dashboard sees one admin, no leftover, and the settings', async () => {
+  const a = await api('collections/_superusers/records', null, boss, 'GET'); assert.equal(a.items.length, 1, JSON.stringify(a.items.map((x) => x.email)));
+  const s = await api('settings', null, boss, 'GET'); assert.deepEqual([s.backups.cron, s.backups.cronMaxKeep, s.rateLimits.enabled, s.rateLimits.rules.length, s.trustedProxy.headers[0], s.meta.appName], ['0 6 * * *', 14, true, 4, 'X-Forwarded-For', 'shoegaze']);
+  const h = await api('collections/history/records?perPage=1', null, boss, 'GET'); assert.ok(h.totalItems > 400, h.totalItems);
+});
+await t('a backup can be made', async () => { const r = await api('backups', { name: 'try.zip' }, boss); is(r, 204); const l = await fetch(DB + '/api/backups', { headers: { authorization: boss } }).then((x) => x.json()); assert.ok(l.some((x) => x.key === 'try.zip' && x.size > 1000)); });
+await pause(61);
+await t('guessing passwords stops', async () => { const all = []; for (let i = 0; i < 8; i++) all.push((await enter('guess-' + i)).status); assert.ok(all.includes(429), all.join()); });
+await pause(61);
+await t('new password signs out the old session', async () => { is(await api('shoegaze/password', { old: 'x', password: 'third-password' }, token), 400); is(await api('shoegaze/password', { old: me.password, password: 'third-password' }, token), 200); is(await api('shoegaze/plays', { device: D, plays: {} }, token), 401); me.password = 'third-password'; const r = await enter(); is(r, 200); token = r.token; });
+await t('sign out everywhere', async () => { is(await api('shoegaze/signout', {}, token), 200); is(await api('collections/users/auth-refresh', {}, token), 401); });
+console.log(`done: ${ok} ok, ${bad} bad`);

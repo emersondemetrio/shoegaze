@@ -41,7 +41,7 @@
     {#if homes.length}<h3>playlists</h3><div class="chips">{#each homes as p (p.n)}<a href="#{p.n}">{p.name}</a>{/each}</div>{/if}
     <h3>links</h3>
     <div class="chips">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}<a target="_blank" rel="noopener" href={google}><Icon name="find" />google</a></div>
-    <button class="remove" title="remove this song from the site" onclick={remove}><Icon name="close" />not shoegaze</button>
+    {#if remove}<button class="remove" title="remove this song from the site" onclick={remove}><Icon name="close" />not shoegaze</button>{/if}
   </div>
   <div>
     {#if like.length}<h3>similar songs</h3><div class="rows">{#each like as s (s.id)}<Row song={s} {player} play={playSong} {rate} />{/each}</div>{/if}

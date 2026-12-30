@@ -117,7 +117,7 @@ The player checks YouTube's clock twice a second. That keeps the names right, gi
 - Every band has a page: where they are from, where they live online, their records (also the ones you never heard), their songs, and the bands close to them. "follow" keeps a band, "add a page" keeps a link. `tools/bands.js` asks MusicBrainz about all of them, on demand.
 - The media keys of a computer work: previous, play and next (F7, F8 and F9 on a MacBook).
 - Thumbs down is the opposite of a star: the next song starts at once, and this one goes to a playlist called Renegade Shoegaze. Random, moods and YOLO give a renegade a twentieth of its chance, true random too. Play similar never picks one. In a normal playlist it keeps its place.
-- "not shoegaze" takes a song out: on its page, and in the box behind the rank icon. It is gone from every list at once, and a filled-in issue opens that moves it from `songs.json` to `removed.json`. Nothing is deleted: `restore ID` in a "wall" issue brings it back.
+- "not shoegaze" takes a song out: on its page, and in the box behind the rank icon. Only for the admin. It is gone from every list at once, and nothing is deleted.
 - YOLO rolls a compilation and then a second inside it, skipping the first and last 5%, and always leaves you at least 40 seconds of the song.
 - There is always a next song. After a compilation comes the next one, and other lists start over.
 
@@ -172,7 +172,8 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 | `src/lib/others.js` | SoundCloud's and Bandcamp's players |
 | `src/lib/bands.svelte.js`, `Band.svelte`, `Works.svelte` | a band's page |
 | `src/lib/plays.svelte.js` | how often a song was played, and finished. Saved in the browser |
-| `src/lib/sync.svelte.js`, `server/` | adds up the plays of all my devices, in a small database on my own server |
+| `src/lib/account.svelte.js`, `db/` | signing in, and saving stars, grades and plays in a small database on my own server |
+| `server/` | the web server of shoegaze.io |
 | `src/lib/keys.svelte.js` | the media keys: previous, play and next |
 | `src/lib/rabbit.svelte.js` | play similar: the chain of songs |
 | `src/lib/Crate.svelte` | the row of records |
@@ -197,7 +198,7 @@ node tools/guard.mjs    # stops if a song, a link, a video or a note would be lo
 
 The scripts only add. Nothing leaves this list by accident.
 
-Stars, thumbs down, grades and moods are saved in the browser. The "save to github" link opens an issue with the changes, and a workflow writes them to `songs.json`. It only listens to the owner of the repo.
+Stars, thumbs down, grades and moods are saved in the browser. I can sign in, and then what I change goes to the database on my server ([PocketBase](https://pocketbase.io), in [`db/`](db)), and everybody sees it. Once a day a copy of it is saved in [`backup/`](backup).
 
 <br>
 
