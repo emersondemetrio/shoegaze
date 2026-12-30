@@ -43,7 +43,7 @@ h1{margin:0 auto 0 0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-
 /* Covers with a name */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:18px 16px}.tile{line-height:1.25;font-size:15px}.tile button{position:relative;display:block;width:100%;aspect-ratio:1;min-height:0;margin-bottom:8px;padding:0;border-radius:4px;overflow:hidden;background:var(--none);box-shadow:0 8px 20px rgb(20 8 14/.4)}.tile canvas{display:block;width:100%;height:100%}.round .tile button{border-radius:50%}
 .tile b{position:absolute;left:10px;bottom:8px;font-size:30px;line-height:1;letter-spacing:-.05em;text-shadow:0 0 10px rgb(var(--dark)/.7)}.tile button>svg{position:absolute;left:10px;bottom:10px;width:30px;height:30px;filter:drop-shadow(0 0 6px rgb(var(--dark)/.8))}.tile i{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--hot);color:var(--night);opacity:0;transition:opacity .15s}.tile i svg{width:19px;height:19px}.tile :is(button:hover,button:focus-visible) i{opacity:1}.tile button:disabled{opacity:.55;cursor:default}.tile button:disabled i{display:none}
-.tile a{text-decoration:none;overflow-wrap:anywhere}.tile a:hover{text-decoration:underline}.tile small{font-size:13px}.more{display:flex;gap:26px;margin:28px 0 0}
+.round .tile{text-align:center}.tile a{text-decoration:none;overflow-wrap:anywhere}.tile a:hover{text-decoration:underline}.tile small{font-size:13px}.more{display:flex;gap:26px;margin:28px 0 0}
 
 /* A song */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 60px}.two h3{margin-top:24px}.two>div>h3:first-child,.two>section>h3:first-child{margin-top:0}

@@ -190,9 +190,6 @@
     const blob = await new Promise((go) => { try { canvas.toBlob(go, 'image/png'); } catch { go(null); } });
     if (!blob) { busy = ''; oops = 'The picture could not be saved. Try again.'; return; }
     const out = new File([blob], fileName(), { type: 'image/png' });
-    if (touch && navigator.canShare?.({ files: [out] })) {
-      try { await navigator.share({ files: [out] }); busy = ''; done = 'sent'; return; } catch (error) { if (error.name === 'AbortError') { busy = ''; return; } }
-    }
     const a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = out.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     busy = ''; done = 'saved in your downloads';
   }
@@ -271,7 +268,7 @@
     {:else if mode === 'photo'}
       <button class="round" aria-label="Choose a photo" title="another photo" disabled={!!busy} onclick={() => file.click()}><Icon name="image" /></button>
       <button class="round" aria-label="Use the camera" title="use the camera" disabled={!!busy} onclick={() => look_()}><Icon name="camera" /></button>
-      <button id="art-save" class="big" disabled={!!busy} onclick={save}><Icon name="save" />{touch ? 'Save' : 'Download'}</button>
+      <button id="art-save" class="big" disabled={!!busy} onclick={save}><Icon name="save" />Download</button>
       <button class="round" aria-label="Random look" title="random look" onclick={surprise}><Icon name="dice" /></button>
     {:else}
       <button class="round" aria-label="Close the camera" title="close the camera" onclick={leave}><Icon name="close" /></button>
