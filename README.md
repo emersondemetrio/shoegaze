@@ -117,6 +117,7 @@ The player checks YouTube's clock twice a second. That keeps the names right, gi
 - Every band has a page: where they are from, where they live online, their records (also the ones you never heard), their songs, and the bands close to them. "follow" keeps a band, "add a page" keeps a link. `tools/bands.js` asks MusicBrainz about all of them, on demand.
 - The media keys of a computer work: previous, play and next (F7, F8 and F9 on a MacBook).
 - Thumbs down is the opposite of a star: the next song starts at once, and this one goes to a playlist called Renegade Shoegaze. Random, moods and YOLO give a renegade a twentieth of its chance, true random too. Play similar never picks one. In a normal playlist it keeps its place.
+- "not shoegaze" takes a song out: on its page, and in the box behind the rank icon. It is gone from every list at once, and a filled-in issue opens that moves it from `songs.json` to `removed.json`. Nothing is deleted: `restore ID` in a "wall" issue brings it back.
 - YOLO rolls a compilation and then a second inside it, skipping the first and last 5%, and always leaves you at least 40 seconds of the song.
 - There is always a next song. After a compilation comes the next one, and other lists start over.
 

@@ -20,6 +20,11 @@ export const toggleStar = (song) => set(song, loved(song) ? { star: '' } : { sta
 export const renegade = (song) => marks[song.id]?.nope ?? song.renegade ?? '';
 export const sendAway = (song) => set(song, { nope: new Date().toISOString(), ...(loved(song) && { star: '' }) });
 export const forgive = (song) => set(song, { nope: '' });
+// Not shoegaze: gone everywhere at once here, and from the data after the issue.
+export const removed = (song) => !!marks[song.id]?.gone;
+export const takeOut = (song) => set(song, { gone: new Date().toISOString() });
+export const takenOut = () => Object.keys(saved).filter((id) => saved[id].gone);
+export const removeLine = (song) => `remove ${song.id} ${song.artist} - ${song.title}`;
 // For undo: the marks as they were.
 export const marksOf = (song) => marks[song.id] && { ...marks[song.id] };
 export function putBack(song, before) {
@@ -60,6 +65,7 @@ export const setGrade = (song, grade) => set(song, { grade });
 export const unsaved = (byId) => Object.entries(marks).flatMap(([id, m]) => {
   const song = byId.get(id);
   if (!song) return [];
+  if (m.gone) return [removeLine(song)];
   return [
     ...(m.video && (m.video.on ? song.links?.[m.video.on] !== m.video.link : !song.saved?.some((x) => x.v === m.video.v))
       ? [`video ${id} ${m.video.on ? m.video.link : `https://www.youtube.com/watch?v=${m.video.v}&t=${m.video.t}s`}`] : []),

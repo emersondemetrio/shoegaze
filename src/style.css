@@ -107,6 +107,7 @@ h1{margin:0 auto 0 0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-
 
 /* The menu */
 #colors .all{position:fixed;inset:var(--top) var(--right) auto auto;margin:0;border:0;width:300px;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:8px;border-radius:16px;background:var(--night);box-shadow:0 10px 40px rgb(10 4 10/.55)}#colors .all button{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:10px;background:none;font-size:15px;text-align:left;color:var(--ink)}#colors .all button[aria-pressed=true]{background:rgb(255 241 234/.14)}
+.remove{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:22px;padding:6px 16px 6px 12px;font-size:15px}.remove svg{width:18px;height:18px}
 #menu{position:fixed;inset:0 0 0 auto;width:min(320px,84vw);height:100dvh;max-height:none;margin:0;padding:0;border:0;background:var(--night);color:var(--ink);box-shadow:0 0 60px rgb(10 4 10/.5)}#menu::backdrop{background:rgb(18 8 16/.66)}
 #menu[open]{animation:slide .2s ease-out}@keyframes slide{from{transform:translateX(40%);opacity:0}}
 #menu .in{display:flex;flex-direction:column;min-height:100%;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}

@@ -6,8 +6,9 @@ const before = (name) => {
   try { return JSON.parse(execFileSync('git', ['show', `HEAD:public/data/${name}.json`], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; }
 };
 const lost = [];
-const now = new Map((await load('songs')).songs.map((s) => [s.id, s]));
-for (const old of before('songs')?.songs || []) {
+// A song in removed.json was taken out on purpose, and is all still there.
+const now = new Map([...(await load('songs')).songs, ...await load('removed')].map((s) => [s.id, s]));
+for (const old of [...before('songs')?.songs || [], ...before('removed') || []]) {
   const song = now.get(old.id);
   if (!song) { lost.push(`song: ${old.artist} - ${old.title}`); continue; }
   for (const f of ['album', 'year', 'note', 'embed']) if (old[f] && !song[f]) lost.push(`${f} of ${old.title}`);

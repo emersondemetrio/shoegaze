@@ -1,10 +1,10 @@
 // Applies the lines of a "wall" issue to public/data/songs.json.
-//   band KEY LINK (a page of a band, saved in bands.json) | follow KEY | unfollow KEY | video ID LINK (YouTube, SoundCloud or Bandcamp) | grade ID 1-10 (0 takes the grade away) | love ID | unlove ID | skip ID | unskip ID | mood ID hazy,dark (or none) | add {"url","artist","title","album","note"}
-import { load, save, splitName, siteOf, remember } from './lib.mjs';
+//   band KEY LINK (a page of a band, saved in bands.json) | follow KEY | unfollow KEY | video ID LINK (YouTube, SoundCloud or Bandcamp) | grade ID 1-10 (0 takes the grade away) | love ID | unlove ID | remove ID (not shoegaze: the song moves to removed.json) | restore ID | skip ID | unskip ID | mood ID hazy,dark (or none) | add {"url","artist","title","album","note"}
+import { load, save, splitName, siteOf, remember, songId, takeOut, bringBack } from './lib.mjs';
 
 const text = (x) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
 const today = new Date().toISOString().slice(0, 10);
-const data = await load('songs'), bands = await load('bands');
+const data = await load('songs'), bands = await load('bands'), removed = await load('removed');
 let done = 0;
 
 function video(link) {
@@ -41,9 +41,14 @@ async function lookUp(site, link) {
 }
 
 for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
-  const [, verb, rest] = line.match(/^(video|grade|mood|love|unlove|renegade|forgive|skip|unskip|add|band|follow|unfollow)\s+(.+)$/) || [];
+  const [, verb, rest] = line.match(/^(video|grade|mood|love|unlove|renegade|forgive|remove|restore|skip|unskip|add|band|follow|unfollow)\s+(.+)$/) || [];
   if (!verb) continue;
-  if (verb === 'band') {
+  if (verb === 'remove' || verb === 'restore') {
+    // The name after the ID is only there to read.
+    const id = rest.split(/\s+/)[0], song = verb === 'remove' ? takeOut(data.songs, removed, id, today) : bringBack(data.songs, removed, id);
+    if (!song) { console.log(`Nothing to ${verb}:`, rest); continue; }
+    console.log(`${verb}: ${song.artist} - ${song.title}`);
+  } else if (verb === 'band') {
     const [key, url] = rest.split(/\s+/), name = decodeURIComponent(key);
     if (!siteOf(url)) throw new Error(`Not a link: ${line}`);
     const band = bands[name] ??= {};
@@ -60,6 +65,7 @@ for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
     if (!song.title) throw new Error(`No title for ${x.url}. Send it again with the artist and title filled in.`);
     const at = site === 'youtube' ? video(x.url) : null;
     if (at) song.video = at; else if (site) song.links = { [site]: x.url };
+    bringBack(data.songs, removed, songId(song.artist, song.title)); // added by hand, so it is wanted again
     remember(data.songs, song, today).loved ??= today;
   } else {
     const [id, grade] = rest.split(/\s+/);
@@ -97,6 +103,7 @@ for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
   }
   done++;
 }
+await save('removed', removed); // first, because it decides what stays out of songs.json
 await save('songs', data);
 await save('bands', bands);
 console.log(`${done} changes. ${data.songs.filter((s) => s.loved).length} songs on the wall.`);

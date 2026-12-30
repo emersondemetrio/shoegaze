@@ -22,9 +22,13 @@ export const bandLink = (song) => '#' + song.band;
 
 // Only songs that can play are shown. The rest stays in the data files until it gets a video.
 // `dead` holds videos that YouTube refused on this device in the last days.
+// `out` holds the ids of songs that were taken out on this device.
 // `links` holds YouTube links pasted on this device: { songId: { v, t } }.
-export async function loadCatalog(dead, links_ = {}) {
+export async function loadCatalog(dead, links_ = {}, out = []) {
   const [data, links, volumes, mine, moods] = await Promise.all(['songs', 'links', 'playlists', 'mine', 'moods'].map(read));
+  // Taken out on this device, and maybe not in the data yet.
+  const gone = data.songs.filter((s) => out.includes(s.id));
+  data.songs = data.songs.filter((s) => !out.includes(s.id));
   const blocked = new Set([...dead, ...volumes.playlists.flatMap((p) => p.videos.filter((v) => v.blocked).map((v) => v.v))]);
   // moods.json is a first guess, picked by hand from titles and bands.
   const guesses = new Map();
@@ -60,5 +64,5 @@ export async function loadCatalog(dead, links_ = {}) {
   const full = (l) => l.songs.length;
   const name = (s) => s.artist.replace(/\s+\(\d+\)$/, '');
   const missing = data.songs.filter((s) => !plays(s) && s.title !== 'title unknown').map((s) => ({ ...s, name: name(s), key: sortKey(s.artist) })).sort((a, b) => a.key.localeCompare(b.key, 'en'));
-  return { all, missing, byId, artists, volumes: volumes.playlists.map(list).filter(full), mine: mine.map(list).filter(full), blocked };
+  return { all, missing, byId, artists, volumes: volumes.playlists.map(list).filter(full), mine: mine.map(list).filter(full), blocked, gone };
 }

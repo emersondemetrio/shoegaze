@@ -1,7 +1,7 @@
 <script>
   import Icon from './Icon.svelte';
   import { MOODS, moodsOf, toggleMood, gradeOf, setGrade } from './marks.svelte.js';
-  let { player, flip } = $props();
+  let { player, flip, remove } = $props();
   let box, song = $state.raw(null), all = $state(false); // all: opened from the player of a phone
   const grade = $derived(song ? gradeOf(song) : 0);
   export function open(s, more = false) { song = s; all = more; box.showModal(); }
@@ -20,6 +20,7 @@
         <button role="switch" aria-checked={player.similar} onclick={() => { flip('similar'); box.close(); }}><Icon name="rabbit" />play similar</button>
         <button role="switch" aria-checked={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" />repeat this song</button>
       </div>{/if}
+      <button class="remove" title="remove this song from the site" onclick={() => { box.close(); remove(song); }}><Icon name="close" />not shoegaze</button>
   {/if}
   <button id="rate-close" aria-label="Close" onclick={() => box.close()}><Icon name="close" /></button>
 </dialog>

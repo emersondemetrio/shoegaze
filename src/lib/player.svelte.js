@@ -2,6 +2,7 @@
 // Everything on the page reads from here, and only this file talks to them.
 import { SvelteSet } from 'svelte/reactivity';
 import { refuse, forgive } from './store.js';
+import { removed } from './marks.svelte.js';
 import { SoundCloud, Bandcamp } from './others.js';
 
 export class Player {
@@ -48,6 +49,7 @@ export class Player {
   get going() { return this.status === 'loading' || this.status === 'playing'; }
   // A song can be in many videos. Take the one from this list, or any that plays here.
   pick(song, list = this.list) {
+    if (removed(song)) return null;
     const alive = song.videos.filter((x) => !this.dead.has(x.v));
     return alive.find((x) => list?.videos?.some((y) => y.v === x.v)) || alive[0] || null;
   }

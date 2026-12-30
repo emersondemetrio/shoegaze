@@ -9,10 +9,10 @@
   import { playsOf, said } from './plays.svelte.js';
   import { cover } from './covers.js';
   import { bandLink } from './catalog.js';
-  let { song, player, all, homes, sites, google, play, playSong, similar, nope, rate, keep, seen = $bindable() } = $props();
+  let { song, player, all, homes, sites, google, play, playSong, similar, nope, remove, rate, keep, seen = $bindable() } = $props();
   $effect(() => { wake(); });
   const here = $derived(player.song === song), going = $derived(here && player.going);
-  const like = $derived(rabbit.ready ? untrack(() => closest(song, all, 6)) : []);
+  const like = $derived(rabbit.ready ? untrack(() => closest(song, all.filter((s) => player.playable(s)), 6)) : []);
   const eye = (node) => { const o = new IntersectionObserver((e) => { seen = e.at(-1).intersectionRatio > 0.4; }, { threshold: [0, 0.4, 0.8] }); o.observe(node); return () => { o.disconnect(); seen = false; }; };
 </script>
 
@@ -41,6 +41,7 @@
     {#if homes.length}<h3>playlists</h3><div class="chips">{#each homes as p (p.n)}<a href="#{p.n}">{p.name}</a>{/each}</div>{/if}
     <h3>links</h3>
     <div class="chips">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}<a target="_blank" rel="noopener" href={google}><Icon name="find" />google</a></div>
+    <button class="remove" title="remove this song from the site" onclick={remove}><Icon name="close" />not shoegaze</button>
   </div>
   <div>
     {#if like.length}<h3>similar songs</h3><div class="rows">{#each like as s (s.id)}<Row song={s} {player} play={playSong} {rate} />{/each}</div>{/if}

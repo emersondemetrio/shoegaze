@@ -21,7 +21,7 @@
   import { SAME, tiny, bandLink, songLink } from './lib/catalog.js';
   import { unsavedPages, wakeBands } from './lib/bands.svelte.js';
   import { mediaKeys } from './lib/keys.svelte.js';
-  import { MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, renegade, sendAway, forgive, marksOf, putBack } from './lib/marks.svelte.js';
+  import { MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, renegade, sendAway, forgive, removed, takeOut, removeLine, marksOf, putBack } from './lib/marks.svelte.js';
   import { countPlays, mostPlayed, neverFinished, said, starts } from './lib/plays.svelte.js';
   import { startSync } from './lib/sync.svelte.js';
   import Sync from './lib/Sync.svelte';
@@ -31,7 +31,7 @@
 
   let { catalog } = $props();
   // svelte-ignore state_referenced_locally
-  const { all, missing, byId, artists, volumes, mine, blocked } = catalog;
+  const { all, missing, byId, artists, volumes, mine, blocked, gone } = catalog;
   const player = new Player(blocked);
   countPlays(player);
   startSync();
@@ -59,22 +59,23 @@
   };
 
   /* ---------- lists ---------- */
+  const here = () => all.filter((s) => !removed(s));
   const favorites = { n: 'favorites', name: 'Favorites', videos: [], empty: 'star a song to add it',
-    get songs() { return all.filter(loved).sort((a, b) => loved(b).localeCompare(loved(a))); } };
+    get songs() { return here().filter(loved).sort((a, b) => loved(b).localeCompare(loved(a))); } };
   const best = { n: 'best', name: 'Best songs', videos: [], empty: 'grade a song to add it',
-    get songs() { return all.filter(gradeOf).sort((a, b) => gradeOf(b) - gradeOf(a) || !!loved(b) - !!loved(a) || a.key.localeCompare(b.key, 'en')); } };
+    get songs() { return here().filter(gradeOf).sort((a, b) => gradeOf(b) - gradeOf(a) || !!loved(b) - !!loved(a) || a.key.localeCompare(b.key, 'en')); } };
   const renegades = { n: 'renegade', name: 'Renegade Shoegaze', videos: [], empty: 'thumbs down a song to add it',
-    get songs() { return all.filter(renegade).sort((a, b) => renegade(b).localeCompare(renegade(a))); } };
+    get songs() { return here().filter(renegade).sort((a, b) => renegade(b).localeCompare(renegade(a))); } };
   const most = { n: 'most-played', name: 'Most played', videos: [], empty: 'songs you play show up here', note: said,
-    get songs() { return mostPlayed(all); } };
+    get songs() { return mostPlayed(here()); } };
   const never = { n: 'never-finished', name: 'Never finished', videos: [], empty: 'songs you start 3 times and never finish show up here', note: starts,
-    get songs() { return neverFinished(all); } };
+    get songs() { return neverFinished(here()); } };
   const own = [favorites, best, most, never, renegades];
   // The songs you add yourself come first.
   const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: "set this mood on a song's page to add it",
-    get songs() { return all.filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
+    get songs() { return here().filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
   const unfound = { n: 'to-find', name: 'Songs to find', videos: [], songs: missing };
-  const everySong = new Map([...byId, ...missing.map((s) => [s.id, s])]);
+  const everySong = new Map([...byId, ...[...missing, ...gone].map((s) => [s.id, s])]);
   const bands = new Map([...artists.values()].map((a) => [a.n, a]));
   // Links to a band that turned out to be the same as another one.
   const moved = {};
@@ -97,7 +98,7 @@
     if (asked === 'art' || asked === 'records' || asked === 'bands') return { kind: asked, at: asked };
     if (asked === 'sync' || asked.startsWith('sync/')) return { kind: 'sync', at: 'sync', given: asked.slice(5) };
     if (asked === 'all') return { kind: 'list', at: asked, list: null };
-    if (asked.startsWith('s/')) { const song = byId.get(asked.slice(2)); return song ? { kind: 'song', at: asked, song } : { kind: 'home', at: '' }; }
+    if (asked.startsWith('s/')) { const song = byId.get(asked.slice(2)); return song && !removed(song) ? { kind: 'song', at: asked, song } : { kind: 'home', at: '' }; }
     // A link into a rabbit hole: the sounds have to be here first.
     if (asked.startsWith('like/') && !rabbit.ready && !rabbit.failed) { wake().then(() => { if (decodeURIComponent(location.hash.slice(1)) === asked) view.open(); }); return { kind: 'wait', at: asked }; }
     const list = find(asked);
@@ -110,9 +111,10 @@
   $effect(() => { if (band) { wakeBands(); wake(); } });
 
   // A link holds about 250 changes. The rest shows up again after the first ones are saved.
+  const wall = (lines) => `https://github.com/emersondemetrio/shoegaze/issues/new?title=wall&body=${encodeURIComponent(lines.join('\n'))}`;
   const changes = $derived([...unsaved(everySong), ...unsavedPages()]);
   const mineToo = $derived(['home', 'song', 'band', 'tofind'].includes(page.kind) || own.includes(list) || !!list?.mood);
-  const keep = $derived({ count: mineToo ? changes.length : 0, url: `https://github.com/emersondemetrio/shoegaze/issues/new?title=wall&body=${encodeURIComponent(changes.slice(0, 250).join('\n'))}` });
+  const keep = $derived({ count: mineToo ? changes.length : 0, url: wall(changes.slice(0, 250)) });
 
   /* ---------- the records: what plays, and what is around it ---------- */
   const first = volumes[0];
@@ -276,7 +278,19 @@
     // Chains that were made before could still have it.
     for (const [id, p] of holes) if (p !== player.list && p !== list) holes.delete(id);
     if (x.on) turn(1);
-    sent = x; clearTimeout(sentUntil); sentUntil = setTimeout(() => { sent = null; }, 7000);
+    tell({ ...x, said: 'moved to Renegade Shoegaze' }, 7);
+  }
+  function tell(x, seconds) { sent = x; clearTimeout(sentUntil); sentUntil = setTimeout(() => { sent = null; }, seconds * 1000); }
+  // Not shoegaze: gone from every list at once, and a filled-in issue opens that takes it out of the data (tools/apply.mjs).
+  // Without that issue it stays gone here, and waits in "save changes to github".
+  function notShoegaze(s) {
+    const x = { song: s, marks: marksOf(s), said: 'removed', on: player.song === s && { queue: player.queue, list: player.list, time: player.time } };
+    takeOut(s);
+    for (const [id, p] of holes) if (p !== player.list && p !== list) holes.delete(id);
+    if (x.on) { view.choose(); turn(1); } else if (page.song === s) location.replace('#' + (homesOf(s)[0]?.n ?? ''));
+    for (let i = past.length; i--;) if (past[i].song === s) past.splice(i, 1);
+    tell(x, 30); // longer, because you are on GitHub for a moment
+    window.open(wall([removeLine(s)]), '_blank', 'noopener');
   }
   function undo() {
     view.choose();
@@ -382,10 +396,11 @@
     {#snippet home()}<Home song={player.song} {player} {own} {moods} {mine} {volumes} tofind={unfound} {artists} {every} play={playHeard} {playList} {playMood} {yolo} {nextRandom} {keep} />{/snippet}
     {#snippet bands()}<Bands bands={every} {player} {playList} {keep} />{/snippet}
     {#snippet list({ list }, aim)}<List {list} songs={playable(list ? list.songs : all)} {player} play={() => playList(list)} playSong={(s) => play(s, list ? list.songs : all, list)} {nextRandom} rate={openRate} {keep} {aim} empty={list?.empty || ''} />{/snippet}
-    {#snippet song({ song })}<Song {song} {player} {all} homes={homesOf(song)} sites={sitesOf(song)} google={google(song)} play={() => playSong(song)} {playSong} similar={() => { const p = homesOf(song)[0] || null; similarTo(song, p ? p.songs : all, p); }} nope={() => nope(song)} rate={openRate} {keep} bind:seen={screenSeen} />{/snippet}
+    {#snippet song({ song })}<Song {song} {player} {all} homes={homesOf(song)} sites={sitesOf(song)} google={google(song)} play={() => playSong(song)} {playSong} similar={() => { const p = homesOf(song)[0] || null; similarTo(song, p ? p.songs : all, p); }} nope={() => nope(song)} remove={() => notShoegaze(song)} rate={openRate} {keep} bind:seen={screenSeen} />{/snippet}
     {#snippet band({ list: band })}
-      <Band {band} playing={player.going && band.songs.includes(player.song)} similar={player.similar && band.songs.includes(player.song)} play={() => play(songOf(band), band.songs, band)} rabbit={() => similarTo(songOf(band), band.songs, band)} {keep} />
-      <Works {band} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} />
+      {@const left = playable(band.songs)}{@const shown = left.length && left.length < band.songs.length ? { ...band, songs: left } : band}
+      <Band band={shown} playing={player.going && band.songs.includes(player.song)} similar={player.similar && band.songs.includes(player.song)} play={() => play(songOf(band), band.songs, band)} rabbit={() => similarTo(songOf(band), band.songs, band)} {keep} />
+      <Works band={shown} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} />
     {/snippet}
     {#snippet tofind()}<Top name="Songs to find" {keep}>{#snippet sub()}{missing.length} songs{/snippet}</Top><Missing songs={missing} />{/snippet}
     {#snippet sync({ given })}<Sync {given} />{/snippet}
@@ -401,4 +416,4 @@
 
 <Menu bind:this={menu} {own} {moods} at={page.at} {player} {flip} {playMood} {yolo} keep={() => ({ ...keep, count: changes.length })} />
 <Search bind:this={search} {all} lists={[...own, ...moods, ...mine, ...volumes]} {artists} {player} pick={playSong} rate={openRate} />
-<Rate bind:this={rate} {player} {flip} />
+<Rate bind:this={rate} {player} {flip} remove={notShoegaze} />

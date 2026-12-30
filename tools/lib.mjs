@@ -3,7 +3,11 @@ import { createHash } from 'node:crypto';
 
 const file = (name) => new URL(`../public/data/${name}.json`, import.meta.url);
 export const load = async (name) => JSON.parse(await readFile(file(name), 'utf8'));
-export const save = (name, data) => writeFile(file(name), lines(data) + '\n');
+export async function save(name, data) {
+  // What Emerson took out stays out, also when a compilation is read again.
+  if (name === 'songs') { const out = new Set((await load('removed')).map((s) => s.id)); data = { ...data, songs: data.songs.filter((s) => !out.has(s.id)) }; }
+  await writeFile(file(name), lines(data) + '\n');
+}
 // One record per line, so the history shows what changed.
 const lines = (data) => {
   const list = (x) => `[\n${x.map((y) => JSON.stringify(y)).join(',\n')}\n]`;
@@ -57,6 +61,22 @@ export function siteOf(link) {
     if (!/^https?:$/.test(url.protocol)) return null;
     return SITES.find(([, host]) => host.test(url.hostname))?.[0] || url.hostname.replace(/^www\./, '');
   } catch { return null; }
+}
+
+// "Not shoegaze": the song moves to removed.json with everything we know about it, so it can come back.
+export function takeOut(songs, removed, id, today) {
+  const i = songs.findIndex((s) => s.id === id);
+  if (i < 0) return null;
+  const [song] = songs.splice(i, 1);
+  removed.push({ ...song, removed: today });
+  return song;
+}
+export function bringBack(songs, removed, id) {
+  const i = removed.findIndex((s) => s.id === id);
+  if (i < 0) return null;
+  const [{ removed: _, ...song }] = removed.splice(i, 1);
+  songs.push(song);
+  return song;
 }
 
 // Adds a song, or adds what is new to the one we have. It never removes and never overwrites.

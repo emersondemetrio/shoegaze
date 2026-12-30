@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseTracks, isoSeconds, splitName, remember, siteOf, songId, parseLine } from './lib.mjs';
+import { parseTracks, isoSeconds, splitName, remember, siteOf, songId, parseLine, takeOut, bringBack } from './lib.mjs';
 
 test('name, then time', () => {
   const r = parseTracks('hello\n1. A - One 0:00\n10.B/C - Two (x) 4:47\n11. D - Three 1:03:40\nbye', 4000);
@@ -31,4 +31,12 @@ test('compilation lines', () => {
   assert.equal(parseLine('25.Starcleaner - In Exchange 1:42:10 (Trimmed from video - Copyright)').t, null);
   assert.equal(parseLine('28.川秋沙 Goosander -新娘茶 Blessings 1:49:49').title, '新娘茶 Blessings');
   assert.equal(parseLine('31.Tied To the Branches- Walls 1:45:44').artist, 'Tied To the Branches');
+});
+test('not shoegaze: out with everything it had, and back again', () => {
+  const songs = [{ id: 'a', title: 'A' }, { id: 'b', title: 'B', loved: 'x', videos: [{ v: 'v', t: 1 }] }], removed = [], b = structuredClone(songs[1]);
+  assert.equal(takeOut(songs, removed, 'nope', 'd'), null);
+  takeOut(songs, removed, 'b', 'd');
+  assert.deepEqual([songs.length, removed], [1, [{ ...b, removed: 'd' }]]);
+  bringBack(songs, removed, 'b');
+  assert.deepEqual([songs[1], removed], [b, []]);
 });

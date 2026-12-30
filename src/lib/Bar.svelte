@@ -22,7 +22,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <div id="bar" class={{ mini: !big, started }} role="region" aria-label="Player" onclick={tap}>
-  {#if sent}<p id="note" class="sent" role="status">{sent.song.title} moved to Renegade Shoegaze<button onclick={undo}>undo</button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
+  {#if sent}<p id="note" class="sent" role="status">{sent.song.title} {sent.said}<button onclick={undo}>undo</button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
   <div class="what">
     <button class="slot" aria-label="{going ? 'Pause' : 'Play'} {song.title}" onclick={play}><canvas width="96" height="96" {@attach cover}></canvas></button>
     <div id="names"><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a></div>
