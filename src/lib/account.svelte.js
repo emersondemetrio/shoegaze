@@ -99,8 +99,10 @@ export async function save() {
   if (!SERVER || !state.token || !news || busy) return;
   busy = true;
   try {
-    for (;;) {
-      const { songs, bands, lists } = await news(), ids = Object.keys(songs);
+    for (let before; ;) {
+      const { songs, bands, lists } = await news(), ids = Object.keys(songs), asked = JSON.stringify([songs, bands, lists]);
+      if (asked === before) throw new Error('the database did not take it');
+      before = asked;
       if (!ids.length && !Object.keys(bands).length && !Object.keys(lists).length) { done(); state.late = false; break; }
       const { status, said, ...now } = await ask(state.admin ? 'shoegaze/wall' : 'shoegaze/mine', { songs, bands, lists, names: names(ids) });
       if (status === 401) break;
