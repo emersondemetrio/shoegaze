@@ -3,16 +3,18 @@
   // On a phone it is small, and it fills the lower half of the records page.
   // The song's name opens the song, the band's name opens the band, the cover plays.
   import Icon from './Icon.svelte';
+  import Random from './Random.svelte';
   import Marks from './Marks.svelte';
   import { renegade } from './marks.svelte.js';
   import { paint } from './skies.js';
+  import { colors } from './colors.svelte.js';
   import { bandLink, songLink } from './catalog.js';
   let { song, player, big, open, started, turn, play, flip, nextRandom, rate, yolo, nope, sent, undo, leave, grow } = $props(); // open: this is the records page. big: and what plays is in front
   const going = $derived(player.going);
   let held = $state(null); // the spot under your finger while you drag
   const at = $derived(held ?? player.time);
   const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const cover = (node) => { paint(node, song.artist); };
+  const cover = (node) => { void colors.name; paint(node, song.artist); };
   const small = matchMedia('(max-width: 600px)');
   // On a phone, the free space of the small bar opens the big one.
   const tap = (e) => { if (small.matches && !big && !e.target.closest('a,button,input')) grow(); };
@@ -28,7 +30,7 @@
     <button class="nope" title={renegade(song) ? 'remove from Renegade Shoegaze' : 'thumbs down'} aria-label="{renegade(song) ? 'Remove from Renegade Shoegaze' : 'Thumbs down'}: {song.name}, {song.title}" aria-pressed={!!renegade(song)} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
   </div>
   <div class="how">
-    <button class="side" id="any" aria-label={{ '': 'Random: off', list: 'Random: this playlist', all: 'Random: all playlists' }[player.shuffle]} title={{ '': 'random: off', list: 'random: this playlist', all: 'random: all playlists' }[player.shuffle]} aria-pressed={!!player.shuffle} onclick={nextRandom}><Icon name="any" />{#if player.shuffle === 'all'}<i>all</i>{/if}</button>
+    <Random state={player.shuffle} next={nextRandom} />
     <button class="skip" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)}><Icon name="prev" /></button>
     <button id="play" class={{ going, waiting: player.status === 'loading' }} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>
     <button class="skip" id="next" aria-label="Next song" title="next" onclick={() => turn(1)}><Icon name="next" /></button>

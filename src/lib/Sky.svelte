@@ -3,6 +3,7 @@
   // The next one is painted in slices while nothing else happens, then fades in over the old one for 25 seconds, so it costs almost nothing.
   import { fade } from 'svelte/transition';
   import { dusk } from './skies.js';
+  import { colors } from './colors.svelte.js';
   let { mood } = $props();
   const STEP = 25000;
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -31,6 +32,6 @@
   }
 </script>
 
-{#key mood}
+{#key mood + colors.name}
   <div class="dusk" transition:fade={{ duration: calm.matches ? 0 : 900 }} {@attach drift}><canvas width="260" height="170"></canvas><canvas width="260" height="170"></canvas></div>
 {/key}

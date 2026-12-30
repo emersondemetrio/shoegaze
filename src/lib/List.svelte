@@ -4,9 +4,10 @@
 <script>
   // A playlist: its name, play, and every song in it.
   import Icon from './Icon.svelte';
+  import Random from './Random.svelte';
   import Top from './Top.svelte';
   import Row from './Row.svelte';
-  let { list, songs, player, play, playSong, random, rate, keep, empty, aim } = $props(); // list is null for A to Z
+  let { list, songs, player, play, playSong, nextRandom, rate, keep, empty, aim } = $props(); // list is null for A to Z
   const live = $derived(player.going && player.list === list && songs.includes(player.song));
   const count = (n) => `${n.toLocaleString('en')} ${n === 1 ? 'song' : 'songs'}`;
   // Thousands of songs come one letter at a time.
@@ -20,7 +21,7 @@
   {#snippet sub()}{songs.length ? count(songs.length) : empty}{/snippet}
   {#snippet go()}{#if songs.length}
     <button class="p" onclick={play}><Icon name={live ? 'pause' : 'go'} />{live ? 'pause' : 'play'}</button>
-    {#if !list?.like}<button role="switch" aria-checked={player.shuffle === 'list'} title="random songs from the playlist" onclick={() => random(player.shuffle === 'list' ? '' : 'list')}><Icon name="any" />random</button>{/if}
+    {#if !list?.like}<Random word state={player.shuffle} next={nextRandom} />{/if}
   {/if}{/snippet}
 </Top>
 

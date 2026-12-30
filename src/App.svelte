@@ -25,6 +25,7 @@
   import { countPlays, mostPlayed, neverFinished, said, starts } from './lib/plays.svelte.js';
   import { startSync } from './lib/sync.svelte.js';
   import Sync from './lib/Sync.svelte';
+  import { colors, nextColors } from './lib/colors.svelte.js';
   import { store } from './lib/store.js';
   import { follow, rabbit, wake } from './lib/rabbit.svelte.js';
 
@@ -371,15 +372,16 @@
   <header>
     <button id="menu-open" aria-label="Menu" aria-haspopup="dialog" onclick={() => menu.open()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h12" /></svg></button>
     <h1><a href="#">shoegaze</a></h1>
+    <button id="colors" aria-label="Change the colors" title="colors: {colors.name}" onclick={() => player.say(nextColors())}><i></i></button>
     {#if art || records}<button id="leave" aria-label="Close" title="close" onclick={() => view.leave()}><Icon name="close" /></button>
     {:else}<button id="search-open" aria-label="Search" title="search" aria-haspopup="dialog" onclick={() => search.open()}><Icon name="find" /></button>{/if}
   </header>
   <!-- Always here, because the video lives in it. Only the records page shows the records. -->
   <div id="stage" class={{ away: !records }}><Crate bind:this={crate} songs={records ? line : []} {player} {place} bind:centre {settled} {tapped} /></div>
   <View bind:this={view} bind:page {read} {player}>
-    {#snippet home()}<Home song={player.song} {player} {own} {moods} {mine} {volumes} tofind={unfound} {artists} {every} play={playHeard} {playList} {playMood} {yolo} {random} {keep} />{/snippet}
+    {#snippet home()}<Home song={player.song} {player} {own} {moods} {mine} {volumes} tofind={unfound} {artists} {every} play={playHeard} {playList} {playMood} {yolo} {nextRandom} {keep} />{/snippet}
     {#snippet bands()}<Bands bands={every} {player} {playList} {keep} />{/snippet}
-    {#snippet list({ list }, aim)}<List {list} songs={playable(list ? list.songs : all)} {player} play={() => playList(list)} playSong={(s) => play(s, list ? list.songs : all, list)} {random} rate={openRate} {keep} {aim} empty={list?.empty || ''} />{/snippet}
+    {#snippet list({ list }, aim)}<List {list} songs={playable(list ? list.songs : all)} {player} play={() => playList(list)} playSong={(s) => play(s, list ? list.songs : all, list)} {nextRandom} rate={openRate} {keep} {aim} empty={list?.empty || ''} />{/snippet}
     {#snippet song({ song })}<Song {song} {player} {all} homes={homesOf(song)} sites={sitesOf(song)} google={google(song)} play={() => playSong(song)} {playSong} similar={() => { const p = homesOf(song)[0] || null; similarTo(song, p ? p.songs : all, p); }} nope={() => nope(song)} rate={openRate} {keep} bind:seen={screenSeen} />{/snippet}
     {#snippet band({ list: band })}
       <Band {band} playing={player.going && band.songs.includes(player.song)} similar={player.similar && band.songs.includes(player.song)} play={() => play(songOf(band), band.songs, band)} rabbit={() => similarTo(songOf(band), band.songs, band)} {keep} />
@@ -390,7 +392,7 @@
     {#snippet wait()}<Top name="loading" />{/snippet}
     {#snippet art()}<Art close={() => view.leave()} />{/snippet}
     {#snippet records()}
-      <div id="front" class={{ other: front !== player.song }} {...swipe}><a class="t" href={songLink(front)}>{front.title}</a><a class="b" href={bandLink(front)}>{front.name}</a>
+      <div id="front" class={{ other: front !== heard }} {...swipe}><a class="t" href={songLink(front)}>{front.title}</a><a class="b" href={bandLink(front)}>{front.name}</a>
         <p>{#if player.song}from {#if player.list}<a href="#{player.list.n}">{player.list.name}</a>{:else}<a href="#all">all songs</a>{/if}{:else}<a href="#{first.n}">{first.name}</a>{/if}</p></div>
     {/snippet}
   </View>

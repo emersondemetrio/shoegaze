@@ -177,6 +177,7 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 | `src/lib/Crate.svelte` | the row of records |
 | `src/lib/skies.js` | the painted covers and the colours of every sky |
 | `src/lib/Sky.svelte` | the slow drift |
+| `src/lib/colors.svelte.js` | the round button on top: the whole site in the colors of a look |
 | `src/lib/Art.svelte`, `haze.js`, `scene.js` | shoegaze yourself |
 | `src/lib/marks.svelte.js` | stars, thumbs down, grades and moods |
 | `public/data/songs.json` | every song |

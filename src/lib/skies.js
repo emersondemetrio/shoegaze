@@ -1,7 +1,9 @@
 // Each artist gets a sky, always the same one, in colours read from one real sunset.
 export const seed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
-export const SKIES=[['#2b1720','#66629d','#ac6ca0','#f05c5e'],['#2e1b24','#7a3f6a','#f05c5e','#fe6a1c'],['#35305e','#6b81b4','#8e6ba3','#d36a83'],['#3b2f5c','#8e6ba3','#d36a83','#f8774e'],['#241420','#5b2c4a','#c2474e','#fe5402'],['#2c2a52','#66629d','#7b8eb7','#d99aa8'],['#2b1720','#4f4a82','#d36a83','#ff7a2a']].map(p=>p.map(c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16))));
-export const paint=(cv,name)=>{const n=seed(name),N=cv.width,x=cv.getContext('2d'),im=x.createImageData(N,N),sky=SKIES[n%7],ox=n%997,oy=(n>>>9)%991;
+const SUNSET=[['#2b1720','#66629d','#ac6ca0','#f05c5e'],['#2e1b24','#7a3f6a','#f05c5e','#fe6a1c'],['#35305e','#6b81b4','#8e6ba3','#d36a83'],['#3b2f5c','#8e6ba3','#d36a83','#f8774e'],['#241420','#5b2c4a','#c2474e','#fe5402'],['#2c2a52','#66629d','#7b8eb7','#d99aa8'],['#2b1720','#4f4a82','#d36a83','#ff7a2a']].map(p=>p.map(c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16))));
+// What colors.svelte.js put on: { night, skies, covers }, or nothing for the sunset.
+let worn=null;export const wear=look=>{worn=look||null};export const covers=()=>worn?.covers||SUNSET;
+export const paint=(cv,name)=>{const n=seed(name),N=cv.width,x=cv.getContext('2d'),im=x.createImageData(N,N),sky=covers()[n%7],ox=n%997,oy=(n>>>9)%991;
 const rnd=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263)+n|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const noise=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=u*u*(3-2*u),t=v*v*(3-2*v),p=rnd(i,j),q=rnd(i,j+1);return(p+(rnd(i+1,j)-p)*s)*(1-t)+(q+(rnd(i+1,j+1)-q)*s)*t};
 const fog=(a,b,o)=>{let v=0,m=.5;while(o--){v+=m*noise(a,b);a=a*2+7.3;b=b*2+3.1;m/=2}return v};
@@ -35,10 +37,10 @@ const luck=(n,k)=>{let h=Math.imul(n+1,374761393)+Math.imul(k+7,668265263);h=Mat
 const turn=([r,g,b],rad,lum)=>{const c=Math.cos(rad),q=(1-c)/3,w=Math.sin(rad)*Math.sqrt(1/3),d=c+q;return[r*d+g*(q-w)+b*(q+w),r*(q+w)+g*d+b*(q-w),r*(q-w)+g*(q+w)+b*d].map(v=>Math.max(0,Math.min(255,v*lum)))};
 // Sky number n of a mood: [stops, near clouds, far clouds, how much cloud].
 const skyOf=(skies,n)=>{const [a,near,far,much]=skies[n%3],[b,near2,far2]=skies[(n+1+(luck(n,1)>.5))%3],f=luck(n,2)*.5,rad=(luck(n,3)-.5)*.55,lum=.93+luck(n,4)*.12,one=(x,y)=>turn(blend(hex(x),hex(y),f),rad,lum),bs=b.split(',');
-return[[...a.split(',').map((c,k)=>one(c,bs[k])),hex('#2b1720')],one(near,near2),one(far,far2),much]};
+return[[...a.split(',').map((c,k)=>one(c,bs[k])),hex(worn?.night||'#2b1720')],one(near,near2),one(far,far2),much]};
 const AT=[0,.28,.52,.74,.83,.88,.92,.95,1];
 // `at` is the time in steps: a new sky every 4 steps, clouds move a little with each one, unless `still`. `top` and `end`: only these rows.
-export const dusk=(cv,mood,at=0,top=0,end=cv.height,still=false)=>{const skies=DUSKS[mood]||DUSKS.none,i=Math.floor(at/4),[stops,near,far,much]=skyOf(skies,i),[stops2,near2,far2]=skyOf(skies,i+1),go=at/4%1,move=still?0:at*.05;const W=cv.width,H=cv.height,x=cv.getContext('2d'),im=x.createImageData(W,end-top);
+export const dusk=(cv,mood,at=0,top=0,end=cv.height,still=false)=>{const skies=DUSKS[mood]||worn?.skies||DUSKS.none,i=Math.floor(at/4),[stops,near,far,much]=skyOf(skies,i),[stops2,near2,far2]=skyOf(skies,i+1),go=at/4%1,move=still?0:at*.05;const W=cv.width,H=cv.height,x=cv.getContext('2d'),im=x.createImageData(W,end-top);
 const R=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},S=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=u*u*(3-2*u),t=v*v*(3-2*v),p=R(i,j),q=R(i,j+1);return(p+(R(i+1,j)-p)*s)*(1-t)+(q+(R(i+1,j+1)-q)*s)*t},F=(a,b)=>S(a,b)*.5+S(a*2+5,b*2+9)*.27+S(a*4+3,b*4+1)*.15+S(a*8,b*8+7)*.08;
 const mix=blend,clip=v=>Math.max(0,Math.min(1,v));
 const G=stops.map((c,k)=>[AT[k],mix(c,stops2[k],go)]),pink=mix(near,near2,go),mauve=mix(far,far2,go);
