@@ -1,6 +1,6 @@
 // Asks MusicBrainz about every band: where they are from, when they played, and their own pages.
 // A band only counts when one of our songs is really theirs, because names are shared (there are many called Fawn).
-// It runs in a browser, on emerson.run, because MusicBrainz is slow and does not mind. On demand. It takes hours when MusicBrainz is busy:
+// It runs in a browser, on shoegaze.io, because MusicBrainz is slow and does not mind. On demand. It takes hours when MusicBrainz is busy:
 //   const code = await (await fetch('https://raw.githubusercontent.com/emersondemetrio/shoegaze/main/tools/bands.js')).text();
 //   const w = new Worker(URL.createObjectURL(new Blob([code]))); w.onmessage = (e) => console.log(e.data); w.postMessage('how far');
 // It keeps what it has in IndexedDB "bands-mb", so it goes on where it stopped. tools/bands.mjs reads the export.
@@ -52,7 +52,7 @@ const keep = async () => { for (const [k, v] of Object.entries({ found, cand, in
   db = await open();
   [found, cand, info, urls, records, people] = await Promise.all(['found', 'cand', 'info', 'urls', 'records', 'people'].map(async (k) => (await get(k)) || {}));
   doneA = new Set(await get('doneA')); doneB = new Set(await get('doneB'));
-  const { songs } = await (await fetch('https://emerson.run/shoegaze/data/songs.json')).json(), bands = new Map();
+  const { songs } = await (await fetch('https://shoegaze.io/data/songs.json')).json(), bands = new Map();
   for (const s of songs) {
     if (!s.artist) continue;
     const k = key(s.artist);

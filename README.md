@@ -4,9 +4,9 @@
 
 <br>
 
-<p align="center">░░░░▒▒▒▒▓▓▓▓ &nbsp; <b><a href="https://emerson.run/shoegaze/">emerson.run/shoegaze</a></b> &nbsp; ▓▓▓▓▒▒▒▒░░░░</p>
+<p align="center">░░░░▒▒▒▒▓▓▓▓ &nbsp; <b><a href="https://shoegaze.io/">shoegaze.io</a></b> &nbsp; ▓▓▓▓▒▒▒▒░░░░</p>
 
-<p align="center"><a href="https://emerson.run/shoegaze/"><img src="assets/crate.jpg" alt="a row of records in front of a blurry sunset, with the player at the bottom" width="100%"></a></p>
+<p align="center"><a href="https://shoegaze.io/"><img src="assets/crate.jpg" alt="a row of records in front of a blurry sunset, with the player at the bottom" width="100%"></a></p>
 
 <br>
 
@@ -44,7 +44,7 @@ put a song on, look away, look back.
 
 ### s h o e g a z e &nbsp; y o u r s e l f
 
-a photo goes in. haze comes out. **[try it](https://emerson.run/shoegaze/#art)**
+a photo goes in. haze comes out. **[try it](https://shoegaze.io/#art)**
 
 <p align="center"><img src="assets/yourself.jpg" alt="a cat and a cup of coffee, before and after" width="100%"></p>
 

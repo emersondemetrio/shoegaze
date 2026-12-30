@@ -19,6 +19,32 @@ html{background:#2b1720}
 </style>
 </head>
 <body>
+<script>
+// Stars, grades and plays from the old address, sent by emerson.run/shoegaze-move.html. Once per browser. It runs before anything reads them.
+(function(){
+  if(location.hash.indexOf('#carry='))return;
+  var text=location.hash.slice(7);history.replaceState(null,'',location.pathname);
+  try{
+    if(!/^https:\/\/emerson\.run\//.test(document.referrer)||localStorage['shoegaze.carried'])return;
+    var old=JSON.parse(decodeURIComponent(text)),read=function(x){try{return JSON.parse(x)||{}}catch(e){return{}}};
+    for(var key in old){
+      if(key.indexOf('shoegaze.'))continue;
+      var now=localStorage[key];
+      if(now&&/\.(marks|pages|follows|plays|gone)$/.test(key)){
+        // Something is here already: keep both. What was done here is newer, and plays add up.
+        var a=read(old[key]),b=read(now);
+        for(var id in b){
+          if(/plays$/.test(key)&&a[id]){var x=a[id],y=b[id];a[id]={s:(x.s||0)+(y.s||0),p:(x.p||0)+(y.p||0),f:(x.f||0)+(y.f||0),l:x.l>y.l?x.l:y.l}}
+          else if(Array.isArray(a[id])&&Array.isArray(b[id]))a[id]=b[id].concat(a[id].filter(function(v){return b[id].indexOf(v)<0}));
+          else a[id]=a[id]&&typeof a[id]=='object'&&!Array.isArray(a[id])?Object.assign(a[id],b[id]):b[id];
+        }
+        localStorage[key]=JSON.stringify(a);
+      }else localStorage[key]=old[key];
+    }
+    localStorage['shoegaze.carried']=new Date().toISOString();
+  }catch(e){console.error(e)}
+})();
+</script>
 <script>try{var w=localStorage['shoegaze.wait'];if(w)document.documentElement.style.setProperty('--wait',w)}catch(e){}</script>
 <noscript>This page needs JavaScript.</noscript>
 <div id="app"><div id="wait" role="status" aria-label="loading the songs"><b>shoegaze</b><small>loading</small></div></div>
