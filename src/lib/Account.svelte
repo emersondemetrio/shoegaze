@@ -12,8 +12,8 @@
     const x = Object.fromEntries(new FormData(e.target)), form = e.target;
     if (changing) run(() => newPassword(x.old, x.password), 'password changed. your other devices are signed out').then(() => { if (!wrong) form.reset(); });
     else if (first) {
-      if (x.password !== x.again || x.dashboard !== x.dashboard2) { wrong = 'the two passwords are not the same'; return; }
-      run(() => setUp(x.email.trim(), x.password, x.dashboard), 'your account is ready');
+      if (x.password !== x.again) { wrong = 'the two passwords are not the same'; return; }
+      run(() => setUp(x.email.trim(), x.password), 'your account is ready');
     } else run(() => signIn(x.email.trim(), x.password));
   }
 </script>
@@ -33,12 +33,8 @@
         <button class="p" disabled={busy}>change password</button>
       {:else if first}
         <label>email<input type="email" name="email" autocomplete="username" required /></label>
-        <label>password for shoegaze.io<input type="password" name="password" autocomplete="new-password" minlength="10" required /></label>
+        <label>password<input type="password" name="password" autocomplete="new-password" minlength="10" required /></label>
         <label>again<input type="password" name="again" autocomplete="new-password" minlength="10" required /></label>
-        <h3>dashboard</h3>
-        <p>a second password, for the database at <a href="{SERVER}/_/" target="_blank" rel="noopener">{SERVER.replace('https://', '')}</a>. it can delete everything, so it has to be another one. same email</p>
-        <label>password for the dashboard<input type="password" name="dashboard" autocomplete="off" data-1p-ignore minlength="10" required /></label>
-        <label>again<input type="password" name="dashboard2" autocomplete="off" data-1p-ignore minlength="10" required /></label>
         <button class="p" disabled={busy}>create account</button>
       {:else}
         <label>email<input type="email" name="email" autocomplete="username" required /></label>

@@ -42,8 +42,8 @@ export const newPassword = (old, password) => tried(async () => {
 });
 // Once, in the browser that owned the play counts before there were accounts.
 export const canSetUp = () => !wall.ready && /^[0-9a-f]{48}$/.test(store.get('key') || '');
-export const setUp = (email, password, dashboard) => tried(async () => {
-  const x = await ask('shoegaze/setup', { key: store.get('key'), device: device(), email, password, dashboard, names: names(Object.keys({ ...myPlays(), ...JSON.parse(store.get('others') || '{}') })) });
+export const setUp = (email, password) => tried(async () => {
+  const x = await ask('shoegaze/setup', { key: store.get('key'), device: device(), email, password, names: names(Object.keys({ ...myPlays(), ...JSON.parse(store.get('others') || '{}') })) });
   if (x.status !== 200) return problem(x, true);
   const wrong = await signIn(email, password);
   if (wrong) return wrong;

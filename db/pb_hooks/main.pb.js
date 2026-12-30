@@ -25,8 +25,16 @@ routerAdd('POST', '/api/shoegaze/password', (e) => {
   const { body } = require(`${__hooks}/lib.js`), x = body(e);
   if (!e.auth.validatePassword(String(x.old || ''))) throw new BadRequestError('the current password is wrong');
   if (String(x.password || '').length < 10) throw new BadRequestError('use at least 10 characters');
-  e.auth.setPassword(String(x.password));
-  $app.save(e.auth);
+  $app.runInTransaction((app) => {
+    e.auth.setPassword(String(x.password));
+    app.save(e.auth);
+    // One password: the admin's is the dashboard's too.
+    if (e.auth.get('role') !== 'admin') return;
+    let boss;
+    try { boss = app.findAuthRecordByEmail('_superusers', e.auth.email()); } catch { return; }
+    boss.setPassword(String(x.password));
+    app.save(boss);
+  });
   return e.json(200, { ok: true });
 }, $apis.requireAuth('users'), $apis.bodyLimit(5000));
 routerAdd('POST', '/api/shoegaze/signout', (e) => {
@@ -39,10 +47,9 @@ routerAdd('POST', '/api/shoegaze/signout', (e) => {
 routerAdd('POST', '/api/shoegaze/setup', (e) => {
   const { body, admin, savePlays, DEVICE } = require(`${__hooks}/lib.js`), x = body(e);
   if (admin($app)) throw new ApiError(409, 'there is an admin already', {});
-  const email = String(x.email || '').trim(), password = String(x.password || ''), dashboard = String(x.dashboard || '');
+  const email = String(x.email || '').trim(), password = String(x.password || '');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BadRequestError('that is not an email');
-  if (password.length < 10 || dashboard.length < 10) throw new BadRequestError('use at least 10 characters');
-  if (password === dashboard) throw new BadRequestError('use two different passwords');
+  if (password.length < 10) throw new BadRequestError('use at least 10 characters');
   if (!/^[0-9a-f]{48}$/.test(x.key || '') || !DEVICE.test(x.device || '')) throw new ForbiddenError('not from this browser');
   const old = $http.send({ url: $os.getenv('OLD_SERVER') + '/api/plays', method: 'POST', body: JSON.stringify({ device: x.device }), headers: { 'content-type': 'application/json', authorization: 'Bearer ' + x.key }, timeout: 10 });
   if (old.statusCode !== 200) throw new ForbiddenError('not from this browser');
@@ -54,7 +61,7 @@ routerAdd('POST', '/api/shoegaze/setup', (e) => {
     user.set('name', String(x.name || '').slice(0, 60)); user.set('role', 'admin');
     app.save(user);
     const boss = new Record(app.findCollectionByNameOrId('_superusers'));
-    boss.setEmail(email); boss.setPassword(dashboard);
+    boss.setEmail(email); boss.setPassword(password);
     app.save(boss);
   });
   savePlays(user, '00000000-0000-4000-8000-000000000000', before, x.names);

@@ -16,13 +16,13 @@ const is = (r, status) => assert.equal(r.status, status, JSON.stringify(r).slice
 await wait(DB + '/api/health'); await wait(OLD + '/api/health');
 const key = (await ask(OLD + '/api/plays', { claim: true })).key;
 for (const [device, n] of [[D, 3], [D2, 5]]) await ask(OLD + '/api/plays', { device, plays: { [S]: { s: n, p: n, f: 1, l: L } } }, 'Bearer ' + key);
-const me = { email: 'me@example.com', password: 'first-password' }, setup = { key, device: D, ...me, dashboard: 'second-password', names: { [S]: 'Whirr - Drain' } };
+const me = { email: 'me@example.com', password: 'first-password' }, setup = { key, device: D, ...me, names: { [S]: 'Whirr - Drain' } };
 let token, boss;
 const enter = async (password = me.password) => { const r = await api('collections/users/auth-with-password', { identity: me.email, password }); return r; };
 
 await t('empty at first', async () => { const r = await api('shoegaze/wall', null, null, 'GET'); is(r, 200); assert.deepEqual([r.ready, r.songs], [false, {}]); assert.equal(r.cors, 'https://shoegaze.io'); });
 await t('no account without the key', async () => { is(await api('shoegaze/setup', { ...setup, key: '0'.repeat(48) }), 403); is(await api('shoegaze/setup', { ...setup, key: undefined }), 403); });
-await t('no account with a short or the same password', async () => { is(await api('shoegaze/setup', { ...setup, dashboard: 'short' }), 400); });
+await t('no account with a short password', async () => { is(await api('shoegaze/setup', { ...setup, password: 'short' }), 400); });
 await t('nobody signs up', async () => { const r = await api('collections/users/records', { ...me, email: 'x@example.com', passwordConfirm: me.password, role: 'admin' }); assert.ok(r.status >= 400, r.status); });
 await pause(61);
 await t('the admin is made', async () => is(await api('shoegaze/setup', setup), 200));
@@ -43,7 +43,7 @@ await t('nonsense changes nothing', async () => { for (const songs of [{ x: { st
 await t('a stranger changes nothing', async () => { is(await api('shoegaze/wall', { songs: {} }), 401); is(await api('shoegaze/plays', { device: D, plays: {} }), 401); is(await api('shoegaze/wall', { songs: {} }, 'abc'), 401); });
 await t('a stranger reads no accounts, plays or history', async () => { for (const x of ['users', 'plays', 'history', 'marks', 'bands']) { const r = await api(`collections/${x}/records`, null, null, 'GET'); assert.ok(r.status >= 400 || r.totalItems === 0 || r.items?.length === 0, x + JSON.stringify(r).slice(0, 200)); } });
 await t('nobody writes past the routes', async () => { for (const x of ['users', 'plays', 'marks']) { const r = await api(`collections/${x}/records`, { song: S, email: 'q@q.qq', password: 'aaaaaaaaaa', passwordConfirm: 'aaaaaaaaaa', role: 'admin' }, token); assert.ok(r.status >= 400, x); } });
-await t('the dashboard has its own password', async () => { const r = await api('collections/_superusers/auth-with-password', { identity: me.email, password: 'second-password' }); is(r, 200); boss = r.token; });
+await t('the same password opens the dashboard', async () => { const r = await api('collections/_superusers/auth-with-password', { identity: me.email, password: me.password }); is(r, 200); boss = r.token; });
 await t('dashboard sees one admin, no leftover, and the settings', async () => {
   const a = await api('collections/_superusers/records', null, boss, 'GET'); assert.equal(a.items.length, 1, JSON.stringify(a.items.map((x) => x.email)));
   const s = await api('settings', null, boss, 'GET'); assert.deepEqual([s.backups.cron, s.backups.cronMaxKeep, s.rateLimits.enabled, s.rateLimits.rules.length, s.trustedProxy.headers[0], s.meta.appName], ['0 6 * * *', 14, true, 4, 'X-Forwarded-For', 'shoegaze']);
@@ -53,6 +53,6 @@ await t('a backup can be made', async () => { const r = await api('backups', { n
 await pause(61);
 await t('guessing passwords stops', async () => { const all = []; for (let i = 0; i < 8; i++) all.push((await enter('guess-' + i)).status); assert.ok(all.includes(429), all.join()); });
 await pause(61);
-await t('new password signs out the old session', async () => { is(await api('shoegaze/password', { old: 'x', password: 'third-password' }, token), 400); is(await api('shoegaze/password', { old: me.password, password: 'third-password' }, token), 200); is(await api('shoegaze/plays', { device: D, plays: {} }, token), 401); me.password = 'third-password'; const r = await enter(); is(r, 200); token = r.token; });
+await t('new password signs out the old session', async () => { is(await api('shoegaze/password', { old: 'x', password: 'third-password' }, token), 400); is(await api('shoegaze/password', { old: me.password, password: 'third-password' }, token), 200); is(await api('shoegaze/plays', { device: D, plays: {} }, token), 401); me.password = 'third-password'; const r = await enter(); is(r, 200); token = r.token; is(await api('collections/_superusers/auth-with-password', { identity: me.email, password: 'third-password' }), 200); });
 await t('sign out everywhere', async () => { is(await api('shoegaze/signout', {}, token), 200); is(await api('collections/users/auth-refresh', {}, token), 401); });
 console.log(`done: ${ok} ok, ${bad} bad`);
