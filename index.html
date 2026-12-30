@@ -23,7 +23,7 @@ html{background:#2b1720}
 // Stars, grades and plays from the old address, sent by emerson.run/shoegaze-move.html. Once per browser. It runs before anything reads them.
 (function(){
   if(location.hash.indexOf('#carry='))return;
-  var text=location.hash.slice(7);history.replaceState(null,'',location.pathname);
+  var parts=location.hash.slice(7).split('&to='),text=parts[0];history.replaceState(null,'',location.pathname+(parts[1]?'#'+parts[1]:''));
   try{
     if(!/^https:\/\/emerson\.run\//.test(document.referrer)||localStorage['shoegaze.carried'])return;
     var old=JSON.parse(decodeURIComponent(text)),read=function(x){try{return JSON.parse(x)||{}}catch(e){return{}}};
