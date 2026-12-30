@@ -1,7 +1,7 @@
 // Asks MusicBrainz about every band: where they are from, when they played, and their own pages.
 // A band only counts when one of our songs is really theirs, because names are shared (there are many called Fawn).
 // It runs in a browser, on shoegaze.io, because MusicBrainz is slow and does not mind. On demand. It takes hours when MusicBrainz is busy:
-//   const code = await (await fetch('https://raw.githubusercontent.com/emersondemetrio/shoegaze/main/tools/bands.js')).text();
+//   const code = await (await fetch('https://raw.githubusercontent.com/emersondemetrio/shoegaze.io/main/tools/bands.js')).text();
 //   const w = new Worker(URL.createObjectURL(new Blob([code]))); w.onmessage = (e) => console.log(e.data); w.postMessage('how far');
 // It keeps what it has in IndexedDB "bands-mb", so it goes on where it stopped. tools/bands.mjs reads the export.
 const fold = (t) => String(t ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

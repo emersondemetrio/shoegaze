@@ -111,7 +111,7 @@
   $effect(() => { if (band) { wakeBands(); wake(); } });
 
   // A link holds about 250 changes. The rest shows up again after the first ones are saved.
-  const wall = (lines) => `https://github.com/emersondemetrio/shoegaze/issues/new?title=wall&body=${encodeURIComponent(lines.join('\n'))}`;
+  const wall = (lines) => `https://github.com/emersondemetrio/shoegaze.io/issues/new?title=wall&body=${encodeURIComponent(lines.join('\n'))}`;
   const changes = $derived([...unsaved(everySong), ...unsavedPages()]);
   const mineToo = $derived(['home', 'song', 'band', 'tofind'].includes(page.kind) || own.includes(list) || !!list?.mood);
   const keep = $derived({ count: mineToo ? changes.length : 0, url: wall(changes.slice(0, 250)) });

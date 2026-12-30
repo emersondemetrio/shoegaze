@@ -12,11 +12,11 @@ services:
       - -c
       - |
         rm -rf /tmp/new; mkdir -p /tmp/new /app
-        if wget -qO /tmp/live.tgz https://codeload.github.com/emersondemetrio/shoegaze/tar.gz/refs/heads/live && tar xzf /tmp/live.tgz -C /tmp/new --strip-components=1 && [ -f /tmp/new/server.js ]; then rm -rf /app/*; cp -r /tmp/new/* /app/; fi
+        if wget -qO /tmp/live.tgz https://codeload.github.com/emersondemetrio/shoegaze.io/tar.gz/refs/heads/live && tar xzf /tmp/live.tgz -C /tmp/new --strip-components=1 && [ -f /tmp/new/server.js ]; then rm -rf /app/*; cp -r /tmp/new/* /app/; fi
         exec node /app/server.js
     environment:
       DATA: /data
-      LIVE: https://raw.githubusercontent.com/emersondemetrio/shoegaze/live/version.txt
+      LIVE: https://raw.githubusercontent.com/emersondemetrio/shoegaze.io/live/version.txt
     volumes:
       - data:/data
     networks: [traefik]
@@ -27,9 +27,14 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=root_default
-      - traefik.http.routers.shoegaze.rule=Host(`shoegaze.srv1061871.hstgr.cloud`)
+      - traefik.http.routers.shoegaze.rule=Host(`shoegaze.io`) || Host(`www.shoegaze.io`)
       - traefik.http.routers.shoegaze.entrypoints=websecure
       - traefik.http.routers.shoegaze.tls.certresolver=mytlschallenge
+      # One address only, because browsers keep stars per address.
+      - traefik.http.routers.shoegaze.middlewares=shoegaze-www
+      - traefik.http.middlewares.shoegaze-www.redirectregex.regex=^https://www\.shoegaze\.io/(.*)
+      - traefik.http.middlewares.shoegaze-www.redirectregex.replacement=https://shoegaze.io/$${1}
+      - traefik.http.middlewares.shoegaze-www.redirectregex.permanent=true
       - traefik.http.services.shoegaze.loadbalancer.server.port=8080
 volumes:
   data:

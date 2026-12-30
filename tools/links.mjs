@@ -13,7 +13,7 @@ async function get(name, gap, url) {
     await wait(Math.max(0, (last[name] || 0) + gap - Date.now()));
     last[name] = Date.now();
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': 'shoegaze/1.0 (https://github.com/emersondemetrio/shoegaze)', Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+      const res = await fetch(url, { headers: { 'User-Agent': 'shoegaze/1.0 (https://github.com/emersondemetrio/shoegaze.io)', Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
       if (res.ok) return await res.json();
       if (res.status === 404) return {};
       console.log(`${name}: ${res.status}`);
