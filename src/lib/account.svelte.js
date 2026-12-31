@@ -5,6 +5,7 @@ import { SERVER, wall, setWall, setMine, setWho, loadWall } from './wall.svelte.
 import { dropMarks } from './marks.svelte.js';
 import { dropBands } from './bands.svelte.js';
 import { dropLists } from './lists.svelte.js';
+import { colors, onwear, wearQuietly } from './colors.svelte.js';
 import { myPlays, setOthers, onplay, dropPlays } from './plays.svelte.js';
 
 let kept = {};
@@ -33,7 +34,10 @@ const inside = ({ token, record }) => {
   if (store.get('owner') && store.get('owner') !== record.id) clean();
   store.set('owner', record.id);
   state.token = token; state.email = record.email; state.admin = record.role === 'admin'; keep(); setWho(state.admin ? 'admin' : 'member');
+  // The colors are the same on all your devices. A new account takes the ones that are on.
+  if (record.colors) wearQuietly(record.colors); else if (record.colors === '') ask('shoegaze/colors', { name: colors.name }).catch(() => {});
 };
+onwear((name) => { if (state.token) ask('shoegaze/colors', { name }).catch(() => { /* it stays in this browser */ }); });
 // What somebody said before. The admin's is on the wall.
 async function loadMine() {
   if (state.admin) return loadWall();

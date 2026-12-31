@@ -9,7 +9,7 @@
   import { playsOf, said } from './plays.svelte.js';
   import { cover } from './covers.js';
   import { bandLink } from './catalog.js';
-  let { song, player, all, homes, sites, google, play, playSong, similar, nope, remove, rate, keep, seen = $bindable() } = $props();
+  let { song, player, all, homes, sites, google, play, playSong, similar, nope, remove, split, rate, keep, seen = $bindable() } = $props();
   $effect(() => { wake(); });
   const here = $derived(player.song === song), going = $derived(here && player.going);
   const like = $derived(rabbit.ready ? untrack(() => closest(song, all.filter((s) => player.playable(s)), 6)) : []);
@@ -29,6 +29,7 @@
     <button class="only" aria-label="Add to playlist" title="add to playlist" onclick={() => rate(song, 'add')}><Icon name="addto" /></button>
     <button class="only" aria-pressed={!!gradeOf(song)} aria-label="Grade" title="grade" onclick={() => rate(song, 'grade')}>{#if gradeOf(song)}<b>{gradeOf(song)}</b>{:else}<Icon name="rank" />{/if}</button>
     <button class="only" aria-pressed={!!renegade(song)} aria-label={renegade(song) ? 'Remove from Renegade Shoegaze' : 'Thumbs down'} title={renegade(song) ? 'remove from Renegade Shoegaze' : 'thumbs down'} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
+    {#if split}<button title="split the video into its songs" onclick={split}><Icon name="cut" />split</button>{/if}
   {/snippet}
 </Top>
 

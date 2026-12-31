@@ -38,6 +38,14 @@ await t('stars and the rest', async () => {
   const r = await api('shoegaze/wall', null, null, 'GET');
   assert.deepEqual([r.ready, r.songs, r.bands], [true, { [S]: { star: '', nope: L, grade: 9, moods: ['dark', 'hazy'], video: { v: 'bw_g_JRnvMY', t: 0 } } }, { whirr: { follow: L, pages: ['https://whirr.bandcamp.com'] } }]);
 });
+await t('an album is split into songs, and is one again', async () => {
+  const split = { v: 'UKAdDTilUE4', songs: [{ t: 0, title: 'One' }, { t: 200, title: '둘' }] };
+  is(await api('shoegaze/wall', { songs: { [S]: { split } } }, token), 200); assert.deepEqual((await api('shoegaze/wall', null, null, 'GET')).songs[S].split, split);
+  for (const x of [{ v: 'x', songs: split.songs }, { v: split.v, songs: [{ t: 0, title: 'One' }] }, { v: split.v, songs: [{ t: -1, title: 'a' }, { t: 1, title: 'b' }] }, 'x']) is(await api('shoegaze/wall', { songs: { [S]: { split: x } } }, token), 400);
+  is(await api('shoegaze/wall', { songs: { [S]: { split: null } } }, token), 200); assert.equal((await api('shoegaze/wall', null, null, 'GET')).songs[S].split, null);
+  await api('shoegaze/wall', { songs: { [S]: { split } } }, token);
+});
+await t('the colors belong to the account', async () => { is(await api('shoegaze/colors', { name: 'pipe dreams' }, token), 200); is(await api('shoegaze/colors', { name: '<b>' }, token), 400); is(await api('shoegaze/colors', { name: 'noise' }), 401); assert.equal((await api('collections/users/auth-refresh', {}, token)).record.colors, 'pipe dreams'); });
 await t('400 songs at once', async () => { const songs = Object.fromEntries(Array.from({ length: 400 }, (_, i) => [i.toString(16).padStart(10, '0'), { star: L }])), a = Date.now(); is(await api('shoegaze/wall', { songs }, token), 200); console.log('     ms', Date.now() - a); });
 await t('nonsense changes nothing', async () => { for (const songs of [{ x: { star: L } }, { [S]: { star: 'x' } }, { [S]: { grade: 11 } }, { [S]: { constructor: 1 } }, { [S]: { video: { on: 'bandcamp', link: 'http://127.0.0.1/x' } } }, { [S]: { grade: 3 }, '0000000001': { grade: 'x' } }]) is(await api('shoegaze/wall', { songs }, token), 400); assert.equal((await api('shoegaze/wall', null, null, 'GET')).songs[S].grade, 9); });
 await t('a stranger changes nothing', async () => { is(await api('shoegaze/wall', { songs: {} }), 401); is(await api('shoegaze/plays', { device: D, plays: {} }), 401); is(await api('shoegaze/wall', { songs: {} }, 'abc'), 401); });
@@ -73,7 +81,7 @@ await t('her changes are hers', async () => {
 });
 await t('she cannot change the site', async () => {
   is(await api('shoegaze/wall', { songs: { [S]: { star: '' } } }, hers), 403);
-  for (const x of [{ songs: { [S]: { gone: L } } }, { songs: { [S]: { video: { v: 'abcdefghijk', t: 0 } } } }, { bands: { whirr: { pages: ['https://a.b'] } } }, { lists: { abcd: { songs: ['x'] } } }, { lists: { 'a b': { name: 'x' } } }, { lists: { wxyz: { songs: [] } } }]) is(await api('shoegaze/mine', x, hers), 400);
+  for (const x of [{ songs: { [S]: { gone: L } } }, { songs: { [S]: { video: { v: 'abcdefghijk', t: 0 } } } }, { songs: { [S]: { split: null } } }, { bands: { whirr: { pages: ['https://a.b'] } } }, { lists: { abcd: { songs: ['x'] } } }, { lists: { 'a b': { name: 'x' } } }, { lists: { wxyz: { songs: [] } } }]) is(await api('shoegaze/mine', x, hers), 400);
 });
 const r2 = await enter(); token = r2.token;
 await t('the admin\'s playlists are the site\'s, and can go and come back', async () => {

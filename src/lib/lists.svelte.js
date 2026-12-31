@@ -9,8 +9,8 @@ try { saved = JSON.parse(store.get('lists')) || {}; } catch { /* start clean */ 
 const changed = $state(saved); // { id: { name, songs, gone, at } }, only what is new
 const keep = () => store.set('lists', JSON.stringify(changed));
 
-let first = new Map(), byId = new Map(); // mine.json, and every song that plays
-export function startLists(catalog) { first = new Map(catalog.mine.map((p) => [p.n, p])); byId = catalog.byId; }
+let first = new Map(), byId = new Map(), expand = (ids) => ids; // mine.json, every song that plays, and albums as their songs
+export function startLists(catalog) { first = new Map(catalog.mine.map((p) => [p.n, p])); byId = catalog.byId; expand = catalog.expand; }
 
 // Always the same object for the same playlist, so the player and the page know it again.
 class Playlist {
@@ -19,7 +19,7 @@ class Playlist {
   get here() { return this.site === (me.who === 'admin'); } // the one who is here may change it
   #get(what) { return (this.here ? changed[this.n]?.[what] : undefined) ?? (this.site ? wall : me).lists[this.n]?.[what]; }
   get name() { return this.#get('name') ?? this.base?.name ?? ''; }
-  get ids() { return this.#get('songs') ?? this.base?.ids ?? []; } // also the songs that do not play now, so none is lost
+  get ids() { return expand(this.#get('songs') ?? this.base?.ids ?? []); } // also the songs that do not play now, so none is lost
   get songs() { return this.ids.map((id) => byId.get(id)).filter(Boolean); }
   get gone() { return !!this.#get('gone'); }
   get at() { return this.#get('at') ?? ''; }

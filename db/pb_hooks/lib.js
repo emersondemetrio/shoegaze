@@ -4,7 +4,9 @@ const url = (x) => typeof x === 'string' && x.length < 500 && /^https?:\/\/[^\s]
 const host = (x) => (String(x).match(/^https:\/\/([a-z0-9.-]+)(\/|$)/i) || [])[1] || '';
 const MOODS = ['hazy', 'colorful', 'dark', 'melancholic'];
 const OK = {
-  songs: { star: day, nope: day, gone: day, grade: (x) => x === Math.floor(x) && x >= 0 && x <= 10, moods: (x) => Array.isArray(x) && x.length < 5 && x.every((m) => MOODS.indexOf(m) >= 0),
+  songs: { split: (x) => x === null || (!!x && typeof x === 'object' && Object.keys(x).length === 2 && /^[\w-]{11}$/.test(x.v) && Array.isArray(x.songs) && x.songs.length > 1 && x.songs.length <= 100 && JSON.stringify(x).length < 19000
+      && x.songs.every((s) => !!s && s.t >= 0 && s.t < 1e6 && typeof s.title === 'string' && s.title.trim().length > 0 && s.title.length <= 200)),
+    star: day, nope: day, gone: day, grade: (x) => x === Math.floor(x) && x >= 0 && x <= 10, moods: (x) => Array.isArray(x) && x.length < 5 && x.every((m) => MOODS.indexOf(m) >= 0),
     video: (x) => !!x && typeof x === 'object' && JSON.stringify(x).length < 800 && (x.on === undefined ? /^[\w-]{11}$/.test(x.v) && x.t >= 0
       : (x.on === 'soundcloud' || x.on === 'bandcamp') && url(x.link) && new RegExp('(^|\\.)' + x.on + '\\.com$', 'i').test(host(x.link))) },
   bands: { follow: day, pages: (x) => Array.isArray(x) && x.length <= 40 && x.every(url) },
@@ -12,7 +14,7 @@ const OK = {
 };
 const NAME = { songs: /^[0-9a-f]{10}$/, bands: /^[^\s]{1,200}$/, lists: /^[0-9a-z]{4,12}$/ };
 // These change the site for everybody, so only the admin has them.
-const SITE = ['gone', 'video', 'pages'];
+const SITE = ['gone', 'video', 'split', 'pages'];
 const TABLE = { songs: ['marks', 'song'], bands: ['bands', 'band'], lists: ['playlists', 'list'] };
 const DEVICE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -42,6 +44,7 @@ function wall(app, somebody) {
     if (r.getString('grade')) x.grade = Number(r.getString('grade')) || 0;
     if (r.getString('moods')) x.moods = r.getString('moods').split(/[\s,]+/).filter((m) => MOODS.indexOf(m) >= 0);
     if (r.getString('video')) try { x.video = JSON.parse(r.getString('video')); } catch (error) { /* written by hand, and wrong */ }
+    if (r.getString('split')) try { x.split = JSON.parse(r.getString('split')); } catch (error) { /* written by hand, and wrong */ }
     out.songs[r.getString('song')] = x;
   }
   for (const r of app.findRecordsByFilter('bands', 'user = {:u}', '', 0, 0, { u: who.id })) {
@@ -101,6 +104,7 @@ function save(user, x) {
       if (has(news, 'grade')) r.set('grade', news.grade ? String(news.grade) : 'none');
       if (has(news, 'moods')) r.set('moods', news.moods.join(', ') || 'none');
       if (has(news, 'video')) r.set('video', JSON.stringify(news.video));
+      if (has(news, 'split')) r.set('split', news.split ? JSON.stringify({ v: news.split.v, songs: news.split.songs.map((s) => ({ t: s.t, title: s.title })) }) : 'null');
       if (has(news, 'follow')) flag('follow', news.follow);
       if (has(news, 'pages')) r.set('pages', news.pages.join('\n'));
       app.save(r);

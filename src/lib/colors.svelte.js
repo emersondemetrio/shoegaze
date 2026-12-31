@@ -33,7 +33,10 @@ function shades({ sky: [dark, middle, pale], other, leak }) {
 
 const find = (name) => LOOKS.find((l) => l.name === name);
 const HOME = 'sunset'; // the colors in style.css and skies.js, so nothing is made for it
-export const colors = $state({ name: find(store.get('colors')) ? store.get('colors') : HOME });
+// The first visit gets any of them. From then on they stay, until you change them.
+export const colors = $state({ name: (find(store.get('colors')) || LOOKS[Math.floor(Math.random() * LOOKS.length)]).name });
+let tell = () => {}; // your account keeps them for your other devices (account.svelte.js)
+export const onwear = (f) => { tell = f; };
 // In the order of the photo page. The sunset is the last one, and then it starts again.
 export const PALETTES = LOOKS.map(({ name, by, sky, other, leak }) => ({ name, by, four: name === HOME ? ['#66629d', '#ac6ca0', '#f05c5e', '#fe5402'] : [other, sky[1], sky[2], leak] }));
 function put(name) {
@@ -48,9 +51,11 @@ function put(name) {
   store.set('colors', name); colors.name = name;
 }
 put(colors.name);
-export const wearColors = put;
+export const wearColors = (name) => { put(name); tell(name); };
+// What the account says. Nothing goes back.
+export const wearQuietly = (name) => { if (find(name) && name !== colors.name) put(name); };
 export function nextColors() {
   const { name, by } = PALETTES[(PALETTES.findIndex((p) => p.name === colors.name) + 1) % PALETTES.length];
-  put(name);
+  wearColors(name);
   return by ? `${name}, ${by}` : name;
 }

@@ -15,7 +15,7 @@ const far = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += (a[i]
 // Not every song could be measured. For one that was not, another song by the band stands in, or else its neighbours
 // on the compilation: somebody put them side by side. That is enough to start a chain, not to be a link in one.
 function soundOf(song, lists) {
-  const own = sounds.get(song.id) || bands.get(song.id);
+  const own = sounds.get(song.id) || bands.get(song.id) || sounds.get(song.whole) || bands.get(song.whole);
   if (own) return own;
   const near = lists.flatMap((p) => { const i = p.songs.indexOf(song); return i < 0 ? [] : p.songs.slice(Math.max(0, i - 5), i + 6); }).map((s) => sounds.get(s.id)).filter(Boolean);
   return near.length ? Float32Array.from(near[0], (_, k) => near.reduce((sum, v) => sum + v[k], 0) / near.length) : null;
@@ -65,7 +65,7 @@ export function alike(key, all, many = 6) {
 
 // The songs that sound closest to one song.
 export function closest(song, all, many) {
-  const me = sounds.get(song.id) || bands.get(song.id);
+  const me = sounds.get(song.id) || bands.get(song.id) || sounds.get(song.whole) || bands.get(song.whole);
   if (!me) return [];
   return all.filter((s) => s !== song && s.by !== song.by && sounds.has(s.id)).map((s) => [s, far(sounds.get(s.id), me)]).sort((a, b) => a[1] - b[1]).slice(0, many).map(([s]) => s);
 }

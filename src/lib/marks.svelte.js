@@ -44,6 +44,9 @@ export const putBack = set;
 // Bandcamp's player wants a number that only the server can look up.
 export const setVideo = (song, video) => set(song, { video });
 export const pastedLinks = () => Object.fromEntries([...Object.entries(wall.songs), ...Object.entries(marks)].filter(([, m]) => m.video?.v).map(([id, m]) => [id, { ...m.video }]));
+// A whole album in one video, as its songs (split.js). null: one song again.
+export const setSplit = (song, split) => set(song, { split });
+export const splits = () => Object.fromEntries([...Object.entries(wall.songs), ...(admin() ? Object.entries(marks) : [])].filter(([, m]) => m.split !== undefined).map(([id, m]) => [id, m.split && { v: m.split.v, songs: m.split.songs.map((s) => ({ ...s })) }]).reduce((out, [id, x]) => out.set(id, x), new Map()));
 export function readLink(text) {
   try {
     const url = new URL(text.trim()), path = url.pathname.replace(/\/$/, ''), parts = path.split('/').length - 1;
@@ -85,6 +88,7 @@ export const unsaved = (byId) => {
     if (m.grade !== undefined && m.grade !== (was.grade ?? song.grade ?? 0)) news.grade = m.grade;
     if (m.moods && String(m.moods) !== String(moodsBefore(known))) news.moods = [...m.moods];
     if (admin() && m.video && (m.video.on ? ![was.video?.page, was.video?.link, song.links?.[m.video.on]].includes(m.video.link) : was.video?.v !== m.video.v && !song.saved?.some((x) => x.v === m.video.v))) news.video = { ...m.video };
+    if (admin() && m.split !== undefined && JSON.stringify(m.split) !== JSON.stringify(was.split ?? null)) news.split = m.split && { v: m.split.v, songs: m.split.songs.map((s) => ({ ...s })) };
     if (Object.keys(news).length) out[id] = news;
   }
   return out;

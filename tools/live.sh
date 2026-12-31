@@ -2,7 +2,7 @@
 # Puts the built site and the server on the branch "live", where my server gets them. Run by deploy.yml.
 set -euo pipefail
 rm -rf live && mkdir live
-cp server/*.js server/letters.bin src/lib/catalog.js src/lib/skies.js live/
+cp server/*.js server/letters.bin src/lib/catalog.js src/lib/skies.js src/lib/split.js live/
 cp -r db live/
 echo '{"type":"module","private":true}' > live/package.json
 echo "$1" > live/version.txt

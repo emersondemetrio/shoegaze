@@ -12,14 +12,24 @@ const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 
 export function previews(root, index, db) {
   const read = (name) => JSON.parse(readFileSync(join(root, 'data', name + '.json')));
-  const { all, byId, artists, volumes, mine } = makeCatalog(['songs', 'links', 'playlists', 'mine', 'moods'].map(read));
-  const places = read('bands'), bands = new Map([...artists.values()].map((a) => [a.n, a])), lists = new Map([...volumes, ...mine].map((p) => [p.n, p]));
+  const places = read('bands');
+  let all, byId, volumes, bands, lists, wholes, expand, known;
+  // Again when an album was split into its songs, or is one again.
+  function build(songs) {
+    const splits = Object.fromEntries(Object.entries(songs).filter(([, x]) => x.split).map(([id, x]) => [id, x.split])), now = JSON.stringify(splits);
+    if (now === known) return;
+    known = now;
+    const made = makeCatalog(['songs', 'links', 'playlists', 'mine', 'moods'].map(read), [], {}, [], splits);
+    ({ all, byId, volumes, wholes, expand } = made);
+    bands = new Map([...made.artists.values()].map((a) => [a.n, a])); lists = new Map([...volumes, ...made.mine].map((p) => [p.n, p]));
+  }
+  build({});
 
   // The admin's side of the database, which everybody sees on the site. Asked again after five minutes.
   let wall = { songs: {}, bands: {}, lists: {} }, asked = 0, asking;
   async function fresh() {
     if (Date.now() - asked < 300000) return;
-    asking ??= fetch(db + '/api/shoegaze/wall', { signal: AbortSignal.timeout(2500) }).then((r) => (r.ok ? r.json() : null)).then((x) => { if (x?.songs) wall = { bands: {}, lists: {}, ...x }; })
+    asking ??= fetch(db + '/api/shoegaze/wall', { signal: AbortSignal.timeout(2500) }).then((r) => (r.ok ? r.json() : null)).then((x) => { if (x?.songs) { build(x.songs); wall = { bands: {}, lists: {}, ...x }; } })
       .catch(() => {}).finally(() => { asked = Date.now(); asking = null; });
     await asking;
   }
@@ -29,7 +39,7 @@ export function previews(root, index, db) {
 
   function about(at) {
     if (at.startsWith('s/')) {
-      const s = byId.get(at.slice(2)); if (!s || gone(s)) return null;
+      const whole = wholes.get(at.slice(2)), s = whole ? { ...whole, year: whole.year } : byId.get(at.slice(2)); if (!s || gone(s)) return null;
       const from = s.album && s.album !== s.title ? `from ${s.album}` : '';
       return { title: `${s.title}, ${s.name}`, text: [from, s.year].filter(Boolean).join(', ') || TEXT, card: { name: s.title, sub: s.name, on: s.name, paint: s.artist } };
     }
@@ -41,7 +51,7 @@ export function previews(root, index, db) {
     const here = all.filter((s) => !gone(s)), saved = wall.lists[at], list = lists.get(at);
     if (saved?.gone) return null;
     if (saved || list) {
-      const songs = (saved?.songs || list.ids).map((id) => byId.get(id)).filter((s) => s && !gone(s));
+      const songs = expand(saved?.songs || list.ids).map((id) => byId.get(id)).filter((s) => s && !gone(s));
       return listed(saved?.name || list.name, songs, 'list ' + (list?.was || at));
     }
     const has = (what) => here.filter((s) => wall.songs[s.id]?.[what]).sort((a, b) => (wall.songs[a.id][what] < wall.songs[b.id][what] ? 1 : -1));
