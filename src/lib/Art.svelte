@@ -19,6 +19,9 @@
   import { makeHaze, smearOf, mixLook, LOOKS, KNOBS } from './haze.js';
   import { scene } from './scene.js';
   import cat from './cat.webp';
+  import Turn from './Turn.svelte';
+  import Icon from './Icon.svelte';
+  import { phone } from './phone.svelte.js';
 
   const PHOTO = 2048, CAMERA = 1080; // the longest side
   const LABELS = { blur: 'Blur', glow: 'Glow', wash: 'Color', grain: 'Grain', echo: 'Echo' };
@@ -60,27 +63,30 @@
     board.haze.load(c, side, side);
     [...LOOKS, ...(mix ? [mix] : [])].forEach((l, i) => { if (!stamps[i]) return; board.haze.preview(l, seed); stamps[i].getContext('2d').drawImage(board, 0, 0); });
   }
-  function hang(c) { picture = taken = small = c; show(c, c.width, c.height, false); mode = 'photo'; draw(); previews(c, c.width, c.height); }
+  function hang(c) { picture = taken = small = c; show(c, c.width, c.height, false); mode = 'photo'; draw(); reveal(true); previews(c, c.width, c.height); }
   function show(source, w, h, mirrored) { shape = w / h; haze?.load(source, w, h, mirrored); }
 
   /* ---------- the picture is the control ---------- */
   // Drag to the right for more haze, up for more blur. Press and hold to see the original.
+  // On a phone a swipe to the side is the next look, and up and down is the haze.
   let drag = null, says = $state(''), known = $state(false), tuning = $state(false);
   const clamp = (v, most = 1) => Math.max(0, Math.min(most, v));
   function press(e) {
-    if (e.button) return;
+    if (e.button || !canvas || e.target.closest('button')) return;
     demo?.stop(); canvas.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, y: e.clientY, power, blur: knobs.blur, moved: false, wait: setTimeout(() => { plain = true; says = 'The original'; }, 260) };
   }
   function pull(e) {
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.moved) { if (plain || Math.hypot(dx, dy) < 7) return; drag.moved = known = true; clearTimeout(drag.wait); }
+    if (!drag.moved) { if (plain || Math.hypot(dx, dy) < 7) return; drag.moved = known = true; clearTimeout(drag.wait); drag.side = phone.on && Math.abs(dx) > Math.abs(dy); }
+    if (drag.side) { drag.by = dx; return; }
     const box = canvas.getBoundingClientRect();
+    if (phone.on) { power = clamp(drag.power - dy / box.height * 1.6, 1.25); says = `Haze ${Math.round(power * 80)}`; return; }
     power = clamp(drag.power + dx / box.width * 1.4, 1.25); knobs.blur = clamp(drag.blur - dy / box.height * 1.2);
     says = `Haze ${Math.round(power * 80)} · Blur ${Math.round(knobs.blur * 100)}`;
   }
-  function drop_() { if (!drag) return; clearTimeout(drag.wait); drag = null; plain = false; says = ''; }
+  function drop_() { if (!drag) return; clearTimeout(drag.wait); if (drag.side && Math.abs(drag.by) > 40) step(drag.by < 0 ? 1 : -1); drag = null; plain = false; says = ''; }
   // Random: colors and values that are new every time. It hangs at the end of the looks until the next one.
   let mix = $state.raw(null);
   const at = (a, b) => a + Math.random() * (b - a);
@@ -90,8 +96,20 @@
     mix = mixLook(); choose(mix); seed = Math.random(); power = at(0.8, 1.15);
     reveal(); stamp();
   }
-  const reveal = () => tick().then(() => { const b = strip?.querySelector('[aria-pressed=true]'); if (b) strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); });
+  const reveal = (at_once) => tick().then(() => { thumb = false; const b = strip?.querySelector('[aria-pressed=true]'); if (b) strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: at_once === true ? 'instant' : 'smooth' }); });
   let strip = $state();
+  const all = $derived([...LOOKS, ...(mix ? [mix] : [])]);
+  function step(by) { const x = all[(all.indexOf(look) + by + all.length) % all.length]; demo?.stop(); choose(x); reveal(); }
+  // On a phone the looks are a dial under your thumb: the one in the middle is on, and it is also the big button.
+  let thumb = false; // the dial moves because of you, and not because the page rolls it to a look
+  const middle = () => { const at = strip.scrollLeft + strip.clientWidth / 2; return [...strip.children].reduce((best, b, i, bs) => (Math.abs(b.offsetLeft + b.offsetWidth / 2 - at) < Math.abs(bs[best].offsetLeft + bs[best].offsetWidth / 2 - at) ? i : best), 0); };
+  function rolled() {
+    if (!phone.on || !thumb) return;
+    const x = all[middle()]; if (x && x !== look) { demo?.stop(); choose(x); }
+  }
+  function tapped(x) { if (phone.on && x === look) { act(); return; } demo?.stop(); choose(x); reveal(); }
+  const act = () => { if (busy || broken) return; if (mode === 'empty') file.click(); else if (mode === 'photo') save(); else still(); };
+  const does = $derived({ empty: ['image', 'Choose a Photo'], photo: ['save', 'Download'], camera: ['camera', 'Take the Picture'] }[mode]);
 
   /* ---------- before your photo: the haze comes and goes over a cat ---------- */
   let demo = $state.raw(null);
@@ -99,13 +117,13 @@
   // The cat is Chelsea, by Stefan van der Walt. It is free to use (CC0).
   async function hello() {
     const cut = (from, x, y, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(from, x, y, w, h, 0, 0, w, h); return c; };
-    try { const i = new Image(); i.src = cat; await i.decode(); return [cut(i, 0, 0, i.width, i.height), cut(i, 270, 0, 840, 840)]; } catch { const c = scene(); return [c, c]; }
+    try { const i = new Image(); i.src = cat; await i.decode(); return [phone.on ? cut(i, 270, 0, 860, 900) : cut(i, 0, 0, i.width, i.height), cut(i, 270, 0, 840, 840)]; } catch { const c = scene(); return [c, c]; }
   }
   async function begin() {
     if (!await ready()) return;
     const [c, face] = await hello();
     if (mode !== 'empty' || demo || gone) return; // you were faster
-    picture = c; small = face; show(c, c.width, c.height, false); choose(LOOKS[2]); draw(); previews(face, face.width, face.height);
+    picture = c; small = face; show(c, c.width, c.height, false); choose(LOOKS[2]); draw(); reveal(true); previews(face, face.width, face.height);
     let on = true, at = 2, from = performance.now();
     const most = 0.55; // light enough to see that it is a cat
     demo = { stop() { on = false; demo = null; power = 1; } };
@@ -241,18 +259,19 @@
 <svelte:window onpaste={pasted} ondragover={(e) => { e.preventDefault(); over = true; oops = ''; }} ondragleave={(e) => { if (!e.relatedTarget) over = false; }} ondrop={dropped} />
 
 <!-- Built like Home: your picture is the sky, a big name on it, one big button, and the looks on the ground under it. -->
-<section id="art" class={[mode, busy && 'busy-' + busy, { over, tuning, broken, asleep }]} aria-labelledby="art-h" style:--g3={rgb(look.other)} style:--g4={rgb(look.leak)}>
+<section id="art" class={[mode, busy && 'busy-' + busy, { over, tuning, broken, asleep, tall: shape < 1.15 }]} aria-labelledby="art-h" style:--g3={rgb(look.other)} style:--g4={rgb(look.leak)}>
   <!-- On a computer your own picture, out of focus, is the sky behind it. -->
   <div id="art-sky" aria-hidden="true"><canvas width="48" height="48" bind:this={behind}></canvas></div>
   <!-- svelte-ignore a11y_media_has_caption -->
   <video bind:this={video} playsinline muted hidden></video>
   <input type="file" accept="image/*" bind:this={file} hidden onchange={(e) => { take(e.target.files[0]); e.target.value = ''; }} />
 
-  <div id="art-view" style:--shape={shape}>
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div id="art-view" style:--shape={shape} onpointerdown={press} onpointermove={pull} onpointerup={drop_} onpointercancel={drop_}>
     <div id="frame">
-      {#key wall}<canvas id="photo" bind:this={canvas} aria-label="Your Picture" onpointerdown={press} onpointermove={pull} onpointerup={drop_} onpointercancel={drop_} oncontextmenu={(e) => { if (touch) e.preventDefault(); }}
+      {#key wall}<canvas id="photo" bind:this={canvas} aria-label="Your Picture" oncontextmenu={(e) => { if (touch) e.preventDefault(); }}
         onwebglcontextlost={lost} onwebglcontextrestored={wake}></canvas>{/key}
-      {#if mode !== 'empty'}{#if says || done}<b id="art-says" role="status">{says || done}</b>{:else if !known && !busy && !oops}<span id="art-hint">Drag for more haze, hold for the original.</span>{/if}{/if}
+      {#if mode !== 'empty'}{#if says || done}<b id="art-says" role="status">{says || done}</b>{:else if !known && !busy && !oops}<span id="art-hint">{phone.on ? 'Swipe for another look, hold for the original.' : 'Drag for more haze, hold for the original.'}</span>{/if}{/if}
       {#key flash}{#if flash}<i id="flash"></i>{/if}{/key}
       {#if over}<div id="art-drop">Drop It Here</div>
       {:else if busy || asleep}
@@ -267,13 +286,13 @@
 
   <div id="art-top">
     <div class="words"><h2 id="art-h" style:--word={longest(name)}>{name}</h2><p>{under}</p></div>
-    <div class="main2">
+    {#if !phone.on}<div class="main2">
       {#if mode === 'empty'}<Round fill icon="image" aria-label="Choose a Photo" title={touch ? 'Choose a Photo' : 'Choose a Photo, or Drop or Paste One'} disabled={broken || !!busy} onclick={() => file.click()} />
       {:else if mode === 'photo'}<Round fill id="art-save" icon="save" aria-label="Download" title="Download" disabled={!!busy} onclick={save} />
       {:else}<Button plain id="shoot" aria-label="Take the Picture" title="Take the Picture" disabled={!!busy} onclick={still}></Button>{/if}
-    </div>
+    </div>{/if}
     <div id="art-do">
-      {#if mode === 'photo'}<Round icon="image" aria-label="Choose a Photo" title="Another Photo" disabled={!!busy} onclick={() => file.click()} />{/if}
+      {#if mode === 'photo'}<Round icon="image" aria-label="Another Photo" title="Another Photo" disabled={!!busy} onclick={() => file.click()} />{/if}
       {#if mode === 'camera'}<Round icon="close" aria-label="Close the Camera" title="Close the Camera" onclick={leave} />
         <Round icon="flip" aria-label="Turn the Camera Around" title="Turn the Camera Around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)} />
       {:else}<Round icon="camera" aria-label="Use the Camera" title="Use the Camera" disabled={broken || !!busy} onclick={() => look_()} />{/if}
@@ -281,12 +300,10 @@
         <Round icon="knob" lamp="warm" on={tuning} aria-label="Fine Tuning" title="Fine Tuning" aria-pressed={tuning} onclick={() => { tuning = !tuning; }} />{/if}
     </div>
     {#if tuning && mode !== 'empty'}
-      <div id="knobs">
-        <label>Haze<input type="range" min="0" max="1.25" step="0.01" bind:value={power} style:--at="{power / 1.25 * 100}%" /></label>
-        {#each KNOBS as k (k)}<label>{LABELS[k]}<input type="range" min="0" max="1" step="0.01" bind:value={knobs[k]} style:--at="{knobs[k] * 100}%" /></label>{/each}
-      </div>
+      <div id="knobs"><Turn name="Haze" bind:at={power} most={1.25} home={1} />{#each KNOBS as k (k)}<Turn name={LABELS[k]} bind:at={knobs[k]} home={look[k]} />{/each}</div>
     {/if}
   </div>
 
-  <div id="looks" role="group" aria-label="Look" bind:this={strip}>{#each [...LOOKS, ...(mix ? [mix] : [])] as x, i (x.name)}<Button plain aria-pressed={x === look} onclick={() => { demo?.stop(); choose(x); reveal(); }}><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{title(x.name)}{#if x.by}<small>{title(x.by)}</small>{/if}</Button>{/each}</div>
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div id="looks" role="group" aria-label="Look" bind:this={strip} onscroll={rolled} onscrollend={rolled} onpointerdown={() => { thumb = true; }}>{#each all as x, i (x.name)}<Button plain aria-pressed={x === look} aria-label={phone.on ? x === look ? does[1] : title(x.name) : undefined} onclick={() => tapped(x)}><span><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{#if phone.on && x === look}<Icon name={does[0]} />{/if}</span><b>{title(x.name)}</b>{#if x.by}<small>{title(x.by)}</small>{/if}</Button>{/each}</div>
 </section>

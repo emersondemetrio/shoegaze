@@ -1,0 +1,15 @@
+<script>
+  // A knob you turn: drag up or down, or use the arrow keys. <Turn name="Blur" bind:at={0 to 1} />. Two taps put it back where it was (home).
+  import Dial from './Dial.svelte';
+  let { name, at = $bindable(0), most = 1, home, onhold } = $props();
+  let from = null, last = 0;
+  const set = (v) => { at = Math.max(0, Math.min(most, v)); };
+  const down = (e) => { e.currentTarget.setPointerCapture(e.pointerId); from = { y: e.clientY, x: e.clientX, at }; const now = performance.now(); if (now - last < 320 && home !== undefined) { set(home); from = null; } last = now; onhold?.(name); };
+  const move = (e) => { if (from) set(from.at + (from.y - e.clientY + e.clientX - from.x) / 150 * most); };
+  const up = () => { from = null; onhold?.(''); };
+  const key = (e) => { const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); set(at + by * most / 20); } };
+</script>
+
+<div class="turn3" role="slider" tabindex="0" aria-label={name} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(at / most * 100)} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onkeydown={key}>
+  <Dial steps={11} at={at / most * 10} on={at > 0} /><span>{name}</span>
+</div>
