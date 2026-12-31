@@ -25,7 +25,7 @@
   {#each shown as p (p.n)}
     {@const on = player.list === p && !!player.song}{@const live = on && player.going}
     <div class={['prow', { here: on }]}>
-      <a class="main" href={p.n}><span class={['c', { round: p.artist }]}><canvas width="60" height="60" {@attach cover(p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n))}></canvas>{#if icon(p)}<Icon name={icon(p)} />{/if}</span><span class="n"><b>{p.name}</b><small>{p.songs.length ? songs(p.songs.length) : 'nothing yet'}</small></span></a>
+      <a class="main" href={p.n}><span class={['c', { round: p.artist }]}><canvas width="60" height="60" {@attach cover(p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n))}></canvas>{#if icon(p)}<Icon name={icon(p)} />{/if}</span><span class="n"><b>{p.name}</b><small>{p.songs.length ? p.says || songs(p.songs.length) : 'nothing yet'}</small></span></a>
       {#if p.songs.length}<Play class="i" {live} of={p.name} onclick={() => playList(p)} />{/if}
     </div>
   {/each}

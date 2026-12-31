@@ -5,6 +5,7 @@
 // Only seconds that really played count. A jump in the song does not.
 import { untrack } from 'svelte';
 import { store } from './store.js';
+import { addListen } from './listens.svelte.js';
 
 const read = (key) => { try { return JSON.parse(store.get(key)) || {}; } catch { return {}; } };
 const plays = $state(read('plays'));   // from this browser
@@ -51,7 +52,7 @@ export function countPlays(player) {
       if (status !== 'playing' || !length || step <= 0 || step > real + 1.5) return;
       now.heard += step;
       for (const [what, yes] of [['s', now.heard >= 5], ['p', now.heard >= Math.min(30, length / 2)], ['f', now.heard >= length * 0.8 && time >= length - 10]]) {
-        if (yes && !now[what]) { now[what] = true; add(song.id, what); }
+        if (yes && !now[what]) { now[what] = true; add(song.id, what); if (what === 'p') addListen(song.id); }
       }
       store.set('hearing', JSON.stringify(now));
     });

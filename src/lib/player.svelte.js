@@ -1,7 +1,7 @@
 // The one player. It is YouTube's own, or SoundCloud's or Bandcamp's for a song that is not on YouTube.
 // Everything on the page reads from here, and only this file talks to them.
 import { SvelteSet } from 'svelte/reactivity';
-import { refuse, forgive } from './store.js';
+import { refuse, forgive, store } from './store.js';
 import { removed } from './marks.svelte.js';
 import { SoundCloud, Bandcamp } from './others.js';
 
@@ -57,7 +57,10 @@ export class Player {
   // Bandcamp waits for a press on its own button, and never says when a song is over. So nothing leads there but your own click.
   flows(song) { const x = this.pick(song); return !!x && x.on !== 'bandcamp'; }
 
-  setQueue(songs, list) { this.queue = songs; this.list = list; }
+  // `spot`: where in the queue, for a list that has a song more than once (the history).
+  setQueue(songs, list, spot = -1) { this.queue = songs; this.list = list; this.#spot = spot; }
+  #spot = -1;
+  get place() { return this.queue[this.#spot] === this.song ? this.#spot : this.queue.indexOf(this.song); }
   // `from`: seconds into the song.
   play(song, from = 0) {
     const video = this.pick(song);
@@ -94,12 +97,12 @@ export class Player {
     this.#hush(); this.song = this.video = null; this.status = 'idle'; this.kept = false;
   }
   next() { if (!this.turn(1)) this.onend(); }
-  near(song, by) {
-    let i = this.queue.indexOf(song);
+  near(by) {
+    let i = this.place;
     do i += by; while (this.queue[i] && !this.flows(this.queue[i]));
-    return this.queue[i] || null;
+    return i;
   }
-  turn(by) { if (by > 0 && this.shuffle && this.onshuffle()) return true; const song = this.near(this.song, by); return song ? this.play(song) : false; }
+  turn(by) { if (by > 0 && this.shuffle && this.onshuffle()) return true; const i = this.near(by), song = this.queue[i]; if (!song) return false; this.#spot = i; return this.play(song); }
 
   seek(seconds) {
     if (this.kept) { this.time = seconds; return; }
@@ -169,7 +172,22 @@ export class Player {
     };
     this.#script();
     setInterval(() => { this.#follow(); this.#tick(); }, 500);
-    document.addEventListener('visibilitychange', () => this.#follow());
+    document.addEventListener('visibilitychange', () => { this.#sleep(); this.#follow(); });
+  }
+  // An iPhone pauses every video when the screen locks or another app opens. Nothing on a page can stop that, and YouTube does not allow it either.
+  // Play on the lock screen goes on. And when you are back here, the song goes on by itself, if it was the phone that paused it.
+  #hidden = 0; #back = 0; #slept = false;
+  #sleep() {
+    if (document.hidden) { this.#hidden = this.status === 'playing' ? Date.now() : 0; this.#slept = false; return; }
+    this.#back = Date.now();
+    if (this.#slept) this.#awake();
+  }
+  #awake() {
+    this.#slept = false; this.#hidden = 0;
+    if (!this.song || this.#gaveWay || !this.#ready || this.status !== 'paused') return;
+    this.status = 'loading'; this.#claim(); this.#youtube.playVideo();
+    setTimeout(() => { if (this.status === 'loading' && this.#youtube.getPlayerState?.() === 2) this.status = 'paused'; }, 2500);
+    if (/iPhone|iPad/.test(navigator.userAgent) && !store.get('slept')) { store.set('slept', '1'); this.#say('an iPhone pauses the song when you leave. press play on the lock screen and it goes on', 10); }
   }
   #script() {
     document.querySelector('script[data-youtube]')?.remove();
@@ -188,7 +206,13 @@ export class Player {
       if (this.status !== 'playing' && this.status !== 'loading') this.#claim(); // play was pressed inside YouTube's own frame
       this.status = 'playing'; this.note = '';
     }
-    if (state === 2 && Date.now() - this.#since > 800) this.status = 'paused';
+    if (state === 1) { this.#hidden = 0; this.#slept = false; } // it went on, from the lock screen
+    if (state === 2 && Date.now() - this.#since > 800) {
+      // Right after the page went away, or told when it is back: the phone did it.
+      const phone = this.status === 'playing' && this.#hidden && (Date.now() - this.#hidden < 2000 || (!document.hidden && Date.now() - this.#back < 1500));
+      this.status = 'paused';
+      if (phone) { this.#slept = true; if (!document.hidden) this.#awake(); }
+    }
     if (state === 0 && !this.#gaveWay && Date.now() - this.#since > 1500) this.#finish();
   }
   #failed(code, from) {

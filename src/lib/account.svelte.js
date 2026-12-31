@@ -6,6 +6,7 @@ import { dropMarks } from './marks.svelte.js';
 import { dropBands } from './bands.svelte.js';
 import { dropLists } from './lists.svelte.js';
 import { colors, onwear, wearQuietly } from './colors.svelte.js';
+import { waiting, setListens, forgetListens } from './listens.svelte.js';
 import { myPlays, setOthers, onplay, dropPlays } from './plays.svelte.js';
 
 let kept = {};
@@ -13,9 +14,9 @@ try { kept = JSON.parse(store.get('account')) || {}; } catch { /* signed out */ 
 const state = $state({ token: kept.token || '', email: kept.email || '', admin: !!kept.admin, late: false, at: '' });
 export const account = state;
 const keep = () => store.set('account', state.token ? JSON.stringify({ token: state.token, email: state.email, admin: state.admin }) : '');
-function forget() { state.token = state.email = state.at = ''; state.admin = state.late = false; sent = {}; keep(); setOthers({}); setWho('guest'); }
+function forget() { state.token = state.email = state.at = ''; state.admin = state.late = false; sent = {}; keep(); setOthers({}); forgetListens(); setWho('guest'); }
 // Nothing of the last person stays for the next one. What they played counts under this browser's old number.
-function clean() { dropMarks(); dropBands(); dropLists(); dropPlays(); store.set('device', ''); store.set('owner', ''); sent = {}; }
+function clean() { dropMarks(); dropBands(); dropLists(); dropPlays(); forgetListens(true); store.set('device', ''); store.set('owner', ''); sent = {}; }
 
 function device() {
   let id = store.get('device');
@@ -93,6 +94,8 @@ export async function send(leaving) {
     if (status !== 200) return false;
     for (const id in plays) sent[id] = JSON.stringify(plays[id]);
     setOthers(others); state.at = new Date().toISOString();
+    const some = waiting(), x = await ask('shoegaze/listens', { list: some, names: names(some.map(([id]) => id)) }, leaving ? { keepalive: true } : {});
+    if (x.status === 200) setListens(x, some);
     return true;
   } catch { return false; /* it goes along with the next song */ }
 }

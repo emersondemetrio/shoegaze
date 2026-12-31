@@ -62,6 +62,7 @@ export function previews(root, index, db) {
     if (at === 'bands') return { title: 'Bands', text: count(bands.size, 'band'), card: { name: 'Bands', sub: count(bands.size, 'band'), paint: 'list bands' } };
     if (at === 'compilations') return { title: 'Compilations', text: count(volumes.length, 'compilation'), card: { name: 'Compilations', sub: String(volumes.length), paint: 'list 98' } };
     if (at === 'library') return { title: 'Playlists', text: 'shoegaze playlists', card: { name: 'Playlists', paint: 'list y6h8' } };
+    if (at === 'about') return { title: 'About', text: "underground doesn't mean unknown", card: { name: 'About', sub: TEXT, paint: 'list about' } };
     if (at === 'art') return { title: 'Shoegaze yourself', text: 'shoegaze filters for your photo', card: { name: 'Shoegaze yourself', sub: 'shoegaze filters for your photo', paint: 'list art' } };
     return null;
   }

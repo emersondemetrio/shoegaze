@@ -3,6 +3,12 @@
   import Top from './Top.svelte';
   import { SERVER, wall } from './wall.svelte.js';
   import { account, signIn, signOut, signOutEverywhere, newPassword, canSetUp, setUp, signUp, leaveSite } from './account.svelte.js';
+  import Avatar from './Avatar.svelte';
+  import Row from './Row.svelte';
+  import Shelf from '../phone/Shelf.svelte';
+  import { phone } from './phone.svelte.js';
+  let { numbers, latest, lists, bands, icon, player, playFrom, playList, rate } = $props();
+  const ago = (at) => { const d = new Date(at), m = Math.round((Date.now() - d) / 60000); return m < 2 ? 'just now' : m < 60 ? `${m} minutes ago` : m < 120 ? 'an hour ago' : m < 1440 ? `${Math.floor(m / 60)} hours ago` : d.toLocaleDateString('en', { day: 'numeric', month: 'short' }); };
   let busy = $state(false), wrong = $state(''), said = $state(''), changing = $state(false), fresh = $state(false), leaving = $state(false);
   // svelte-ignore state_referenced_locally
   const first = $derived(!account.token && !wall.ready && canSetUp());
@@ -20,11 +26,23 @@
 </script>
 
 <Top name={account.token ? 'Account' : first ? 'Create your account' : fresh ? 'Sign up' : 'Sign in'}>
-  {#snippet sub()}{#if account.token}{account.email}{account.admin ? ', admin' : ''}{:else if first}you are the admin of this site{:else if !SERVER}not on this copy of the site{:else if !wall.ready}no account yet{/if}{/snippet}
-  {#snippet go()}{#if account.token}<button onclick={signOut}>sign out</button><button disabled={busy} onclick={() => run(signOutEverywhere)}>sign out everywhere</button><button aria-expanded={changing} onclick={() => { changing = !changing; leaving = false; wrong = said = ''; }}>change password</button>{#if !account.admin}<button aria-expanded={leaving} onclick={() => { leaving = !leaving; changing = false; wrong = said = ''; }}>delete account</button>{/if}{/if}{/snippet}
+  {#snippet sub()}{#if account.token}{account.email}{account.admin ? ', admin' : ''}<small class="kept">{account.late ? 'some changes are not saved yet. it keeps trying' : 'everything is saved'}</small>{:else if first}you are the admin of this site{:else if !SERVER}not on this copy of the site{:else if !wall.ready}no account yet{:else}for your own favorites, grades, playlists and history{/if}{/snippet}
+  {#snippet side()}{#if account.token}<span class="me1"><Avatar /></span>{/if}{/snippet}
 </Top>
-<main class="body">
-  {#if account.token && !changing && !leaving}<p class="tell">{account.late ? 'some changes are not saved yet. it keeps trying' : 'everything you change is saved in the database'}</p>{/if}
+<main class="body account">
+  {#if account.token}
+    <div class="nums">{#each numbers as [n, says, to] (says)}<a href={to}><b>{n.toLocaleString('en')}</b>{says}</a>{/each}</div>
+    {#if latest.length}<h3>history <a href="history">all of it</a></h3>
+      <div class="rows">{#each latest as x, i (x.at + x.song.id)}<Row song={x.song} {player} play={() => playFrom(i)} {rate} note={[phone.on && x.song.name, ago(x.at)].filter(Boolean).join(', ')} />{/each}</div>{/if}
+    <Shelf name="yours" {lists} {icon} {player} play={playList} />
+    <Shelf name="bands i follow" round lists={bands} {player} play={playList} />
+    <h3>settings</h3>
+    <div class="chips sets">
+      <button aria-expanded={changing} onclick={() => { changing = !changing; leaving = false; wrong = said = ''; }}>change password</button>
+      <button onclick={signOut}>sign out</button><button disabled={busy} onclick={() => run(signOutEverywhere)}>sign out everywhere</button>
+      {#if !account.admin}<button aria-expanded={leaving} onclick={() => { leaving = !leaving; changing = false; wrong = said = ''; }}>delete account</button>{/if}
+    </div>
+  {/if}
   {#if SERVER && (changing || leaving || !account.token)}
     <form class="signin" onsubmit={send}>
       {#if leaving}
