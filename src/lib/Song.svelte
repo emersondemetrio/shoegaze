@@ -3,6 +3,7 @@
   import Cover from './Cover.svelte';
   import Moods from './Moods.svelte';
   import Looks from './Looks.svelte';
+  import { me } from './wall.svelte.js';
   import Button from './Button.svelte';
   import Round from './Round.svelte';
   import { untrack } from 'svelte';
@@ -44,10 +45,11 @@
 <main class="body two">
   <div>
     <Links sources={sourcesOf(song)} more={moreOf(song)} />
-    <h3>Mood</h3>
+    <!-- Only for you to choose, so a guest does not see them here. The buttons above ask to sign up. -->
+    {#if me.who !== 'guest'}<h3>Mood</h3>
     <Moods {song} />
     <h3>Colors</h3>
-    <Looks {song} songs={all} />
+    <Looks {song} songs={all} />{/if}
     {#if said(song)}<h3>Plays</h3><p class="plays">{said(song)}, last on {new Date(playsOf(song).l).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })}</p>{/if}
     {#if homes.length}<h3>Playlists</h3><div class="chips">{#each homes as p (p.n)}<a href={p.n}>{p.name}</a>{/each}</div>{/if}
     {#if remove}<Button icon="close" class="remove" title="Remove This Song from the Site" onclick={remove}>Not Shoegaze</Button>{/if}

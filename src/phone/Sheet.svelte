@@ -27,6 +27,7 @@
   export function open(what, s) {
     if (what === 'grade' && !need('grade', () => open(what, s))) return;
     if (what === 'mood' && !need('mood', () => open(what, s))) return;
+    if (what === 'colors' && !need('colors', () => open(what, s))) return;
     if (what === 'add' && !wantList(() => open(what, s))) return;
     kind = what; song = s; name = '';
     if (what === 'add') { const some = openLists(); order = [...some.filter((p) => p.made), ...some.filter((p) => !p.made)]; }
@@ -69,7 +70,7 @@
       <Act what="add" {song} onclick={first('add')} />
       <Act what="grade" {song} onclick={first('grade')} />
       <Act what="mood" {song} onclick={first('mood')} />
-      <Round aria-label="Colors" title="Colors" onclick={() => open('colors', song)}><Dot of={songLook(song)} /></Round>
+      <Round aria-label="Colors" title="Colors" onclick={first('colors')}><Dot of={songLook(song)} /></Round>
     </div>
     <div class="ways">
       {@render line('rabbit', 'Similar Songs', then(() => similar(song)), player.similar && player.song === song)}
