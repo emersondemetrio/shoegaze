@@ -2,14 +2,13 @@
   // The big player: the song, and everything you can do with it, on one screen.
   // Swipe sideways for another song, down to close. The cover is the picture, the video is small beside the name. The button on the cover makes it big.
   import Cover from '../lib/Cover.svelte';
-  import Button from '../lib/Button.svelte';
   import Round from '../lib/Round.svelte';
   import Play from '../lib/Play.svelte';
   import Act from '../lib/Act.svelte';
   import Mode from '../lib/Mode.svelte';
   import Seek from '../lib/Seek.svelte';
   import Watch from '../lib/Watch.svelte';
-  import { bandLink } from '../lib/catalog.js';
+  import { bandLink, songLink } from '../lib/catalog.js';
   import { spot } from '../lib/spot.js';
   let { song, player, play, turn, random, repeat, flip, nope, sheet, close } = $props();
   const rate = (s, what) => sheet(what, s);
@@ -33,7 +32,7 @@
   <div class="stand"><div class="sleeve"><Cover {song} album size={220} />
     <Play class="over" live={player.going} onclick={play}>{#snippet children()}{#if player.kept}<Round as="i" fill icon="go" />{/if}{/snippet}</Play>
     {#if player.watching && player.song}<div class="big-tv" {@attach spot()}></div>{/if}<Watch {song} {player} {play} /></div></div>
-  <div class="who2"><!-- The small cover, until the video lies on it. --><span class="small-tv">{#if !player.watching}<i {@attach spot()}></i>{/if}<Cover {song} /></span><div><Button plain class="t" onclick={() => sheet('song', song)}>{song.title}</Button><a class="b" href={bandLink(song)}>{song.name}</a></div>
+  <div class="who2"><!-- The small cover, until the video lies on it. --><span class="small-tv">{#if !player.watching}<i {@attach spot()}></i>{/if}<Cover {song} /></span><div><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a></div>
     <Act what="add" {song} {rate} />
     <Act what="star" {song} of={song.title} /></div>
   <Seek {player} bind:held />

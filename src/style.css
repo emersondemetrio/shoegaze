@@ -164,7 +164,14 @@ main.about{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 7
   .grades{display:grid;grid-template-columns:repeat(5,1fr)}.grades button{width:auto}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:390px){.song .go .i:not(.fill){--r:40px}}
+/* The page of a song on a phone: one row of buttons from side to side, one row of moods, one row of colors, and the similar songs in line with the rest. */
+@media(max-width:600px){
+  .song .go{justify-content:space-between;gap:2px;margin-top:18px}.song .go .grade{display:none}.song .two{display:block}.song .two h3,.song .two>div>h3:first-child{margin:28px 0 12px}.song .two>div:first-child>h3:first-child{margin-top:4px}
+  .song .body .looks{margin:0 -18px;min-width:0}.song .body .for{padding:0 18px}.song .body .covers1{position:relative;display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:5px 18px}.song .body .covers1 button{flex:0 0 92px}
+  .song .body .rows{margin:0 -18px}
+  .song .moods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.song .moods button{flex-direction:column;gap:7px;padding:11px 2px 9px;border-radius:14px;font-size:clamp(12px,3.35vw,13.5px)}.song .moods button::before{width:26px;height:26px}
+}
+@media(max-width:390px){.song .go .i:not(.fill){--r:42px}}
 /* An album, split into its songs */
 #split{width:min(640px,100vw - 24px);max-height:88dvh;padding:22px 20px 18px;border:0;border-radius:18px;background:var(--night);color:var(--ink);scrollbar-width:thin;scrollbar-color:rgb(255 241 234/.3) transparent}#split::backdrop{background:rgb(18 8 16/.66)}#split h2{margin:0;font-size:29px;line-height:1.05;letter-spacing:-.045em}#split p{margin:10px 0;font-size:15px;color:var(--soft)}#split .of{margin:4px 0 14px}
 #split button{min-height:44px;padding:0 15px;font-size:15.5px}#split :is(.how2,.end2){display:flex;flex-wrap:wrap;gap:8px;align-items:center}#split .how2 button{display:flex;align-items:center;gap:8px}#split .how2 svg{width:19px;height:19px}#split .end2{position:sticky;bottom:-18px;margin:0 -20px -18px;padding:14px 20px 18px;background:var(--night)}.end2 s{flex:1}#split .yes{background:var(--glow);color:var(--night);font-weight:700}#split button:disabled{opacity:.45;cursor:default}

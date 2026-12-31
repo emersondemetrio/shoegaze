@@ -104,8 +104,8 @@
     if (!await ready()) return;
     const [c, face] = await hello();
     if (mode !== 'empty' || demo || gone) return; // you were faster
-    picture = c; small = face; show(c, c.width, c.height, false); draw(); previews(face, face.width, face.height);
-    let on = true, at = 0, from = performance.now();
+    picture = c; small = face; show(c, c.width, c.height, false); choose(LOOKS[2]); draw(); previews(face, face.width, face.height);
+    let on = true, at = 2, from = performance.now();
     const most = 0.55; // light enough to see that it is a cat
     demo = { stop() { on = false; demo = null; power = 1; } };
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) { power = most; return; }
