@@ -140,6 +140,8 @@
   }
 
   /* ---------- a photo ---------- */
+  // Takes your photo off the wall, and the cat is back.
+  function clear() { taken = picture = null; tuning = false; oops = done = ''; mix = null; mode = 'empty'; begin(); }
   async function take(blob) {
     if (!blob || broken) return;
     const named = /\.(jpe?g|png|webp|gif|avif|bmp|hei[cf])$/i.test(blob.name || '');
@@ -258,6 +260,7 @@
 
 <svelte:window onpaste={pasted} ondragover={(e) => { e.preventDefault(); over = true; oops = ''; }} ondragleave={(e) => { if (!e.relatedTarget) over = false; }} ondrop={dropped} />
 
+{#snippet off()}<Round class="off" icon="close" aria-label="Remove This Photo" title="Remove This Photo" disabled={!!busy} onclick={clear} />{/snippet}
 <!-- Built like Home: your picture is the sky, a big name on it, one big button, and the looks on the ground under it. -->
 <section id="art" class={[mode, busy && 'busy-' + busy, { over, tuning, broken, asleep, tall: shape < 1.15 }]} aria-labelledby="art-h" style:--g3={rgb(look.other)} style:--g4={rgb(look.leak)}>
   <!-- On a computer your own picture, out of focus, is the sky behind it. -->
@@ -280,6 +283,7 @@
           {#if busy === 'camera'}<span>Allow the camera if the browser asks.</span><Button onclick={leave}>Cancel</Button>{/if}
         </div>
       {/if}
+      {#if mode === 'photo' && !phone.on}{@render off()}{/if}
       {#if oops}<Button id="art-oops" role="alert" title="Close" onclick={() => { oops = ''; }}>{oops}</Button>{/if}
     </div>
   </div>
@@ -292,6 +296,7 @@
       {:else}<Button plain id="shoot" aria-label="Take the Picture" title="Take the Picture" disabled={!!busy} onclick={still}></Button>{/if}
     </div>{/if}
     <div id="art-do">
+      {#if mode === 'photo' && phone.on}{@render off()}{/if}
       {#if mode === 'photo'}<Round icon="image" aria-label="Another Photo" title="Another Photo" disabled={!!busy} onclick={() => file.click()} />{/if}
       {#if mode === 'camera'}<Round icon="close" aria-label="Close the Camera" title="Close the Camera" onclick={leave} />
         <Round icon="flip" aria-label="Turn the Camera Around" title="Turn the Camera Around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)} />
