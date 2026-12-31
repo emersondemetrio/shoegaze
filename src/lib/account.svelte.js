@@ -36,7 +36,7 @@ const inside = ({ token, record }) => {
   store.set('owner', record.id);
   state.token = token; state.email = record.email; state.admin = record.role === 'admin'; keep(); setWho(state.admin ? 'admin' : 'member');
   // The colors are the same on all your devices. A new account takes the ones that are on.
-  if (record.colors) wearQuietly(record.colors); else if (record.colors === '') ask('shoegaze/colors', { name: colors.name }).catch(() => {});
+  if (record.colors) wearQuietly(record.colors); else if (record.colors === '') ask('shoegaze/colors', { name: colors.auto ? 'auto' : colors.name }).catch(() => {});
 };
 onwear((name) => { if (state.token) ask('shoegaze/colors', { name }).catch(() => { /* it stays in this browser */ }); });
 // What somebody said before. The admin's is on the wall.

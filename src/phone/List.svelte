@@ -50,13 +50,13 @@
     <div bind:this={rows}>{#each order || songs as s (s.id)}
       <div class={['prow', { held: held === s }]}>
         <Round class="grip" icon="grip" aria-label="Move {s.title}" onpointerdown={(e) => grab(e, s)} onpointermove={drag} onpointerup={drop} onpointercancel={drop} onkeydown={(e) => nudge(e, s)} />
-        <div class="main"><span class="c"><Cover of={s.artist} /></span><span class="n"><b>{s.title}</b><small>{s.name}</small></span></div>
+        <div class="main"><span class="c"><Cover song={s} /></span><span class="n"><b>{s.title}</b><small>{s.name}</small></span></div>
         <Round icon="close" aria-label="Take Out {s.title}" onclick={() => takeFrom(list, s)} />
       </div>{/each}</div>
     <Line icon="plus" name="Add Songs" onclick={add} />
   {:else}
     <section class="hero" {@attach skyline}>
-      <Play class={['face', { round: band }]} {live} of={name} onclick={play}>{#snippet children()}<Cover of={band ? songs[0].artist : 'list ' + (list ? list.was || list.n : 'all')} size={150} />{/snippet}</Play>
+      <Play class={['face', { round: band }]} {live} of={name} onclick={play}>{#snippet children()}<Cover band={band && songs[0]} of={band ? undefined : 'list ' + (list ? list.was || list.n : 'all')} size={150} />{/snippet}</Play>
       <h2 style:--word={longest(name)} class={{ long: name.length > 14, longer: name.length > 26 }}>{name}</h2>
       <p>{about || (songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty || 'No songs yet.')}</p>
       {#if sites}<nav class="sites">{#each sites.slice(0, 7) as [site, url, look] (url)}<Round class={{ look }} icon={icons[site] ? site : 'site'} target="_blank" rel="noopener" href={url} aria-label={look ? `Search ${siteName(site)}` : siteName(site)} />{/each}{#if openIt}<Round icon="plus" aria-label="Add a link to {name}" onclick={openIt} />{/if}</nav>{/if}

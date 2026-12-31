@@ -154,6 +154,8 @@ Shoegaze is repetition. Turn on **play similar** and the song you hear becomes t
 4. The light of the picture picks a color from the sunset, with violet and pink drifting through it like clouds.
 5. Light leaks, a soft edge and grain.
 
+The round button on top puts the whole site in the colors of a look. **Auto** takes the look of the song that plays: the first song at once, the next ones after ten seconds. Every song has one, and its cover is painted in it. On the page of a song you can pick another, for that song or for all of its band. What you pick stays in your browser.
+
 There are twelve looks. Eight are named after shoegaze records: loveless, colour trip, souvlaki, treasure, stratosphere, nowhere, pipe dreams and around. They are about how those records feel, and no sleeve was copied. Sunset has the colors of the site. Each one is a list of numbers and five colors in that file. Drag on the photo to change the haze, hold it to see the original.
 
 The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page can be in. One rule holds for all of them: a failure never takes away the photo you had.
@@ -179,6 +181,7 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 | `src/lib/Crate.svelte` | the row of records |
 | `src/lib/skies.js` | the painted covers and the colours of every sky |
 | `src/lib/Sky.svelte` | the slow drift |
+| `src/lib/looks.svelte.js` | the colors of a song or a band: its own, or the ones that come with the band's name |
 | `src/lib/colors.svelte.js` | the round button on top: the whole site in the colors of a look |
 | `src/lib/Art.svelte`, `haze.js`, `scene.js` | shoegaze yourself |
 | `src/lib/marks.svelte.js` | stars, thumbs down, grades and moods |

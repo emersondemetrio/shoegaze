@@ -25,5 +25,5 @@
     {#each homes as [name, url, look] (url)}<Round class={{ look }} icon={icons[name] ? name : 'site'} target="_blank" rel="noopener" href={url} title={look ? `Search ${siteName(name)}` : siteName(name)} aria-label={look ? `Search ${siteName(name)}` : siteName(name)} />{/each}
     {#if me.who === 'admin'}<Round icon="plus" onclick={addLink} title="Add Link" aria-label="Add a link to {band.name}" />{/if}
   {/snippet}
-  {#snippet side()}<Sleeve small mood={band.songs.includes(player.song) ? moodOf(player.song, player.list) : undefined} name={band.name} paint={band.songs[0].artist} live={playing} {play} />{/snippet}
+  {#snippet side()}<Sleeve small mood={band.songs.includes(player.song) ? moodOf(player.song, player.list) : undefined} name={band.name} paint={band.songs[0].artist} band={band.songs[0]} live={playing} {play} />{/snippet}
 </Top>

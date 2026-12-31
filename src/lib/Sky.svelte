@@ -33,5 +33,5 @@
 </script>
 
 {#key mood + colors.name}
-  <div class="dusk" transition:fade={{ duration: calm.matches ? 0 : 900 }} {@attach drift}><canvas width="260" height="170"></canvas><canvas width="260" height="170"></canvas></div>
+  <div class="dusk" transition:fade={{ duration: calm.matches ? 0 : colors.auto ? 2600 : 900 }} {@attach drift}><canvas width="260" height="170"></canvas><canvas width="260" height="170"></canvas></div>
 {/key}

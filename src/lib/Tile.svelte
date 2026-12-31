@@ -10,6 +10,6 @@
 </script>
 
 <div class={['tile', { now: player.isOn(list) }]}>
-  <Play {live} of={list.name} disabled={!list.songs.length} onclick={() => play(list)}>{#snippet children(go)}<Cover of={list.artist ? list.songs[0].artist : 'list ' + (list.was || list.n)} size={130} />{#if Number(list.n)}<b>#{list.n}</b>{:else if icon}<Icon name={icon} />{/if}<i><Icon name={go} /></i>{/snippet}</Play>
+  <Play {live} of={list.name} disabled={!list.songs.length} onclick={() => play(list)}>{#snippet children(go)}<Cover band={list.artist && list.songs[0]} of={list.artist ? undefined : 'list ' + (list.was || list.n)} size={130} />{#if Number(list.n)}<b>#{list.n}</b>{:else if icon}<Icon name={icon} />{/if}<i><Icon name={go} /></i>{/snippet}</Play>
   <a href={list.n}>{Number(list.n) ? `Compilation #${list.n}` : list.name}</a><small>{note || list.says || count}</small>
 </div>

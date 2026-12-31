@@ -40,9 +40,9 @@
     <label><Icon name="find" /><input type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder={into ? 'Song or band' : 'Song, band or playlist'} aria-label="Search" bind:value={text} oninput={() => { more = 1; }} />{#if text}<Round icon="close" aria-label="Clear" onclick={(e) => { text = ''; e.currentTarget.parentNode.querySelector('input').focus(); }} />{/if}</label>
   </form>{/if}
   {#if words.length}
-    {#each found as p (p.n)}{@const live = player.plays(p)}<Line href={p.n} round={p.artist} paint={p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n)} icon={icon(p)} name={p.name} small={`${p.artist ? 'Band' : 'Playlist'}, ${p.songs.length} ${p.songs.length === 1 ? 'song' : 'songs'}`}>{#if p.songs.length}<Play small {live} of={p.name} onclick={() => playList(p)} />{/if}</Line>{/each}
+    {#each found as p (p.n)}{@const live = player.plays(p)}<Line href={p.n} round={p.artist} band={p.artist && p.songs[0]} paint={p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n)} icon={icon(p)} name={p.name} small={`${p.artist ? 'Band' : 'Playlist'}, ${p.songs.length} ${p.songs.length === 1 ? 'song' : 'songs'}`}>{#if p.songs.length}<Play small {live} of={p.name} onclick={() => playList(p)} />{/if}</Line>{/each}
     {#each songs.slice(0, 40 * more) as s (s.id)}
-      {#if into}{@const inside = holds(into, s)}<Line paint={s.artist} name={s.title} small={s.name} tick={inside} empty="plus" onclick={() => (inside ? takeFrom(into, s) : putIn(into, s))} />
+      {#if into}{@const inside = holds(into, s)}<Line song={s} name={s.title} small={s.name} tick={inside} empty="plus" onclick={() => (inside ? takeFrom(into, s) : putIn(into, s))} />
       {:else}<Row song={s} {player} play={pick} {rate} />{/if}
     {/each}
     {#if songs.length > 40 * more}<Button class="more" onclick={() => { more++; }}>{(songs.length - 40 * more).toLocaleString('en')} More</Button>{/if}

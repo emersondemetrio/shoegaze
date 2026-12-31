@@ -20,7 +20,7 @@
 <div id="bar" role="region" aria-label="Player">
   {#if sent}<p id="note" class="sent" role="status">{sent.text || `${sent.song.title} ${sent.said}`}<Button onclick={undo}>Undo</Button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
   <div class="what">
-    <Play class="slot" live={going} of={song.title} onclick={play}>{#snippet children()}<Cover of={song.artist} size={96} />{/snippet}</Play>
+    <Play class="slot" live={going} of={song.title} onclick={play}>{#snippet children()}<Cover {song} size={96} />{/snippet}</Play>
     <div id="names"><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a></div>
     <Act what="star" {song} of={song.title} />
     <Act what="add" {song} {rate} />

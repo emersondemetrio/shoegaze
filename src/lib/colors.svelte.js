@@ -41,7 +41,7 @@ function shades({ sky: [dark, middle, pale], other, leak }) {
 const find = (name) => LOOKS.find((l) => l.name === name);
 const HOME = 'sunset'; // the colors in style.css and skies.js, so nothing is made for it
 // The first visit gets any of them. From then on they stay, until you change them.
-export const colors = $state({ name: (find(store.get('colors')) || LOOKS[Math.floor(Math.random() * LOOKS.length)]).name });
+export const colors = $state({ auto: store.get('auto') === '1', name: (find(store.get('colors')) || LOOKS[Math.floor(Math.random() * LOOKS.length)]).name });
 let tell = () => {}; // your account keeps them for your other devices (account.svelte.js)
 export const onwear = (f) => { tell = f; };
 // In the order of the photo page. The sunset is the last one, and then it starts again.
@@ -58,11 +58,24 @@ function put(name) {
   store.set('colors', name); colors.name = name;
 }
 put(colors.name);
-export const wearColors = (name) => { put(name); tell(name); };
+export const wearColors = (name) => { setAuto(false); put(name); tell(name); };
+function setAuto(on) { colors.auto = on; store.set('auto', on ? '1' : ''); }
+export const wearAuto = () => { setAuto(true); tell('auto'); };
+// With Auto on: the colors of the song that plays (looks.svelte.js). They come slowly, not in one blink.
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+let melting;
+export function wearSong(name) {
+  if (!colors.auto || name === colors.name) return;
+  const root = document.documentElement;
+  if (!calm.matches) { root.classList.add('melt'); clearTimeout(melting); melting = setTimeout(() => root.classList.remove('melt'), 2700); }
+  put(name);
+}
 // What the account says. Nothing goes back.
-export const wearQuietly = (name) => { if (find(name) && name !== colors.name) put(name); };
+export const wearQuietly = (name) => { if (name === 'auto') { setAuto(true); return; } if (!find(name)) return; setAuto(false); if (name !== colors.name) put(name); };
 export function nextColors() {
-  const { name, by } = PALETTES[(PALETTES.findIndex((p) => p.name === colors.name) + 1) % PALETTES.length];
+  // After the last one comes Auto, and then it starts again.
+  if (!colors.auto && colors.name === PALETTES.at(-1).name) { wearAuto(); return 'Auto'; }
+  const { name, by } = PALETTES[colors.auto ? 0 : PALETTES.findIndex((p) => p.name === colors.name) + 1];
   wearColors(name);
   return by ? `${title(name)}, ${title(by)}` : title(name);
 }
