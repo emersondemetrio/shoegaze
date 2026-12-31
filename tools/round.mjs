@@ -1,35 +1,21 @@
 // One round over all our bands on MusicBrainz: who they are, their pages, their records, and the four main colors of each cover.
-// It runs on GitHub (.github/workflows/round.yml), only on the branch "round", and writes round.json there. It goes on where it stopped.
+// It runs on GitHub (.github/workflows/round.yml), only on the branch "round", after tools/dumps.py, and writes round.json there.
 // A band only counts when one of our songs is really theirs, because names are shared.
 import { readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { artistKey } from '../src/lib/catalog.js';
 
-const LIMIT = Number(process.env.LIMIT) || Infinity, STOP = Date.now() + (Number(process.env.MINUTES) || 300) * 60000;
+const STOP = Date.now() + (Number(process.env.MINUTES) || 300) * 60000;
 const ME = 'shoegaze.io/1.0 ( https://shoegaze.io )';
 const fold = (t) => String(t ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const cut = (t) => t.replace(/\s*[([].*?[)\]]/g, '').trim() || t, bare = (t) => fold(cut(t)) || fold(t);
-const esc = (t) => '"' + String(t).replace(/["\\]/g, ' ') + '"', nap = (ms) => new Promise((r) => setTimeout(r, ms));
+const cut = (t) => t.replace(/\s*[([].*?[)\]]/g, '').trim() || t;
+const nap = (ms) => new Promise((r) => setTimeout(r, ms));
 const parts = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n)), late = () => Date.now() > STOP;
-const S = { asked: 0, busy: 0 };
+const S = {};
 const X = await readFile('round.json', 'utf8').then(JSON.parse).catch(() => ({}));
 for (const k of ['found', 'songs', 'info', 'pages', 'records', 'covers', 'done']) X[k] ??= {};
 const keep = () => writeFile('round.json', JSON.stringify(X));
 
-async function ask(path) {
-  for (let k = 0; k < 25; k++) {
-    const t = Date.now();
-    try {
-      const r = await fetch('https://musicbrainz.org/ws/2/' + path, { headers: { 'user-agent': ME, accept: 'application/json' }, signal: AbortSignal.timeout(40000) });
-      if (r.ok) { const b = await r.json(); S.asked++; await nap(Math.max(0, 1100 - (Date.now() - t))); return b; }
-      if (r.status !== 503 && r.status !== 429) { console.log('refused', r.status, path.slice(0, 90)); await nap(1100); return null; }
-      S.busy++;
-    } catch (e) { S.error = String(e); }
-    await nap(Math.min(15000, 1500 + k * 900));
-  }
-  return null;
-}
-const search = (what, query, offset = 0) => ask(`${what}?fmt=json&limit=100&offset=${offset}&query=${encodeURIComponent(query)}`);
 async function each(name, list, size, does) {
   const all = parts(list, size); let n = 0;
   for (const some of all) { if (late()) break; await does(some); if (++n % 25 === 0) { await keep(); console.log(name, n, 'of', all.length, S); } }
@@ -43,48 +29,7 @@ for (const s of songs) {
   if (!bands.has(k)) bands.set(k, { k, name: s.artist.replace(/\s+\(\d+\)$/, ''), songs: [] });
   bands.get(k).songs.push(s);
 }
-const ours = [...bands.values()].slice(0, LIMIT);
-
-// 1. By song: a recording with our title, by a band with our name. What it came out on comes along.
-const kind = (r) => { const g = r['release-group'] || {}; return g['secondary-types']?.length ? 9 : { Album: 0, EP: 1, Single: 2 }[g['primary-type']] ?? 5; };
-await each('by song', ours.filter((b) => !X.done[b.k]), 8, async (some) => {
-  const r = await search('recording', some.map((b) => `(artist:${esc(b.name)} AND recording:(${b.songs.slice(0, 6).map((s) => esc(cut(s.title))).join(' OR ')}))`).join(' OR '));
-  if (!r) return;
-  for (const x of r.recordings || []) for (const c of x['artist-credit'] || []) {
-    const b = some.find((y) => y.k === artistKey(c.name) || y.k === artistKey(c.artist?.name || ''));
-    const s = b?.songs.find((y) => bare(y.title) === bare(x.title)); if (!s) continue;
-    const f = X.found[b.k] ??= {}; f[c.artist.id] = (f[c.artist.id] || 0) + 1;
-    for (const o of x.releases || []) if (o['release-group'] && kind(o) < 9 && (!o.status || o.status === 'Official')) (X.songs[s.id] ??= []).push([o['release-group'].id, o['release-group'].title, kind(o), o.date?.slice(0, 4) || '', c.artist.id]);
-  }
-  for (const b of some) X.done[b.k] = 1;
-});
-const ids = [...new Set(Object.values(X.found).flatMap(Object.keys))];
-// 2. Who they are.
-await each('about them', ids.filter((i) => !X.info[i]), 50, async (some) => {
-  for (const a of (await search('artist', some.map((i) => 'arid:' + i).join(' OR ')))?.artists || []) X.info[a.id] = { name: a.name, note: a.disambiguation, tags: (a.tags || []).filter((t) => t.count > 0).map((t) => t.name), place: [...new Set([a['begin-area']?.name, a.area?.name].filter(Boolean))].join(', '), from: a['life-span']?.begin?.slice(0, 4), to: a['life-span']?.end?.slice(0, 4), over: a['life-span']?.ended || undefined };
-});
-// 3. Their pages.
-await each('their pages', ids.filter((i) => !X.pages[i]), 12, async (some) => {
-  const mine = Object.fromEntries(some.map((i) => [i, []]));
-  for (let o = 0; ; o += 100) {
-    const r = await search('url', some.map((i) => `targetid:${esc(i)}`).join(' OR '), o);
-    if (!r?.urls) return;
-    for (const u of r.urls) for (const l of u['relation-list'] || []) for (const x of l.relations || []) mine[x.artist?.id]?.push([x.type, u.resource, x.ended ? 1 : 0]);
-    if (r.count <= o + 100) break;
-  }
-  Object.assign(X.pages, mine);
-});
-// 4. Everything they released.
-await each('their records', ids.filter((i) => !X.records[i]), 8, async (some) => {
-  const mine = Object.fromEntries(some.map((i) => [i, []]));
-  for (let o = 0; o < 1000; o += 100) {
-    const r = await search('release-group', some.map((i) => 'arid:' + i).join(' OR '), o);
-    if (!r?.['release-groups']) return;
-    for (const g of r['release-groups']) for (const c of g['artist-credit'] || []) mine[c.artist?.id]?.push([g.id, g.title, g['primary-type'] || '', (g['first-release-date'] || '').slice(0, 4), (g['secondary-types'] || []).join(',')]);
-    if (r.count <= o + 100) break;
-  }
-  Object.assign(X.records, mine);
-});
+const ours = [...bands.values()];
 
 // 5. Which record a song is on. With its album when we know it, or the first record of the band that has the song. Never a guess between two bands.
 const SOUND = /shoegaz|dream ?pop|noise ?pop|space ?rock|post-?rock|indie|alternative|ethereal|slowcore|post-?punk|grunge|emo|nu ?gaze/i;
@@ -100,7 +45,8 @@ for (const b of ours) {
   const id = who(b); if (!id) continue; X.band[b.k] = id;
   for (const s of b.songs) {
     const own = X.records[id] || [], by = s.album && own.find((g) => fold(g[1]) === fold(s.album)) || s.album && own.find((g) => strip(g[1]) && strip(g[1]) === strip(s.album));
-    const heard = (X.songs[s.id] || []).filter((x) => x[4] === id).sort((p, q) => p[2] - q[2] || (p[3] || '9').localeCompare(q[3] || '9'))[0];
+    const rank = (g) => (g[4] ? 9 : { Album: 0, EP: 1, Single: 2 }[g[2]] ?? 5);
+    const heard = (X.songs[s.id] || []).filter((x) => x[0] === id).map((x) => own.find((g) => fold(g[1]) === fold(x[1]))).filter((g) => g && rank(g) < 9).sort((p, q) => rank(p) - rank(q) || (p[3] || '9').localeCompare(q[3] || '9'))[0];
     const g = by ? by[0] : s.album ? null : heard?.[0]; if (g) X.on[s.id] = g;
   }
 }

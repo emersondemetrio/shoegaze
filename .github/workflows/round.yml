@@ -2,7 +2,7 @@ name: The round on MusicBrainz
 on:
   push:
     branches: [round]
-    paths: [tools/round.mjs, .github/workflows/round.yml]
+    paths: [tools/round.mjs, tools/dumps.py, .github/workflows/round.yml]
 permissions:
   contents: write
 concurrency:
@@ -16,10 +16,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - run: pip install --break-system-packages orjson || pip install orjson
+      - run: python3 tools/dumps.py
       - run: npm install --no-save sharp
       - run: node tools/round.mjs
         env:
-          LIMIT: 60
           MINUTES: 300
       - if: always()
         run: |
