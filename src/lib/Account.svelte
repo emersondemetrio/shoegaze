@@ -35,7 +35,7 @@
     {#if latest.length}<h3>history <a href="history">all of it</a></h3>
       <div class="rows">{#each latest as x, i (x.at + x.song.id)}<Row song={x.song} {player} play={() => playFrom(i)} {rate} note={[phone.on && x.song.name, ago(x.at)].filter(Boolean).join(', ')} />{/each}</div>{/if}
     <Shelf name="yours" {lists} {icon} {player} play={playList} />
-    <Shelf name="bands i follow" round lists={bands} {player} play={playList} />
+    <Shelf name="bands I follow" round lists={bands} {player} play={playList} />
     <h3>settings</h3>
     <div class="chips sets">
       <button aria-expanded={changing} onclick={() => { changing = !changing; leaving = false; wrong = said = ''; }}>change password</button>

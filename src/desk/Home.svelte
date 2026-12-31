@@ -45,7 +45,7 @@
   <Shelf name={fresh ? 'random' : 'recent'} lists={quick} {icon} {player} play={playList} />
   <Shelf name="my playlists" lists={mine} {player} play={playList} />
   <Shelf name="playlists" lists={site} {player} play={playList} />
-  <Shelf name="bands i follow" round lists={bands} {player} play={playList} />
+  <Shelf name="bands I follow" round lists={bands} {player} play={playList} />
   <Shelf name="bands" round lists={some} {player} play={playList} />
   <Shelf name="compilations" lists={[...volumes].reverse()} {player} play={playList} />
   <p class="more"><a href="bands">all {every.length.toLocaleString('en')} bands</a><a href="all">all songs</a>{#if tofind}<a href="to-find">{tofind} songs to find</a>{/if}</p>

@@ -12,13 +12,13 @@
 
 ### w h a t &nbsp; i s &nbsp; t h i s
 
-songs find you once, at 2am, and then they are gone.
+Songs find you once, at 2am, and then they are gone.
 
-the ones i loved stay here. 4,269 of them, and 4,206 can play.
+The ones I loved stay here. 4,269 of them, and 4,206 can play.
 
-flip through the records, press play, leave it on. star the ones that hurt, grade them from 1 to 10. or pick a mood: hazy, colorful, dark, melancholic. the sky follows.
+Flip through the records, press play, leave it on. Star the ones that hurt, grade them from 1 to 10. Or pick a mood: hazy, colorful, dark, melancholic. The sky follows.
 
-or press YOLO: a random second of a random compilation. good luck.
+Or press YOLO: a random second of a random compilation. Good luck.
 
 <br>
 
@@ -34,9 +34,9 @@ or press YOLO: a random second of a random compilation. good luck.
 
 ### t h e &nbsp; s k y
 
-it moves. so slowly that you never catch it.
+It moves. So slowly that you never catch it.
 
-put a song on, look away, look back.
+Put a song on, look away, look back.
 
 <p align="center"><img src="assets/moods.jpg" alt="the page in its four moods: hazy, colorful, dark and melancholic" width="100%"></p>
 
@@ -44,7 +44,7 @@ put a song on, look away, look back.
 
 ### s h o e g a z e &nbsp; y o u r s e l f
 
-a photo goes in. haze comes out. **[try it](https://shoegaze.io/#art)**
+A photo goes in. Haze comes out. **[try it](https://shoegaze.io/#art)**
 
 <p align="center"><img src="assets/yourself.jpg" alt="a cat and a cup of coffee, before and after" width="100%"></p>
 
