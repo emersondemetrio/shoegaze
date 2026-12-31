@@ -1,0 +1,15 @@
+name: How fast the files come
+on: { push: { branches: [speed] } }
+jobs:
+  speed:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://data.metabrainz.org/pub/musicbrainz; U=shoegaze.io/1.0
+          C=$(curl -s -A $U $B/canonical_data/ | grep -o 'musicbrainz-canonical-dump-[0-9-]*' | sort | tail -1)
+          F=$(curl -s -A $U $B/canonical_data/$C/ | grep -o 'href="[^"]*zst"' | cut -d'"' -f2 | head -1)
+          L=$(curl -s -A $U $B/data/json-dumps/LATEST)
+          for f in canonical_data/$C/$F data/json-dumps/$L/artist.tar.xz data/json-dumps/$L/release-group.tar.xz; do
+            echo "SIZE $f $(curl -sIL -A $U $B/$f | grep -i content-length | tail -1)"
+            curl -sL -A $U -m 25 -o /dev/null -w "SPEED %{speed_download} got %{size_download} %{http_code}\n" $B/$f || true
+          done
