@@ -30,6 +30,11 @@
 .turn3.color{--k1:#e3a5c0}.turn3.color b{background:linear-gradient(100deg,#f3a0b8,#f0cf95 35%,#9fdcc0 65%,#a9b8f2);-webkit-background-clip:text;background-clip:text;color:#0000;filter:saturate(calc(.2 + var(--e)*1.3))}
 .turn3.grain{--k1:#d9c4a2}.turn3.grain i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--grain);background-size:70px;mix-blend-mode:overlay;opacity:calc(var(--e)*1.1)}
 .turn3.echo{--k1:#9adbd0}.turn3.echo b{text-shadow:calc(var(--e)*4px) 0 rgb(154 219 208/.36),calc(var(--e)*8px) 0 rgb(154 219 208/.15)}
+/* A wallpaper is the page itself: it lies behind everything, and all that is on it steps aside while you hold it. */
+.fills #art-sky{display:none}#art.fills #art-view{grid-area:auto;position:absolute;inset:0;margin:0;display:block}.fills #frame{width:100%;height:100%;aspect-ratio:auto}.fills #photo{border-radius:0;box-shadow:none;object-fit:cover}
+.fills #art-view::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 62%,rgb(var(--dark)/.5) 84%,rgb(var(--dark)/.86)),linear-gradient(90deg,rgb(var(--dark)/.42),transparent 52%),linear-gradient(rgb(var(--dark)/.34),transparent 20%)}
+.made #art-view::after,.made :is(#art-top,#looks){transition:opacity .5s}.bare :is(#art-top,#looks,#art-hint){opacity:0}.bare #art-view::after{opacity:0}.made.fills #art-top{pointer-events:none}.made.fills #art-top :is(button,.turn3){pointer-events:auto}
+.fills #looks{z-index:1}.fills :is(#art-hint,#art-says){bottom:206px}.made:not(.fills) #photo{border-radius:14px}
 @media(max-height:720px) and (min-width:601px){#art-top{gap:14px 12px;margin-bottom:26px}#art-view{margin-bottom:26px}.words h2{font-size:min(12vh,var(--fit))}.tuning .words h2{font-size:min(8vh,var(--fit))}.words p{margin-top:8px;font-size:17px}.tuning .words p{margin-top:4px}.turn3 .dial{width:58px;height:58px}#looks button{flex-basis:84px}#art-sky{bottom:150px}}
 @media(max-width:600px){
   /* On a phone it is a camera. The whole picture is always there, and what is left of the screen is the same picture out of focus. */
@@ -43,7 +48,8 @@
   #looks button{flex:0 0 64px;height:80px;display:grid;place-items:center;border-radius:50%;scroll-snap-align:center}#looks button>span{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;transition:scale .45s cubic-bezier(.2,.8,.2,1),translate .45s cubic-bezier(.2,.8,.2,1)}#looks canvas{margin:0;border-radius:50%}#looks :is(b,small){display:none}
   #looks button:has(~ [aria-pressed=true])>span{translate:-15px}#looks [aria-pressed=true]~button>span{translate:15px}#looks [aria-pressed=true]>span{scale:1.5;z-index:1}#looks [aria-pressed=true] canvas{filter:brightness(.78)}#looks [aria-pressed=true] canvas{box-shadow:0 0 0 1.8px var(--ink),-4px 0 13px 2px rgb(var(--g3)),4px 0 13px 2px rgb(var(--g4))}#looks span svg{position:absolute;width:17px;height:17px;color:#fff;filter:drop-shadow(0 0 3px rgb(var(--dark))) drop-shadow(0 0 7px rgb(var(--dark)))}
   #knobs{grid-area:words;z-index:2;justify-content:space-between;gap:0;margin:0;padding:12px 10px 0}.turn3{font-size:12.5px}.turn3 .dial{width:min(58px,15.4vw);height:min(58px,15.4vw)}.tuning .words{display:none}
-  #art-says,#art-hint{bottom:10px}#art-oops{inset:auto 14px 12px}
+  .fills #photo{-webkit-mask:none;mask:none}.fills #art-view{z-index:0}.fills #art-view::after{background:linear-gradient(rgb(var(--dark)/.34),transparent 18%,transparent 60%,rgb(var(--dark)/.45) 80%,rgb(var(--dark)/.8))}.fills #art-do{grid-area:1/1}.fills :is(.words,#looks,#art-do){position:relative}.bare :is(.words,#art-do,#knobs){opacity:0}.made :is(.words,#art-do){transition:opacity .5s}
+  #art-says,#art-hint{bottom:10px}.fills :is(#art-hint,#art-says){bottom:170px}#art-oops{inset:auto 14px 12px}
 }
 /* Waiting, in every form */
 .orb{position:relative;width:64px;height:44px;filter:blur(7px)}.orb::before,.orb::after{content:"";position:absolute;top:6px;width:32px;height:32px;border-radius:50%;background:#fe6a3a;left:6px;animation:orb 1.7s ease-in-out infinite alternate}.orb::after{left:auto;right:6px;background:#8f9df5;animation-direction:alternate-reverse}
