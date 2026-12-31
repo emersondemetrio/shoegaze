@@ -1,6 +1,6 @@
 /* Shoegaze yourself */
 /* The picture is the page: a wall made of it, the frame, a strip of looks, one row of buttons. */
-.art{height:calc(100svh - var(--bar) - var(--foot))}
+.art{height:calc(100svh - var(--bar) - var(--foot));height:calc(100dvh - var(--bar) - var(--foot))}
 #art{position:absolute;inset:0;padding:74px 18px 14px;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto;gap:14px 22px;align-items:center}
 .art>header{position:relative;z-index:2}
 #art-back{position:absolute;z-index:-1;inset:-8%;width:116%;height:116%;filter:blur(38px) saturate(1.15) brightness(.62);pointer-events:none}#art{overflow:hidden}
@@ -15,7 +15,7 @@
 #looks button{flex:0 0 84px;display:block;min-height:0;padding:0 0 2px;border-radius:6px;background:none;font-size:13px;line-height:1.25;color:var(--soft);white-space:nowrap}#looks canvas{display:block;width:100%;aspect-ratio:1;margin-bottom:4px;border-radius:5px}
 #looks button:hover{color:var(--ink)}#looks [aria-pressed=true]{color:var(--ink);font-weight:700}#looks [aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--ink)}
 #art-do{display:flex;gap:8px;align-items:center;justify-content:flex-end}
-#art .big{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 22px;border-radius:27px;background:var(--ink);color:var(--night);font-weight:700;white-space:nowrap}#art .second{background:rgb(255 241 234/.18);color:var(--ink)}#art .big:hover{background:#ffb38a;color:var(--night)}
+#art .big{flex:none;display:grid;place-items:center;width:62px;height:62px;padding:0;border-radius:50%;background:var(--ink);color:var(--night)}#art .big svg{width:28px;height:28px}#art .second{background:rgb(255 241 234/.18);color:var(--ink)}#art .big:hover{background:#ffb38a;color:var(--night)}
 #art-save{flex:none;display:grid;place-items:center;width:62px;height:62px;padding:0;border-radius:50%;background:var(--ink);color:var(--night)}#art-save svg{width:28px;height:28px}#art-save:hover{background:#ffb38a}
 #art .round{flex:none;width:50px;height:50px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgb(20 8 20/.34)}#art .round:hover{background:rgb(255 241 234/.24)}#art .round[aria-pressed=true]{background:var(--ink);color:var(--night)}
 #shoot{flex:none;width:66px;height:66px;padding:0;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 7px var(--night)}#shoot:hover{background:#ffb38a}
@@ -30,7 +30,7 @@
   /* The player steps back: the song, play and next. */
   #art{padding:68px 0 10px;gap:9px}#art-view{margin:0 10px}#looks{padding:4px 12px}#art-do{padding:0 10px;gap:9px}#art-close{display:none}
   .tuning #looks{display:none}#knobs{position:static;width:auto;margin:0 10px;display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:4px 14px}#knobs input{height:33px}
-  .empty #art-do,#art.empty #art-do{flex-wrap:wrap}#art.empty .big{flex:1;justify-content:center;padding:10px 12px;gap:8px;font-size:15.5px}#art.empty small{flex:1 0 100%;max-width:none;text-align:center}
+  .empty #art-do,#art.empty #art-do{flex-wrap:wrap;justify-content:center;column-gap:16px}#art.empty small{flex:1 0 100%;max-width:none;text-align:center}
 }
 /* Waiting, in every form */
 .orb{position:relative;width:64px;height:44px;filter:blur(7px)}.orb::before,.orb::after{content:"";position:absolute;top:6px;width:32px;height:32px;border-radius:50%;background:#fe6a3a;left:6px;animation:orb 1.7s ease-in-out infinite alternate}.orb::after{left:auto;right:6px;background:#8f9df5;animation-direction:alternate-reverse}

@@ -264,8 +264,8 @@
 
   <div id="art-do">
     {#if mode === 'empty'}
-      <button class="big" disabled={broken || !!busy} onclick={() => file.click()}><Icon name="image" />Choose a photo</button>
-      <button class="big second" disabled={broken || !!busy} onclick={() => look_()}><Icon name="camera" />Use the camera</button>
+      <button class="big" aria-label="Choose a photo" title="choose a photo" disabled={broken || !!busy} onclick={() => file.click()}><Icon name="image" /></button>
+      <button class="big second" aria-label="Use the camera" title="use the camera" disabled={broken || !!busy} onclick={() => look_()}><Icon name="camera" /></button>
       <small>{touch ? '' : 'or drop one here, or paste it. '}your photo stays on your device</small>
     {:else if mode === 'photo'}
       <button class="round" aria-label="Choose a photo" title="another photo" disabled={!!busy} onclick={() => file.click()}><Icon name="image" /></button>

@@ -36,7 +36,7 @@
       <Act what="add" {song} {rate} of={what} />
       <Act what="mood" class="i wide" {song} {rate} of={what} />
       <Act what="nope" class={['i', { wide: !renegade(song) }]} {song} {rate} of={what} />
-      <Act what="similar" class="i wide" {song} {rate} of={what} aria-pressed={undefined} />
+      <Act what="similar" class="i wide" {song} {rate} of={what} on={here && player.similar} />
     {/if}
     <Act what="song" {song} {rate} of={what} />
   </span>

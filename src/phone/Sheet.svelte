@@ -57,7 +57,7 @@
         {@render it('addto', 'playlist', me.who === 'guest' ? then(() => open('add', song)) : () => open('add', song))}
         {@render it('rank', 'grade', me.who === 'guest' ? then(() => open('grade', song)) : () => open('grade', song), !!gradeOf(song), gradeOf(song) || '')}
         {@render it('mood', 'mood', me.who === 'guest' ? then(() => open('mood', song)) : () => open('mood', song))}
-        {@render it('rabbit', 'similar', then(() => similar(song)))}
+        {@render it('rabbit', 'similar', then(() => similar(song)), player.similar && player.song === song)}
         {@render it('people', 'band', then(() => { go(bandLink(song)); }))}
         {@render it('info', 'details', then(() => { go(songLink(song)); }))}
         {@render it('share', 'share', then(() => share()))}

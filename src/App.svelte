@@ -468,7 +468,7 @@
   let sheet = $state(), addLink = $state();
   // Everything you can do with a song goes through here, from any page.
   const openRate = (s, what = 'song') => { if (what === 'nope') nope(s); else if (what === 'similar') soundLike(s); else sheet.open(what, s); };
-  const soundLike = (s) => { if (player.similar && player.song === s) return; const p = homesOf(s)[0] || null; similarTo(s, p ? p.songs : all, p); };
+  const soundLike = (s) => { const p = homesOf(s)[0] || null; similarTo(s, p ? p.songs : all, p); };
 
   /* ---------- playing a playlist, any song, or a song ---------- */
   let editing = $state(false), into = $state.raw(null);
@@ -550,7 +550,7 @@
 
 <div id="sky" class={[page.kind, { art, phone: phone.on }]} data-mood={list?.mood}>
   <Sky mood={list?.mood ?? (player.song && !player.kept && (!phone.on || ['home', 'records'].includes(page.kind)) ? player.list?.mood : undefined)} />
-  {#if player.similar && !art}<Rabbit />{/if}
+  {#if player.similar && !art}<Rabbit going={player.going} />{/if}
   {#if phone.on}
     {#if ['song', 'account', 'tofind', 'wait', 'history', 'about'].includes(page.kind)}<header><button class="i" aria-label="Back" onclick={back}><Icon name="back" /></button><h1><a href="./">shoegaze</a></h1><span></span></header>{/if}
   {:else}<Head bind:this={head} at={page.kind === 'home' ? '' : page.kind === 'library' ? 'library' : ['art', 'records', 'search'].includes(page.kind) ? page.kind : page.at} query={page.kind === 'search' ? query : ''} find={lookFor} {who} leave={() => view.leave()} say={(what) => player.say(what)} />{/if}
