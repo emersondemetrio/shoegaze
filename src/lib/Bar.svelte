@@ -27,7 +27,7 @@
   <div class="how">
     <Round class="random" on={!!player.shuffle} dot={player.shuffle !== 'all'} title="random: {says}" aria-label="Random: {says}" aria-pressed={!!player.shuffle} onclick={random}><Icon name="any" />{#if player.shuffle === 'all'}<b>all</b>{/if}</Round>
     <Round class="skip" icon="prev" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)} />
-    <Play id="play" class={{ going, waiting: player.status === 'loading' }} live={going} onclick={play} />
+    <Play id="play" class={{ going }} waiting={player.status === 'loading'} live={going} onclick={play} />
     <Round class="skip" icon="next" id="next" aria-label="Next song" title="next" onclick={() => turn(1)} />
     <Round icon="repeat" on={!!(player.repeat)} dot id="repeat" aria-label="Repeat this song" title="repeat this song" aria-pressed={player.repeat} onclick={() => flip('repeat')} />
   </div>

@@ -50,7 +50,7 @@
   <div class="ct">
     <Round icon="any" on={!!(player.shuffle)} dot aria-label="Random" aria-pressed={!!player.shuffle} onclick={random} />
     <Round class="skip" icon="prev" aria-label="Previous song" onclick={() => turn(-1)} />
-    <Play class={['go', { waiting: player.status === 'loading' }]} live={player.going} onclick={play} />
+    <Play class="go" waiting={player.status === 'loading'} live={player.going} onclick={play} />
     <Round class="skip" icon="next" aria-label="Next song" onclick={() => turn(1)} />
     <Round icon="repeat" on={!!(player.repeat)} dot aria-label="Repeat this song" aria-pressed={player.repeat} onclick={() => { flip('repeat'); player.say(player.repeat ? 'this song repeats' : 'repeat is off'); }} />
   </div>

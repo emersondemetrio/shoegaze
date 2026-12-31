@@ -34,7 +34,7 @@
     </div>
     {#if player.song}<div class="any song1"><div><a class="from" href={from ? from.n : 'all'}>{from ? from.name : 'All songs'}</a>
       <a class="t" href={songLink(song)} style:--word={longest(song.title)}><b class={{ long: song.title.length > 14, longer: song.title.length > 26 }}>{song.title}</b></a><a class="b" href={bandLink(song)}>{song.name}</a></div>
-      <Play class={['go', { waiting: player.status === 'loading' }]} live={player.going} of={song.title} onclick={play} /></div>
+      <Play class="go" waiting={player.status === 'loading'} live={player.going} of={song.title} onclick={play} /></div>
     {:else}<Play class="any" live={any} of="any song" onclick={playAny}>{#snippet children(icon)}<span><b>Play</b>any of {count.toLocaleString('en')} songs</span><i class="go"><Icon name={icon} /></i>{/snippet}</Play>{/if}
   </section>
   <div class="moods1">

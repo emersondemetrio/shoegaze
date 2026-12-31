@@ -126,6 +126,15 @@ export class Player {
       this.note = navigator.onLine === false ? 'you are offline' : this.#ready ? `${this.#site} is still loading` : `${this.#site} did not load. check your ad blocker and press play`;
       if (!this.#ready) this.status = 'paused';
     }, 9000);
+    clearTimeout(this.#stuck);
+    this.#stuck = setTimeout(() => { if (this.#stopped()) this.#stall(); }, 6000);
+  }
+  // A phone may not let the next song start: with the screen off, or when the press was too long ago. YouTube says nothing then, so the page looks.
+  #stuck = 0;
+  #stopped() { return this.status === 'loading' && this.where === 'youtube' && this.#ready && [-1, 2, 5].includes(this.#youtube.getPlayerState?.()); }
+  #stall() {
+    this.status = 'paused';
+    if (document.hidden) this.#slept = true; else this.#say('press play once more', 8);
   }
   get #site() { return { youtube: 'YouTube', soundcloud: 'SoundCloud', bandcamp: 'Bandcamp' }[this.where]; }
   say(text) { this.#say(text, 5); }
@@ -152,11 +161,22 @@ export class Player {
     this.#since = Date.now();
     if (on) { this.#youtube.loadVideoById({ videoId: v, link, startSeconds: this.#from }); return; }
     if (!this.#ready) return;
-    this.#youtube.loadVideoById({ videoId: v, startSeconds: t + this.#from, ...(e && { endSeconds: e }) });
+    this.#youtube.loadVideoById({ videoId: v, startSeconds: t + this.#from, ...(e && !this.#runsOn() && { endSeconds: e }) });
   }
   #isOurs() { return this.video && this.#youtube.getVideoData?.()?.video_id === this.video.v; }
+  // In a compilation the next song is the next part of the same video. Then nothing stops and nothing loads: the video just goes on.
+  #runsOn() {
+    if (this.repeat || this.shuffle || this.similar || !this.video.e) return null;
+    const at = this.near(1), song = this.queue[at], video = song && this.pick(song);
+    return video && !video.on && video.v === this.video.v && Math.abs(video.t - this.video.e) <= 3 ? { at, song, video } : null;
+  }
   #finish() {
     if (this.repeat) { this.play(this.song); return; }
+    const on = this.#runsOn();
+    if (on && this.#isOurs() && this.#youtube.getPlayerState?.() === 1) {
+      this.#spot = on.at; this.song = on.song; this.video = on.video; this.#from = 0; this.time = 0; this.length = on.video.e ? on.video.e - on.video.t : 0;
+      return;
+    }
     if (!this.turn(1)) this.onend();
   }
 
@@ -180,6 +200,7 @@ export class Player {
   #sleep() {
     if (document.hidden) { this.#hidden = this.status === 'playing' ? Date.now() : 0; this.#slept = false; return; }
     this.#back = Date.now();
+    if (this.#stopped() && !this.#gaveWay) { this.#claim(); this.#youtube.playVideo(); return; }
     if (this.#slept) this.#awake();
   }
   #awake() {

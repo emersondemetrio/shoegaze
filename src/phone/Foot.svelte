@@ -14,7 +14,7 @@
     <canvas class="glow" width="40" height="40" aria-hidden="true" {@attach cover(song.artist)}></canvas>
     <button class="main" aria-label="Open the player: {song.title}, {song.name}" onclick={open}><span class="c"><canvas width="60" height="60" {@attach cover(song.artist)}></canvas></span><span class="n"><b>{song.title}</b><small>{song.name}</small></span></button>
     <Act what="star" {song} of={song.title} />
-    <Play class={['i', 'mp', { waiting: player.status === 'loading' }]} live={player.going} onclick={play} />
+    <Play class="i mp" waiting={player.status === 'loading'} live={player.going} onclick={play} />
     <Round icon="next" aria-label="Next song" onclick={() => turn(1)} />
     <u><i style:width="{player.length ? player.time / player.length * 100 : 0}%"></i></u>
   </div>
