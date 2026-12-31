@@ -5,7 +5,7 @@
   import { join, joined, never } from './join.svelte.js';
   import { signUp, signIn } from './account.svelte.js';
   let { say } = $props();
-  const WHY = { star: 'Keep Your Favorites', grade: 'Give It a Grade', mood: 'Set the Mood', nope: 'Send It Away', add: 'Make Your Own Playlists', follow: 'Follow This Band' };
+  const WHY = { star: 'Keep Your Favorites', grade: 'Give It a Grade', mood: 'Set the Mood', colors: 'Choose the Colors', nope: 'Send It Away', add: 'Make Your Own Playlists', follow: 'Follow This Band' };
   let box = $state(), old = $state(false), busy = $state(false), wrong = $state('');
   $effect(() => { if (!box) return; if (join.open && !box.open) { wrong = ''; box.showModal(); } else if (!join.open && box.open) box.close(); });
   async function send(e) {
