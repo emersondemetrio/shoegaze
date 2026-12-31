@@ -36,7 +36,14 @@ export function songsOf(whole, split) {
 
 // Looks up which songs are on a record, and how long they are. MusicBrainz first, then iTunes. Gives [{ t, title }], the best match for the length of the video.
 export async function lookUp(artist, title, length) {
-  const get = (url) => fetch(url, { signal: AbortSignal.timeout(12000) }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  // MusicBrainz is often busy, so it is asked again.
+  const get = async (url) => {
+    for (let k = 0; k < 7; k++) {
+      try { const r = await fetch(url, { signal: AbortSignal.timeout(12000) }); if (r.ok) return await r.json(); if (r.status !== 503 && r.status !== 429) return {}; } catch { /* once more */ }
+      await new Promise((r) => setTimeout(r, 1300 + k * 400));
+    }
+    return {};
+  };
   const quote = (x) => '"' + x.replace(/["\\]/g, ' ') + '"', name = bare(title), who = artist.replace(/\s+\(\d+\)$/, ''), found = [];
   const add = (songs) => { if (songs.length > 1 && songs.every((x) => x.long > 0)) found.push(songs); };
   const nap = () => new Promise((r) => setTimeout(r, 1100)); // one question a second
