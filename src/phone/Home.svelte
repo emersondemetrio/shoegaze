@@ -2,6 +2,7 @@
   // Everything plays with one tap: any song, a mood, a moment, or what you had on last.
   import Icon from '../lib/Icon.svelte';
   import Colors from '../lib/Colors.svelte';
+  import Avatar from '../lib/Avatar.svelte';
   import Shelf from './Shelf.svelte';
   import { cover } from '../lib/covers.js';
   import { skyline } from './skyline.js';
@@ -20,7 +21,7 @@
 <div class="pn home">
   <section class="hero" {@attach skyline}>
     <div class="head">
-      <button class="who" aria-label={account.token ? 'Your account' : 'Sign in'} onclick={who}>{#if account.token}{account.email[0]?.toUpperCase()}{:else}<Icon name="person" />{/if}</button>
+      <button class="who" aria-label={account.token ? 'Your account' : 'Sign in'} onclick={who}><Avatar /></button>
       <h1><a href="#">shoegaze</a></h1>
       <Colors say={(what) => player.say(what)} />
     </div>

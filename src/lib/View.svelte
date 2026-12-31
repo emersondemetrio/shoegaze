@@ -57,7 +57,8 @@
     aim = player.song;
     await tick();
     const row = document.querySelector('#page .row.here')?.getBoundingClientRect();
-    if (row && (row.top < 0 || row.bottom > document.querySelector('#bar,#foot').getBoundingClientRect().top)) scrollTo(0, scrollY + row.top - innerHeight * 0.35);
+    const lid = document.querySelector('header.desk')?.offsetHeight || 0; // it stays on top of the page
+    if (row && (row.top < lid || row.bottom > document.querySelector('#bar,#foot').getBoundingClientRect().top)) scrollTo(0, scrollY + row.top - innerHeight * 0.35);
   }
   let song = null, list;
   $effect(() => {

@@ -9,7 +9,9 @@
   import { account, signOut } from '../lib/account.svelte.js';
   import { bandLink, songLink } from '../lib/catalog.js';
   import Row from '../lib/Row.svelte';
-  let { player, similar, nope, remove, playNext } = $props();
+  import Avatar from '../lib/Avatar.svelte';
+  import { phone } from '../lib/phone.svelte.js';
+  let { flip, player, similar, nope, remove, playNext } = $props();
   let box, kind = $state(''), song = $state.raw(null), name = $state(''), order = $state.raw([]);
   // A guest signs up first, and then this opens.
   export function open(what, s) {
@@ -43,7 +45,7 @@
 {#snippet it(icon, says, go, set, text)}<button class={{ set }} aria-pressed={set === undefined ? undefined : !!set} onclick={go}><i>{#if text}{text}{:else}<Icon name={icon} />{/if}</i>{says}</button>{/snippet}
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog id="sheet" class="pn" bind:this={box} aria-label={song ? song.title : 'Your account'} onclick={(e) => { if (e.target === box) shut(); }}>
+<dialog id="sheet" class="pn" bind:this={box} aria-label={song ? song.title : 'Your account'} onclick={(e) => { if (e.target === box || e.target.closest('a')) shut(); }}>
   <div class="in">
     {#if song && kind !== 'queue' && kind !== 'me'}<div class="prow top"><div class="main"><span class="c"><canvas width="60" height="60" {@attach cover(song.artist)}></canvas></span><span class="n"><b>{song.title}</b><small>{song.name}</small></span></div></div>{/if}
     {#if kind === 'song'}
@@ -68,10 +70,10 @@
       <div class="grid feel">{#each MOODS as m (m)}{@const on = moodsOf(song).includes(m)}<button class={{ set: on }} aria-pressed={on} onclick={() => toggleMood(song, m)}><i class={m}>{#if on}<Icon name="check" />{/if}</i>{m}</button>{/each}</div>
     {:else if kind === 'queue'}
       <h3>next</h3>
-      {#if player.shuffle}<p>{player.shuffle === 'all' ? 'random, from all songs' : `random, from ${player.list?.name ?? 'all songs'}`}</p>{/if}
-      {#each next as s (s.id)}<Row song={s} {player} play={(x) => { playNext(x); shut(); }} rate={(x) => open('song', x)} />{/each}
+      {#if player.shuffle}<p>{player.shuffle === 'all' ? 'random, from all songs' : `random, from ${player.list?.name ?? 'all songs'}`}</p>{#if !phone.on}<button class="ask" role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><i class={['tick', { set: player.dice }]}>{#if player.dice}<Icon name="check" />{/if}</i>random ignores grades</button>{/if}{/if}
+      {#each next as s (s.id)}<Row slim song={s} {player} play={(x) => { playNext(x); shut(); }} rate={(x, what = 'song') => open(what, x)} />{/each}
     {:else if kind === 'me'}
-      <div class="prow top"><div class="main"><span class="who">{account.email[0]?.toUpperCase()}</span><span class="n"><b>{account.email}</b><small>{account.late ? 'some changes are not saved yet' : account.admin ? 'admin' : 'your stars and playlists are saved'}</small></span></div></div>
+      <div class="prow top"><div class="main"><span class="who"><Avatar /></span><span class="n"><b>{account.email}</b><small>{account.late ? 'some changes are not saved yet' : account.admin ? 'admin' : 'your stars and playlists are saved'}</small></span></div></div>
       <div class="grid three">
         {@render it('plays', 'most played', then(() => { location.hash = 'most-played'; }))}
         {@render it('person', 'account', then(() => { location.hash = 'account'; }))}

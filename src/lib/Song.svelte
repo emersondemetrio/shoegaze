@@ -26,7 +26,8 @@
     <button class="p" onclick={play}><Icon name={going ? 'pause' : 'go'} />{going ? 'pause' : 'play'}</button>
     <button role="switch" aria-checked={player.similar && here} title="play similar songs" aria-label="Similar" class="similar" onclick={similar}><Icon name="rabbit" /><span class="word">similar</span></button>
     <button class="only" aria-pressed={!!loved(song)} aria-label="Favorite" title="favorite" onclick={() => toggleStar(song)}><Icon name={loved(song) ? 'starred' : 'star'} /></button>
-    <button class="only" aria-pressed={!!gradeOf(song)} aria-label="Grade" title="grade" onclick={() => rate(song)}>{#if gradeOf(song)}<b>{gradeOf(song)}</b>{:else}<Icon name="rank" />{/if}</button>
+    <button class="only" aria-label="Add to playlist" title="add to playlist" onclick={() => rate(song, 'add')}><Icon name="addto" /></button>
+    <button class="only" aria-pressed={!!gradeOf(song)} aria-label="Grade" title="grade" onclick={() => rate(song, 'grade')}>{#if gradeOf(song)}<b>{gradeOf(song)}</b>{:else}<Icon name="rank" />{/if}</button>
     <button class="only" aria-pressed={!!renegade(song)} aria-label={renegade(song) ? 'Remove from Renegade Shoegaze' : 'Thumbs down'} title={renegade(song) ? 'remove from Renegade Shoegaze' : 'thumbs down'} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
   {/snippet}
 </Top>
@@ -44,6 +45,6 @@
     {#if remove}<button class="remove" title="remove this song from the site" onclick={remove}><Icon name="close" />not shoegaze</button>{/if}
   </div>
   <div>
-    {#if like.length}<h3>similar songs</h3><div class="rows">{#each like as s (s.id)}<Row song={s} {player} play={playSong} {rate} />{/each}</div>{/if}
+    {#if like.length}<h3>similar songs</h3><div class="rows">{#each like as s (s.id)}<Row slim song={s} {player} play={playSong} {rate} />{/each}</div>{/if}
   </div>
 </main>

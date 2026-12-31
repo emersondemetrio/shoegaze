@@ -2,6 +2,7 @@
   // The rest of a band's page: records, songs, and the bands similar bands.
   import Icon from './Icon.svelte';
   import Row from './Row.svelte';
+  import Tile from './Tile.svelte';
   import { cover } from './covers.js';
   import { bandOf, recordsOf } from './bands.svelte.js';
   import { rabbit, alike } from './rabbit.svelte.js';
@@ -11,7 +12,7 @@
   const near = $derived.by(() => {
     const people = (bandOf(key).near || []).filter(([k]) => artists.has(k)).slice(0, 4).map(([k, who]) => [artists.get(k), `shares ${who}`]);
     const sound = rabbit.ready ? alike(key, all).filter((k) => !people.some(([a]) => a.songs[0].by === k)).map((k) => [artists.get(k), 'similar sound']) : [];
-    return [...people, ...sound].slice(0, 6);
+    return [...people, ...sound].slice(0, part === 'around' ? 6 : 10);
   });
   const look = (r) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${band.name} ${r.title} full album`);
 </script>
@@ -28,16 +29,12 @@
       {/each}
     </div>
   {/if}
-  <div class="two">
-    {#if part !== 'around'}<section>
-      <h3>songs</h3>
-      <div class="rows">{#each band.songs as s (s.id)}<Row song={s} {player} own play={pick} {rate} homes={homesOf(s).slice(0, 2)} />{/each}</div>
-    </section>{/if}
-    <section>
-      {#if near.length}
-        <h3>similar bands</h3>
-        {#each near as [other, why] (other.n)}<div class="near"><button aria-label="Play {other.name}" onclick={() => playList(other)}><canvas width="60" height="60" {@attach cover(other.songs[0].artist)}></canvas><Icon name="go" /></button><div><a href="#{other.n}">{other.name}</a><small>{why}</small></div></div>{/each}
-      {/if}
-    </section>
-  </div>
+  {#if part !== 'around'}
+    <h3>songs</h3>
+    <div class="rows">{#each band.songs as s (s.id)}<Row song={s} {player} own play={pick} {rate} homes={homesOf(s).slice(0, 2)} />{/each}</div>
+    {#if near.length}<h3>similar bands</h3><div class="shelf round">{#each near as [other, why] (other.n)}<Tile list={other} note={why} {player} play={playList} />{/each}</div>{/if}
+  {:else if near.length}
+    <h3>similar bands</h3>
+    {#each near as [other, why] (other.n)}<div class="near"><button aria-label="Play {other.name}" onclick={() => playList(other)}><canvas width="60" height="60" {@attach cover(other.songs[0].artist)}></canvas><Icon name="go" /></button><div><a href="#{other.n}">{other.name}</a><small>{why}</small></div></div>{/each}
+  {/if}
 </main>

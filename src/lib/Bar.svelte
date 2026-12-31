@@ -1,42 +1,33 @@
 <script>
-  // The player. One bar at the bottom of every page, always about the song that was started.
-  // On a phone it is small, and it fills the lower half of the records page.
-  // The song's name opens the song, the band's name opens the band, the cover plays.
+  // The player of a computer. One bar at the bottom of every page, always about the song that was started.
+  // The song's name opens the song, the band's name opens the band, the cover plays. The phone has its own (src/phone/Foot.svelte).
   import Icon from './Icon.svelte';
-  import Random from './Random.svelte';
-  import Marks from './Marks.svelte';
-  import { renegade } from './marks.svelte.js';
-  import { paint } from './skies.js';
-  import { colors } from './colors.svelte.js';
+  import { loved, gradeOf, moodsOf, renegade, toggleStar } from './marks.svelte.js';
+  import { cover } from './covers.js';
   import { bandLink, songLink } from './catalog.js';
-  let { song, player, big, open, started, turn, play, flip, nextRandom, rate, yolo, nope, sent, undo, leave, grow } = $props(); // open: this is the records page. big: and what plays is in front
-  const going = $derived(player.going);
+  import { me } from './wall.svelte.js';
+  let { song, player, turn, play, flip, random, rate, yolo, nope, sent, undo, open, leave } = $props(); // open: this is the records page
+  const going = $derived(player.going), felt = $derived(me.who !== 'guest' && moodsOf(song).length > 0);
   let held = $state(null); // the spot under your finger while you drag
   const at = $derived(held ?? player.time);
   const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const cover = (node) => { void colors.name; paint(node, song.artist); };
-  const small = matchMedia('(max-width: 600px)');
-  // On a phone, the free space of the small bar opens the big one.
-  const tap = (e) => { if (small.matches && !big && !e.target.closest('a,button,input')) grow(); };
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<div id="bar" class={{ mini: !big, started }} role="region" aria-label="Player" onclick={tap}>
+<div id="bar" role="region" aria-label="Player">
   {#if sent}<p id="note" class="sent" role="status">{sent.text || `${sent.song.title} ${sent.said}`}<button onclick={undo}>undo</button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
   <div class="what">
-    <button class="slot" aria-label="{going ? 'Pause' : 'Play'} {song.title}" onclick={play}><canvas width="96" height="96" {@attach cover}></canvas></button>
+    <button class="slot" aria-label="{going ? 'Pause' : 'Play'} {song.title}" onclick={play}><canvas width="96" height="96" {@attach cover(song.artist)}></canvas></button>
     <div id="names"><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a></div>
-    <Marks {song} {rate} />
-    <button class="nope" title={renegade(song) ? 'remove from Renegade Shoegaze' : 'thumbs down'} aria-label="{renegade(song) ? 'Remove from Renegade Shoegaze' : 'Thumbs down'}: {song.name}, {song.title}" aria-pressed={!!renegade(song)} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
+    <button class={['i', 'star', { set: loved(song) }]} title="favorite" aria-label="Favorite: {song.title}" aria-pressed={!!loved(song)} onclick={() => toggleStar(song)}><Icon name={loved(song) ? 'starred' : 'star'} /></button>
+    <button class="i add" title="add to playlist" aria-label="Add to playlist" onclick={() => rate(song, 'add')}><Icon name="addto" /></button>
+    <button class={['i', 'nope', { set: renegade(song) }]} title={renegade(song) ? 'remove from Renegade Shoegaze' : 'thumbs down'} aria-label={renegade(song) ? 'Remove from Renegade Shoegaze' : 'Thumbs down'} aria-pressed={!!renegade(song)} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
   </div>
   <div class="how">
-    <Random state={player.shuffle} next={nextRandom} />
-    <button class="skip" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)}><Icon name="prev" /></button>
+    <button class={['i', 'random', { set: player.shuffle }]} title="random" aria-label="Random" aria-pressed={!!player.shuffle} onclick={random}><Icon name="any" /></button>
+    <button class="i skip" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)}><Icon name="prev" /></button>
     <button id="play" class={{ going, waiting: player.status === 'loading' }} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>
-    <button class="skip" id="next" aria-label="Next song" title="next" onclick={() => turn(1)}><Icon name="next" /></button>
-    <button class="side" id="repeat" aria-label="Repeat this song" title="repeat this song" aria-pressed={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" /></button>
-    <button class={['side', { set: player.similar || player.repeat }]} id="more-open" aria-haspopup="dialog" aria-label={player.similar ? 'More. Playing similar songs' : player.repeat ? 'More. Repeating this song' : 'More for this song'} onclick={() => rate(song, true)}><Icon name={player.similar ? 'rabbit' : player.repeat ? 'repeat' : 'more'} /></button>
-    <button id="grow" aria-label="Open the player" title="open the player" onclick={grow}><Icon name="down" /></button>
+    <button class="i skip" id="next" aria-label="Next song" title="next" onclick={() => turn(1)}><Icon name="next" /></button>
+    <button class={['i', { set: player.repeat }]} id="repeat" aria-label="Repeat this song" title="repeat this song" aria-pressed={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" /></button>
   </div>
   <div class="when">
     <span>{clock(at)}</span>
@@ -45,8 +36,11 @@
     <span>{player.length ? clock(player.length) : '-:--'}</span>
   </div>
   <div class="then">
-    <button class="similar" role="switch" aria-checked={player.similar} aria-label="Play similar" title="play similar songs" onclick={() => flip('similar')}><Icon name="rabbit" /></button>
-    <a class="btn" id="records-open" href="#records" aria-current={open || undefined} onclick={(e) => { if (open) { e.preventDefault(); e.stopPropagation(); leave(); } }}>records</a>
+    <button class={['i', 'grade', { set: gradeOf(song) }]} title="grade" aria-label={gradeOf(song) ? `Grade ${gradeOf(song)} of 10` : 'Grade'} onclick={() => rate(song, 'grade')}>{#if gradeOf(song)}{gradeOf(song)}{:else}<Icon name="rank" />{/if}</button>
+    <button class={['i', 'mood', { set: felt }]} title="mood" aria-label="Mood" onclick={() => rate(song, 'mood')}><Icon name="mood" /></button>
+    <button class={['i', 'similar', { set: player.similar }]} role="switch" aria-checked={player.similar} aria-label="Play similar" title="play similar songs" onclick={() => flip('similar')}><Icon name="rabbit" /></button>
+    <button class="i queue" title="what comes next" aria-label="What comes next" onclick={() => rate(song, 'queue')}><Icon name="queue" /></button>
+    <a class="btn" id="records-open" href="#records" title={open ? 'close the records' : 'the records'} aria-current={open ? 'page' : undefined} onclick={(e) => { if (open) { e.preventDefault(); e.stopPropagation(); leave(); } }}>records</a>
     <button class="yolo" title="a random moment of a random compilation" aria-label="YOLO: a random moment of a random compilation" onclick={yolo}>YOLO</button>
   </div>
 </div>

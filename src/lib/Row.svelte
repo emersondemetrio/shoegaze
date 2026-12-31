@@ -2,13 +2,14 @@
   // One song in a list, the same everywhere: the cover plays, the song's name opens the song, the band's name opens the band.
   // What is left of the row plays too.
   import Icon from './Icon.svelte';
-  import Marks from './Marks.svelte';
   import { phone } from './phone.svelte.js';
-  import { renegade, forgive, loved, toggleStar } from './marks.svelte.js';
+  import { renegade, loved, gradeOf, toggleStar } from './marks.svelte.js';
   import { cover } from './covers.js';
   import { bandLink, songLink } from './catalog.js';
-  let { song, player, play, rate, own, homes, note } = $props(); // own: on the band's own page, so its name is not needed. homes: the playlists it is in. note: shown in place of the album
+  let { song, player, play, rate, own, homes, note, slim } = $props(); // own: on the band's own page, so its name is not needed. homes: the playlists it is in. note: shown in place of the album. slim: for a narrow place
   const here = $derived(player.song === song), going = $derived(here && player.going);
+  const what = $derived(`${song.name}, ${song.title}`);
+  const long = $derived.by(() => { const x = song.videos.find((y) => y.e), n = x ? Math.round(x.e - x.t) : 0; return n > 0 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : ''; });
 </script>
 
 {#if phone.on}
@@ -21,14 +22,22 @@
 </div>
 {:else}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class={['row', { here, own }]} onclick={(e) => { if (!e.target.closest('a,button')) play(song); }}>
+<div class={['row', 'dr', { here, own, slim }]} onclick={(e) => { if (!e.target.closest('a,button')) play(song); }}>
   <button class="cov" aria-label="{going ? 'Pause' : 'Play'} {song.title}, {song.name}" onclick={() => play(song)}><canvas width="60" height="60" {@attach cover(own ? `${song.name} ${song.album || song.title}` : song.artist)}></canvas><Icon name={going ? 'pause' : 'go'} /></button>
-  <div class="names"><a class="t" href={songLink(song)}>{song.title}</a>{#if own}{#if song.album}<small>{song.album}</small>{/if}{:else}<a class="b" href={bandLink(song)}>{song.name}</a>{/if}</div>
-  {#if !own}<span class={['al', { note }]}>{note || (song.album !== song.title ? song.album : '')}</span>{/if}
-  {#if homes}<span class="lists">{#each homes as p (p.n)}<a href="#{p.n}" title={p.name}>{p.name.replace('Shoegaze Compilation ', '')}</a>{/each}</span>{/if}
+  <a class="t" href={songLink(song)}>{song.title}</a>
+  {#if own}<span class="al">{song.album !== song.title ? song.album : ''}</span><span class="lists">{#each homes || [] as p (p.n)}<a href="#{p.n}" title={p.name}>{p.name.replace('Shoegaze Compilation ', '')}</a>{/each}</span>
+  {:else}<a class="b" href={bandLink(song)}>{song.name}</a>{#if !slim}<span class={['al', { note }]}>{note || (song.album !== song.title ? song.album : '')}</span>{/if}{/if}
   <span class="marks">
-    {#if renegade(song)}<button class="nope" title="remove from Renegade Shoegaze" aria-label="Remove from Renegade Shoegaze: {song.name}, {song.title}" onclick={() => forgive(song)}><Icon name="noped" /></button>{/if}
-    <Marks {song} {rate} />
+    <button class={['i', 'star', { set: loved(song) }]} title="favorite" aria-label="Favorite: {what}" aria-pressed={!!loved(song)} onclick={() => toggleStar(song)}><Icon name={loved(song) ? 'starred' : 'star'} /></button>
+    <button class={['i', 'grade', { set: gradeOf(song) }]} title="grade" aria-label="{gradeOf(song) ? `Grade ${gradeOf(song)} of 10` : 'Grade'}: {what}" onclick={() => rate(song, 'grade')}>{#if gradeOf(song)}{gradeOf(song)}{:else}<Icon name="rank" />{/if}</button>
+    {#if !slim}
+      <button class="i" title="add to playlist" aria-label="Add to playlist: {what}" onclick={() => rate(song, 'add')}><Icon name="addto" /></button>
+      <button class="i wide" title="mood" aria-label="Mood: {what}" onclick={() => rate(song, 'mood')}><Icon name="mood" /></button>
+      <button class={['i', 'nope', { wide: !renegade(song), set: renegade(song) }]} title={renegade(song) ? 'remove from Renegade Shoegaze' : 'thumbs down'} aria-label="{renegade(song) ? 'Remove from Renegade Shoegaze' : 'Thumbs down'}: {what}" onclick={() => rate(song, 'nope')}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
+      <button class="i wide" title="play similar songs" aria-label="Play similar: {what}" onclick={() => rate(song, 'similar')}><Icon name="rabbit" /></button>
+    {/if}
+    <button class="i" title="more" aria-label="More for {what}" onclick={() => rate(song)}><Icon name="more" /></button>
   </span>
+  {#if !slim}<span class="long">{long}</span>{/if}
 </div>
 {/if}
