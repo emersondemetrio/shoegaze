@@ -1,0 +1,28 @@
+name: The round on MusicBrainz
+on:
+  push:
+    branches: [round]
+    paths: [tools/round.mjs, .github/workflows/round.yml]
+permissions:
+  contents: write
+concurrency:
+  group: round
+jobs:
+  round:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --no-save sharp
+      - run: node tools/round.mjs
+        env:
+          LIMIT: 60
+          MINUTES: 300
+      - if: always()
+        run: |
+          git config user.name "Emerson Demetrio"
+          git config user.email "emersondemetrio@users.noreply.github.com"
+          git add -f round.json && git commit -m "What the round found so far" && git push origin HEAD:round
