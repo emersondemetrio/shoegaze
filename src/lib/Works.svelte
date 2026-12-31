@@ -5,9 +5,11 @@
   import Icon from './Icon.svelte';
   import Row from './Row.svelte';
   import Tile from './Tile.svelte';
+  import Links from './Links.svelte';
+  import { sourcesOfBand, moreOfBand } from './links.js';
   import { bandOf, recordsOf } from './bands.svelte.js';
   import { rabbit, alike } from './rabbit.svelte.js';
-  let { part, band, artists, all, player, pick, playList, rate, homesOf } = $props();
+  let { part, band, artists, all, player, pick, playList, rate, homesOf, addLink } = $props();
   const key = $derived(band.songs[0].by);
   const records = $derived(recordsOf(band));
   const near = $derived.by(() => {
@@ -21,6 +23,7 @@
 {#snippet face(r)}<Cover of={band.name + ' ' + r.title} size={130} /><span>{r.title}</span><small>{r.songs.length ? [r.year, r.songs.length === 1 ? '1 song' : `${r.songs.length} songs`].filter(Boolean).join(', ') : r.year ? r.year : ''}</small>{/snippet}
 
 <main class="body">
+  {#if part !== 'around'}<Links sources={sourcesOfBand(band)} more={moreOfBand(band)} add={addLink} />{/if}
   {#if records.length}
     <h3>Records <small>{records.length}</small></h3>
     <div id="records">

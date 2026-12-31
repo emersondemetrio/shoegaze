@@ -10,12 +10,10 @@
   import { untrack } from 'svelte';
   import Play from '../lib/Play.svelte';
   import Row from '../lib/Row.svelte';
-  import { icons } from '../lib/icons.js';
-  import { siteName } from '../lib/words.js';
   import { follows, toggleFollow } from '../lib/bands.svelte.js';
   import { rename, reorder, takeFrom } from '../lib/lists.svelte.js';
   import { skyline, longest } from './skyline.js';
-  let { list, songs, player, play, playSong, random, rate, aim, empty, similar, isSimilar, about, sites, openIt, add, remove, editing = $bindable(false), more } = $props(); // list is null for all songs
+  let { list, songs, player, play, playSong, random, rate, aim, empty, similar, isSimilar, about, links, add, remove, editing = $bindable(false), more } = $props(); // list is null for all songs
   const name = $derived(list ? list.name : 'All Songs'), band = $derived(!!list?.artist), own = $derived(!!list?.here);
   const on = $derived(player.isOn(list)), live = $derived(player.plays(list));
   const letters = $derived(list ? [] : [...new Set(songs.map((s) => s.letter))]);
@@ -59,7 +57,6 @@
       <Play class={['face', { round: band }]} {live} of={name} onclick={play}>{#snippet children()}<Cover band={band && songs[0]} of={band ? undefined : 'list ' + (list ? list.was || list.n : 'all')} size={150} />{/snippet}</Play>
       <h2 style:--word={longest(name)} class={{ long: name.length > 14, longer: name.length > 26 }}>{name}</h2>
       <p>{about || (songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty || 'No songs yet.')}</p>
-      {#if sites}<nav class="sites">{#each sites.slice(0, 7) as [site, url, look] (url)}<Round class={{ look }} icon={icons[site] ? site : 'site'} target="_blank" rel="noopener" href={url} aria-label={look ? `Search ${siteName(site)}` : siteName(site)} />{/each}{#if openIt}<Round icon="plus" aria-label="Add a link to {name}" onclick={openIt} />{/if}</nav>{/if}
     </section>
     <div class="act">
       {#if band}<Round icon={follows(key) ? 'starred' : 'star'} on={!!(follows(key))} lamp="warm" aria-label="Follow" aria-pressed={!!follows(key)} onclick={() => toggleFollow(key)} />
@@ -70,6 +67,7 @@
         <Play {live} onclick={play} />{/if}
     </div>
     {#if letters.length}<Letters {letters} bind:letter pick={(l) => { last = l; }} />{/if}
+    {@render links?.()}
     <div class="rows">{#each shown as s, i (s.id)}<Row song={s} {player} play={playSong} {rate} own={band} note={list?.note?.(s)} place={list?.ranked && i + 1} />{/each}</div>
     {#if own && !songs.length}<Line icon="plus" name="Add Songs" onclick={add} />{/if}
     {@render more?.()}

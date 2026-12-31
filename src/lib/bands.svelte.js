@@ -77,10 +77,3 @@ export function aboutBand(key) {
   const text = [x.place, years].filter(Boolean).join(', ');
   return text && text[0].toUpperCase() + text.slice(1);
 }
-// Their pages: [site, link, look]. The four that matter are always there. With `look` it is a search, because nobody saved the page yet.
-export function homesOfBand(band) {
-  const pages = pagesOf(band.songs[0].by), a = encodeURIComponent(band.name), has = (site) => pages.some(([name]) => name === site);
-  const look = [['bandcamp', `https://bandcamp.com/search?q=${a}&item_type=b`], ['youtube', `https://www.youtube.com/results?search_query=${encodeURIComponent(band.name + ' shoegaze')}`], ['spotify', `https://open.spotify.com/search/${a}/artists`],
-    ['instagram', `https://www.google.com/search?q=${encodeURIComponent(`${band.name} shoegaze band instagram`)}`]].filter(([site]) => !has(site)).map(([site, url]) => [site, url, true]);
-  return [...pages.slice(0, 7), ...look];
-}

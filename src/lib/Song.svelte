@@ -6,8 +6,9 @@
   import Button from './Button.svelte';
   import Round from './Round.svelte';
   import { untrack } from 'svelte';
-  import Icon from './Icon.svelte';
-  import { siteName } from './words.js';
+  import Links from './Links.svelte';
+  import { sourcesOf, moreOf } from './links.js';
+  import { wakeBands } from './bands.svelte.js';
   import { spot } from './spot.js';
   import Watch from './Watch.svelte';
   import Play from './Play.svelte';
@@ -17,8 +18,8 @@
   import { rabbit, wake, closest } from './rabbit.svelte.js';
   import { playsOf, said } from './plays.svelte.js';
   import { bandLink } from './catalog.js';
-  let { song, player, all, homes, sites, google, play, playSong, similar, nope, remove, split, rate, keep } = $props();
-  $effect(() => { wake(); });
+  let { song, player, all, homes, play, playSong, similar, nope, remove, split, rate, keep } = $props();
+  $effect(() => { wake(); wakeBands(); });
   const here = $derived(player.song === song), going = $derived(here && player.going);
   const like = $derived(rabbit.ready ? untrack(() => closest(song, all.filter((s) => player.playable(s)), 6)) : []);
 </script>
@@ -42,14 +43,13 @@
 
 <main class="body two">
   <div>
+    <Links sources={sourcesOf(song)} more={moreOf(song)} />
     <h3>Mood</h3>
     <Moods {song} />
     <h3>Colors</h3>
     <Looks {song} songs={all} />
     {#if said(song)}<h3>Plays</h3><p class="plays">{said(song)}, last on {new Date(playsOf(song).l).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })}</p>{/if}
     {#if homes.length}<h3>Playlists</h3><div class="chips">{#each homes as p (p.n)}<a href={p.n}>{p.name}</a>{/each}</div>{/if}
-    <h3>Links</h3>
-    <div class="chips">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{siteName(name)}</a>{/each}<a target="_blank" rel="noopener" href={google}><Icon name="find" />Google</a></div>
     {#if remove}<Button icon="close" class="remove" title="Remove This Song from the Site" onclick={remove}>Not Shoegaze</Button>{/if}
   </div>
   <div>

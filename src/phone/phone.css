@@ -40,7 +40,7 @@
 /* A playlist or a band */
 .plist .hero{text-align:center;padding:12px 20px 20px}.pn .face{display:block;width:148px;height:148px;margin:0 auto 14px;border-radius:7px;overflow:hidden;box-shadow:0 14px 38px rgb(var(--dark)/.5)}.pn .face.round{border-radius:50%}
 .plist .hero h2{--fit:max(20px,calc((100vw - 44px)/(var(--word)*.55)));font-size:min(54px,var(--fit))}.plist .hero h2.long{font-size:min(38px,var(--fit))}.plist .hero h2.longer{font-size:min(28px,var(--fit));line-height:1.05}.plist .hero p{margin-top:9px;font-size:15px}
-.sites{display:flex;justify-content:center;gap:2px;margin:8px 0 -6px}.pn .sites .i{--r:44px}.sites .look{opacity:.55}
+.plist .links{min-height:0;padding:0 16px}.pn .chips button{min-height:40px;border-radius:20px;padding:6px 16px;background:rgb(255 244 234/.1)}.plist .links h3{margin:14px 0 9px;font-size:19px}
 .act{position:sticky;top:0;z-index:4;display:flex;align-items:center;padding:6px 16px 6px 6px;background:var(--night)}.act s{flex:1}.act .fill{margin-left:6px}.act .i svg{width:26px;height:26px}
 .plist .head{text-align:left;margin-right:-14px}.pn .name{flex:1;height:56px;padding:0;border:0;border-bottom:2px solid var(--glow);border-radius:0;background:none;color:var(--ink);font:700 30px Helvetica,Arial,sans-serif;letter-spacing:-.04em;outline:0}
 .pn .grip{touch-action:none;margin:0 -2px 0 -14px;color:var(--soft)}.held{position:relative;z-index:2;background:rgb(255 241 234/.12)}
@@ -74,3 +74,4 @@ html:has(.phone.records){overscroll-behavior-y:none}.full,#foot{touch-action:non
 .phone #note{position:fixed;z-index:172;bottom:calc(var(--bar) + var(--foot) + 10px)}.phone.records #note:not(.sent){bottom:auto;top:58px}.phone.records #note.sent{bottom:calc(10px + var(--foot))}
 
 .pn .near button{border-radius:50%}
+.plist #records{margin:0 -16px 10px;padding:0 16px 10px}
