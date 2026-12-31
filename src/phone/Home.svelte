@@ -1,5 +1,6 @@
 <script>
   // Everything plays with one tap: any song, a mood, a moment, or what you had on last.
+  import { untrack } from 'svelte';
   import Icon from '../lib/Icon.svelte';
   import Colors from '../lib/Colors.svelte';
   import Avatar from '../lib/Avatar.svelte';
@@ -13,7 +14,8 @@
   $effect(() => { wakeBands(); });
   const any = $derived(player.going && player.shuffle === 'all');
   const bands = $derived(me.who === 'guest' ? [] : [...artists.values()].filter((a) => follows(a.songs[0].by)).sort((a, b) => follows(b.songs[0].by).localeCompare(follows(a.songs[0].by))));
-  const most = $derived([...every].sort((a, b) => b.songs.length - a.songs.length).slice(0, 14));
+  // Bands with more than one song, other ones each time.
+  const some = untrack(() => every.filter((a) => a.songs.length > 1).map((a) => [Math.random(), a]).sort((a, b) => a[0] - b[0]).slice(0, 14).map((x) => x[1]));
   const live = (p) => player.going && player.list === p && player.shuffle !== 'all';
   const name = (p) => (Number(p.n) ? `Compilation #${p.n}` : p.name);
 </script>
@@ -38,6 +40,6 @@
   <Shelf name="My playlists" lists={mine} {player} play={playList} />
   <Shelf name="Playlists" lists={site} {player} play={playList} />
   <Shelf name="Bands I follow" round lists={bands} {player} play={playList} />
-  <Shelf name="Bands" round lists={most} {player} play={playList} />
+  <Shelf name="Bands" round lists={some} {player} play={playList} />
   <Shelf name="Compilations" lists={[...volumes].reverse()} {player} play={playList} />
 </div>

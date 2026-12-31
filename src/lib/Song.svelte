@@ -9,7 +9,7 @@
   import { playsOf, said } from './plays.svelte.js';
   import { cover } from './covers.js';
   import { bandLink } from './catalog.js';
-  let { song, player, all, homes, sites, google, play, playSong, similar, nope, remove, rate, keep, seen = $bindable() } = $props();
+  let { song, player, all, homes, sites, google, play, playSong, similar, nope, remove, split, rate, keep, seen = $bindable() } = $props();
   $effect(() => { wake(); });
   const here = $derived(player.song === song), going = $derived(here && player.going);
   const like = $derived(rabbit.ready ? untrack(() => closest(song, all.filter((s) => player.playable(s)), 6)) : []);
@@ -23,12 +23,13 @@
 <Top name={song.title} {keep}>
   {#snippet sub()}by <a href={bandLink(song)}>{song.name}</a>{#if song.album && song.album !== song.title}, from {song.album}{/if}{#if song.year}, {song.year}{/if}{/snippet}
   {#snippet go()}
-    <button class="p" onclick={play}><Icon name={going ? 'pause' : 'go'} />{going ? 'pause' : 'play'}</button>
+    <button class="p only" title={going ? 'pause' : 'play'} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>
     <button role="switch" aria-checked={player.similar && here} title="play similar songs" aria-label="Similar" class="similar" onclick={similar}><Icon name="rabbit" /><span class="word">similar</span></button>
     <button class="only" aria-pressed={!!loved(song)} aria-label="Favorite" title="favorite" onclick={() => toggleStar(song)}><Icon name={loved(song) ? 'starred' : 'star'} /></button>
     <button class="only" aria-label="Add to playlist" title="add to playlist" onclick={() => rate(song, 'add')}><Icon name="addto" /></button>
     <button class="only" aria-pressed={!!gradeOf(song)} aria-label="Grade" title="grade" onclick={() => rate(song, 'grade')}>{#if gradeOf(song)}<b>{gradeOf(song)}</b>{:else}<Icon name="rank" />{/if}</button>
     <button class="only" aria-pressed={!!renegade(song)} aria-label={renegade(song) ? 'Remove from Renegade Shoegaze' : 'Thumbs down'} title={renegade(song) ? 'remove from Renegade Shoegaze' : 'thumbs down'} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
+    {#if split}<button title="split the video into its songs" onclick={split}><Icon name="cut" />split</button>{/if}
   {/snippet}
 </Top>
 

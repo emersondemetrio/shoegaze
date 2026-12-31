@@ -15,7 +15,7 @@
 <Top name={band.name} {keep}>
   {#snippet sub()}{line}{/snippet}
   {#snippet go()}
-    <button class="p" onclick={play}><Icon name={playing ? 'pause' : 'go'} />{playing ? 'pause' : 'play'}</button>
+    <button class="p only" title={playing ? 'pause' : 'play'} aria-label={playing ? 'Pause' : 'Play'} onclick={play}><Icon name={playing ? 'pause' : 'go'} /></button>
     <button aria-pressed={on && player.shuffle === 'list'} onclick={random}><Icon name="any" />random</button>
     <button role="switch" aria-checked={similar} title="play similar songs" onclick={rabbit}><Icon name="rabbit" />similar</button>
     <button aria-pressed={!!follows(key)} onclick={() => toggleFollow(key)}><Icon name={follows(key) ? 'starred' : 'star'} />{follows(key) ? 'following' : 'follow'}</button>

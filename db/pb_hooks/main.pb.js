@@ -25,6 +25,13 @@ routerAdd('POST', '/api/shoegaze/mine', (e) => {
   save(e.auth, body(e));
   return e.json(200, wall($app, e.auth));
 }, $apis.requireAuth('users'), $apis.bodyLimit(2000000));
+// The colors somebody picked, for all their devices.
+routerAdd('POST', '/api/shoegaze/colors', (e) => {
+  const { body } = require(`${__hooks}/lib.js`), name = String(body(e).name || '');
+  if (!/^[a-z ]{1,40}$/.test(name)) throw new BadRequestError('not a color');
+  e.auth.set('colors', name); $app.save(e.auth);
+  return e.json(200, { ok: true });
+}, $apis.requireAuth('users'), $apis.bodyLimit(1000));
 // Sign up. The site signs in with the same email and password right after.
 routerAdd('POST', '/api/shoegaze/join', (e) => {
   const { body, seed } = require(`${__hooks}/lib.js`), x = body(e);

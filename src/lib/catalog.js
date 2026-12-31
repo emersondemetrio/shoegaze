@@ -1,4 +1,5 @@
 // Turns the data files into songs and lists. No page code in here.
+import { songsOf } from './split.js';
 const read = (name) => fetch(`data/${name}.json`, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(name); return r.json(); });
 
 const sortKey = (artist) => artist.replace(/^the\s+/i, '').replace(/^[^\p{L}\p{N}]+/u, '').normalize('NFKD').replace(/\p{M}/gu, '').toUpperCase();
@@ -24,11 +25,11 @@ export const bandLink = (song) => song.band;
 // `dead` holds videos that YouTube refused on this device in the last days.
 // `out` holds the ids of songs that were taken out on this device.
 // `links` holds YouTube links pasted on this device: { songId: { v, t } }.
-export async function loadCatalog(dead, links_ = {}, out = []) {
-  return makeCatalog(await Promise.all(['songs', 'links', 'playlists', 'mine', 'moods'].map(read)), dead, links_, out);
+export async function loadCatalog(dead, links_ = {}, out = [], splits = {}) {
+  return makeCatalog(await Promise.all(['songs', 'links', 'playlists', 'mine', 'moods'].map(read)), dead, links_, out, splits);
 }
 // The server makes one too, for the previews of links (server/preview.js).
-export function makeCatalog([data, links, volumes, mine, moods], dead = [], links_ = {}, out = []) {
+export function makeCatalog([data, links, volumes, mine, moods], dead = [], links_ = {}, out = [], splits = {}) {
   // Taken out on this device, and maybe not in the data yet.
   const gone = data.songs.filter((s) => out.includes(s.id));
   data.songs = data.songs.filter((s) => !out.includes(s.id));
@@ -45,6 +46,15 @@ export function makeCatalog([data, links, volumes, mine, moods], dead = [], link
     if (/^https:\/\/(www\.|m\.)?soundcloud\.com\/[^/]+\/[^/]+/.test(sound || '')) (s.videos ??= []).push({ v: 'soundcloud ' + sound, on: 'soundcloud', link: sound, t: 0 });
     if (camp) (s.videos ??= []).push({ v: 'bandcamp ' + camp, on: 'bandcamp', link: camp, t: 0 });
   }
+  // An album in one video gives way to its songs, everywhere it is. `wholes` keeps it: { id: the album, with its split and its songs }.
+  const wholes = new Map();
+  data.songs = data.songs.flatMap((s) => {
+    const split = splits[s.id], songs = split ? songsOf(s, split) : [];
+    if (songs.length < 2) return [s];
+    wholes.set(s.id, { ...s, name: s.artist.replace(/\s+\(\d+\)$/, ''), split, songs });
+    return songs;
+  });
+  const expand = (ids) => ids.flatMap((id) => wholes.get(id)?.songs.map((s) => s.id) || [id]);
   const plays = (s) => s.videos?.some((x) => !blocked.has(x.v));
   const byId = new Map(data.songs.filter(plays).map((s) => {
     const more = links[s.id] || {}, key = sortKey(s.artist);
@@ -63,9 +73,9 @@ export function makeCatalog([data, links, volumes, mine, moods], dead = [], link
     artists.get(s.by).songs.push(s);
     s.band = artists.get(s.by).n;
   }
-  const list = (p) => ({ ...p, n: p.id || String(p.n), was: p.id && p.n, ids: p.songs, songs: p.songs.map((id) => byId.get(id)).filter(Boolean) });
+  const list = (p) => ({ ...p, n: p.id || String(p.n), was: p.id && p.n, ids: expand(p.songs), songs: expand(p.songs).map((id) => byId.get(id)).filter(Boolean) });
   const full = (l) => l.songs.length;
   const name = (s) => s.artist.replace(/\s+\(\d+\)$/, '');
   const missing = data.songs.filter((s) => !plays(s) && s.title !== 'title unknown').map((s) => ({ ...s, name: name(s), key: sortKey(s.artist) })).sort((a, b) => a.key.localeCompare(b.key, 'en'));
-  return { all, missing, byId, artists, volumes: volumes.playlists.map(list).filter(full), mine: mine.map(list).filter(full), blocked, gone };
+  return { all, missing, byId, artists, volumes: volumes.playlists.map(list).filter(full), mine: mine.map(list).filter(full), blocked, gone, wholes, expand };
 }

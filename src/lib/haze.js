@@ -23,6 +23,15 @@ export const LOOKS = [
   { name: 'noise', sky: ['#0c0614', '#a52a48', '#ffa468'], other: '#3a3596', leak: '#fe5402', blur: 0.4, glow: 0.4, wash: 0.72, grain: 0.9, echo: 0.75, smear: 1, lift: 0 },
   { name: 'sunset', sky: ['#33285a', '#f05c5e', '#ffdcb4'], other: '#6b81b4', leak: '#fe5402', blur: 0.5, glow: 0.7, wash: 0.85, grain: 0.35, echo: 0.45, smear: 0.6, lift: 0.07 },
 ];
+// A look that nobody has seen: five colors that go together, from anywhere on the wheel, and every value somewhere else.
+export function mixLook(any = Math.random) {
+  const at = (a, b) => a + any() * (b - a), one = (...some) => some[Math.floor(any() * some.length)], maybe = (chance, a, b) => (any() < chance ? at(a, b) : 0);
+  const color = (h, s, l) => { h = ((h % 360) + 360) % 360; const f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+  const h = at(0, 360), turn = one(1, -1), pale = any() < 0.15;
+  return { name: 'mix', sky: [color(h + turn * at(20, 110), at(0.45, 0.85), at(0.05, 0.16)), color(h, pale ? at(0.1, 0.35) : at(0.6, 0.98), at(0.45, 0.6)), color(h - turn * at(10, 80), at(0.6, 1), at(0.8, 0.93))],
+    other: color(h + turn * at(90, 200), at(0.45, 0.9), at(0.36, 0.56)), leak: color(h - turn * at(0, 60), at(0.75, 1), at(0.5, 0.62)),
+    blur: at(0.3, 0.7), glow: at(0.3, 0.95), wash: at(0.55, 1), grain: at(0.15, 0.85), echo: at(0.2, 0.85), smear: at(0.15, 1.5), lift: at(0, 0.18), trip: maybe(0.45, 0.1, 1), ripple: maybe(0.35, 0.1, 1), drain: maybe(0.12, 0.2, 0.6), crush: maybe(0.2, 0.2, 0.7), rough: maybe(0.15, 0.2, 0.9) };
+}
 // The smear is part of the blur: no blur, no smear.
 export const smearOf = (look, blur) => Math.min(2.4, look.smear * Math.min(1.7, blur / look.blur));
 export const KNOBS = ['blur', 'glow', 'wash', 'grain', 'echo'];

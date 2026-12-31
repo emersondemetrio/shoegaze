@@ -13,7 +13,7 @@
   // A failure never takes away what was on the wall before.
   import { onMount, tick } from 'svelte';
   import Icon from './Icon.svelte';
-  import { makeHaze, smearOf, LOOKS, KNOBS } from './haze.js';
+  import { makeHaze, smearOf, mixLook, LOOKS, KNOBS } from './haze.js';
   import { scene } from './scene.js';
   let { close } = $props();
 
@@ -55,7 +55,7 @@
     try { board.haze ??= makeHaze(board); } catch { return; }
     if (!board.haze) return;
     board.haze.load(c, side, side);
-    LOOKS.forEach((l, i) => { if (!stamps[i]) return; board.haze.preview(l, seed); stamps[i].getContext('2d').drawImage(board, 0, 0); });
+    [...LOOKS, ...(mix ? [mix] : [])].forEach((l, i) => { if (!stamps[i]) return; board.haze.preview(l, seed); stamps[i].getContext('2d').drawImage(board, 0, 0); });
   }
   function hang(c) { picture = taken = c; show(c, c.width, c.height, false); mode = 'photo'; draw(); previews(c, c.width, c.height); }
   function show(source, w, h, mirrored) { shape = w / h; haze?.load(source, w, h, mirrored); }
@@ -78,12 +78,14 @@
     says = `haze ${Math.round(power * 80)} · blur ${Math.round(knobs.blur * 100)}`;
   }
   function drop_() { if (!drag) return; clearTimeout(drag.wait); drag = null; plain = false; says = ''; }
+  // Random: colors and values that are new every time. It hangs at the end of the looks until the next one.
+  let mix = $state.raw(null);
+  const at = (a, b) => a + Math.random() * (b - a);
+  async function stamp() { await tick(); if (!board?.haze || !stamps[LOOKS.length]) return; board.haze.preview(mix, seed); stamps[LOOKS.length].getContext('2d').drawImage(board, 0, 0); }
   function surprise() {
     demo?.stop();
-    const others = LOOKS.filter((l) => l !== look); choose(others[Math.floor(Math.random() * others.length)]);
-    seed = Math.random(); power = 0.85 + Math.random() * 0.3;
-    for (const k of KNOBS) knobs[k] = clamp(knobs[k] + (Math.random() - 0.5) * 0.35);
-    reveal();
+    mix = mixLook(); choose(mix); seed = Math.random(); power = at(0.8, 1.15);
+    reveal(); stamp();
   }
   const reveal = () => tick().then(() => { const b = strip?.querySelector('[aria-pressed=true]'); if (b) strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); });
   let strip = $state();
@@ -202,9 +204,9 @@
   onMount(() => {
     const hidden = () => { if (document.hidden && (mode === 'camera')) leave(); };
     document.addEventListener('visibilitychange', hidden);
-    if (kept) { ({ look, power, seed, known, tuning } = kept); knobs = kept.knobs; ready().then((ok) => { if (ok) hang(kept.taken); }); } else begin();
+    if (kept) { ({ look, power, seed, known, tuning, mix } = kept); knobs = kept.knobs; ready().then((ok) => { if (ok) hang(kept.taken); }); } else begin();
     return () => {
-      kept = taken && { taken, look, knobs: { ...knobs }, power, seed, known, tuning };
+      kept = taken && { taken, look, knobs: { ...knobs }, power, seed, known, tuning, mix };
       task++; demo?.stop(); document.removeEventListener('visibilitychange', hidden); stop(); haze?.end(); board?.haze?.end();
     };
   });
@@ -251,7 +253,7 @@
     </div>
   </div>
 
-  <div id="looks" role="group" aria-label="Look" bind:this={strip}>{#each LOOKS as x, i (x.name)}<button aria-pressed={x === look} onclick={() => { demo?.stop(); choose(x); reveal(); }}><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{x.name}{#if x.by}<small>{x.by}</small>{/if}</button>{/each}</div>
+  <div id="looks" role="group" aria-label="Look" bind:this={strip}>{#each [...LOOKS, ...(mix ? [mix] : [])] as x, i (x.name)}<button aria-pressed={x === look} onclick={() => { demo?.stop(); choose(x); reveal(); }}><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{x.name}{#if x.by}<small>{x.by}</small>{/if}</button>{/each}</div>
 
   {#if tuning && mode !== 'empty'}
     <div id="knobs">
@@ -269,10 +271,10 @@
       <button class="round" aria-label="Choose a photo" title="another photo" disabled={!!busy} onclick={() => file.click()}><Icon name="image" /></button>
       <button class="round" aria-label="Use the camera" title="use the camera" disabled={!!busy} onclick={() => look_()}><Icon name="camera" /></button>
       <button id="art-save" aria-label="Download" title="download" disabled={!!busy} onclick={save}><Icon name="save" /></button>
-      <button class="round" aria-label="Random look" title="random look" onclick={surprise}><Icon name="dice" /></button>
+      <button class="round" aria-label="Random colors" title="random colors" onclick={surprise}><Icon name="dice" /></button>
     {:else}
       <button class="round" aria-label="Close the camera" title="close the camera" onclick={leave}><Icon name="close" /></button>
-      <button class="round" aria-label="Random look" title="random look" onclick={surprise}><Icon name="dice" /></button>
+      <button class="round" aria-label="Random colors" title="random colors" onclick={surprise}><Icon name="dice" /></button>
       <button id="shoot" aria-label="Take the picture" title="take the picture" disabled={!!busy} onclick={still}></button>
       <button class="round" aria-label="Turn the camera around" title="turn the camera around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)}><Icon name="flip" /></button>
     {/if}
