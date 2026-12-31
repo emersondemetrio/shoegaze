@@ -19,6 +19,16 @@
 #looks b{display:block}#looks small{display:block;font-size:12.5px;font-weight:400;line-height:1.2}#looks button:hover{color:var(--ink)}#looks [aria-pressed=true]{color:var(--ink)}#looks [aria-pressed=true] canvas{box-shadow:-4px 0 14px rgb(var(--g3)),4px 0 14px rgb(var(--g4))}
 /* The knobs of a pedal. */
 #knobs{grid-area:tune;display:flex;gap:14px;margin-left:-6px}.turn3{display:grid;justify-items:center;gap:3px;font-size:13.5px;color:var(--ink);cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:0 1px 8px rgb(var(--dark)/.8)}.turn3 .dial{width:66px;height:66px}
+/* Each one has the color of what it does, and its letter shows it: H is in the fog, B is out of focus, G glows, C is every color, G is sand, E comes back twice. */
+.knob3{position:relative;display:block}.knob3 .dial{display:block}.knob3 .dial g,.knob3 .dial .cap,.knob3 .dial circle.lit{display:none}
+.knob3 i{position:absolute;inset:20%;display:grid;place-items:center;border-radius:50%;background:var(--cap);color:var(--say);box-shadow:inset 0 1.5px 1px rgb(255 255 255/.5),inset 0 -3px 5px rgb(0 0 0/.22),0 2px 6px rgb(0 0 0/.4);rotate:calc(-135deg + 270deg*var(--v));transition:rotate .7s cubic-bezier(.2,.8,.2,1)}.held .knob3 i{transition:none}
+.knob3 i::before{content:"";position:absolute;top:1.5px;left:50%;width:3px;height:14%;margin-left:-1.5px;border-radius:2px;background:var(--say);opacity:.75}.knob3 b{font-size:19px;line-height:1;letter-spacing:-.04em}
+.turn3.haze{--k1:#efe8fb;--cap:linear-gradient(#fffdff,#c5bbe0);--say:#4a4270}.turn3.haze b{opacity:calc(1 - var(--v)*.55);text-shadow:0 0 calc(var(--v)*7px) #fff,0 0 calc(var(--v)*12px) #fff}
+.turn3.blur{--k1:#8fc4ff;--cap:linear-gradient(#a9d2ff,#4a74dd);--say:#0f2257}.turn3.blur b{filter:blur(calc(var(--v)*2.4px))}
+.turn3.glow{--k1:#ffd75e;--cap:radial-gradient(#fff6c4,#ffc02e 60%,#ff8f1c);--say:#7a3300}.turn3.glow i{box-shadow:inset 0 1.5px 1px rgb(255 255 255/.6),0 0 calc(var(--v)*22px) calc(var(--v)*5px) #ffb52e}.turn3.glow b{text-shadow:0 0 calc(var(--v)*8px) #fff}
+.turn3.color{--k1:#ff86b8;--cap:conic-gradient(#ff4f8b,#ff9a3c,#ffe25c,#52d99b,#46a8ff,#a06bff,#ff4f8b);--say:#fff}.turn3.color i{filter:saturate(calc(.12 + var(--v)*1.2))}.turn3.color b{text-shadow:0 0 4px rgb(0 0 0/.65)}
+.turn3.grain{--k1:#e2c596;--cap:linear-gradient(#e9d3ab,#9c7a50);--say:#3a2611}.turn3.grain i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--grain);background-size:70px;mix-blend-mode:hard-light;opacity:calc(var(--v)*1.1)}
+.turn3.echo{--k1:#74ebd5;--cap:linear-gradient(#93f3df,#1f9d97);--say:#053c42}.turn3.echo b{text-shadow:calc(var(--v)*5px) 0 rgb(5 60 66/.5),calc(var(--v)*10px) 0 rgb(5 60 66/.24)}
 @media(max-height:720px) and (min-width:601px){#art-top{gap:14px 12px;margin-bottom:26px}#art-view{margin-bottom:26px}.words h2{font-size:min(12vh,var(--fit))}.tuning .words h2{font-size:min(8vh,var(--fit))}.words p{margin-top:8px;font-size:17px}.tuning .words p{margin-top:4px}.turn3 .dial{width:58px;height:58px}#looks button{flex-basis:84px}#art-sky{bottom:150px}}
 @media(max-width:600px){
   /* On a phone it is a camera. The whole picture is always there, and what is left of the screen is the same picture out of focus. */
