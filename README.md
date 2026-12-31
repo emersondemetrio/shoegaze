@@ -156,7 +156,9 @@ Shoegaze is repetition. Turn on **play similar** and the song you hear becomes t
 
 The round button on top puts the whole site in the colors of a look. **Auto** takes the look of the song that plays: the first song at once, the next ones after ten seconds. Every song has one, and its cover is painted in it. On the page of a song you can pick another, for that song or for all of its band. What you pick stays in your browser.
 
-There are twelve looks. Eight are named after shoegaze records: loveless, colour trip, souvlaki, treasure, stratosphere, nowhere, pipe dreams and around. They are about how those records feel, and no sleeve was copied. Sunset has the colors of the site. Each one is a list of numbers and five colors in that file. Drag on the photo to change the haze, hold it to see the original.
+There are thirteen looks. Nine are named after shoegaze records: loveless, colour trip, souvlaki, treasure, stratosphere, nowhere, pipe dreams, around and seabed sunset. They are about how those records feel, and no sleeve was copied. Sunset has the colors of the site. Each one is a list of numbers and five colors in that file. Drag on the photo to change the haze, hold it to see the original.
+
+Without a photo it can make a wallpaper. [`src/lib/dream.js`](src/lib/dream.js) paints it from one number: a sky, a sea, hills in fog, flowers out of focus, lights at night, or folds of cloth. Then it goes through the same looks and knobs. The file is as big as your screen.
 
 The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page can be in. One rule holds for all of them: a failure never takes away the photo you had.
 
@@ -183,7 +185,7 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 | `src/lib/Sky.svelte` | the slow drift |
 | `src/lib/looks.svelte.js` | the colors of a song or a band: its own, or the ones that come with the band's name |
 | `src/lib/colors.svelte.js` | the round button on top: the whole site in the colors of a look |
-| `src/lib/Art.svelte`, `haze.js`, `scene.js` | shoegaze yourself |
+| `src/lib/Art.svelte`, `haze.js`, `dream.js`, `scene.js` | shoegaze yourself |
 | `src/lib/marks.svelte.js` | stars, thumbs down, grades and moods |
 | `public/data/songs.json` | every song |
 | `public/data/moods.json` | a first guess of which song has which mood, picked from titles. Your own choice wins |
