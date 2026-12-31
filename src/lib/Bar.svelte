@@ -2,6 +2,7 @@
   // The player of a computer. One bar at the bottom of every page, always about the song that was started.
   // The song's name opens the song, the band's name opens the band, the cover plays. The phone has its own (src/phone/Foot.svelte).
   import Cover from './Cover.svelte';
+  import Note from './Note.svelte';
   import Button from './Button.svelte';
   import Round from './Round.svelte';
   import Mode from './Mode.svelte';
@@ -18,7 +19,7 @@
 </script>
 
 <div id="bar" role="region" aria-label="Player">
-  {#if sent}<p id="note" class="sent" role="status">{sent.text || `${sent.song.title} ${sent.said}`}<Button onclick={undo}>Undo</Button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
+  <Note {sent} {undo} text={player.note} />
   <div class="what">
     <Play class="slot" live={going} of={song.title} onclick={play}>{#snippet children()}<Cover {song} size={96} />{/snippet}</Play>
     <div id="names"><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a></div>

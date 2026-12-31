@@ -3,9 +3,10 @@
   // Find the songs, paste a list, or mark them while you listen. Each line plays from its second, so you can check it.
   import Button from './Button.svelte';
   import Round from './Round.svelte';
+  import Modal from './Modal.svelte';
   import { clock, seconds, readList, lookUp } from './split.js';
   let { player, playAt, save } = $props(); // playAt: plays the album from a second of its video
-  let box, whole = $state.raw(null), rows = $state([]), text = $state(null), busy = $state(false), says = $state(''), was = false, n = 0;
+  let box = $state(), whole = $state.raw(null), rows = $state([]), text = $state(null), busy = $state(false), says = $state(''), was = false, n = 0;
   const video = $derived(whole?.videos.find((x) => x.v === whole.split?.v) || whole?.videos.find((x) => !x.on));
   // The second of the video that plays now, if it is this one.
   const now = $derived(player.song && !player.kept && player.video?.v === video?.v ? player.video.t + player.time : null);
@@ -30,10 +31,8 @@
   function done(e) { e.preventDefault(); if (text !== null) { read(); return; } if (rows.length < 2 || wrong >= 0) return; save(whole, { v: video.v, songs: $state.snapshot(good).sort((a, b) => a.t - b.t) }); }
 </script>
 
-<dialog id="split" bind:this={box} aria-label="Split into Songs">
+<Modal id="split" bind:box title="Split into Songs" song={whole} sub={whole && `${whole.title}, ${whole.name}${end ? `, ${clock(end - start)}` : ''}`}>
   {#if whole}<form onsubmit={done}>
-    <h2>Split into Songs</h2>
-    <p class="of">{whole.title}, {whole.name}{end ? `, ${clock(end - start)}` : ''}</p>
     {#if text !== null}
       <!-- svelte-ignore a11y_autofocus -->
       <textarea autofocus bind:value={text} rows="10" aria-label="List of Songs" placeholder={'0:00 First Song\n3:45 Second Song'}></textarea>
@@ -53,4 +52,4 @@
       <div class="end2">{#if was}<Button type="button" onclick={() => save(whole, null)}>One Song Again</Button>{/if}<s></s><Button type="button" onclick={() => box.close()}>Cancel</Button><Button class="yes" disabled={rows.length < 2 || wrong >= 0}>Save{rows.length > 1 ? ` ${rows.length} Songs` : ''}</Button></div>
     {/if}
   </form>{/if}
-</dialog>
+</Modal>

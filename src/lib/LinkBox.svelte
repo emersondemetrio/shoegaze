@@ -1,14 +1,14 @@
 <script>
   // A box that asks for one link. The parent says what happens with it.
   import Button from './Button.svelte';
+  import Modal from './Modal.svelte';
   let { box = $bindable(), text = $bindable(''), name, wrong, says, hint, save, ...rest } = $props();
 </script>
 
-<dialog class="paste" bind:this={box} aria-label={says} {...rest}>
-  {#if name}<form onsubmit={save}>
-    <h2>{name}</h2>
+<Modal bind:box title={name || says} sub={name && says} {...rest}>
+  {#if name}<form class="asks" onsubmit={save}>
     <input type="text" inputmode="url" bind:value={text} placeholder={hint} aria-label={says} />
     <p role="alert">{wrong}</p>
-    <div><Button type="button" onclick={() => box.close()}>Cancel</Button><Button type="submit">Save</Button></div>
+    <Button class="yes" type="submit">Save</Button>
   </form>{/if}
-</dialog>
+</Modal>

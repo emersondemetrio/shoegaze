@@ -45,6 +45,8 @@
   import './phone/phone.css';
   import './desk/desk.css';
   import './lib/moods.css';
+  import './lib/modal.css';
+  import Note from './lib/Note.svelte';
   import { phone } from './lib/phone.svelte.js';
   import { need, ask } from './lib/join.svelte.js';
   import { startLists, siteLists, ownLists, makeList, throwAway, bringBack, wantList, unsavedLists, settleLists } from './lib/lists.svelte.js';
@@ -350,12 +352,12 @@
     // Chains that were made before could still have it.
     for (const [id, p] of holes) if (p !== player.list && p !== list) holes.delete(id);
     if (x.on) turn(1);
-    tell({ ...x, said: 'moved to Renegade Shoegaze.' }, 7);
+    tell({ ...x, said: 'Disliked' }, 5);
   }
-  function tell(x, seconds) { sent = x; clearTimeout(sentUntil); sentUntil = setTimeout(() => { sent = null; }, seconds * 1000); }
+  function tell(x, seconds) { sent = { ...x, seconds }; clearTimeout(sentUntil); sentUntil = setTimeout(() => { sent = null; }, seconds * 1000); }
   // Not shoegaze: gone from every list at once. Only for the admin, and it is saved in the database like a star.
   function notShoegaze(s) {
-    const x = { song: s, marks: marksOf(s), said: 'removed', on: player.song === s && { queue: player.queue, list: player.list, time: player.time } };
+    const x = { song: s, marks: marksOf(s), said: 'Removed from the Site', on: player.song === s && { queue: player.queue, list: player.list, time: player.time } };
     takeOut(s);
     for (const [id, p] of holes) if (p !== player.list && p !== list) holes.delete(id);
     if (x.on) { view.choose(); turn(1); } else if (page.song === s) go(homesOf(s)[0]?.n ?? '', true);
@@ -607,7 +609,7 @@
   </View>
   {#if phone.on}
     {#if !records}<PFoot song={heard} {player} play={playHeard} {turn} at={tabOf} open={() => { go('records'); }} />{/if}
-    {#if sent}<p id="note" class="sent" role="status">{sent.text || `${sent.song.title} ${sent.said}`}<Button onclick={undo}>Undo</Button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
+    <Note {sent} {undo} text={player.note} />
   {:else}<Bar song={heard} {player} {turn} play={playHeard} {flip} random={nextRandom} repeat={nextRepeat} rate={openRate} {yolo} nope={() => nope()} {sent} {undo} open={records} leave={() => view.leave()} />{/if}
 </div>
 

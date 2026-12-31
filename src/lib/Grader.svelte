@@ -3,7 +3,7 @@
   import Dial from './Dial.svelte';
   import Button from './Button.svelte';
   import { gradeOf, gradeShown, setGrade } from './marks.svelte.js';
-  let { song, done } = $props();
+  let { song } = $props();
   let held = $state(0);
   const now = $derived(held || gradeShown(song));
   const spot = (i) => { const a = (135 + 30 * i) * Math.PI / 180; return `left:${50 + Math.cos(a) * 43}%;top:${50 + Math.sin(a) * 43}%`; };
@@ -26,7 +26,8 @@
   <div class="big" role="slider" tabindex="0" aria-label="Grade" aria-valuemin="1" aria-valuemax="10" aria-valuenow={now || undefined} aria-valuetext={now ? `${now} of 10` : 'No grade'}
     onpointerdown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); turn(e); }} onpointermove={(e) => { if (held) turn(e); }} onpointerup={let_go} onpointercancel={() => { held = 0; }} onkeydown={key}>
     <Dial steps={10} at={Math.max(0, now - 1)} on={now > 0} />
+    <strong>{now || ''}</strong>
     {#each { length: 10 }, i}<b class={{ on: now === i + 1 }} style={spot(i)}>{i + 1}</b>{/each}
   </div>
-  <div class="two1">{#if gradeOf(song)}<Button onclick={() => setGrade(song, 0)}>No Grade</Button>{/if}<Button class="yes" onclick={done}>Done</Button></div>
+  <Button plain class={{ none: !gradeOf(song) }} disabled={!gradeOf(song)} onclick={() => setGrade(song, 0)}>No Grade</Button>
 </div>
