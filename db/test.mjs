@@ -38,6 +38,13 @@ await t('stars and the rest', async () => {
   const r = await api('shoegaze/wall', null, null, 'GET');
   assert.deepEqual([r.ready, r.songs, r.bands], [true, { [S]: { star: '', nope: L, grade: 9, moods: ['dark', 'hazy'], video: { v: 'bw_g_JRnvMY', t: 0 } } }, { whirr: { follow: L, pages: ['https://whirr.bandcamp.com'] } }]);
 });
+await t('every play is kept with its moment, once', async () => {
+  const at = (n) => new Date(Date.now() - n * 60000).toISOString(), list = [[S, at(1)], [S, at(9)], [S, at(5)]];
+  is(await api('shoegaze/listens', { list }), 401);
+  const r = await api('shoegaze/listens', { list, names: { [S]: 'Whirr - Drain' } }, token); is(r, 200); assert.deepEqual([r.total, r.list], [3, [list[0], list[2], list[1]]]);
+  assert.equal((await api('shoegaze/listens', { list }, token)).total, 3); assert.equal((await api('shoegaze/listens', {}, token)).total, 3);
+  for (const x of [[['nope', at(1)]], [[S, 'yesterday']], [[S, '']], [[S, at(-9000)]], 'x']) is(await api('shoegaze/listens', { list: x }, token), 400);
+});
 await t('an album is split into songs, and is one again', async () => {
   const split = { v: 'UKAdDTilUE4', songs: [{ t: 0, title: 'One' }, { t: 200, title: '둘' }] };
   is(await api('shoegaze/wall', { songs: { [S]: { split } } }, token), 200); assert.deepEqual((await api('shoegaze/wall', null, null, 'GET')).songs[S].split, split);

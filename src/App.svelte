@@ -17,7 +17,10 @@
   import { mediaKeys } from './lib/keys.svelte.js';
   import { songsOf } from './lib/split.js';
   import { setSplit, MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, settle, everything, asLines, lovedThere, gradeThere, renegade, sendAway, forgive, removed, takeOut, marksOf, putBack } from './lib/marks.svelte.js';
-  import { countPlays, mostPlayed, neverFinished, said, starts } from './lib/plays.svelte.js';
+  import { listens, listenCount } from './lib/listens.svelte.js';
+  import History from './lib/History.svelte';
+  import About from './lib/About.svelte';
+  import { countPlays, mostPlayed, neverFinished, playsOf, said, starts } from './lib/plays.svelte.js';
   import { account, startAccount, save } from './lib/account.svelte.js';
   import { SERVER, me } from './lib/wall.svelte.js';
   import Account from './lib/Account.svelte';
@@ -41,7 +44,7 @@
   import { phone } from './lib/phone.svelte.js';
   import { need, ask } from './lib/join.svelte.js';
   import { startLists, siteLists, ownLists, makeList, throwAway, bringBack, wantList, unsavedLists, settleLists } from './lib/lists.svelte.js';
-  import { aboutBand, homesOfBand } from './lib/bands.svelte.js';
+  import { aboutBand, homesOfBand, follows } from './lib/bands.svelte.js';
   import { go, here as here_, linkTo, rename } from './lib/road.js';
   import { store } from './lib/store.js';
   import { follow, rabbit, wake } from './lib/rabbit.svelte.js';
@@ -90,7 +93,15 @@
     get songs() { return mostPlayed(here()); } };
   const never = { n: 'never-finished', icon: 'unplayed', name: 'Never finished', videos: [], empty: 'songs you start 3 times and never finish show up here', note: starts,
     get songs() { return neverFinished(here()); } };
-  const own = $derived([favorites, ...(me.who === 'member' ? [editorial] : []), best, most, never, ...(guest() ? [] : [renegades])]);
+  // Every play, the latest first. A playlist that repeats itself.
+  const heardAll = $derived(listens().map(([id, at]) => ({ song: byId.get(id), at })).filter((x) => x.song && !removed(x.song) && player.playable(x.song)));
+  const history = { n: 'history', icon: 'clock', name: 'History', videos: [], empty: 'songs you play show up here', get songs() { return heardAll.map((x) => x.song); }, get says() { const n = listenCount(); return n ? `${n.toLocaleString('en')} ${n === 1 ? 'play' : 'plays'}` : ''; } };
+  function playFrom(i) {
+    const songs = history.songs, s = songs[i];
+    if (s === player.song) { player.toggle(); return; }
+    orderly(); player.setQueue(songs, history, i); player.play(s);
+  }
+  const own = $derived([favorites, ...(me.who === 'member' ? [editorial] : []), best, history, most, never, ...(guest() ? [] : [renegades])]);
   // The songs you add yourself come first.
   const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: "set this mood on a song's page to add it",
     get songs() { return here().filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
@@ -118,6 +129,7 @@
     if (asked === 'search') return { kind: asked, at: asked };
     if (asked === 'art' || asked === 'records') return { kind: asked, at: asked };
     if (asked === 'account' || asked === 'admin' || asked === 'signin' || asked.startsWith('sync')) return { kind: 'account', at: 'account' };
+    if (asked === 'about') return { kind: asked, at: asked };
     if (asked === 'all') return { kind: 'list', at: asked, list: null };
     // The album is gone, its first song is there.
     if (asked.startsWith('s/') && wholes.has(asked.slice(2))) { const [first] = wholes.get(asked.slice(2)).songs; rename('s/' + first.id, true); asked = 's/' + first.id; }
@@ -128,10 +140,10 @@
     if (!list) return { kind: 'home', at: '' };
     // An old, long link gets its short name.
     if (list.n !== asked) rename(list.n, true);
-    return { kind: list.artist ? 'band' : list === unfound ? 'tofind' : 'list', at: list.n, list };
+    return { kind: list.artist ? 'band' : list === unfound ? 'tofind' : list === history ? 'history' : 'list', at: list.n, list };
   }
   const list = $derived(page.list ?? null), art = $derived(page.kind === 'art'), records = $derived(page.kind === 'records'), band = $derived(page.kind === 'band' ? page.list : null);
-  $effect(() => { if (band) { wakeBands(); wake(); } });
+  $effect(() => { if (band) { wakeBands(); wake(); } if (page.kind === 'account') wakeBands(); });
 
   // A link holds about 250 changes. The rest shows up again after the first ones are saved.
   const wall = (lines) => `https://github.com/emersondemetrio/shoegaze.io/issues/new?title=wall&body=${encodeURIComponent(lines.join('\n'))}`;
@@ -162,7 +174,7 @@
   })();
   const firstSongs = firstList ? firstList.songs : all;
   const heard = $derived(player.song || (player.playable(lead) ? lead : firstSongs.find((s) => player.playable(s))));
-  const line = $derived(playable(player.song ? player.queue : firstSongs));
+  const line = $derived([...new Set(playable(player.song ? player.queue : firstSongs))]);
   let crate = $state(), centre = $state(0), touched = 0;
   const front = $derived(line[centre] || heard);
   // The records follow the music. If you are looking at another one, they wait until the next song.
@@ -441,7 +453,7 @@
     return player.keep(s, length && at > length - 5 ? 0 : at, length);
   }
   // The tab says what plays, and what page this is when nothing plays.
-  const PAGES = { library: 'Playlists', bands: 'Bands', compilations: 'Compilations', records: 'Records', art: 'Shoegaze yourself', search: 'Search', account: 'Account', all: 'All songs' };
+  const PAGES = { library: 'Playlists', bands: 'Bands', compilations: 'Compilations', records: 'Records', art: 'Shoegaze yourself', search: 'Search', account: 'Account', about: 'About', all: 'All songs' };
   $effect(() => {
     const s = player.going ? player.song : null, name = page.song ? `${page.song.title}, ${page.song.name}` : page.list?.name || PAGES[page.at];
     document.title = s ? `SGZ - ${s.title}, ${s.name}` : name ? `${name} - shoegaze` : 'shoegaze';
@@ -490,6 +502,7 @@
     player.say({ '': 'random is off', list: 'random in this playlist', all: 'random in all playlists' }[player.shuffle]);
   };
   const flipRandom = () => { random(player.shuffle ? '' : 'list'); player.say(player.shuffle ? 'random is on' : 'random is off'); };
+  const numbers = $derived.by(() => { const some = all.filter((s) => playsOf(s)?.p); return { plays: some.reduce((n, s) => n + playsOf(s).p, 0), songs: some.length, bands: new Set(some.map((s) => s.by)).size }; });
   // What you had on last, and the ones everybody wants.
   let recent = $state.raw((store.get('recent') || '').split(' ').filter(Boolean));
   $effect(() => {
@@ -512,7 +525,7 @@
   const upNext = $derived.by(() => {
     if (player.shuffle) return null;
     const q = player.song ? player.queue : firstSongs;
-    for (let i = q.indexOf(heard) + 1; i < q.length; i++) if (player.flows(q[i])) return q[i];
+    for (let i = (player.song ? player.place : q.indexOf(heard)) + 1; i < q.length; i++) if (player.flows(q[i])) return q[i];
     return null;
   });
   // A change to the playlist that plays counts for what comes next.
@@ -523,7 +536,7 @@
   const iconOf = (p) => p.icon || (p.mood ? 'mood' : '');
   // Songs that sound like the one that plays, or that played last.
   const likeLast = () => { if (!player.song) { playAny(); return; } if (!player.similar) flip('similar'); if (!player.going) playHeard(); go('records'); };
-  const tabOf = $derived({ home: '', search: 'search', art: 'art', records: 'records' }[page.kind] ?? 'library');
+  const tabOf = $derived({ home: '', search: 'search', art: 'art', records: 'records', about: 'about', account: 'account' }[page.kind] ?? 'library');
   // A swipe over the names flips the records too, because the video covers them on a phone.
   let down = null;
   const swipe = {
@@ -537,7 +550,7 @@
 <div id="sky" class={[page.kind, { art, phone: phone.on }]} data-mood={list?.mood}>
   <Sky mood={list?.mood ?? (player.song && !player.kept && (!phone.on || ['home', 'records'].includes(page.kind)) ? player.list?.mood : undefined)} />
   {#if phone.on}
-    {#if ['song', 'account', 'tofind', 'wait'].includes(page.kind)}<header><button class="i" aria-label="Back" onclick={back}><Icon name="back" /></button><h1><a href="./">shoegaze</a></h1><span></span></header>{/if}
+    {#if ['song', 'account', 'tofind', 'wait', 'history', 'about'].includes(page.kind)}<header><button class="i" aria-label="Back" onclick={back}><Icon name="back" /></button><h1><a href="./">shoegaze</a></h1><span></span></header>{/if}
   {:else}<Head bind:this={head} at={page.kind === 'home' ? '' : page.kind === 'library' ? 'library' : ['art', 'records', 'search'].includes(page.kind) ? page.kind : page.at} query={page.kind === 'search' ? query : ''} find={lookFor} {who} leave={() => view.leave()} say={(what) => player.say(what)} />{/if}
   <!-- Always here, because the video lives in it. Only the records page shows the records. -->
   <div id="stage" class={{ away: !records || phone.on }}><Crate bind:this={crate} songs={records && !phone.on ? line : []} {player} {place} bind:centre {settled} {tapped} /></div>
@@ -560,7 +573,10 @@
       {/if}
     {/snippet}
     {#snippet tofind()}<Top name="Songs to find" {keep}>{#snippet sub()}{missing.length} songs{/snippet}</Top><Missing songs={missing} {admin} />{/snippet}
-    {#snippet account()}<Account />{/snippet}
+    {#snippet account()}<Account {player} {playFrom} playList={tapList} rate={openRate} icon={iconOf} latest={heardAll.slice(0, 5)} lists={own.filter((p) => p !== editorial && p.songs.length)} bands={[...artists.values()].filter((a) => follows(a.songs[0].by))}
+      numbers={[[numbers.plays, 'plays', 'history'], [numbers.songs, 'songs', 'most-played'], [numbers.bands, 'bands', 'bands'], [favorites.songs.length, 'favorites', 'favorites']]} />{/snippet}
+    {#snippet history()}<History list={history} plays={heardAll} total={listenCount()} {player} play={() => tapList(history)} {playFrom} random={() => mixList(history)} rate={openRate} />{/snippet}
+    {#snippet about()}<About count={playable(all).length} bands={every.length} tofind={unfound.songs.length} />{/snippet}
     {#snippet wait()}<Top name="loading" />{/snippet}
     {#snippet art()}<Art close={() => view.leave()} />{/snippet}
     {#snippet records()}{#if phone.on}<PFull song={heard} {player} play={playHeard} {turn} random={flipRandom} {flip} nope={() => nope()} sheet={(kind, s) => sheet.open(kind, s)} close={() => (went > 0 ? history.back() : view.leave())} />{:else}

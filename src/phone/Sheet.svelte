@@ -32,7 +32,7 @@
   const lists = $derived(kind === 'add' ? order.filter((p) => !p.gone) : []);
   const next = $derived.by(() => {
     if (kind !== 'queue' || player.shuffle || !player.song) return [];
-    const q = player.queue, i = q.indexOf(player.song);
+    const q = player.queue, i = player.place;
     return q.slice(i + 1).filter((s) => player.flows(s)).slice(0, 25);
   });
   function make(e) { e.preventDefault(); if (!name.trim()) return; const p = makeList(name, [song]); player.say(`added to ${p.name}`); shut(); }
@@ -75,11 +75,11 @@
     {:else if kind === 'queue'}
       <h3>next</h3>
       {#if player.shuffle}<p>{player.shuffle === 'all' ? 'random, from all songs' : `random, from ${player.list?.name ?? 'all songs'}`}</p>{#if !phone.on}<button class="ask" role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><i class={['tick', { set: player.dice }]}>{#if player.dice}<Icon name="check" />{/if}</i>random ignores grades</button>{/if}{/if}
-      {#each next as s (s.id)}<Row slim song={s} {player} play={(x) => { playNext(x); shut(); }} rate={(x, what = 'song') => open(what, x)} />{/each}
+      {#each next as s, i (i)}<Row slim song={s} {player} play={(x) => { playNext(x); shut(); }} rate={(x, what = 'song') => open(what, x)} />{/each}
     {:else if kind === 'me'}
       <div class="prow top"><div class="main"><span class="who"><Avatar /></span><span class="n"><b>{account.email}</b><small>{account.late ? 'some changes are not saved yet' : account.admin ? 'admin' : 'your stars and playlists are saved'}</small></span></div></div>
       <div class="grid three">
-        {@render it('plays', 'most played', then(() => { go('most-played'); }))}
+        {@render it('clock', 'history', then(() => { go('history'); }))}
         {@render it('person', 'account', then(() => { go('account'); }))}
         {@render it('close', 'sign out', then(signOut))}
       </div>

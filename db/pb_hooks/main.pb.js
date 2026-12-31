@@ -63,6 +63,12 @@ routerAdd('POST', '/api/shoegaze/plays', (e) => {
   savePlays(e.auth, x.device, x.plays, x.names);
   return e.json(200, { others: otherPlays(e.auth, x.device) });
 }, $apis.requireAuth('users'), $apis.bodyLimit(2000000));
+// Every play, with its moment. What is sent is saved, and the answer is the history.
+routerAdd('POST', '/api/shoegaze/listens', (e) => {
+  const { body, saveListens, listens } = require(`${__hooks}/lib.js`), x = body(e);
+  if (x.list) saveListens(e.auth, x.list, x.names);
+  return e.json(200, listens(e.auth));
+}, $apis.requireAuth('users'), $apis.bodyLimit(2000000));
 // A new password signs out every device.
 routerAdd('POST', '/api/shoegaze/password', (e) => {
   const { body } = require(`${__hooks}/lib.js`), x = body(e);

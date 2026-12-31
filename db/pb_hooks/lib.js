@@ -136,6 +136,30 @@ function savePlays(user, device, plays, names) {
     }
   });
 }
+// Every play with its moment: [[song, when], ...]. The same one twice is one.
+function saveListens(user, list, names) {
+  if (!Array.isArray(list) || list.length > 3000) throw new BadRequestError('not a list');
+  const late = Date.now() + 86400000, good = list.map((x) => {
+    const at = Array.isArray(x) && day(x[1]) && x[1] ? new Date(x[1]) : null;
+    if (!at || !NAME.songs.test(x[0]) || at.getTime() > late || at.getFullYear() < 2020) throw new BadRequestError('bad play');
+    return [x[0], at.toISOString()];
+  });
+  $app.runInTransaction((app) => {
+    for (const [song, at] of good) {
+      if (row(app, 'listens', 'user = {:u} && at = {:at} && song = {:id}', { u: user.id, at, id: song })) continue;
+      const r = new Record(app.findCollectionByNameOrId('listens'));
+      r.set('user', user.id); r.set('song', song); r.set('at', at);
+      if (names && typeof names[song] === 'string') r.set('name', names[song].slice(0, 400));
+      app.save(r);
+    }
+  });
+}
+// The latest ones first, and how many there are.
+const MOST = 3000;
+function listens(user) {
+  const list = $app.findRecordsByFilter('listens', 'user = {:u}', '-at', MOST, 0, { u: user.id }).map((r) => [r.getString('song'), r.getString('at')]);
+  return { list, total: list.length < MOST ? list.length : $app.countRecords('listens', $dbx.exp('user = {:u}', { u: user.id })) };
+}
 // What the other devices counted. A device knows its own.
 function otherPlays(user, device) {
   const out = {};
@@ -157,4 +181,4 @@ function seed(app, user) {
     app.save(r);
   }
 }
-module.exports = { seed, body, admin, wall, save, savePlays, otherPlays, DEVICE };
+module.exports = { seed, body, admin, wall, save, savePlays, otherPlays, saveListens, listens, DEVICE };

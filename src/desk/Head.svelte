@@ -6,7 +6,7 @@
   import Avatar from '../lib/Avatar.svelte';
   import { account } from '../lib/account.svelte.js';
   let { at, query, find, who, leave, say } = $props(); // at: the open page. query: what is in the search field
-  const PAGES = [['', 'home', 'home'], ['library', 'lib', 'playlists, bands, compilations'], ['art', 'art', 'shoegaze yourself']];
+  const PAGES = [['', 'home', 'home'], ['library', 'lib', 'playlists, bands, compilations'], ['art', 'art', 'shoegaze yourself'], ['about', 'info', 'about']];
   let down = $state(false), input = $state();
   let open = $state(false); // the search field. Closed, it is an icon
   const shown = $derived(open || at === 'search');
