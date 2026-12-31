@@ -29,7 +29,7 @@
   }
 </script>
 
-<div class="ghost" aria-hidden="true"><div {@attach wander}>
+<div class="rabbit" aria-hidden="true"><div {@attach wander}>
   <!-- Two echoes that slid apart, and the rabbit itself, smeared sideways with grain in it. -->
   <svg viewBox="0 0 200 264">
     <defs>
@@ -45,9 +45,9 @@
 </div></div>
 
 <style>
-  .ghost{--tall:42vmin;position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none}
-  .ghost div{position:absolute;left:0;top:0;width:0;height:0;opacity:0;will-change:transform,opacity}
+  .rabbit{--tall:42vmin;position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none}
+  .rabbit div{position:absolute;left:0;top:0;width:0;height:0;opacity:0;will-change:transform,opacity}
   svg{position:absolute;height:var(--tall);width:auto;translate:-50% -50%;overflow:visible;opacity:.45}
   .one{fill:rgb(var(--g1));opacity:.9}.two{fill:rgb(var(--g2));opacity:.9}
-  @media(max-width:700px){.ghost{--tall:62vmin}}
+  @media(max-width:700px){.rabbit{--tall:62vmin}}
 </style>

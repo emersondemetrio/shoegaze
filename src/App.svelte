@@ -9,7 +9,7 @@
   import Song from './lib/Song.svelte';
   import Band from './lib/Band.svelte';
   import Works from './lib/Works.svelte';
-  import Ghost from './lib/Ghost.svelte';
+  import Rabbit from './lib/Rabbit.svelte';
   import Sky from './lib/Sky.svelte';
   import Art from './lib/Art.svelte';
   import { Player } from './lib/player.svelte.js';
@@ -550,7 +550,7 @@
 
 <div id="sky" class={[page.kind, { art, phone: phone.on }]} data-mood={list?.mood}>
   <Sky mood={list?.mood ?? (player.song && !player.kept && (!phone.on || ['home', 'records'].includes(page.kind)) ? player.list?.mood : undefined)} />
-  {#if player.similar && !art}<Ghost />{/if}
+  {#if player.similar && !art}<Rabbit />{/if}
   {#if phone.on}
     {#if ['song', 'account', 'tofind', 'wait', 'history', 'about'].includes(page.kind)}<header><button class="i" aria-label="Back" onclick={back}><Icon name="back" /></button><h1><a href="./">shoegaze</a></h1><span></span></header>{/if}
   {:else}<Head bind:this={head} at={page.kind === 'home' ? '' : page.kind === 'library' ? 'library' : ['art', 'records', 'search'].includes(page.kind) ? page.kind : page.at} query={page.kind === 'search' ? query : ''} find={lookFor} {who} leave={() => view.leave()} say={(what) => player.say(what)} />{/if}
