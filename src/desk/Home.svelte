@@ -31,7 +31,7 @@
     <Act what="similar" on={player.similar} onclick={() => flip('similar')} />
     <Act what="nope" {song} onclick={nope} />
   {/snippet}
-  {#snippet side()}<Sleeve mood={moodOf(song, from)} name={song.name} paint={song.artist} live={player.going} {play} {next} skip={() => turn(1)} />{/snippet}
+  {#snippet side()}<Sleeve mood={moodOf(song, from)} name={song.name} paint={song.artist} {song} live={player.going} {play} {next} skip={() => turn(1)} />{/snippet}
 </Top>
 
 <main class="body dhome">

@@ -19,7 +19,7 @@
 <!-- On a phone the whole row plays. What else there is to do is behind the dots. -->
 <div class={['pn', 'prow', 'row', { here }]}>
   {#if place}<b class="place">{place}</b>{/if}
-  <Play class="main" live={going} of="{song.title}, {song.name}" onclick={() => play(song)}>{#snippet children()}<span class="c"><Cover of={own ? `${song.name} ${song.album || song.title}` : song.artist} /></span>
+  <Play class="main" live={going} of="{song.title}, {song.name}" onclick={() => play(song)}>{#snippet children()}<span class="c"><Cover {song} album={own} /></span>
     <span class="n"><b>{#if here}<i class={['bars', { still: !going }]}><u></u><u></u><u></u></i>{/if}{song.title}</b><small>{note || (own ? song.album && song.album !== song.title ? song.album : '' : song.name)}</small></span>{/snippet}</Play>
   {#if place}<Act knob what="grade" {song} {rate} of={what} />{:else}<Act what="star" {song} of={what} />{/if}
   <Act what="song" class="dots" {song} {rate} of={what} />
@@ -28,7 +28,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class={['row', 'dr', { here, own, slim, placed: place }]} onclick={(e) => { if (!e.target.closest('a,button')) play(song); }}>
   {#if place}<b class="place">{place}</b>{/if}
-  <Play class="cov" live={going} of="{song.title}, {song.name}" onclick={() => play(song)}>{#snippet children(icon)}<Cover of={own ? `${song.name} ${song.album || song.title}` : song.artist} /><Icon name={icon} />{/snippet}</Play>
+  <Play class="cov" live={going} of="{song.title}, {song.name}" onclick={() => play(song)}>{#snippet children(icon)}<Cover {song} album={own} /><Icon name={icon} />{/snippet}</Play>
   <a class="t" href={songLink(song)}>{song.title}</a>
   {#if own}<span class="al">{song.album !== song.title ? song.album : ''}</span><span class="lists">{#each homes || [] as p (p.n)}<a href={p.n} title={p.name}>{p.name.replace('Shoegaze Compilation ', '')}</a>{/each}</span>
   {:else}<a class="b" href={bandLink(song)}>{song.name}</a>{#if !slim}<span class={['al', { note }]}>{note || (song.album !== song.title ? song.album : '')}</span>{/if}{/if}

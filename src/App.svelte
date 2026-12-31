@@ -11,6 +11,8 @@
   import Works from './lib/Works.svelte';
   import Rabbit from './lib/Rabbit.svelte';
   import Sky from './lib/Sky.svelte';
+  import { colors, wearSong } from './lib/colors.svelte.js';
+  import { songLook } from './lib/looks.svelte.js';
   import Art from './lib/Art.svelte';
   import { Player } from './lib/player.svelte.js';
   import { SAME, tiny, bandLink, songLink } from './lib/catalog.js';
@@ -176,6 +178,18 @@
   })();
   const firstSongs = firstList ? firstList.songs : all;
   const heard = $derived(player.song || (player.playable(lead) ? lead : firstSongs.find((s) => player.playable(s))));
+  // Auto: the site wears the colors of the song. The first song dresses it at once, the next ones after ten seconds, so skipping does not flash.
+  let dressed = null;
+  $effect(() => {
+    const s = player.song;
+    if (!colors.auto) { dressed = null; return; }
+    if (!s) return;
+    const look = songLook(s), wear = () => { dressed = s; wearSong(look); };
+    if (!dressed || dressed === s) { wear(); return; }
+    if (!player.going) return;
+    const wait = setTimeout(wear, 10000);
+    return () => clearTimeout(wait);
+  });
   const line = $derived([...new Set(playable(player.song ? player.queue : firstSongs))]);
   let crate = $state(), centre = $state(0), touched = 0;
   const front = $derived(line[centre] || heard);
@@ -553,8 +567,8 @@
 
 <svelte:window onkeydown={keys} ontravel={() => { went++; }} />
 
-<div id="sky" class={[page.kind, { art, phone: phone.on }]} data-mood={list?.mood}>
-  <Sky mood={list?.mood ?? (player.song && !player.kept && (!phone.on || ['home', 'records'].includes(page.kind)) ? player.list?.mood : undefined)} />
+<div id="sky" class={[page.kind, { art, phone: phone.on }]} data-mood={colors.auto && player.song ? undefined : list?.mood}>
+  <Sky mood={colors.auto && player.song ? undefined : list?.mood ?? (player.song && !player.kept && (!phone.on || ['home', 'records'].includes(page.kind)) ? player.list?.mood : undefined)} />
   {#if player.similar && !art}<Rabbit going={player.going} />{/if}
   {#if phone.on}
     {#if !records}<PHead back={['home', 'search', 'library', 'art'].includes(page.kind) ? null : back} {who} say={(what) => player.say(what)} />{/if}
@@ -597,7 +611,7 @@
   {:else}<Bar song={heard} {player} {turn} play={playHeard} {flip} random={nextRandom} repeat={nextRepeat} rate={openRate} {yolo} nope={() => nope()} {sent} {undo} open={records} leave={() => view.leave()} />{/if}
 </div>
 
-<PSheet bind:this={sheet} {player} {flip} similar={soundLike} {nope} remove={admin || !SERVER ? notShoegaze : null} playNext={(s) => play(s, player.queue, player.list)} />
+<PSheet bind:this={sheet} {all} {player} {flip} similar={soundLike} {nope} remove={admin || !SERVER ? notShoegaze : null} playNext={(s) => play(s, player.queue, player.list)} />
 <Join say={(what) => player.say(what)} />
 <AddLink bind:this={addLink} />
 <Split bind:this={splitter} {player} {playAt} save={saveSplit} />

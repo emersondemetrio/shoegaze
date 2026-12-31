@@ -26,7 +26,7 @@
   {#if tab === 'bands'}<Letters {letters} bind:letter pick={(l) => { last = l; }} />{/if}
   {#each shown as p (p.n)}
     {@const live = player.plays(p)}
-    <Line class={{ here: player.isOn(p) }} href={p.n} round={p.artist} paint={p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n)} icon={icon(p)} name={p.name} small={p.songs.length ? p.says || songs(p.songs.length) : 'Nothing yet'}>
+    <Line class={{ here: player.isOn(p) }} href={p.n} round={p.artist} band={p.artist && p.songs[0]} paint={p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n)} icon={icon(p)} name={p.name} small={p.songs.length ? p.says || songs(p.songs.length) : 'Nothing yet'}>
       {#if p.songs.length}<Play small {live} of={p.name} onclick={() => playList(p)} />{/if}</Line>
   {/each}
   {#if tab === 'library'}

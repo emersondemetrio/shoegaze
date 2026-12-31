@@ -11,8 +11,8 @@
 
 <div id="foot" class="pn">
   <div id="mini" role="region" aria-label="Player">
-    <Cover class="glow" of={song.artist} size={40} aria-hidden="true" />
-    <Button plain class="main" aria-label="Open the player: {song.title}, {song.name}" onclick={open}><span class="c"><Cover of={song.artist} /></span><span class="n"><b>{song.title}</b><small>{song.name}</small></span></Button>
+    <Cover class="glow" {song} size={40} aria-hidden="true" />
+    <Button plain class="main" aria-label="Open the player: {song.title}, {song.name}" onclick={open}><span class="c"><Cover {song} /></span><span class="n"><b>{song.title}</b><small>{song.name}</small></span></Button>
     <Act what="star" {song} of={song.title} />
     <Play small class="mp" waiting={player.status === 'loading'} live={player.going} onclick={play} />
     <Round icon="next" aria-label="Next Song" onclick={() => turn(1)} />

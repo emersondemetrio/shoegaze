@@ -30,10 +30,10 @@
   <div class="head"><Round icon="down" aria-label="Close the Player" onclick={close} />
     {#if any || !player.list}<a href="all">All Songs</a>{:else}<a href={player.list.n}>{player.list.name}</a>{/if}
     <Round icon="more" aria-label="More for This Song" onclick={() => sheet('song', song)} /></div>
-  <div class="stand"><div class="sleeve"><Cover of={`${song.name} ${song.album || song.title}`} size={220} />
+  <div class="stand"><div class="sleeve"><Cover {song} album size={220} />
     <Play class="over" live={player.going} onclick={play}>{#snippet children()}{#if player.kept}<Round as="i" fill icon="go" />{/if}{/snippet}</Play>
     {#if player.watching && player.song}<div class="big-tv" {@attach spot()}></div>{/if}<Watch {song} {player} {play} /></div></div>
-  <div class="who2"><!-- The small cover, until the video lies on it. --><span class="small-tv">{#if !player.watching}<i {@attach spot()}></i>{/if}<Cover of={song.artist} /></span><div><Button plain class="t" onclick={() => sheet('song', song)}>{song.title}</Button><a class="b" href={bandLink(song)}>{song.name}</a></div>
+  <div class="who2"><!-- The small cover, until the video lies on it. --><span class="small-tv">{#if !player.watching}<i {@attach spot()}></i>{/if}<Cover {song} /></span><div><Button plain class="t" onclick={() => sheet('song', song)}>{song.title}</Button><a class="b" href={bandLink(song)}>{song.name}</a></div>
     <Act what="add" {song} {rate} />
     <Act what="star" {song} of={song.title} /></div>
   <Seek {player} bind:held />

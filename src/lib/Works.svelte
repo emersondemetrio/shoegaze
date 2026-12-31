@@ -36,6 +36,6 @@
     {#if near.length}<h3>Similar Bands</h3><div class="shelf round">{#each near as [other, why] (other.n)}<Tile list={other} note={why} {player} play={playList} />{/each}</div>{/if}
   {:else if near.length}
     <h3>Similar Bands</h3>
-    {#each near as [other, why] (other.n)}<div class="near"><Button plain aria-label="Play {other.name}" onclick={() => playList(other)}><Cover of={other.songs[0].artist} /><Icon name="go" /></Button><div><a href={other.n}>{other.name}</a><small>{why}</small></div></div>{/each}
+    {#each near as [other, why] (other.n)}<div class="near"><Button plain aria-label="Play {other.name}" onclick={() => playList(other)}><Cover band={other.songs[0]} /><Icon name="go" /></Button><div><a href={other.n}>{other.name}</a><small>{why}</small></div></div>{/each}
   {/if}
 </main>

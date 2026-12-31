@@ -2,6 +2,9 @@
   // What comes up from below: everything for one song, its playlists, its grade, its mood, what plays next, and your account.
   import Line from './Line.svelte';
   import Moods from '../lib/Moods.svelte';
+  import Looks from '../lib/Looks.svelte';
+  import Dot from '../lib/Dot.svelte';
+  import { songLook } from '../lib/looks.svelte.js';
   import Grader from '../lib/Grader.svelte';
   import Button from '../lib/Button.svelte';
   import Round from '../lib/Round.svelte';
@@ -16,7 +19,7 @@
   import { go, linkTo } from '../lib/road.js';
   import Avatar from '../lib/Avatar.svelte';
   import { phone } from '../lib/phone.svelte.js';
-  let { flip, player, similar, nope, remove, playNext } = $props();
+  let { all = [], flip, player, similar, nope, remove, playNext } = $props();
   let box, kind = $state(''), song = $state.raw(null), name = $state(''), order = $state.raw([]);
   // A guest signs up first, and then this opens.
   export function open(what, s) {
@@ -54,13 +57,14 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog id="sheet" class="pn" bind:this={box} aria-label={song ? song.title : 'Your Account'} onclick={(e) => { if (e.target === box || e.target.closest('a')) shut(); }}>
   <div class="in">
-    {#if song && kind !== 'queue' && kind !== 'me'}<Line class="top" paint={song.artist} name={song.title} small={song.name} />{/if}
+    {#if song && kind !== 'queue' && kind !== 'me'}<Line class="top" {song} name={song.title} small={song.name} />{/if}
     {#if kind === 'song'}
       <div class="grid">
         {@render it(loved(song) ? 'starred' : 'star', 'Favorite', me.who === 'guest' ? then(() => toggleStar(song)) : () => toggleStar(song), !!loved(song))}
         {@render it('addto', 'Playlist', me.who === 'guest' ? then(() => open('add', song)) : () => open('add', song))}
         {@render it('rank', 'Grade', me.who === 'guest' ? then(() => open('grade', song)) : () => open('grade', song), !!gradeShown(song), gradeShown(song) || '')}
         {@render it('mood', 'Mood', me.who === 'guest' ? then(() => open('mood', song)) : () => open('mood', song))}
+        <Button plain onclick={() => open('colors', song)}><i><Dot of={songLook(song)} /></i>Colors</Button>
         {@render it('rabbit', 'Similar', then(() => similar(song)), player.similar && player.song === song)}
         {@render it('people', 'Band', then(() => { go(bandLink(song)); }))}
         {@render it('info', 'Details', then(() => { go(songLink(song)); }))}
@@ -76,6 +80,8 @@
       <Grader {song} done={shut} />
     {:else if kind === 'mood'}
       <Moods big {song} />
+    {:else if kind === 'colors'}
+      <Looks big {song} songs={all} />
     {:else if kind === 'queue'}
       <h3>What Comes Next</h3>
       {#if player.shuffle}<p>{player.shuffle === 'all' ? 'Random, from all songs.' : `Random, from ${player.list?.name ?? 'all songs'}.`}</p>{#if !phone.on}<Button plain class="ask" role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><i class={['tick', { set: player.dice }]}>{#if player.dice}<Icon name="check" />{/if}</i>Random Ignores Grades</Button>{/if}{/if}
