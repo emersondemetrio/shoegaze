@@ -3,7 +3,7 @@
   import { untrack } from 'svelte';
   import Icon from '../lib/Icon.svelte';
   import Play from '../lib/Play.svelte';
-  import Vinyl from '../lib/Vinyl.svelte';
+  import Mood from '../lib/Mood.svelte';
   import Act from '../lib/Act.svelte';
   import Top from '../lib/Top.svelte';
   import Shelf from '../phone/Shelf.svelte';
@@ -37,10 +37,10 @@
 </Top>
 
 <main class="body dhome">
-  <div class="vins">
-    <Vinyl of="any" live={any} title="any of {count.toLocaleString('en')} songs" onclick={playAny} />
-    {#each moods as p (p.n)}<Vinyl of={p.mood} live={live(p)} onclick={() => playList(p)} />{/each}
-    <Vinyl of="yolo" aria-label="YOLO: a random moment of a random compilation" title="a random moment of a random compilation" onclick={yolo} />
+  <div class="moods1">
+    <Mood of="any" live={any} title="any of {count.toLocaleString('en')} songs" onclick={playAny} />
+    {#each moods as p (p.n)}<Mood of={p.mood} live={live(p)} onclick={() => playList(p)} />{/each}
+    <Mood of="yolo" aria-label="YOLO: a random moment of a random compilation" title="a random moment of a random compilation" onclick={yolo} />
   </div>
   <Shelf name={fresh ? 'random' : 'recent'} lists={quick} {icon} {player} play={playList} />
   <Shelf name="my playlists" lists={mine} {player} play={playList} />
