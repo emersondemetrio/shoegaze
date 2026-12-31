@@ -9,6 +9,7 @@
   //   empty   the cat                 photo    opening a file         oops    it went wrong, and what to do
   //   photo   your picture            camera   asking, first frame    done    saved, sent
   //   camera  the live picture        saving   making the PNG         says    while you drag or hold
+  //   made    a wallpaper made here, by dream.js
   // On top of any of them: broken (no WebGL2, nothing works), asleep (the graphics card let go), over (a file above the page).
   // A failure never takes away what was on the wall before.
   import Button from './Button.svelte';
@@ -18,6 +19,7 @@
   import { onMount, tick } from 'svelte';
   import { makeHaze, smearOf, mixLook, LOOKS, KNOBS } from './haze.js';
   import { scene } from './scene.js';
+  import { makeDream, SCENES } from './dream.js';
   import cat from './cat.webp';
   import Turn from './Turn.svelte';
   import Icon from './Icon.svelte';
@@ -25,9 +27,11 @@
 
   const PHOTO = 2048, CAMERA = 1080; // the longest side
   const LABELS = { blur: 'Blur', glow: 'Glow', wash: 'Color', grain: 'Grain', echo: 'Echo' };
-  const pick = (look) => Object.fromEntries(KNOBS.map((k) => [k, look[k]]));
+  // A wallpaper is hazy already, so a look does about half of what it does to a photo.
+  const pick = (look, soft = 1) => Object.fromEntries(KNOBS.map((k) => [k, look[k] * soft]));
   let canvas = $state(), video = $state(), file = $state(), haze = null, picture = null;
-  let mode = $state('empty'); // empty, photo, camera
+  let mode = $state('empty'); // empty, photo, camera, made
+  const soft = $derived(mode === 'made' ? 0.55 : 1);
   let look = $state.raw(LOOKS[0]), knobs = $state(pick(LOOKS[0])), power = $state(1), seed = $state(0.2);
   let plain = $state(false), over = $state(false), front = $state(true), shape = $state(1);
   let busy = $state(''), oops = $state(''), done = $state(''), broken = $state(false), asleep = $state(false), flash = $state(0), cameras = $state(0), wall = $state(0);
@@ -38,7 +42,7 @@
 
   const touch = matchMedia('(pointer:coarse)').matches;
   const fit = (w, h, most) => { const k = Math.min(1, most / Math.max(w, h)); return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))]; };
-  const now = () => { const k = plain ? 0 : power; return { ...Object.fromEntries(KNOBS.map((n) => [n, knobs[n] * k])), ...Object.fromEntries(['lift', 'trip', 'ripple', 'drain', 'crush', 'rough', 'plate'].map((n) => [n, (look[n] || 0) * k])), smear: smearOf(look, knobs.blur) * k }; };
+  const now = () => { const k = plain ? 0 : power; return { ...Object.fromEntries(KNOBS.map((n) => [n, knobs[n] * k])), ...Object.fromEntries(['lift', 'trip', 'ripple', 'drain', 'crush', 'rough', 'plate'].map((n) => [n, (look[n] || 0) * k * (['lift', 'trip', 'ripple'].includes(n) ? soft : 1)])), smear: smearOf(look, knobs.blur) * k }; };
   let behind = $state(), beat = 0;
   function draw() { paint(); if (behind && (mode !== 'camera' || beat++ % 8 === 0)) behind.getContext('2d').drawImage(canvas, 0, 0, 48, 48); }
   function paint() { haze?.draw({ look, knobs: now(), seed, taps: mode === 'camera' ? 10 : 24, moment: mode === 'camera' ? (performance.now() % 1000) / 1000 : 0 }); }
@@ -64,6 +68,37 @@
     [...LOOKS, ...(mix ? [mix] : [])].forEach((l, i) => { if (!stamps[i]) return; board.haze.preview(l, seed); stamps[i].getContext('2d').drawImage(board, 0, 0); });
   }
   function hang(c) { picture = taken = small = c; show(c, c.width, c.height, false); mode = 'photo'; draw(); reveal(true); previews(c, c.width, c.height); }
+  /* ---------- a wallpaper ---------- */
+  // made: its number and what is on it. form: for which screen it is, yours at first.
+  let made = $state.raw(null), form = $state(phone.on ? 'phone' : 'computer'), dream = null, bare = $state(false);
+  const fills = $derived(mode === 'made' && form === (phone.on ? 'phone' : 'computer')); // it is as big as the page
+  // The size of the file: exactly your screen, or a common one for the other kind.
+  function pixels() {
+    const k = devicePixelRatio || 1, own = [screen.width * k, screen.height * k].map(Math.round), long = Math.max(...own), short = Math.min(...own);
+    return form === 'phone' ? (phone.on ? [short, long] : [1290, 2796]) : phone.on ? [2560, 1600] : [long, short];
+  }
+  function weave(whole) {
+    dream ??= makeDream(); if (!dream || !made) return;
+    const size = pixels(), [w, h] = whole ? size : fit(...size, 1920);
+    picture = dream.draw({ look, ...made }, w, h); show(picture, w, h, false); if (whole) paint(); else draw();
+  }
+  $effect(() => { if (mode === 'made') { look; made; form; const id = requestAnimationFrame(() => weave()); return () => cancelAnimationFrame(id); } });
+  async function make() {
+    if (busy || !await ready()) return;
+    demo?.stop(); stop(); task++; oops = done = '';
+    const others = SCENES.filter((s) => s !== made?.scene), first = mode !== 'made';
+    made = { seed: Math.random(), scene: others[Math.floor(Math.random() * others.length)] };
+    mode = 'made'; taken = null; power = 1; choose(first ? LOOKS[Math.floor(Math.random() * LOOKS.length)] : look); reveal(first);
+    await tick(); woven();
+  }
+  // The covers of the looks: the same wallpaper in the colors of each.
+  function woven() {
+    board ??= document.createElement('canvas'); dream ??= makeDream();
+    try { board.haze ??= makeHaze(board); } catch { return; }
+    if (!board.haze || !dream) return;
+    all.forEach((l, i) => { if (!stamps[i]) return; board.haze.load(dream.draw({ look: l, ...made }, 168, 168), 168, 168); board.haze.draw({ look: l, knobs: { ...l, ...pick(l, 0.55), smear: l.smear * 0.55 }, seed, taps: 8 }); stamps[i].getContext('2d').drawImage(board, 0, 0); });
+    weave();
+  }
   function show(source, w, h, mirrored) { shape = w / h; haze?.load(source, w, h, mirrored); }
 
   /* ---------- the picture is the control ---------- */
@@ -74,19 +109,19 @@
   function press(e) {
     if (e.button || !canvas || e.target.closest('button')) return;
     demo?.stop(); canvas.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, y: e.clientY, power, blur: knobs.blur, moved: false, wait: setTimeout(() => { plain = true; says = 'The original'; }, 260) };
+    drag = { x: e.clientX, y: e.clientY, power, blur: knobs.blur, moved: false, wait: setTimeout(() => { if (mode === 'made') { bare = known = true; return; } plain = true; says = 'The original'; }, 260) };
   }
   function pull(e) {
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.moved) { if (plain || Math.hypot(dx, dy) < 7) return; drag.moved = known = true; clearTimeout(drag.wait); drag.side = phone.on && Math.abs(dx) > Math.abs(dy); }
+    if (!drag.moved) { if (plain || bare || Math.hypot(dx, dy) < 7) return; drag.moved = known = true; clearTimeout(drag.wait); drag.side = phone.on && Math.abs(dx) > Math.abs(dy); }
     if (drag.side) { drag.by = dx; return; }
     const box = canvas.getBoundingClientRect();
     if (phone.on) { power = clamp(drag.power - dy / box.height * 1.6, 1.25); says = `Haze ${Math.round(power * 80)}`; return; }
     power = clamp(drag.power + dx / box.width * 1.4, 1.25); knobs.blur = clamp(drag.blur - dy / box.height * 1.2);
     says = `Haze ${Math.round(power * 80)} · Blur ${Math.round(knobs.blur * 100)}`;
   }
-  function drop_() { if (!drag) return; clearTimeout(drag.wait); if (drag.side && Math.abs(drag.by) > 40) step(drag.by < 0 ? 1 : -1); drag = null; plain = false; says = ''; }
+  function drop_() { if (!drag) return; clearTimeout(drag.wait); if (drag.side && Math.abs(drag.by) > 40) step(drag.by < 0 ? 1 : -1); drag = null; plain = bare = false; says = ''; }
   // Random: colors and values that are new every time. It hangs at the end of the looks until the next one.
   let mix = $state.raw(null);
   const at = (a, b) => a + Math.random() * (b - a);
@@ -108,8 +143,8 @@
     const x = all[middle()]; if (x && x !== look) { demo?.stop(); choose(x); }
   }
   function tapped(x) { if (phone.on && x === look) { act(); return; } demo?.stop(); choose(x); reveal(); }
-  const act = () => { if (busy || broken) return; if (mode === 'empty') file.click(); else if (mode === 'photo') save(); else still(); };
-  const does = $derived({ empty: ['image', 'Choose a Photo'], photo: ['save', 'Download'], camera: ['camera', 'Take the Picture'] }[mode]);
+  const act = () => { if (busy || broken) return; if (mode === 'empty') file.click(); else if (mode === 'camera') still(); else save(); };
+  const does = $derived({ empty: ['image', 'Choose a Photo'], photo: ['save', 'Download'], made: ['save', 'Download'], camera: ['camera', 'Take the Picture'] }[mode]);
 
   /* ---------- before your photo: the haze comes and goes over a cat ---------- */
   let demo = $state.raw(null);
@@ -141,7 +176,7 @@
 
   /* ---------- a photo ---------- */
   // Takes your photo off the wall, and the cat is back.
-  function clear() { taken = picture = null; tuning = false; oops = done = ''; mix = null; mode = 'empty'; begin(); }
+  function clear() { taken = made = null; taken = picture = null; tuning = false; oops = done = ''; mix = null; mode = 'empty'; begin(); }
   async function take(blob) {
     if (!blob || broken) return;
     const named = /\.(jpe?g|png|webp|gif|avif|bmp|hei[cf])$/i.test(blob.name || '');
@@ -220,8 +255,9 @@
     if (busy) return;
     busy = 'saving'; oops = done = '';
     await nextFrame();
-    draw();
+    if (mode === 'made') weave(true); else draw();
     const blob = await new Promise((go) => { try { canvas.toBlob(go, 'image/png'); } catch { go(null); } });
+    if (mode === 'made') weave();
     if (!blob) { busy = ''; oops = 'The picture could not be saved. Try again.'; return; }
     const out = new File([blob], fileName(), { type: 'image/png' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = out.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
@@ -236,14 +272,14 @@
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(' ');
   const name = $derived(mode === 'empty' ? 'Shoegaze Yourself' : title(look.name));
   const under = $derived(broken ? 'This needs WebGL2. Update your browser.' : mode === 'empty' ? 'Your photo stays on your device.' : look.by ? title(look.by) : '');
-  function choose(x) { look = x; knobs = pick(x); }
+  function choose(x) { look = x; knobs = pick(x, soft); }
   onMount(() => {
     const hidden = () => { if (document.hidden && (mode === 'camera')) leave(); };
     document.addEventListener('visibilitychange', hidden);
-    if (kept) { ({ look, power, seed, known, tuning, mix } = kept); knobs = kept.knobs; ready().then((ok) => { if (ok) hang(kept.taken); }); } else begin();
+    if (kept) { ({ look, power, seed, known, tuning, mix } = kept); knobs = kept.knobs; ready().then((ok) => { if (!ok) return; if (kept.made) { ({ made, form } = kept); mode = 'made'; tick().then(woven); } else hang(kept.taken); }); } else begin();
     return () => {
-      kept = taken && { taken, look, knobs: { ...knobs }, power, seed, known, tuning, mix };
-      gone = true; task++; demo?.stop(); document.removeEventListener('visibilitychange', hidden); stop(); haze?.end(); board?.haze?.end();
+      kept = (taken || made) && { taken, made, form, look, knobs: { ...knobs }, power, seed, known, tuning, mix };
+      gone = true; task++; demo?.stop(); document.removeEventListener('visibilitychange', hidden); stop(); haze?.end(); board?.haze?.end(); dream?.end();
     };
   });
   // A phone can take the graphics memory back while it sleeps. Wait for it a moment, then hang a new canvas.
@@ -260,9 +296,9 @@
 
 <svelte:window onpaste={pasted} ondragover={(e) => { e.preventDefault(); over = true; oops = ''; }} ondragleave={(e) => { if (!e.relatedTarget) over = false; }} ondrop={dropped} />
 
-{#snippet off()}<Round class="off" icon="close" aria-label="Remove This Photo" title="Remove This Photo" disabled={!!busy} onclick={clear} />{/snippet}
+{#snippet off()}<Round class="off" icon="close" aria-label={mode === 'made' ? 'Close the Wallpaper' : 'Remove This Photo'} title={mode === 'made' ? 'Close the Wallpaper' : 'Remove This Photo'} disabled={!!busy} onclick={clear} />{/snippet}
 <!-- Built like Home: your picture is the sky, a big name on it, one big button, and the looks on the ground under it. -->
-<section id="art" class={[mode, busy && 'busy-' + busy, { over, tuning, broken, asleep, tall: shape < 1.15 }]} aria-labelledby="art-h" style:--g3={rgb(look.other)} style:--g4={rgb(look.leak)}>
+<section id="art" class={[mode, fills && 'fills', bare && 'bare', busy && 'busy-' + busy, { over, tuning, broken, asleep, tall: shape < 1.15 }]} aria-labelledby="art-h" style:--g3={rgb(look.other)} style:--g4={rgb(look.leak)}>
   <!-- On a computer your own picture, out of focus, is the sky behind it. -->
   <div id="art-sky" aria-hidden="true"><canvas width="48" height="48" bind:this={behind}></canvas></div>
   <!-- svelte-ignore a11y_media_has_caption -->
@@ -274,7 +310,7 @@
     <div id="frame">
       {#key wall}<canvas id="photo" bind:this={canvas} aria-label="Your Picture" oncontextmenu={(e) => { if (touch) e.preventDefault(); }}
         onwebglcontextlost={lost} onwebglcontextrestored={wake}></canvas>{/key}
-      {#if mode !== 'empty'}{#if says || done}<b id="art-says" role="status">{says || done}</b>{:else if !known && !busy && !oops}<span id="art-hint">{phone.on ? 'Swipe for another look, hold for the original.' : 'Drag for more haze, hold for the original.'}</span>{/if}{/if}
+      {#if mode !== 'empty'}{#if says || done}<b id="art-says" role="status">{says || done}</b>{:else if !known && !busy && !oops && !tuning}<span id="art-hint">{mode === 'made' ? 'Hold to see it alone.' : phone.on ? 'Swipe for another look, hold for the original.' : 'Drag for more haze, hold for the original.'}</span>{/if}{/if}
       {#key flash}{#if flash}<i id="flash"></i>{/if}{/key}
       {#if over}<div id="art-drop">Drop It Here</div>
       {:else if busy || asleep}
@@ -292,20 +328,24 @@
     <div class="words"><h2 id="art-h" style:--word={longest(name)}>{name}</h2><p>{under}</p></div>
     {#if !phone.on}<div class="main2">
       {#if mode === 'empty'}<Round fill icon="image" aria-label="Choose a Photo" title={touch ? 'Choose a Photo' : 'Choose a Photo, or Drop or Paste One'} disabled={broken || !!busy} onclick={() => file.click()} />
-      {:else if mode === 'photo'}<Round fill id="art-save" icon="save" aria-label="Download" title="Download" disabled={!!busy} onclick={save} />
+      {:else if mode !== 'camera'}<Round fill id="art-save" icon="save" aria-label="Download" title="Download" disabled={!!busy} onclick={save} />
       {:else}<Button plain id="shoot" aria-label="Take the Picture" title="Take the Picture" disabled={!!busy} onclick={still}></Button>{/if}
     </div>{/if}
     <div id="art-do">
-      {#if mode === 'photo' && phone.on}{@render off()}{/if}
+      {#if mode === 'made' ? phone.on : mode === 'photo' && phone.on}{@render off()}{/if}
+      {#if mode === 'made'}<Round icon="wand" aria-label="Another Wallpaper" title="Another Wallpaper" disabled={!!busy} onclick={make} />
+        <Round icon={form === 'phone' ? 'mobile' : 'screen'} aria-label={form === 'phone' ? 'For a Phone' : 'For a Computer'} title={form === 'phone' ? 'For a Phone' : 'For a Computer'} disabled={!!busy} onclick={() => { form = form === 'phone' ? 'computer' : 'phone'; }} />{/if}
       {#if mode === 'photo'}<Round icon="image" aria-label="Another Photo" title="Another Photo" disabled={!!busy} onclick={() => file.click()} />{/if}
       {#if mode === 'camera'}<Round icon="close" aria-label="Close the Camera" title="Close the Camera" onclick={leave} />
         <Round icon="flip" aria-label="Turn the Camera Around" title="Turn the Camera Around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)} />
-      {:else}<Round icon="camera" aria-label="Use the Camera" title="Use the Camera" disabled={broken || !!busy} onclick={() => look_()} />{/if}
-      {#if mode !== 'empty'}<Round icon="dice" aria-label="Random Colors" title="Random Colors" onclick={surprise} />
-        <Round icon="knob" lamp="warm" on={tuning} aria-label="Fine Tuning" title="Fine Tuning" aria-pressed={tuning} onclick={() => { tuning = !tuning; }} />{/if}
+      {:else if mode !== 'made'}<Round icon="camera" aria-label="Use the Camera" title="Use the Camera" disabled={broken || !!busy} onclick={() => look_()} />{/if}
+      {#if mode === 'empty'}<Round icon="wand" aria-label="Make a Wallpaper" title="Make a Wallpaper" disabled={broken || !!busy} onclick={make} />{/if}
+      {#if mode === 'photo' || mode === 'camera'}<Round icon="dice" aria-label="Random Colors" title="Random Colors" onclick={surprise} />{/if}
+        {#if mode !== 'empty'}<Round icon="knob" lamp="warm" on={tuning} aria-label="Fine Tuning" title="Fine Tuning" aria-pressed={tuning} onclick={() => { tuning = !tuning; }} />{/if}
+      {#if mode === 'made' && !phone.on}{@render off()}{/if}
     </div>
     {#if tuning && mode !== 'empty'}
-      <div id="knobs"><Turn name="Haze" bind:at={power} most={1.25} home={1} />{#each KNOBS as k (k)}<Turn name={LABELS[k]} bind:at={knobs[k]} home={look[k]} />{/each}</div>
+      <div id="knobs"><Turn name="Haze" bind:at={power} most={1.25} home={1} />{#each KNOBS as k (k)}<Turn name={LABELS[k]} bind:at={knobs[k]} home={look[k] * soft} />{/each}</div>
     {/if}
   </div>
 
