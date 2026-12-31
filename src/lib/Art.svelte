@@ -6,7 +6,7 @@
   // Shoegaze yourself: a photo or the camera goes in, a hazy picture comes out. Nothing is uploaded.
   //
   // What is on the wall (mode)      What it waits for (busy)        What it says
-  //   empty   the small scene         photo    opening a file         oops    it went wrong, and what to do
+  //   empty   the cat                 photo    opening a file         oops    it went wrong, and what to do
   //   photo   your picture            camera   asking, first frame    done    saved, sent
   //   camera  the live picture        saving   making the PNG         says    while you drag or hold
   // On top of any of them: broken (no WebGL2, nothing works), asleep (the graphics card let go), over (a file above the page).
@@ -14,10 +14,11 @@
   import Button from './Button.svelte';
   import Round from './Round.svelte';
   import { title } from './words.js';
+  import { longest } from '../phone/skyline.js';
   import { onMount, tick } from 'svelte';
   import { makeHaze, smearOf, mixLook, LOOKS, KNOBS } from './haze.js';
   import { scene } from './scene.js';
-  let { close } = $props();
+  import cat from './cat.webp';
 
   const PHOTO = 2048, CAMERA = 1080; // the longest side
   const LABELS = { blur: 'Blur', glow: 'Glow', wash: 'Color', grain: 'Grain', echo: 'Echo' };
@@ -48,7 +49,7 @@
     return !!haze;
   }
   // Every look on your own picture, as big as a stamp. One small drawing board paints them all.
-  let stamps = $state([]), board = null;
+  let stamps = $state([]), board = null, small = null, gone = false; // small: the part of the picture on the covers
   async function previews(source, w, h) {
     await tick();
     const side = 168, c = document.createElement('canvas'); c.width = c.height = side;
@@ -59,7 +60,7 @@
     board.haze.load(c, side, side);
     [...LOOKS, ...(mix ? [mix] : [])].forEach((l, i) => { if (!stamps[i]) return; board.haze.preview(l, seed); stamps[i].getContext('2d').drawImage(board, 0, 0); });
   }
-  function hang(c) { picture = taken = c; show(c, c.width, c.height, false); mode = 'photo'; draw(); previews(c, c.width, c.height); }
+  function hang(c) { picture = taken = small = c; show(c, c.width, c.height, false); mode = 'photo'; draw(); previews(c, c.width, c.height); }
   function show(source, w, h, mirrored) { shape = w / h; haze?.load(source, w, h, mirrored); }
 
   /* ---------- the picture is the control ---------- */
@@ -92,19 +93,27 @@
   const reveal = () => tick().then(() => { const b = strip?.querySelector('[aria-pressed=true]'); if (b) strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); });
   let strip = $state();
 
-  /* ---------- before your photo: the haze comes and goes over a small scene ---------- */
+  /* ---------- before your photo: the haze comes and goes over a cat with its pedals ---------- */
   let demo = $state.raw(null);
+  // The picture, and its face for the small covers. If it does not load, a small drawn scene hangs there.
+  async function hello() {
+    const cut = (from, x, y, side) => { const c = document.createElement('canvas'); c.width = c.height = side; c.getContext('2d').drawImage(from, x, y, side, side, 0, 0, side, side); return c; };
+    try { const i = new Image(); i.src = cat; await i.decode(); return [cut(i, 90, 0, 1000), cut(i, 390, 200, 420)]; } catch { const c = scene(); return [c, c]; }
+  }
   async function begin() {
     if (!await ready()) return;
-    const c = scene(); picture = c; show(c, c.width, c.height, false); draw(); previews(c, c.width, c.height);
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const [c, face] = await hello();
+    if (mode !== 'empty' || demo || gone) return; // you were faster
+    picture = c; small = face; show(c, c.width, c.height, false); draw(); previews(face, face.width, face.height);
     let on = true, at = 0, from = performance.now();
+    const most = 0.55; // light enough to see that it is a cat
     demo = { stop() { on = false; demo = null; power = 1; } };
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) { power = most; return; }
     const step = () => {
       if (!on) return;
       const t = (performance.now() - from) / 1000;
       if (t > 4.2) { from = performance.now(); at = (at + 1) % LOOKS.length; choose(LOOKS[at]); reveal(); }
-      const p = t < 0.5 ? 0 : t < 2 ? (t - 0.5) / 1.5 : 1, soft = p * p * (3 - 2 * p);
+      const p = t < 0.5 ? 0 : t < 2 ? (t - 0.5) / 1.5 : 1, soft = most * p * p * (3 - 2 * p);
       if (soft !== power) power = soft;
       requestAnimationFrame(step);
     };
@@ -140,7 +149,7 @@
 
   /* ---------- the camera ---------- */
   function stop() { turn++; stream?.getTracks().forEach((t) => { t.onended = null; t.stop(); }); stream = null; if (video) video.srcObject = null; if (busy === 'camera') busy = ''; }
-  // Back to your photo, or to the small scene if there was none.
+  // Back to your photo, or to the cat if there was none.
   function leave() { const was = mode; stop(); if (taken) { if (was !== 'photo') hang(taken); } else if (was !== 'empty' || !demo) { mode = 'empty'; begin(); } }
   async function look_(facing = front) {
     if (broken) return;
@@ -202,6 +211,10 @@
     const id = crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
     return `shoegaze-${power > 0 ? look.name.replaceAll(' ', '-') : 'none'}-${id}.png`;
   }
+  // The page glows in the colors of the look, and says its name once it has your photo.
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(' ');
+  const name = $derived(mode === 'empty' ? 'Shoegaze Yourself' : title(look.name));
+  const under = $derived(broken ? 'This needs WebGL2. Update your browser.' : mode === 'empty' ? 'Your photo stays on your device.' : look.by ? title(look.by) : '');
   function choose(x) { look = x; knobs = pick(x); }
   onMount(() => {
     const hidden = () => { if (document.hidden && (mode === 'camera')) leave(); };
@@ -209,7 +222,7 @@
     if (kept) { ({ look, power, seed, known, tuning, mix } = kept); knobs = kept.knobs; ready().then((ok) => { if (ok) hang(kept.taken); }); } else begin();
     return () => {
       kept = taken && { taken, look, knobs: { ...knobs }, power, seed, known, tuning, mix };
-      task++; demo?.stop(); document.removeEventListener('visibilitychange', hidden); stop(); haze?.end(); board?.haze?.end();
+      gone = true; task++; demo?.stop(); document.removeEventListener('visibilitychange', hidden); stop(); haze?.end(); board?.haze?.end();
     };
   });
   // A phone can take the graphics memory back while it sleeps. Wait for it a moment, then hang a new canvas.
@@ -220,15 +233,16 @@
     await tick();
     if (!await ready()) { asleep = false; return; }
     asleep = false;
-    if (mode !== 'camera' && picture) { show(picture, picture.width, picture.height, false); draw(); previews(picture, picture.width, picture.height); }
+    if (mode !== 'camera' && picture) { show(picture, picture.width, picture.height, false); draw(); previews(small, small.width, small.height); }
   }
 </script>
 
 <svelte:window onpaste={pasted} ondragover={(e) => { e.preventDefault(); over = true; oops = ''; }} ondragleave={(e) => { if (!e.relatedTarget) over = false; }} ondrop={dropped} />
 
-<section id="art" class={[mode, busy && 'busy-' + busy, { over, tuning, broken, asleep }]} aria-labelledby="art-h">
-  <!-- Your own picture, out of focus, is the wall behind it. -->
-  <canvas id="art-back" width="48" height="48" bind:this={behind} aria-hidden="true"></canvas>
+<!-- Built like Home: your picture is the sky, a big name on it, one big button, and the looks on the ground under it. -->
+<section id="art" class={[mode, busy && 'busy-' + busy, { over, tuning, broken, asleep }]} aria-labelledby="art-h" style:--g3={rgb(look.other)} style:--g4={rgb(look.leak)}>
+  <!-- On a computer your own picture, out of focus, is the sky behind it. -->
+  <div id="art-sky" aria-hidden="true"><canvas width="48" height="48" bind:this={behind}></canvas></div>
   <!-- svelte-ignore a11y_media_has_caption -->
   <video bind:this={video} playsinline muted hidden></video>
   <input type="file" accept="image/*" bind:this={file} hidden onchange={(e) => { take(e.target.files[0]); e.target.value = ''; }} />
@@ -237,12 +251,7 @@
     <div id="frame">
       {#key wall}<canvas id="photo" bind:this={canvas} aria-label="Your Picture" onpointerdown={press} onpointermove={pull} onpointerup={drop_} onpointercancel={drop_} oncontextmenu={(e) => { if (touch) e.preventDefault(); }}
         onwebglcontextlost={lost} onwebglcontextrestored={wake}></canvas>{/key}
-      {#if mode === 'empty'}
-        <div id="art-hello"><h2 id="art-h">Shoegaze Yourself</h2><p>{broken ? 'This needs WebGL2. Update your browser.' : 'Shoegaze Filters for Your Photo'}</p></div>
-      {:else}
-        <h2 id="art-h" class="unseen">Shoegaze Yourself</h2>
-        {#if says || done}<b id="art-says" role="status">{says || done}</b>{:else if !known && !busy && !oops}<span id="art-hint">Drag for more haze, hold for the original.</span>{/if}
-      {/if}
+      {#if mode !== 'empty'}{#if says || done}<b id="art-says" role="status">{says || done}</b>{:else if !known && !busy && !oops}<span id="art-hint">Drag for more haze, hold for the original.</span>{/if}{/if}
       {#key flash}{#if flash}<i id="flash"></i>{/if}{/key}
       {#if over}<div id="art-drop">Drop It Here</div>
       {:else if busy || asleep}
@@ -255,32 +264,28 @@
     </div>
   </div>
 
-  <div id="looks" role="group" aria-label="Look" bind:this={strip}>{#each [...LOOKS, ...(mix ? [mix] : [])] as x, i (x.name)}<Button plain aria-pressed={x === look} onclick={() => { demo?.stop(); choose(x); reveal(); }}><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{title(x.name)}{#if x.by}<small>{title(x.by)}</small>{/if}</Button>{/each}</div>
-
-  {#if tuning && mode !== 'empty'}
-    <div id="knobs">
-      <label>Haze<input type="range" min="0" max="1.25" step="0.01" bind:value={power} style:--at="{power / 1.25 * 100}%" /></label>
-      {#each KNOBS as k (k)}<label>{LABELS[k]}<input type="range" min="0" max="1" step="0.01" bind:value={knobs[k]} style:--at="{knobs[k] * 100}%" /></label>{/each}
+  <div id="art-top">
+    <div class="words"><h2 id="art-h" style:--word={longest(name)}>{name}</h2><p>{under}</p></div>
+    <div class="main2">
+      {#if mode === 'empty'}<Round fill icon="image" aria-label="Choose a Photo" title={touch ? 'Choose a Photo' : 'Choose a Photo, or Drop or Paste One'} disabled={broken || !!busy} onclick={() => file.click()} />
+      {:else if mode === 'photo'}<Round fill id="art-save" icon="save" aria-label="Download" title="Download" disabled={!!busy} onclick={save} />
+      {:else}<Button plain id="shoot" aria-label="Take the Picture" title="Take the Picture" disabled={!!busy} onclick={still}></Button>{/if}
     </div>
-  {/if}
-
-  <div id="art-do">
-    {#if mode === 'empty'}
-      <Round class="big" icon="image" aria-label="Choose a Photo" title="Choose a Photo" disabled={broken || !!busy} onclick={() => file.click()} />
-      <Round class="big second" icon="camera" aria-label="Use the Camera" title="Use the Camera" disabled={broken || !!busy} onclick={() => look_()} />
-      <small>{touch ? '' : 'Or drop one here, or paste it. '}Your photo stays on your device.</small>
-    {:else if mode === 'photo'}
-      <Round class="round" icon="image" aria-label="Choose a Photo" title="Another Photo" disabled={!!busy} onclick={() => file.click()} />
-      <Round class="round" icon="camera" aria-label="Use the Camera" title="Use the Camera" disabled={!!busy} onclick={() => look_()} />
-      <Round id="art-save" icon="save" aria-label="Download" title="Download" disabled={!!busy} onclick={save} />
-      <Round class="round" icon="dice" aria-label="Random Colors" title="Random Colors" onclick={surprise} />
-    {:else}
-      <Round class="round" icon="close" aria-label="Close the Camera" title="Close the Camera" onclick={leave} />
-      <Round class="round" icon="dice" aria-label="Random Colors" title="Random Colors" onclick={surprise} />
-      <Button plain id="shoot" aria-label="Take the Picture" title="Take the Picture" disabled={!!busy} onclick={still}></Button>
-      <Round class="round" icon="flip" aria-label="Turn the Camera Around" title="Turn the Camera Around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)} />
+    <div id="art-do">
+      {#if mode === 'photo'}<Round icon="image" aria-label="Choose a Photo" title="Another Photo" disabled={!!busy} onclick={() => file.click()} />{/if}
+      {#if mode === 'camera'}<Round icon="close" aria-label="Close the Camera" title="Close the Camera" onclick={leave} />
+        <Round icon="flip" aria-label="Turn the Camera Around" title="Turn the Camera Around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)} />
+      {:else}<Round icon="camera" aria-label="Use the Camera" title="Use the Camera" disabled={broken || !!busy} onclick={() => look_()} />{/if}
+      {#if mode !== 'empty'}<Round icon="dice" aria-label="Random Colors" title="Random Colors" onclick={surprise} />
+        <Round icon="knob" lamp="warm" on={tuning} aria-label="Fine Tuning" title="Fine Tuning" aria-pressed={tuning} onclick={() => { tuning = !tuning; }} />{/if}
+    </div>
+    {#if tuning && mode !== 'empty'}
+      <div id="knobs">
+        <label>Haze<input type="range" min="0" max="1.25" step="0.01" bind:value={power} style:--at="{power / 1.25 * 100}%" /></label>
+        {#each KNOBS as k (k)}<label>{LABELS[k]}<input type="range" min="0" max="1" step="0.01" bind:value={knobs[k]} style:--at="{knobs[k] * 100}%" /></label>{/each}
+      </div>
     {/if}
-    {#if mode !== 'empty'}<Round class="round" icon="tune" aria-label="Fine Tuning" title="Fine Tuning" aria-pressed={tuning} onclick={() => { tuning = !tuning; }} />{/if}
   </div>
-  <Round id="art-close" icon="close" aria-label="Close" title="Close" onclick={close} />
+
+  <div id="looks" role="group" aria-label="Look" bind:this={strip}>{#each [...LOOKS, ...(mix ? [mix] : [])] as x, i (x.name)}<Button plain aria-pressed={x === look} onclick={() => { demo?.stop(); choose(x); reveal(); }}><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{title(x.name)}{#if x.by}<small>{title(x.by)}</small>{/if}</Button>{/each}</div>
 </section>

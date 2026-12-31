@@ -6,7 +6,7 @@
   import Play from '../lib/Play.svelte';
   import Act from '../lib/Act.svelte';
   let { song, player, play, turn, open, at } = $props();
-  const TABS = [['', 'home', 'Home'], ['search', 'find', 'Search'], ['library', 'lib', 'Playlists, Bands and Compilations'], ['art', 'image', 'Shoegaze Yourself']];
+  const TABS = [['', 'home', 'Home'], ['search', 'find', 'Search'], ['library', 'lib', 'Playlists, Bands and Compilations'], ['art', 'pedal', 'Shoegaze Yourself']];
 </script>
 
 <div id="foot" class="pn">

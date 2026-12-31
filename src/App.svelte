@@ -599,7 +599,7 @@
     {#snippet history()}<History list={diary} plays={heardAll} total={listenCount()} {player} play={() => tapList(diary)} {playFrom} random={() => mixList(diary)} rate={openRate} />{/snippet}
     {#snippet about()}<About count={playable(all).length} tofind={unfound.songs.length} />{/snippet}
     {#snippet wait()}<Top name="Loading" />{/snippet}
-    {#snippet art()}<Art close={() => view.leave()} />{/snippet}
+    {#snippet art()}<Art />{/snippet}
     {#snippet records()}{#if phone.on}<PFull song={heard} {player} play={playHeard} {turn} random={nextRandom} repeat={nextRepeat} {flip} nope={() => nope()} sheet={(kind, s) => sheet.open(kind, s)} close={() => (went > 0 ? window.history.back() : view.leave())} />{:else}
       <div id="front" class={{ other: front !== heard }} {...swipe}><a class="t" href={songLink(front)}>{front.title}</a><a class="b" href={bandLink(front)}>{front.name}</a>
         <p>{#if player.song}From {#if player.list}<a href={player.list.n}>{player.list.name}</a>{:else}<a href="all">All Songs</a>{/if}{:else if firstList}<a href={firstList.n}>{firstList.name}</a>{/if}</p></div>
