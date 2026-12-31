@@ -46,6 +46,9 @@ export class Player {
     for (const v of blocked) this.dead.add(v);
   }
 
+  // Is this the list that is on, and does it play? Every play button and every record asks here.
+  isOn(list) { return !!this.song && this.list === list && (!list || list.songs.includes(this.song)); }
+  plays(list) { return this.going && this.isOn(list); }
   get going() { return this.status === 'loading' || this.status === 'playing'; }
   // A song can be in many videos. Take the one from this list, or any that plays here.
   pick(song, list = this.list) {

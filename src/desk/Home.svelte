@@ -14,7 +14,6 @@
   let { song, from, next, player, count, quick, fresh, icon, moods, mine, site, volumes, artists, every, tofind, play, turn, flip, nope, rate, playAny, playList, yolo, keep } = $props(); // song: the one that plays, or that waits
   $effect(() => { wakeBands(); });
   const any = $derived(player.going && player.shuffle === 'all');
-  const live = (p) => player.going && player.list === p && player.shuffle !== 'all';
   const bands = $derived(me.who === 'guest' ? [] : [...artists.values()].filter((a) => follows(a.songs[0].by)).sort((a, b) => follows(b.songs[0].by).localeCompare(follows(a.songs[0].by))));
   // Bands with more than one song, other ones each time.
   const some = untrack(() => every.filter((a) => a.songs.length > 1).map((a) => [Math.random(), a]).sort((a, b) => a[0] - b[0]).slice(0, 20).map((x) => x[1]));
@@ -38,7 +37,7 @@
 <main class="body dhome">
   <div class="moods1">
     <Mood of="any" live={any} title="Any of {count.toLocaleString('en')} songs" onclick={playAny} />
-    {#each moods as p (p.n)}<Mood of={p.mood} live={live(p)} onclick={() => playList(p)} />{/each}
+    {#each moods as p (p.n)}<Mood of={p.mood} live={player.plays(p)} onclick={() => playList(p)} />{/each}
     <Mood of="yolo" aria-label="YOLO: a random moment of a random compilation" title="A Random Moment of a Random Compilation" onclick={yolo} />
   </div>
   <Shelf name={fresh ? 'Random' : 'Recent'} lists={quick} {icon} {player} play={playList} />

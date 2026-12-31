@@ -87,7 +87,7 @@
   const favorites = { n: 'favorites', icon: 'starred', videos: [], empty: 'Star a song to add it.', get name() { return guest() ? 'Favorites (Editorial)' : 'Favorites'; },
     get songs() { return byStar(guest() ? lovedThere : loved); } };
   const editorial = { n: 'editorial', icon: 'starred', name: 'Favorites (Editorial)', videos: [], empty: 'Nothing yet.', get songs() { return byStar(lovedThere); } };
-  const best = { n: 'best', icon: 'rank', videos: [], empty: 'Grade a song to add it.', get name() { return guest() ? 'Best Songs (Editorial)' : 'Best Songs'; },
+  const best = { n: 'best', icon: 'rank', videos: [], empty: 'Grade a song to add it.', grade: (s) => (guest() ? gradeThere(s) : gradeOf(s)), get name() { return guest() ? 'Best Songs (Editorial)' : 'Best Songs'; },
     get songs() { return guest() ? byGrade(gradeThere, lovedThere) : byGrade(gradeOf, loved); } };
   const renegades = { n: 'renegade', icon: 'noped', name: 'Renegade Shoegaze', videos: [], empty: 'Dislike a song to add it.',
     get songs() { return here().filter(renegade).sort((a, b) => renegade(b).localeCompare(renegade(a))); } };
@@ -212,7 +212,7 @@
   const playHeard = () => { const stay = page.kind !== 'song'; if (player.kept && !stay) view.choose(); if (player.song) player.toggle(); else play(heard, firstSongs, firstList, stay); };
   function playList(p) {
     const songs = p ? p.songs : all;
-    if (player.song && player.list === p && songs.includes(player.song)) { player.toggle(); return; }
+    if (player.isOn(p)) { player.toggle(); return; }
     if (p?.mood) { playMood(p); return; }
     const some = songs.filter((s) => player.flows(s)), s = player.shuffle ? weighted(some) : some[0];
     if (s || playable(songs)[0]) play(s || playable(songs)[0], songs, p);
@@ -488,12 +488,12 @@
   // Leaving "any song" for a playlist or a song: it plays in order again.
   // The random knob has "all" too. Set there, it stays on until you change it there.
   const orderly = () => { if (player.shuffle === 'all' && anyTile) random(''); };
-  const tapList = (p) => { const was = player.shuffle === 'all' && player.going && player.list === p; orderly(); if (!was) playList(p); };
+  const tapList = (p) => { if (!player.isOn(p)) orderly(); playList(p); };
   const tapSong = (s, songs, p) => { if (s !== player.song) orderly(); if (songs) play(s, songs, p); else playSong(s); };
   // The random button of a playlist plays it, in any order. While it plays, it is a switch.
   function mixList(p) {
     const songs = p ? p.songs : all;
-    if (player.song && player.list === p && songs.includes(player.song) && player.shuffle !== 'all') { random(player.shuffle ? '' : 'list'); player.say(player.shuffle ? 'Random is on.' : 'Random is off.'); if (!player.going) playHeard(); return; }
+    if (player.isOn(p) && player.shuffle !== 'all') { random(player.shuffle ? '' : 'list'); player.say(player.shuffle ? 'Random is on.' : 'Random is off.'); if (!player.going) playHeard(); return; }
     random('list');
     const s = fresh(songs) || playable(songs)[0];
     if (s) play(s, songs, p);

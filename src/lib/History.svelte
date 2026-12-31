@@ -8,7 +8,7 @@
   import { playsOf } from './plays.svelte.js';
   import { phone } from './phone.svelte.js';
   let { list, plays, total, player, play, playFrom, random, rate } = $props(); // plays: [{ song, at }]. total: also the ones that are too old to be here
-  const on = $derived(player.list === list), live = $derived(on && player.going);
+  const on = $derived(player.isOn(list)), live = $derived(player.plays(list));
   const years = $derived([...new Set(plays.map((x) => new Date(x.at).getFullYear()))]);
   let year = $state(0), many = $state(150);
   const rows = $derived(plays.map((x, i) => ({ ...x, i, when: new Date(x.at) })).filter((x) => !year || x.when.getFullYear() === year));

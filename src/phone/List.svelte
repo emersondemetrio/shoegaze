@@ -17,7 +17,7 @@
   import { skyline, longest } from './skyline.js';
   let { list, songs, player, play, playSong, random, rate, aim, empty, similar, isSimilar, about, sites, openIt, add, remove, editing = $bindable(false), more } = $props(); // list is null for all songs
   const name = $derived(list ? list.name : 'All Songs'), band = $derived(!!list?.artist), own = $derived(!!list?.here);
-  const on = $derived(player.list === list && songs.includes(player.song)), live = $derived(on && player.going);
+  const on = $derived(player.isOn(list)), live = $derived(player.plays(list));
   const letters = $derived(list ? [] : [...new Set(songs.map((s) => s.letter))]);
   let letter = $state(last);
   $effect.pre(() => { if (!list && aim) letter = last = aim.letter; });
@@ -70,7 +70,7 @@
         <Play {live} onclick={play} />{/if}
     </div>
     {#if letters.length}<Letters {letters} bind:letter pick={(l) => { last = l; }} />{/if}
-    <div class="rows">{#each shown as s (s.id)}<Row song={s} {player} play={playSong} {rate} own={band} note={list?.note?.(s)} />{/each}</div>
+    <div class="rows">{#each shown as s, i (s.id)}<Row song={s} {player} play={playSong} {rate} own={band} note={list?.note?.(s)} place={list?.grade && i + 1} grade={list?.grade?.(s)} />{/each}</div>
     {#if own && !songs.length}<Line icon="plus" name="Add Songs" onclick={add} />{/if}
     {@render more?.()}
   {/if}

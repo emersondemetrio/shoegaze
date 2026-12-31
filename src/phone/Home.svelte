@@ -18,7 +18,6 @@
   const bands = $derived(me.who === 'guest' ? [] : [...artists.values()].filter((a) => follows(a.songs[0].by)).sort((a, b) => follows(b.songs[0].by).localeCompare(follows(a.songs[0].by))));
   // Bands with more than one song, other ones each time.
   const some = untrack(() => every.filter((a) => a.songs.length > 1).map((a) => [Math.random(), a]).sort((a, b) => a[0] - b[0]).slice(0, 14).map((x) => x[1]));
-  const live = (p) => player.going && player.list === p && player.shuffle !== 'all';
   const name = (p) => (Number(p.n) ? `Compilation #${p.n}` : p.name);
 </script>
 
@@ -31,11 +30,11 @@
   </section>
   <div class="moods1">
     {#if player.song}<Mood of="any" live={any} onclick={playAny} />{/if}
-    {#each moods as p (p.n)}<Mood of={p.mood} live={live(p)} onclick={() => playList(p)} />{/each}
+    {#each moods as p (p.n)}<Mood of={p.mood} live={player.plays(p)} onclick={() => playList(p)} />{/each}
     <Mood of="yolo" aria-label="YOLO: a random moment of a random compilation" title="A Random Moment of a Random Compilation" onclick={yolo} />
   </div>
   <div class="quick">
-    {#each quick as p (p.n)}<Play class={{ now: player.list === p && !!player.song }} live={live(p)} of={name(p)} onclick={() => playList(p)}>{#snippet children()}<span class="c"><Cover of={'list ' + (p.was || p.n)} />{#if live(p)}<Icon name="pause" />{:else if icon(p)}<Icon name={icon(p)} />{/if}</span><b>{name(p)}</b>{/snippet}</Play>{/each}
+    {#each quick as p (p.n)}<Play class={{ now: player.isOn(p) }} live={player.plays(p)} of={name(p)} onclick={() => playList(p)}>{#snippet children()}<span class="c"><Cover of={'list ' + (p.was || p.n)} />{#if player.plays(p)}<Icon name="pause" />{:else if icon(p)}<Icon name={icon(p)} />{/if}</span><b>{name(p)}</b>{/snippet}</Play>{/each}
   </div>
   {#if keep.count}<p class="late"><Button onclick={keep.again}>{keep.count} {keep.count === 1 ? 'change' : 'changes'} not saved. Try again.</Button></p>{/if}
   <Shelf name="My Playlists" lists={mine} {player} play={playList} />

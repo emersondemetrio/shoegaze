@@ -56,9 +56,9 @@ export function previews(root, index, db) {
     }
     const has = (what) => here.filter((s) => wall.songs[s.id]?.[what]).sort((a, b) => (wall.songs[a.id][what] < wall.songs[b.id][what] ? 1 : -1));
     if (at === 'favorites' || at === 'editorial') return listed('Favorites', has('star'), 'list favorites');
-    if (at === 'best') return listed('Best songs', has('grade'), 'list best');
+    if (at === 'best') return listed('Best Songs', has('grade'), 'list best');
     if (['hazy', 'colorful', 'dark', 'melancholic'].includes(at)) return listed(at[0].toUpperCase() + at.slice(1), here.filter((s) => (wall.songs[s.id]?.moods || s.guess).includes(at)), 'list ' + at, at);
-    if (at === 'all') return { title: 'All songs', text: count(here.length), card: { name: 'All songs', sub: count(here.length), paint: 'list all' } };
+    if (at === 'all') return { title: 'All Songs', text: count(here.length), card: { name: 'All Songs', sub: count(here.length), paint: 'list all' } };
     if (at === 'bands') return { title: 'Bands', text: count(bands.size, 'band'), card: { name: 'Bands', sub: count(bands.size, 'band'), paint: 'list bands' } };
     if (at === 'compilations') return { title: 'Compilations', text: count(volumes.length, 'compilation'), card: { name: 'Compilations', sub: String(volumes.length), paint: 'list 98' } };
     if (at === 'library') return { title: 'Playlists', text: 'shoegaze playlists', card: { name: 'Playlists', paint: 'list y6h8' } };

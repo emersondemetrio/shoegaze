@@ -12,7 +12,7 @@
   import Sleeve from './Sleeve.svelte';
   let { list, songs, player, play, playSong, random, rate, keep, empty, aim, edit, add } = $props(); // list is null for all songs
   const name = $derived(list ? list.name : 'All Songs'), own = $derived(!!list?.here);
-  const on = $derived(player.list === list && songs.includes(player.song)), live = $derived(on && player.going);
+  const on = $derived(player.isOn(list)), live = $derived(player.plays(list));
   // Thousands of songs come one letter at a time.
   const letters = $derived(list ? [] : [...new Set(songs.map((s) => s.letter))]);
   let letter = $state(last);
@@ -31,5 +31,5 @@
 </Top>
 <main class="body">
   {#if letters.length}<Letters {letters} bind:letter pick={(l) => { last = l; }} />{/if}
-  <div class="rows">{#each shown as s (s.id)}<Row song={s} {player} play={playSong} {rate} note={list?.note?.(s)} />{/each}</div>
+  <div class="rows">{#each shown as s, i (s.id)}<Row song={s} {player} play={playSong} {rate} note={list?.note?.(s)} place={list?.grade && i + 1} grade={list?.grade?.(s)} />{/each}</div>
 </main>

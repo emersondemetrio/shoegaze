@@ -5,11 +5,11 @@
   import Play from './Play.svelte';
   import { cover } from './covers.js';
   let { list, icon, player, play, note } = $props(); // note: shown in place of the number of songs
-  const live = $derived(player.going && player.list === list);
+  const live = $derived(player.plays(list));
   const count = $derived(list.songs.length ? `${list.songs.length} ${list.songs.length === 1 ? 'song' : 'songs'}` : 'Nothing yet');
 </script>
 
-<div class={['tile', { now: player.list === list && !!player.song }]}>
+<div class={['tile', { now: player.isOn(list) }]}>
   <Play {live} of={list.name} disabled={!list.songs.length} onclick={() => play(list)}>{#snippet children(go)}<Cover of={list.artist ? list.songs[0].artist : 'list ' + (list.was || list.n)} size={130} />{#if Number(list.n)}<b>#{list.n}</b>{:else if icon}<Icon name={icon} />{/if}<i><Icon name={go} /></i>{/snippet}</Play>
   <a href={list.n}>{Number(list.n) ? `Compilation #${list.n}` : list.name}</a><small>{note || list.says || count}</small>
 </div>
