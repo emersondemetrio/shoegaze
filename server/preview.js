@@ -6,7 +6,7 @@ import { Worker } from 'node:worker_threads';
 import { beside } from './beside.js';
 const { makeCatalog, artistKey } = await import(beside('catalog.js'));
 
-const SITE = 'https://shoegaze.io/', TEXT = 'every shoegaze song i ever loved';
+const SITE = 'https://shoegaze.io/', TEXT = 'All the shoegaze you ever needed.';
 const count = (n, what = 'song') => `${n.toLocaleString('en')} ${n === 1 ? what : what + 's'}`;
 const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -62,7 +62,7 @@ export function previews(root, index, db) {
     if (at === 'bands') return { title: 'Bands', text: count(bands.size, 'band'), card: { name: 'Bands', sub: count(bands.size, 'band'), paint: 'list bands' } };
     if (at === 'compilations') return { title: 'Compilations', text: count(volumes.length, 'compilation'), card: { name: 'Compilations', sub: String(volumes.length), paint: 'list 98' } };
     if (at === 'library') return { title: 'Playlists', text: 'shoegaze playlists', card: { name: 'Playlists', paint: 'list y6h8' } };
-    if (at === 'about') return { title: 'About', text: "underground doesn't mean unknown", card: { name: 'About', sub: TEXT, paint: 'list about' } };
+    if (at === 'about') return { title: 'About', text: "Underground doesn't mean unknown.", card: { name: 'About', sub: TEXT, paint: 'list about' } };
     if (at === 'art') return { title: 'Shoegaze yourself', text: 'shoegaze filters for your photo', card: { name: 'Shoegaze yourself', sub: 'shoegaze filters for your photo', paint: 'list art' } };
     return null;
   }

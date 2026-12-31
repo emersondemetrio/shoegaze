@@ -5,7 +5,7 @@
   let { count, bands, tofind } = $props();
 </script>
 
-<Top name="About">{#snippet sub()}every shoegaze song i ever loved{/snippet}</Top>
+<Top name="About">{#snippet sub()}All the shoegaze you ever needed.{/snippet}</Top>
 <main class="body about">
   <section>
     <h3>lost songs</h3>

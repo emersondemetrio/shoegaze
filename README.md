@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/haze.svg" alt="shoegaze, very blurry" width="100%"></p>
 
-<p align="center"><i>every shoegaze song i ever loved<br>all of them slightly out of focus</i></p>
+<p align="center"><i>All the shoegaze you ever needed.<br>All of it slightly out of focus.</i></p>
 
 <br>
 
