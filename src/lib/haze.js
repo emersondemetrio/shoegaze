@@ -8,6 +8,7 @@ const hex = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16) / 255);
 export const LOOKS = [
   // Named after records, for how they feel. The colors are our own, not taken from the sleeves.
   // `trip` pulls the color channels apart, `ripple` bends the picture like water,
+  // `plate` prints it all in one ink, from its shadow to its color, and only the brightest light stays white,
   // `drain` takes the color out first, `crush` makes it darker and harder, `rough` turns the grain into cheap paper.
   { name: 'loveless', by: 'mbv', sky: ['#3a0526', '#ff2f6e', '#ffc3cf'], other: '#c01fa8', leak: '#ff2a4a', blur: 0.7, glow: 0.75, wash: 0.95, grain: 0.5, echo: 0.85, smear: 1.9, lift: 0.08, trip: 0.15, ripple: 0.1 },
   { name: 'colour trip', by: 'ringo deathstarr', sky: ['#1b0b5c', '#ff3fa0', '#fff06a'], other: '#00b8d8', leak: '#ff7a1a', blur: 0.4, glow: 0.6, wash: 0.5, grain: 0.25, echo: 0.6, smear: 0.35, lift: 0.04, trip: 1, ripple: 0.25 },
@@ -17,8 +18,8 @@ export const LOOKS = [
   { name: 'nowhere', by: 'ride', sky: ['#0a0f1c', '#6d7c92', '#f2f5fa'], other: '#495a80', leak: '#aebfe0', blur: 0.5, glow: 0.5, wash: 1, grain: 0.6, echo: 0.8, smear: 0.7, lift: 0.03, trip: 0, ripple: 0 },
   { name: 'pipe dreams', by: 'whirr', sky: ['#0a0d09', '#7c4120', '#cdb27c'], other: '#4d5c36', leak: '#7a2c12', blur: 0.45, glow: 0.3, wash: 0.95, grain: 0.45, echo: 0.45, smear: 0.7, lift: 0.03, drain: 0.45, crush: 0.6, rough: 0.25 },
   { name: 'around', by: 'whirr', sky: ['#040404', '#5a5a5a', '#ededed'], other: '#4a4a4a', leak: '#3c3c3c', blur: 0.3, glow: 0.3, wash: 1, grain: 0.85, echo: 0.3, smear: 0.35, lift: 0, drain: 1, crush: 0.85, rough: 1 },
-  // One flat red and one thin white line: the line is the light near the ground.
-  { name: 'seabed sunset', by: 'sinking summer', sky: ['#4a0512', '#ee1935', '#fff0ec'], other: '#c40f2c', leak: '#fff4f0', blur: 0.5, glow: 0.5, wash: 1, grain: 0.2, echo: 0.35, smear: 0.3, lift: 0.03, trip: 0, ripple: 0.45, drain: 0.7 },
+  // One flat red. On the site the only white is the line of light near the ground. A photo becomes shades of that red, and nothing in it bends.
+  { name: 'seabed sunset', by: 'sinking summer', sky: ['#4a0512', '#ee1935', '#fff0ec'], other: '#c40f2c', leak: '#fff4f0', blur: 0.3, glow: 0.3, wash: 1, grain: 0.16, echo: 0, smear: 0.2, lift: 0, plate: 1 },
   // And four without a record. Sunset is what the site wears at first.
   { name: 'pink haze', sky: ['#2a0f3a', '#d03c78', '#ffd3c2'], other: '#5f4fd0', leak: '#ff5a86', blur: 0.62, glow: 0.8, wash: 0.8, grain: 0.35, echo: 0.5, smear: 0.4, lift: 0.06 },
   { name: 'pastel', sky: ['#544f9c', '#e884ac', '#fff1e2'], other: '#6fa3e8', leak: '#ffa98e', blur: 0.42, glow: 0.6, wash: 0.74, grain: 0.2, echo: 0.3, smear: 0.14, lift: 0.22 },
@@ -49,7 +50,7 @@ const BLUR = `${HEAD} uniform vec2 dir;
 void main(){ vec3 c=vec3(0.); float n=0.; for(int i=-10;i<=10;i++){ float w=exp(-float(i*i)/40.); c+=texture(src,uv+dir*float(i)).rgb*w; n+=w; } o=vec4(c/n,1.); }`;
 const FINAL = `${HEAD}
 uniform sampler2D soft, glowing; uniform vec2 flip, size; uniform vec3 low, mid, high, other, leak;
-uniform float blur, glow, wash, grain, echo, smear, lift, trip, ripple, drain, crush, rough, seed, moment; uniform int taps;
+uniform float blur, glow, wash, grain, echo, smear, lift, trip, ripple, drain, crush, rough, plate, seed, moment; uniform int taps;
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 float cloud(vec2 p){ float v=0.,a=.5; for(int i=0;i<4;i++){ v+=a*noise(p); p=p*2.+7.3; a*=.5; } return v; }
@@ -91,7 +92,8 @@ void main(){
   float veil=smoothstep(.55,.85,cloud(wide*vec2(.9,1.6)+seed*31.+4.));
   c=screen(c,leak*veil*wash*.6);
   c=c*(1.-lift)+mix(low,mid,.35)*lift+lift*.12;
-  vec2 v=(uv-.5)*2.; c=mix(c,c*mix(low,vec3(.5),.4)*1.3,smoothstep(.55,1.9,dot(v,v))*.6*max(wash,blur));
+  float ink=smoothstep(.04,.62,l); c=mix(c,mix(mix(low*1.1,mid,ink),high,smoothstep(.6,1.,l)*.85),plate);
+  vec2 v=(uv-.5)*2.; c=mix(c,c*mix(low,vec3(.5),.4)*1.3,smoothstep(.55,1.9,dot(v,v))*.6*max(wash,blur)*(1.-.7*plate));
   float scale=max(size.x,size.y)/1000.; vec2 g=floor(uv*size/max(1.,scale))+moment*61.;
   float dust=(hash(g)+hash(g+9.7)+hash(g*1.7+3.1))/3.-.5; 
   // Rough: bigger grains with the threads of the paper in them, strongest in the greys.
@@ -165,7 +167,7 @@ export function makeHaze(canvas) {
         bind(0, src); gl.uniform1i(at('src'), 0); bind(1, soft); gl.uniform1i(at('soft'), 1); bind(2, glowing); gl.uniform1i(at('glowing'), 2);
         flips(at); gl.uniform2f(at('size'), W, H); gl.uniform1i(at('taps'), taps);
         ['low', 'mid', 'high'].forEach((n, i) => gl.uniform3fv(at(n), hex(look.sky[i]))); gl.uniform3fv(at('leak'), hex(look.leak)); gl.uniform3fv(at('other'), hex(look.other));
-        for (const n of [...KNOBS, 'smear', 'lift', 'trip', 'ripple', 'drain', 'crush', 'rough']) gl.uniform1f(at(n), knobs[n] || 0);
+        for (const n of [...KNOBS, 'smear', 'lift', 'trip', 'ripple', 'drain', 'crush', 'rough', 'plate']) gl.uniform1f(at(n), knobs[n] || 0);
         gl.uniform1f(at('seed'), seed); gl.uniform1f(at('moment'), moment);
       });
     },
