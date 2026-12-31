@@ -201,7 +201,7 @@ node tools/guard.mjs    # stops if a song, a link, a video or a note would be lo
 
 The scripts only add. Nothing leaves this list by accident.
 
-Stars, thumbs down, grades and moods are saved in the browser. I can sign in, and then what I change goes to the database on my server ([PocketBase](https://pocketbase.io), in [`db/`](db)), and everybody sees it. Once a day a copy of it is saved in [`backup/`](backup).
+Stars, thumbs down, grades and moods are saved in the browser. I can sign in, and then what I change goes to the database on my server ([PocketBase](https://pocketbase.io), in [`db/`](db)), and everybody sees it. The colors of the site, and whether the video is shown in place of the cover, are kept there too. Once a day a copy of it is saved in [`backup/`](backup).
 
 <br>
 

@@ -31,8 +31,8 @@
     <Round icon="more" aria-label="More for This Song" onclick={() => sheet('song', song)} /></div>
   <div class="stand"><div class="sleeve"><Cover {song} album size={220} />
     <Play class="over" live={player.going} onclick={play}>{#snippet children()}{#if player.kept}<Round as="i" fill icon="go" />{/if}{/snippet}</Play>
-    {#if player.watching && player.song}<div class="big-tv" {@attach spot()}></div>{/if}<Watch {song} {player} {play} /></div></div>
-  <div class="who2"><!-- The small cover, until the video lies on it. --><span class="small-tv">{#if !player.watching}<i {@attach spot()}></i>{/if}<Cover {song} /></span><div><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a></div>
+    {#if player.big}<div class="big-tv" {@attach spot()}></div>{/if}<Watch {song} {player} {play} /></div></div>
+  <div class="who2"><!-- The small cover, until the video lies on it. --><span class="small-tv">{#if !player.big}<i {@attach spot()}></i>{/if}<Cover {song} /></span><div><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a></div>
     <Act what="add" {song} {rate} />
     <Act what="star" {song} of={song.title} /></div>
   <Seek {player} bind:held />

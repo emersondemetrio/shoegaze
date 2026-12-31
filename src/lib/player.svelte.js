@@ -16,7 +16,8 @@ export class Player {
   similar = $state(false); // the next song sounds like this one
   onshuffle = () => false; // plays one, and says if it did
   seen = $state(false); // the place for it, on the page of a song, is on the screen
-  watching = $state(false); // the video is big, in place of the cover
+  watching = $state(store.get('video') === 'on'); // the video is big, in place of the cover, on every song. Your account keeps it (account.svelte.js)
+  onwatch = () => {};
   note = $state('');       // what is going on, when it is not simply playing
   onend = () => {};        // the list is over, and the music goes on
   time = $state(0);        // seconds into the song, not into the video
@@ -42,6 +43,11 @@ export class Player {
   #patience = 0;
   #from = 0;
   #streak = []; // refused one after the other, with nothing heard in between
+
+  // Nothing is there to look at before the song starts.
+  get big() { return this.watching && !!this.song && !this.kept; }
+  watch(on) { this.watchQuietly(on); this.onwatch(on); }
+  watchQuietly(on) { this.watching = on; store.set('video', on ? 'on' : 'off'); }
 
   constructor(blocked) {
     if (this.#tabs) this.#tabs.onmessage = () => this.#giveWay();

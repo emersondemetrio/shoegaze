@@ -37,7 +37,14 @@ const inside = ({ token, record }) => {
   state.token = token; state.email = record.email; state.admin = record.role === 'admin'; keep(); setWho(state.admin ? 'admin' : 'member');
   // The colors are the same on all your devices. A new account takes the ones that are on.
   if (record.colors) wearQuietly(record.colors); else if (record.colors === '') ask('shoegaze/colors', { name: colors.auto ? 'auto' : colors.name }).catch(() => {});
+  if (record.video) screen?.watchQuietly(record.video === 'on'); else if (record.video === '' && screen) ask('shoegaze/video', { on: screen.watching }).catch(() => {});
 };
+// The same for the video in place of the cover.
+let screen = null;
+export function keepVideo(player) {
+  screen = player;
+  player.onwatch = (on) => { if (state.token) ask('shoegaze/video', { on }).catch(() => { /* it stays in this browser */ }); };
+}
 onwear((name) => { if (state.token) ask('shoegaze/colors', { name }).catch(() => { /* it stays in this browser */ }); });
 // What somebody said before. The admin's is on the wall.
 async function loadMine() {
