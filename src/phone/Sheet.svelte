@@ -6,7 +6,7 @@
   import Button from '../lib/Button.svelte';
   import Round from '../lib/Round.svelte';
   import Icon from '../lib/Icon.svelte';
-  import { loved, toggleStar, gradeOf, renegade } from '../lib/marks.svelte.js';
+  import { loved, toggleStar, gradeShown, renegade } from '../lib/marks.svelte.js';
   import { openLists, makeList, putIn, takeFrom, holds, wantList } from '../lib/lists.svelte.js';
   import { need } from '../lib/join.svelte.js';
   import { me } from '../lib/wall.svelte.js';
@@ -59,7 +59,7 @@
       <div class="grid">
         {@render it(loved(song) ? 'starred' : 'star', 'Favorite', me.who === 'guest' ? then(() => toggleStar(song)) : () => toggleStar(song), !!loved(song))}
         {@render it('addto', 'Playlist', me.who === 'guest' ? then(() => open('add', song)) : () => open('add', song))}
-        {@render it('rank', 'Grade', me.who === 'guest' ? then(() => open('grade', song)) : () => open('grade', song), !!gradeOf(song), gradeOf(song) || '')}
+        {@render it('rank', 'Grade', me.who === 'guest' ? then(() => open('grade', song)) : () => open('grade', song), !!gradeShown(song), gradeShown(song) || '')}
         {@render it('mood', 'Mood', me.who === 'guest' ? then(() => open('mood', song)) : () => open('mood', song))}
         {@render it('rabbit', 'Similar', then(() => similar(song)), player.similar && player.song === song)}
         {@render it('people', 'Band', then(() => { go(bandLink(song)); }))}

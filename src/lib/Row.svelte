@@ -9,7 +9,7 @@
   import { renegade } from './marks.svelte.js';
   import { cover } from './covers.js';
   import { bandLink, songLink } from './catalog.js';
-  let { song, player, play, rate, own, homes, note, slim, place, grade } = $props(); // own: on the band's own page, so its name is not needed. homes: the playlists it is in. note: shown in place of the album. slim: for a narrow place. place, grade: in Best Songs, which one it is and what it got
+  let { song, player, play, rate, own, homes, note, slim, place } = $props(); // own: on the band's own page, so its name is not needed. homes: the playlists it is in. note: shown in place of the album. slim: for a narrow place. place: in Best Songs, which one it is
   const here = $derived(player.song === song), going = $derived(here && player.going);
   const what = $derived(`${song.name}, ${song.title}`);
   const long = $derived.by(() => { const x = song.videos.find((y) => y.e), n = x ? Math.round(x.e - x.t) : 0; return n > 0 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : ''; });
@@ -21,7 +21,7 @@
   {#if place}<b class="place">{place}</b>{/if}
   <Play class="main" live={going} of="{song.title}, {song.name}" onclick={() => play(song)}>{#snippet children()}<span class="c"><Cover of={own ? `${song.name} ${song.album || song.title}` : song.artist} /></span>
     <span class="n"><b>{#if here}<i class={['bars', { still: !going }]}><u></u><u></u><u></u></i>{/if}{song.title}</b><small>{note || (own ? song.album && song.album !== song.title ? song.album : '' : song.name)}</small></span>{/snippet}</Play>
-  {#if place}<Act knob what="grade" given={grade} {song} {rate} of={what} />{:else}<Act what="star" {song} of={what} />{/if}
+  {#if place}<Act knob what="grade" {song} {rate} of={what} />{:else}<Act what="star" {song} of={what} />{/if}
   <Act what="song" class="dots" {song} {rate} of={what} />
 </div>
 {:else}
@@ -34,7 +34,7 @@
   {:else}<a class="b" href={bandLink(song)}>{song.name}</a>{#if !slim}<span class={['al', { note }]}>{note || (song.album !== song.title ? song.album : '')}</span>{/if}{/if}
   <span class="marks">
     <Act what="star" {song} of={what} />
-    <Act knob={!!place} what="grade" given={grade} {song} {rate} of={what} />
+    <Act knob={!!place} what="grade" {song} {rate} of={what} />
     {#if !slim}
       <Act what="add" {song} {rate} of={what} />
       <Act what="mood" class="wide" {song} {rate} of={what} />

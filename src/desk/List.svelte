@@ -31,5 +31,5 @@
 </Top>
 <main class="body">
   {#if letters.length}<Letters {letters} bind:letter pick={(l) => { last = l; }} />{/if}
-  <div class="rows">{#each shown as s, i (s.id)}<Row song={s} {player} play={playSong} {rate} note={list?.note?.(s)} place={list?.grade && i + 1} grade={list?.grade?.(s)} />{/each}</div>
+  <div class="rows">{#each shown as s, i (s.id)}<Row song={s} {player} play={playSong} {rate} note={list?.note?.(s)} place={list?.ranked && i + 1} />{/each}</div>
 </main>

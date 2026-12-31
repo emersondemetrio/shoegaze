@@ -2,10 +2,10 @@
   // The grade of a song as one big knob, 1 to 10. Turn it, tap a number, or use the arrow keys. It is saved when you let go.
   import Dial from './Dial.svelte';
   import Button from './Button.svelte';
-  import { gradeOf, setGrade } from './marks.svelte.js';
+  import { gradeOf, gradeShown, setGrade } from './marks.svelte.js';
   let { song, done } = $props();
   let held = $state(0);
-  const now = $derived(held || gradeOf(song) || 0);
+  const now = $derived(held || gradeShown(song));
   const spot = (i) => { const a = (135 + 30 * i) * Math.PI / 180; return `left:${50 + Math.cos(a) * 43}%;top:${50 + Math.sin(a) * 43}%`; };
   function turn(e) {
     const b = e.currentTarget.getBoundingClientRect();

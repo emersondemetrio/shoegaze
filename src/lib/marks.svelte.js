@@ -16,6 +16,8 @@ export const loved = (song) => mine(song, 'star', song.loved) ?? '';
 export const gradeOf = (song) => mine(song, 'grade', song.grade) ?? 0;
 export const lovedThere = (song) => wall.songs[song.id]?.star ?? song.loved ?? '';
 export const gradeThere = (song) => wall.songs[song.id]?.grade ?? song.grade ?? 0;
+// The grade on the page: yours, or the editorial one while you have no account.
+export const gradeShown = (song) => (me.who === 'guest' ? gradeThere(song) : gradeOf(song));
 export const MOODS = ['hazy', 'colorful', 'dark', 'melancholic'];
 // Yours, then what Emerson says, then the first guess.
 const moodsBefore = (song) => said('songs')[song.id]?.moods ?? wall.songs[song.id]?.moods ?? song.moods ?? song.guess;
@@ -70,7 +72,7 @@ export const toggleMood = (song, mood) => need('mood', () => toggleMood(song, mo
 export const RARE = 1 / 20;
 export function oddsOf(song, dice) {
   // Every time you finish a song counts like half a grade more, up to two grades.
-  const guest = me.who === 'guest', given = guest ? gradeThere(song) : gradeOf(song);
+  const guest = me.who === 'guest', given = gradeShown(song);
   const grade = (given || ((guest ? lovedThere(song) : loved(song)) ? 8 : 5.5)) + Math.min(2, (playsOf(song)?.f || 0) / 2);
   return (dice ? 1 : Math.exp((grade - 5.5) / 1.6)) * (renegade(song) ? RARE : 1);
 }

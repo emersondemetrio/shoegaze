@@ -17,7 +17,7 @@
   import { unsavedBands, settleBands, bandsChanged, everyFollow, wakeBands, bandLines } from './lib/bands.svelte.js';
   import { mediaKeys } from './lib/keys.svelte.js';
   import { songsOf } from './lib/split.js';
-  import { setSplit, MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, settle, everything, lovedThere, gradeThere, renegade, sendAway, forgive, removed, takeOut, marksOf, putBack, asLines } from './lib/marks.svelte.js';
+  import { setSplit, MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, settle, everything, lovedThere, gradeShown, renegade, sendAway, forgive, removed, takeOut, marksOf, putBack, asLines } from './lib/marks.svelte.js';
   import { listens, listenCount } from './lib/listens.svelte.js';
   import History from './lib/History.svelte';
   import About from './lib/About.svelte';
@@ -87,8 +87,8 @@
   const favorites = { n: 'favorites', icon: 'starred', videos: [], empty: 'Star a song to add it.', get name() { return guest() ? 'Favorites (Editorial)' : 'Favorites'; },
     get songs() { return byStar(guest() ? lovedThere : loved); } };
   const editorial = { n: 'editorial', icon: 'starred', name: 'Favorites (Editorial)', videos: [], empty: 'Nothing yet.', get songs() { return byStar(lovedThere); } };
-  const best = { n: 'best', icon: 'rank', videos: [], empty: 'Grade a song to add it.', grade: (s) => (guest() ? gradeThere(s) : gradeOf(s)), get name() { return guest() ? 'Best Songs (Editorial)' : 'Best Songs'; },
-    get songs() { return guest() ? byGrade(gradeThere, lovedThere) : byGrade(gradeOf, loved); } };
+  const best = { n: 'best', icon: 'rank', videos: [], empty: 'Grade a song to add it.', ranked: true, get name() { return guest() ? 'Best Songs (Editorial)' : 'Best Songs'; },
+    get songs() { return byGrade(gradeShown, guest() ? lovedThere : loved); } };
   const renegades = { n: 'renegade', icon: 'noped', name: 'Renegade Shoegaze', videos: [], empty: 'Dislike a song to add it.',
     get songs() { return here().filter(renegade).sort((a, b) => renegade(b).localeCompare(renegade(a))); } };
   const most = { n: 'most-played', icon: 'plays', name: 'Most Played', videos: [], empty: 'Songs you play show up here.', note: said,

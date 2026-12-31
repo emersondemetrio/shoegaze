@@ -3,13 +3,13 @@
   import Icon from './Icon.svelte';
   import Round from './Round.svelte';
   import Knob from './Knob.svelte';
-  import { loved, gradeOf, moodsOf, renegade, toggleStar } from './marks.svelte.js';
+  import { loved, gradeShown, moodsOf, renegade, toggleStar } from './marks.svelte.js';
   import { me } from './wall.svelte.js';
-  let { what, song, rate, of = '', on, given, knob = false, class: look, ...rest } = $props(); // rate(song, what) opens the rest. of: said after the label. on: for similar, which is about the player. knob: the grade as a knob, in the player and in Best Songs. given: the grade to show, when it is not yours
+  let { what, song, rate, of = '', on, knob = false, class: look, ...rest } = $props(); // rate(song, what) opens the rest. of: said after the label. on: for similar, which is about the player. knob: the grade as a knob, in the player and in Best Songs.
   const ACTS = {
     star: () => ({ lamp: 'warm', on: loved(song), icon: loved(song) ? 'starred' : 'star', says: 'Favorite', click: () => toggleStar(song) }),
     add: () => ({ icon: 'addto', says: 'Add to Playlist' }),
-    grade: () => { const g = given ?? gradeOf(song); return { lamp: 'warm', on: g, icon: 'rank', says: g ? `Grade: ${g} of 10` : 'Grade' }; },
+    grade: () => { const g = gradeShown(song); return { lamp: 'warm', on: g, icon: 'rank', says: g ? `Grade: ${g} of 10` : 'Grade' }; },
     mood: () => ({ lamp: 'cool', on: me.who !== 'guest' && moodsOf(song).length > 0, icon: 'mood', says: 'Mood' }),
     nope: () => ({ lamp: 'red', on: renegade(song), icon: renegade(song) ? 'noped' : 'nope', says: renegade(song) ? 'Remove from Renegade Shoegaze' : 'Dislike' }),
     similar: () => ({ lamp: 'pink', on, icon: 'rabbit', says: 'Play Similar Songs' }),
