@@ -11,6 +11,7 @@
   //   camera  the live picture        saving   making the PNG         says    while you drag or hold
   // On top of any of them: broken (no WebGL2, nothing works), asleep (the graphics card let go), over (a file above the page).
   // A failure never takes away what was on the wall before.
+  import Round from './Round.svelte';
   import { onMount, tick } from 'svelte';
   import Icon from './Icon.svelte';
   import { makeHaze, smearOf, mixLook, LOOKS, KNOBS } from './haze.js';
@@ -264,21 +265,21 @@
 
   <div id="art-do">
     {#if mode === 'empty'}
-      <button class="big" aria-label="Choose a photo" title="choose a photo" disabled={broken || !!busy} onclick={() => file.click()}><Icon name="image" /></button>
-      <button class="big second" aria-label="Use the camera" title="use the camera" disabled={broken || !!busy} onclick={() => look_()}><Icon name="camera" /></button>
+      <Round class="big" icon="image" aria-label="Choose a photo" title="choose a photo" disabled={broken || !!busy} onclick={() => file.click()} />
+      <Round class="big second" icon="camera" aria-label="Use the camera" title="use the camera" disabled={broken || !!busy} onclick={() => look_()} />
       <small>{touch ? '' : 'or drop one here, or paste it. '}your photo stays on your device</small>
     {:else if mode === 'photo'}
-      <button class="round" aria-label="Choose a photo" title="another photo" disabled={!!busy} onclick={() => file.click()}><Icon name="image" /></button>
-      <button class="round" aria-label="Use the camera" title="use the camera" disabled={!!busy} onclick={() => look_()}><Icon name="camera" /></button>
-      <button id="art-save" aria-label="Download" title="download" disabled={!!busy} onclick={save}><Icon name="save" /></button>
-      <button class="round" aria-label="Random colors" title="random colors" onclick={surprise}><Icon name="dice" /></button>
+      <Round class="round" icon="image" aria-label="Choose a photo" title="another photo" disabled={!!busy} onclick={() => file.click()} />
+      <Round class="round" icon="camera" aria-label="Use the camera" title="use the camera" disabled={!!busy} onclick={() => look_()} />
+      <Round id="art-save" icon="save" aria-label="Download" title="download" disabled={!!busy} onclick={save} />
+      <Round class="round" icon="dice" aria-label="Random colors" title="random colors" onclick={surprise} />
     {:else}
-      <button class="round" aria-label="Close the camera" title="close the camera" onclick={leave}><Icon name="close" /></button>
-      <button class="round" aria-label="Random colors" title="random colors" onclick={surprise}><Icon name="dice" /></button>
+      <Round class="round" icon="close" aria-label="Close the camera" title="close the camera" onclick={leave} />
+      <Round class="round" icon="dice" aria-label="Random colors" title="random colors" onclick={surprise} />
       <button id="shoot" aria-label="Take the picture" title="take the picture" disabled={!!busy} onclick={still}></button>
-      <button class="round" aria-label="Turn the camera around" title="turn the camera around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)}><Icon name="flip" /></button>
+      <Round class="round" icon="flip" aria-label="Turn the camera around" title="turn the camera around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)} />
     {/if}
-    {#if mode !== 'empty'}<button class="round" aria-label="Fine tuning" title="fine tuning" aria-pressed={tuning} onclick={() => { tuning = !tuning; }}><Icon name="tune" /></button>{/if}
+    {#if mode !== 'empty'}<Round class="round" icon="tune" aria-label="Fine tuning" title="fine tuning" aria-pressed={tuning} onclick={() => { tuning = !tuning; }} />{/if}
   </div>
   <button id="art-close" aria-label="Close" title="close" onclick={close}><Icon name="close" /></button>
 </section>

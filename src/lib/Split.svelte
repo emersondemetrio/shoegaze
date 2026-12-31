@@ -1,6 +1,7 @@
 <script>
   // Splits a video that is a whole album into its songs. Only for the admin.
   // Find the songs, paste a list, or mark them while you listen. Each line plays from its second, so you can check it.
+  import Round from './Round.svelte';
   import Icon from './Icon.svelte';
   import { clock, seconds, readList, lookUp } from './split.js';
   let { player, playAt, save } = $props(); // playAt: plays the album from a second of its video
@@ -42,11 +43,11 @@
         {#if now === null}<button type="button" onclick={() => playAt(whole, start)}><Icon name="go" />listen</button>{:else}<button type="button" onclick={mark}><Icon name="plus" />mark {clock(now)}</button>{/if}</div>
       <ol>{#each rows as r, i (r.key)}
         <li class={{ now: i === on, wrong: i === wrong }}>
-          <button type="button" class="i" title="play from here" aria-label="Play from {r.time}" disabled={good[i].t === null} onclick={() => playAt(whole, good[i].t)}><Icon name="go" /></button>
+          <Round icon="go" title="play from here" aria-label="Play from {r.time}" disabled={good[i].t === null} onclick={() => playAt(whole, good[i].t)} />
           <input class="time" bind:value={r.time} aria-label="Time" inputmode="numeric" />
-          <button type="button" class="i" title="starts now" aria-label="It starts now" disabled={now === null} onclick={() => { r.time = clock(now); }}><Icon name="clock" /></button>
+          <Round icon="clock" title="starts now" aria-label="It starts now" disabled={now === null} onclick={() => { r.time = clock(now); }} />
           <input bind:value={r.title} aria-label="Name" maxlength="200" />
-          <button type="button" class="i" title="take out" aria-label="Take out" onclick={() => { rows = rows.filter((x) => x !== r); }}><Icon name="close" /></button>
+          <Round icon="close" title="take out" aria-label="Take out" onclick={() => { rows = rows.filter((x) => x !== r); }} />
         </li>{/each}</ol>
       {#if says || wrong >= 0}<p role="status">{wrong >= 0 ? `line ${wrong + 1} needs a time inside the video, and a name` : says}</p>{/if}
       <div class="end2">{#if was}<button type="button" onclick={() => save(whole, null)}>one song again</button>{/if}<s></s><button type="button" onclick={() => box.close()}>cancel</button><button class="yes" disabled={rows.length < 2 || wrong >= 0}>save{rows.length > 1 ? ` ${rows.length} songs` : ''}</button></div>

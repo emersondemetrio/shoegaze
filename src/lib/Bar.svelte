@@ -1,6 +1,7 @@
 <script>
   // The player of a computer. One bar at the bottom of every page, always about the song that was started.
   // The song's name opens the song, the band's name opens the band, the cover plays. The phone has its own (src/phone/Foot.svelte).
+  import Round from './Round.svelte';
   import Icon from './Icon.svelte';
   import Play from './Play.svelte';
   import Act from './Act.svelte';
@@ -24,11 +25,11 @@
     <Act what="nope" {song} onclick={nope} />
   </div>
   <div class="how">
-    <button class={['i', 'random', { set: player.shuffle }]} title="random: {says}" aria-label="Random: {says}" aria-pressed={!!player.shuffle} onclick={random}><Icon name="any" />{#if player.shuffle === 'all'}<b>all</b>{/if}</button>
-    <button class="i skip" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)}><Icon name="prev" /></button>
+    <Round class="random" on={!!player.shuffle} dot={player.shuffle !== 'all'} title="random: {says}" aria-label="Random: {says}" aria-pressed={!!player.shuffle} onclick={random}><Icon name="any" />{#if player.shuffle === 'all'}<b>all</b>{/if}</Round>
+    <Round class="skip" icon="prev" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)} />
     <Play id="play" class={{ going, waiting: player.status === 'loading' }} live={going} onclick={play} />
-    <button class="i skip" id="next" aria-label="Next song" title="next" onclick={() => turn(1)}><Icon name="next" /></button>
-    <button class={['i', { set: player.repeat }]} id="repeat" aria-label="Repeat this song" title="repeat this song" aria-pressed={player.repeat} onclick={() => flip('repeat')}><Icon name="repeat" /></button>
+    <Round class="skip" icon="next" id="next" aria-label="Next song" title="next" onclick={() => turn(1)} />
+    <Round icon="repeat" on={!!(player.repeat)} dot id="repeat" aria-label="Repeat this song" title="repeat this song" aria-pressed={player.repeat} onclick={() => flip('repeat')} />
   </div>
   <div class="when">
     <span>{clock(at)}</span>

@@ -1,13 +1,12 @@
 /* The computer: everything wider than a phone. The sky is the page, the song that plays is on top of it, and all the rest is below the horizon. */
 @media(min-width:601px){
 :root{--side:max(4vw,22px);--ghost:-7px 1px 7px rgb(var(--g3)/.85),8px -1px 8px rgb(var(--g4)/.6);--lid:76px;--slot:62px}
-.i{flex:none;display:grid;place-items:center;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;background:none;color:inherit}button.i:hover,a.i:hover{background:rgb(255 241 234/.14)}
 
 /* The top of the window */
 header.desk{position:sticky;top:0;z-index:165;gap:6px;height:var(--lid);padding:0 var(--side);transition:background .25s}
 header.down{background:rgb(var(--dark)/.8);backdrop-filter:blur(22px) saturate(1.4)}
 header.desk h1{margin:0 20px 0 0;font-size:38px}
-header.desk nav{display:flex;gap:4px;margin-right:auto}header.desk nav .i{width:46px;height:46px}header.desk nav svg{width:25px;height:25px}header.desk nav [aria-current]{background:rgb(var(--dark)/.42)}
+header.desk nav{display:flex;gap:4px;margin-right:auto}header.desk nav .i{--r:46px}header.desk nav svg{width:25px;height:25px}header.desk nav [aria-current]{background:rgb(var(--dark)/.42)}
 header.desk form{width:min(330px,32vw);animation:wide .2s ease-out}@keyframes wide{from{width:46px;opacity:.4}}#search-open{width:46px;height:46px}#search-open svg{width:25px;height:25px}header.desk label{position:relative;display:block}header.desk label svg{position:absolute;left:14px;top:11px;width:22px;height:22px;pointer-events:none}
 #q{width:100%;height:44px;padding:0 12px 0 46px;border:0;border-radius:22px;background:rgb(var(--dark)/.4);color:var(--ink);font:inherit;appearance:none;transition:background .2s}#q:focus{background:rgb(var(--dark)/.75)}#q::placeholder{color:rgb(255 241 234/.72);opacity:1}
 header.desk .who{min-height:0;margin-left:4px;padding:0;background:none}header.desk .who:hover .avatar{box-shadow:0 0 0 3px var(--ink)}
@@ -38,8 +37,8 @@ header.desk .who{min-height:0;margin-left:4px;padding:0;background:none}header.d
 /* A song in a list */
 .row.dr{display:grid;grid-template-columns:46px minmax(0,1.4fr) minmax(0,1fr) minmax(0,.9fr) auto 44px;align-items:center;gap:0 16px;min-height:62px;padding:4px 0;border-bottom:1px solid rgb(255 241 234/.07);line-height:1.25;cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 62px}.dr:hover{background:linear-gradient(90deg,transparent,rgb(255 241 234/.06) 4% 96%,transparent)}
 .dr>.cov{position:relative;width:46px;height:46px;min-height:0;padding:0;border-radius:4px;overflow:hidden;background:var(--none)}
-.dr :is(.t,.b){justify-self:start;max-width:100%;padding:6px 0;overflow-wrap:anywhere;text-decoration:none}.dr .t{font-weight:700}.dr .b{text-decoration:underline;text-decoration-color:rgb(255 241 234/.3)}.dr a:hover{text-decoration:underline}.dr.here .t{color:var(--glow)}.dr .al{font-size:15px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.marks{display:flex}.dr .marks .i{width:40px;height:44px;color:var(--soft)}.dr .marks .i:hover{background:none;color:var(--ink)}.dr .marks svg{width:21px;height:21px}.dr .marks .set{color:var(--glow);font-weight:700}.dr .long{font-size:15px;color:var(--soft);text-align:right;font-variant-numeric:tabular-nums}
+.dr :is(.t,.b){justify-self:start;max-width:100%;padding:6px 0;overflow-wrap:anywhere;text-decoration:none}.dr .t{font-weight:700}.dr .b{text-decoration:underline;text-decoration-color:rgb(255 241 234/.3)}.dr a:hover{text-decoration:underline}.dr.here .t{color:var(--on)}.dr .al{font-size:15px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.marks{display:flex}.dr .marks .i{--r:40px;color:var(--dull)}.dr .marks .i:hover{background:none;color:var(--ink)}.dr .marks svg{width:21px;height:21px}.dr .marks .set{color:var(--on)}.dr .long{font-size:15px;color:var(--soft);text-align:right;font-variant-numeric:tabular-nums}
 .dr .lists{overflow:hidden}
 .row.dr.slim{grid-template-columns:46px minmax(0,1fr) auto;grid-template-rows:auto auto;min-height:60px}.slim>:is(.cov,.marks){grid-row:1/3}.slim>.marks{grid-column:3}.slim .t{align-self:end;padding:0}.slim .b{grid-column:2;grid-row:2;align-self:start;padding:0;font-size:15px;color:var(--soft)}
 .near .cov{display:block}
@@ -50,7 +49,7 @@ header.desk .who{min-height:0;margin-left:4px;padding:0;background:none}header.d
 
 /* The player */
 #bar{background:rgb(var(--dark)/.78);backdrop-filter:blur(26px) saturate(1.5);border-top:1px solid rgb(255 241 234/.12);box-shadow:none;grid-template-columns:minmax(0,1fr) minmax(300px,1.3fr) minmax(0,1fr)}
-#bar .i{width:42px;height:42px;color:var(--ink)}#bar .i svg{width:22px;height:22px}#bar .set{color:var(--glow);font-weight:700}#bar .skip svg{width:25px;height:25px}.how{gap:8px}.how .set{position:relative}.how .set::after{content:"";position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--glow)}.how .random b{position:absolute;right:-5px;bottom:-3px;padding:0 6px;border-radius:9px;background:var(--h2);color:var(--night);font-size:12px;line-height:17px}.how .random:has(b)::after{display:none}
+#bar .i{color:var(--idle)}#bar .i svg{width:22px;height:22px}#bar .set{color:var(--on)}#bar .skip{color:var(--ink)}#bar .skip svg{width:25px;height:25px}.how{gap:8px}.how .random b{position:absolute;right:-5px;bottom:-3px;padding:0 6px;border-radius:9px;background:var(--h2);color:var(--night);font-size:12px;line-height:17px}
 #play{position:relative;display:grid;place-items:center;width:52px;height:52px;min-height:0;padding:0;border-radius:50%}.then{gap:2px}.then :is(.yolo,.btn){display:grid;place-items:center;min-height:0;height:40px;margin-left:6px;padding:0 15px;border-radius:20px;font-size:15px;font-weight:700;background:rgb(255 241 234/.1)}.then .btn[aria-current]{background:var(--glow);color:var(--night)}.then :is(.yolo,.btn:not([aria-current])):hover{background:rgb(255 241 234/.22)}
 
 /* What opens on top */
@@ -58,7 +57,7 @@ header.desk .who{min-height:0;margin-left:4px;padding:0;background:none}header.d
 #sheet .ask{display:flex;align-items:center;width:100%;padding:10px 16px}#sheet .ask .tick{margin-right:12px}
 
 /* Changing a playlist, and search */
-.plist .hero{padding:24px var(--side) 44px}.plist .head{gap:10px;margin:0}.pn .name{height:90px;font-size:clamp(36px,4.6vw,64px);letter-spacing:-.05em;text-shadow:var(--ghost)}.plist .head .i{width:50px;height:50px;background:rgb(var(--dark)/.42)}
+.plist .hero{padding:24px var(--side) 44px}.plist .head{gap:10px;margin:0}.pn .name{height:90px;font-size:clamp(36px,4.6vw,64px);letter-spacing:-.05em;text-shadow:var(--ghost)}.plist .head .i{--r:50px;background:rgb(var(--dark)/.42)}
 .plist .prow,.psearch .prow{padding:0;border-bottom:1px solid rgb(255 241 234/.07)}.plist .prow{margin:0 var(--side)}.pn .grip{cursor:grab;margin:0 6px 0 -10px}.held .grip{cursor:grabbing}.psearch .prow .main:hover b{text-decoration:underline}.psearch h3{padding:0}.pn .prow .i:hover{background:rgb(255 241 234/.12)}
 .pn .dr .cov{border-radius:4px}.pn .dr .b{text-decoration:underline;text-decoration-color:rgb(255 241 234/.3)}
 }

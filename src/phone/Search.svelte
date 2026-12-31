@@ -3,6 +3,7 @@
 </script>
 <script>
   // Find a song, a band or a playlist. With `into`, the songs you tap go in that playlist.
+  import Round from '../lib/Round.svelte';
   import { untrack } from 'svelte';
   import Icon from '../lib/Icon.svelte';
   import Play from '../lib/Play.svelte';
@@ -34,7 +35,7 @@
 <div class={['pn', 'psearch', { into, body: query !== undefined }]}>
   {#if query === undefined}<form class="field" {@attach skyline} onsubmit={(e) => { e.preventDefault(); document.activeElement?.blur(); }}>
     {#if into}<p><b>add to {into.name}</b><button onclick={done} type="button">done</button></p>{/if}
-    <label><Icon name="find" /><input type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder={into ? 'song or band' : 'song, band or playlist'} aria-label="Search" bind:value={text} oninput={() => { more = 1; }} />{#if text}<button type="button" class="i" aria-label="Clear" onclick={(e) => { text = ''; e.currentTarget.parentNode.querySelector('input').focus(); }}><Icon name="close" /></button>{/if}</label>
+    <label><Icon name="find" /><input type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder={into ? 'song or band' : 'song, band or playlist'} aria-label="Search" bind:value={text} oninput={() => { more = 1; }} />{#if text}<Round icon="close" aria-label="Clear" onclick={(e) => { text = ''; e.currentTarget.parentNode.querySelector('input').focus(); }} />{/if}</label>
   </form>{/if}
   {#if words.length}
     {#each found as p (p.n)}{@const live = player.going && player.list === p}<div class="prow"><a class="main" href={p.n}><span class={['c', { round: p.artist }]}><canvas width="60" height="60" {@attach cover(p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n))}></canvas>{#if icon(p)}<Icon name={icon(p)} />{/if}</span><span class="n"><b>{p.name}</b><small>{p.artist ? 'band' : 'playlist'}, {p.songs.length} {p.songs.length === 1 ? 'song' : 'songs'}</small></span></a>{#if p.songs.length}<Play class="i" {live} of={p.name} onclick={() => playList(p)} />{/if}</div>{/each}

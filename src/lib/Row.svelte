@@ -20,7 +20,7 @@
   <Play class="main" live={going} of="{song.title}, {song.name}" onclick={() => play(song)}>{#snippet children()}<span class="c"><canvas width="60" height="60" {@attach cover(own ? `${song.name} ${song.album || song.title}` : song.artist)}></canvas></span>
     <span class="n"><b>{#if here}<i class={['bars', { still: !going }]}><u></u><u></u><u></u></i>{/if}{song.title}</b><small>{note || (own ? song.album && song.album !== song.title ? song.album : '' : song.name)}</small></span>{/snippet}</Play>
   <Act what="star" {song} of={what} />
-  <Act what="song" class="i dots" {song} {rate} of={what} />
+  <Act what="song" class="dots" {song} {rate} of={what} />
 </div>
 {:else}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -34,9 +34,9 @@
     <Act what="grade" {song} {rate} of={what} />
     {#if !slim}
       <Act what="add" {song} {rate} of={what} />
-      <Act what="mood" class="i wide" {song} {rate} of={what} />
-      <Act what="nope" class={['i', { wide: !renegade(song) }]} {song} {rate} of={what} />
-      <Act what="similar" class="i wide" {song} {rate} of={what} on={here && player.similar} />
+      <Act what="mood" class="wide" {song} {rate} of={what} />
+      <Act what="nope" class={[{ wide: !renegade(song) }]} {song} {rate} of={what} />
+      <Act what="similar" class="wide" {song} {rate} of={what} on={here && player.similar} />
     {/if}
     <Act what="song" {song} {rate} of={what} />
   </span>

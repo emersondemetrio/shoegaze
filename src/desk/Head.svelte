@@ -1,5 +1,6 @@
 <script>
   // The top of the window, on every page: where to go, search, the colors, and you.
+  import Round from '../lib/Round.svelte';
   import { tick, untrack } from 'svelte';
   import Icon from '../lib/Icon.svelte';
   import Colors from '../lib/Colors.svelte';
@@ -21,9 +22,9 @@
 <svelte:window onscroll={() => { down = scrollY > 40; }} />
 <header class={['desk', { down }]}>
   <h1><a href="./">shoegaze</a></h1>
-  <nav aria-label="Pages">{#each PAGES as [to, name, says] (to)}<a class="i" href={to || './'} title={says} aria-label={says} aria-current={at === to ? 'page' : undefined} onclick={(e) => close(e, to)}><Icon {name} /></a>{/each}</nav>
+  <nav aria-label="Pages">{#each PAGES as [to, name, says] (to)}<Round icon={name} href={to || './'} title={says} aria-label={says} aria-current={at === to ? 'page' : undefined} onclick={(e) => close(e, to)} />{/each}</nav>
   {#if shown}<form role="search" onsubmit={(e) => { e.preventDefault(); input.blur(); }}><label><Icon name="find" /><input id="q" bind:this={input} type="search" autocomplete="off" spellcheck="false" placeholder="song, band or playlist" aria-label="Search" value={query} oninput={(e) => find(e.target.value)} onblur={left} onkeydown={(e) => { if (e.key === 'Escape') { find(''); input.blur(); open = false; if (at === 'search') history.back(); } }} /></label></form>
-  {:else}<button class="i" id="search-open" title="search" aria-label="Search" onclick={focus}><Icon name="find" /></button>{/if}
+  {:else}<Round icon="find" id="search-open" title="search" aria-label="Search" onclick={focus} />{/if}
   <Colors {say} />
-  <button class="who" title={account.token ? 'your account' : 'sign in'} aria-label={account.token ? 'Your account' : 'Sign in'} onclick={who}><Avatar /></button>
+  <Round class="who" title={account.token ? 'your account' : 'sign in'} aria-label={account.token ? 'Your account' : 'Sign in'} onclick={who}><Avatar /></Round>
 </header>

@@ -3,6 +3,7 @@
 </script>
 <script>
   // Every playlist, every band, every compilation. A name opens, the button plays.
+  import Round from '../lib/Round.svelte';
   import Icon from '../lib/Icon.svelte';
   import Play from '../lib/Play.svelte';
   import { cover } from '../lib/covers.js';
@@ -18,7 +19,7 @@
 
 <div class="pn library">
   <section class="hero" {@attach skyline}>
-    <div class="head"><h2>{TABS.find(([t]) => t === tab)[2]}</h2><button class="i" aria-label="New playlist" onclick={make}><Icon name="plus" /></button></div>
+    <div class="head"><h2>{TABS.find(([t]) => t === tab)[2]}</h2><Round icon="plus" aria-label="New playlist" onclick={make} /></div>
     <nav class="tabs3">{#each TABS as [at, name, says] (at)}<a href={at} aria-label={says} aria-current={at === tab || undefined}><Icon {name} /></a>{/each}</nav>
   </section>
   {#if tab === 'bands'}<nav id="letters" aria-label="Letters">{#each letters as l (l)}<button aria-current={l === letter || undefined} aria-label={l === '#' ? 'Other letters' : l} onclick={() => { letter = last = l; }}>{l}</button>{/each}</nav>{/if}

@@ -3,6 +3,7 @@
 </script>
 <script>
   // A playlist, a compilation or a band: play, random, and every song. Your own playlists can be changed here.
+  import Round from '../lib/Round.svelte';
   import { untrack } from 'svelte';
   import Icon from '../lib/Icon.svelte';
   import Play from '../lib/Play.svelte';
@@ -42,29 +43,29 @@
   {#if editing}
     <section class="hero" {@attach skyline}>
       <div class="head"><input class="name" aria-label="Name of the playlist" maxlength="100" enterkeyhint="done" bind:value={text} onkeydown={(e) => { if (e.key === 'Enter') e.target.blur(); }} onblur={() => rename(list, text)} />
-        <button class="i" aria-label="Delete this playlist" onclick={remove}><Icon name="bin" /></button><button class="i set" aria-label="Done" onclick={done}><Icon name="check" /></button></div>
+        <Round icon="bin" aria-label="Delete this playlist" onclick={remove} /><Round icon="check" on aria-label="Done" onclick={done} /></div>
     </section>
     <div bind:this={rows}>{#each order || songs as s (s.id)}
       <div class={['prow', { held: held === s }]}>
-        <button class="i grip" aria-label="Move {s.title}" onpointerdown={(e) => grab(e, s)} onpointermove={drag} onpointerup={drop} onpointercancel={drop} onkeydown={(e) => nudge(e, s)}><Icon name="grip" /></button>
+        <Round class="grip" icon="grip" aria-label="Move {s.title}" onpointerdown={(e) => grab(e, s)} onpointermove={drag} onpointerup={drop} onpointercancel={drop} onkeydown={(e) => nudge(e, s)} />
         <div class="main"><span class="c"><canvas width="60" height="60" {@attach cover(s.artist)}></canvas></span><span class="n"><b>{s.title}</b><small>{s.name}</small></span></div>
-        <button class="i" aria-label="Take out {s.title}" onclick={() => takeFrom(list, s)}><Icon name="close" /></button>
+        <Round icon="close" aria-label="Take out {s.title}" onclick={() => takeFrom(list, s)} />
       </div>{/each}</div>
     <div class="prow"><button class="main" onclick={add}><span class="c plus"><Icon name="plus" /></span><span class="n"><b>add songs</b></span></button></div>
   {:else}
     <section class="hero" {@attach skyline}>
-      <button class="i back" aria-label="Back" onclick={back}><Icon name="back" /></button>
+      <Round class="back" icon="back" aria-label="Back" onclick={back} />
       <Play class={['face', { round: band }]} {live} of={name} onclick={play}>{#snippet children()}<canvas width="150" height="150" {@attach cover(band ? songs[0].artist : 'list ' + (list ? list.was || list.n : 'all'))}></canvas>{/snippet}</Play>
       <h2 style:--word={longest(name)} class={{ long: name.length > 14, longer: name.length > 26 }}>{name}</h2>
       <p>{about || (songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty || 'no songs yet')}</p>
       {#if sites}<nav class="sites">{#each sites.slice(0, 7) as [site, url, look] (url)}<a class={{ look }} target="_blank" rel="noopener" href={url} aria-label={look ? `Search ${site}` : site}><Icon name={icons[site] ? site : 'site'} /></a>{/each}{#if openIt}<button aria-label="Add a link to {name}" onclick={openIt}><Icon name="plus" /></button>{/if}</nav>{/if}
     </section>
     <div class="act">
-      {#if band}<button class={['i', { set: follows(key) }]} aria-label="Follow" aria-pressed={!!follows(key)} onclick={() => toggleFollow(key)}><Icon name={follows(key) ? 'starred' : 'star'} /></button>
-        <button class={['i', { set: isSimilar }]} role="switch" aria-checked={isSimilar} aria-label="Play similar" onclick={similar}><Icon name="rabbit" /></button>{/if}
-      {#if own}<button class="i" aria-label="Edit" onclick={() => { editing = true; scrollTo(0, 0); }}><Icon name="edit" /></button><button class="i" aria-label="Add songs" onclick={add}><Icon name="plus" /></button>{/if}
+      {#if band}<Round icon={follows(key) ? 'starred' : 'star'} on={!!(follows(key))} aria-label="Follow" aria-pressed={!!follows(key)} onclick={() => toggleFollow(key)} />
+        <Round icon="rabbit" on={!!(isSimilar)} dot role="switch" aria-checked={isSimilar} aria-label="Play similar" onclick={similar} />{/if}
+      {#if own}<Round icon="edit" aria-label="Edit" onclick={() => { editing = true; scrollTo(0, 0); }} /><Round icon="plus" aria-label="Add songs" onclick={add} />{/if}
       <s></s>
-      {#if songs.length}<button class={['i', { set: on && player.shuffle === 'list' }]} aria-label="Random" aria-pressed={on && player.shuffle === 'list'} onclick={random}><Icon name="any" /></button>
+      {#if songs.length}<Round icon="any" on={!!(on && player.shuffle === 'list')} dot aria-label="Random" aria-pressed={on && player.shuffle === 'list'} onclick={random} />
         <Play class="go" {live} onclick={play} />{/if}
     </div>
     {#if letters.length}<nav id="letters" aria-label="Letters">{#each letters as l (l)}<button aria-current={l === letter || undefined} aria-label={l === '#' ? 'Other letters' : l} onclick={() => { letter = last = l; }}>{l}</button>{/each}</nav>{/if}

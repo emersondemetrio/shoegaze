@@ -1,7 +1,7 @@
 <script>
+  import Round from './lib/Round.svelte';
   import { onMount, untrack } from 'svelte';
   import Crate from './lib/Crate.svelte';
-  import Icon from './lib/Icon.svelte';
   import Bar from './lib/Bar.svelte';
   import Missing from './lib/Missing.svelte';
   import View from './lib/View.svelte';
@@ -552,7 +552,7 @@
   <Sky mood={list?.mood ?? (player.song && !player.kept && (!phone.on || ['home', 'records'].includes(page.kind)) ? player.list?.mood : undefined)} />
   {#if player.similar && !art}<Rabbit going={player.going} />{/if}
   {#if phone.on}
-    {#if ['song', 'account', 'tofind', 'wait', 'history', 'about'].includes(page.kind)}<header><button class="i" aria-label="Back" onclick={back}><Icon name="back" /></button><h1><a href="./">shoegaze</a></h1><span></span></header>{/if}
+    {#if ['song', 'account', 'tofind', 'wait', 'history', 'about'].includes(page.kind)}<header><Round icon="back" aria-label="Back" onclick={back} /><h1><a href="./">shoegaze</a></h1><span></span></header>{/if}
   {:else}<Head bind:this={head} at={page.kind === 'home' ? '' : page.kind === 'library' ? 'library' : ['art', 'records', 'search'].includes(page.kind) ? page.kind : page.at} query={page.kind === 'search' ? query : ''} find={lookFor} {who} leave={() => view.leave()} say={(what) => player.say(what)} />{/if}
   <!-- Always here, because the video lives in it. Only the records page shows the records. -->
   <div id="stage" class={{ away: !records || phone.on }}><Crate bind:this={crate} songs={records && !phone.on ? line : []} {player} {place} bind:centre {settled} {tapped} /></div>

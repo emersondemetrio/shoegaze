@@ -20,13 +20,15 @@ function shades({ sky: [dark, middle, pale], other, leak }) {
   const calm = (c) => until(c, ink, 3.6, dark === '#6b5a78' ? '#4a3c62' : dark);
   const dusk = (a, b, c) => [mix(dark, a, 0.6), mix(dark, a, 0.85), mix(a, b, 0.35), mix(a, b, 0.7), mix(b, c, 0.35)].map(calm).concat(c, mix(c, pale, 0.25), mix(c, night, 0.5)).join(',');
   const cloud = (c) => until(c, ink, 2.4, dark);
+  // In a gray look the color of what is on says too little. There it is white, and what is off steps back.
+  const gray = Math.max(...rgb(glow)) - Math.min(...rgb(glow)) < 40, back = until(mix(soft, night, 0.42), night, 4.6, '#ffffff');
   return {
     night,
     skies: [[dusk(other, middle, ember), cloud(mix(middle, pale, 0.5)), cloud(middle), 0.8], [dusk(mix(other, middle, 0.3), middle, ember), cloud(mix(pale, middle, 0.5)), cloud(other), 0.8],
       [dusk(other, mix(middle, pale, 0.2), mix(ember, middle, 0.4)), cloud(middle), cloud(mix(other, pale, 0.3)), 0.8]],
     covers: [[night, other, middle, pale], [night, dark, middle, leak], [other, mix(other, middle, 0.5), middle, pale], [dark, other, mix(middle, pale, 0.5), pale], [night, mix(dark, middle, 0.5), middle, leak],
       [dark, middle, pale, other], [night, other, mix(other, pale, 0.5), middle]].map((four) => four.map(rgb)),
-    vars: { '--night': night, '--dark': rgb(night).join(' '), '--ink': ink, '--soft': soft, '--glow': glow, '--peach': until(mix(hot, pale, 0.4), night, 7, '#ffffff'), '--h1': hot, '--h2': ember, '--none': mix(night, middle, 0.3),
+    vars: { ...(gray && { '--on': '#ffffff', '--idle': back, '--dull': back }), '--teal': until(mix(other, pale, 0.4), night, 5, '#ffffff'), '--night': night, '--dark': rgb(night).join(' '), '--ink': ink, '--soft': soft, '--glow': glow, '--peach': until(mix(hot, pale, 0.4), night, 7, '#ffffff'), '--h1': hot, '--h2': ember, '--none': mix(night, middle, 0.3),
       '--g1': rgb(mix(other, '#ffffff', 0.2)).join(' '), '--g2': rgb(leak).join(' '), '--g3': rgb(other).join(' '), '--g4': rgb(leak).join(' '), '--c1': other, '--c2': middle, '--c3': pale, '--c4': leak },
   };
 }
