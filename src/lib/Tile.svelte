@@ -1,5 +1,6 @@
 <script>
   // A cover with a name under it, for a playlist or a band. The cover plays, the name opens.
+  import Cover from './Cover.svelte';
   import Icon from './Icon.svelte';
   import Play from './Play.svelte';
   import { cover } from './covers.js';
@@ -9,6 +10,6 @@
 </script>
 
 <div class={['tile', { now: player.list === list && !!player.song }]}>
-  <Play {live} of={list.name} disabled={!list.songs.length} onclick={() => play(list)}>{#snippet children(go)}<canvas width="130" height="130" {@attach cover(list.artist ? list.songs[0].artist : 'list ' + (list.was || list.n))}></canvas>{#if Number(list.n)}<b>#{list.n}</b>{:else if icon}<Icon name={icon} />{/if}<i><Icon name={go} /></i>{/snippet}</Play>
+  <Play {live} of={list.name} disabled={!list.songs.length} onclick={() => play(list)}>{#snippet children(go)}<Cover of={list.artist ? list.songs[0].artist : 'list ' + (list.was || list.n)} size={130} />{#if Number(list.n)}<b>#{list.n}</b>{:else if icon}<Icon name={icon} />{/if}<i><Icon name={go} /></i>{/snippet}</Play>
   <a href={list.n}>{Number(list.n) ? `Compilation #${list.n}` : list.name}</a><small>{note || list.says || count}</small>
 </div>

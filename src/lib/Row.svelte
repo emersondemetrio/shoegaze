@@ -1,6 +1,7 @@
 <script>
   // One song in a list, the same everywhere: the cover plays, the song's name opens the song, the band's name opens the band.
   // What is left of the row plays too.
+  import Cover from './Cover.svelte';
   import Icon from './Icon.svelte';
   import Play from './Play.svelte';
   import Act from './Act.svelte';
@@ -17,7 +18,7 @@
 {#if phone.on}
 <!-- On a phone the whole row plays. What else there is to do is behind the dots. -->
 <div class={['pn', 'prow', 'row', { here }]}>
-  <Play class="main" live={going} of="{song.title}, {song.name}" onclick={() => play(song)}>{#snippet children()}<span class="c"><canvas width="60" height="60" {@attach cover(own ? `${song.name} ${song.album || song.title}` : song.artist)}></canvas></span>
+  <Play class="main" live={going} of="{song.title}, {song.name}" onclick={() => play(song)}>{#snippet children()}<span class="c"><Cover of={own ? `${song.name} ${song.album || song.title}` : song.artist} /></span>
     <span class="n"><b>{#if here}<i class={['bars', { still: !going }]}><u></u><u></u><u></u></i>{/if}{song.title}</b><small>{note || (own ? song.album && song.album !== song.title ? song.album : '' : song.name)}</small></span>{/snippet}</Play>
   <Act what="star" {song} of={what} />
   <Act what="song" class="dots" {song} {rate} of={what} />
@@ -25,7 +26,7 @@
 {:else}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class={['row', 'dr', { here, own, slim }]} onclick={(e) => { if (!e.target.closest('a,button')) play(song); }}>
-  <Play class="cov" live={going} of="{song.title}, {song.name}" onclick={() => play(song)}>{#snippet children(icon)}<canvas width="60" height="60" {@attach cover(own ? `${song.name} ${song.album || song.title}` : song.artist)}></canvas><Icon name={icon} />{/snippet}</Play>
+  <Play class="cov" live={going} of="{song.title}, {song.name}" onclick={() => play(song)}>{#snippet children(icon)}<Cover of={own ? `${song.name} ${song.album || song.title}` : song.artist} /><Icon name={icon} />{/snippet}</Play>
   <a class="t" href={songLink(song)}>{song.title}</a>
   {#if own}<span class="al">{song.album !== song.title ? song.album : ''}</span><span class="lists">{#each homes || [] as p (p.n)}<a href={p.n} title={p.name}>{p.name.replace('Shoegaze Compilation ', '')}</a>{/each}</span>
   {:else}<a class="b" href={bandLink(song)}>{song.name}</a>{#if !slim}<span class={['al', { note }]}>{note || (song.album !== song.title ? song.album : '')}</span>{/if}{/if}

@@ -1,10 +1,11 @@
 <script>
-  // Play and pause, everywhere: <Play live={it plays} onclick={...} of="name of what it plays" class="..." />
-  // waiting: the ring that turns around it while a song loads.
+  // Play and pause, everywhere: <Play live={it plays} onclick={...} of="name of what it plays" />. It is the big round button. small: the same without the color.
   // A cover that plays gives its picture as the content, and sets the icon itself with the snippet's argument.
-  import Icon from './Icon.svelte';
-  let { live, of = '', waiting = false, children, class: look, ...rest } = $props();
-  const says = $derived(live ? 'Pause' : 'Play'), icon = $derived(live ? 'pause' : 'go');
+  import Button from './Button.svelte';
+  import Round from './Round.svelte';
+  let { live, of = '', small = false, waiting = false, children, ...rest } = $props();
+  const says = $derived(live ? 'Pause' : 'Play'), icon = $derived(live ? 'pause' : 'go'), label = $derived(of ? `${says} ${of}` : says);
 </script>
 
-<button class={[look, { waiting }]} aria-label={of ? `${says} ${of}` : says} title={children ? undefined : says.toLowerCase()} {...rest}>{#if children}{@render children(icon)}{:else}<Icon name={icon} />{/if}</button>
+{#if children}<Button plain aria-label={label} {...rest}>{@render children(icon)}</Button>
+{:else}<Round {icon} fill={!small} {waiting} aria-label={label} title={says.toLowerCase()} {...rest} />{/if}

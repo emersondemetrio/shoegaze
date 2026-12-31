@@ -7,7 +7,10 @@ body::before,#sky::before{content:"";position:absolute;inset:0;z-index:-1;pointe
 a,button,input,#crate{-webkit-tap-highlight-color:transparent}
 button,.btn{min-height:44px;padding:9px 18px;border:0;border-radius:23px;background:rgb(255 244 234/.14);color:var(--ink);font:inherit;cursor:pointer;text-decoration:none}@media(hover:hover){button:hover,.btn:hover{background:rgb(255 244 234/.28)}}
 /* Every round button (Round.svelte). --r is its size, both ways, so it stays a circle. A page may change --r and the color, nothing else. */
-.i{--r:42px;position:relative;background:none;color:inherit}.i.i{flex:none;display:grid;place-items:center;width:var(--r);height:var(--r);min-height:0;padding:0;border-radius:50%}.i.set{color:var(--on);font-weight:700}.i.dot::after{content:"";position:absolute;bottom:calc(var(--r)*.06);width:5px;height:5px;border-radius:50%;background:var(--on)}@media(hover:hover){.i:hover{background:rgb(255 241 234/.14)}}#sky .go .i{border-radius:50%}.go .i.dot::after{display:none}
+.i{--r:42px;position:relative;background:none;color:inherit}.i.i{flex:none;display:grid;place-items:center;width:var(--r);height:var(--r);min-height:0;padding:0;border-radius:50%}.i.set{color:var(--on);font-weight:700}.i.dot::after{content:"";position:absolute;bottom:calc(var(--r)*.06);width:5px;height:5px;border-radius:50%;background:var(--on)}@media(hover:hover){.i:hover{background:rgb(255 241 234/.14)}}.go .i.dot::after{display:none}
+.i.fill{--r:52px;background:var(--hot);color:var(--night)}.i.i.fill.fill>svg:not(.ring){width:calc(var(--r)*.47);height:calc(var(--r)*.47)}@media(hover:hover){.i.fill:hover{background:var(--ink)}}
+/* As wide as the button, plus --gap and the line itself on each side. */
+.i .ring{--gap:6px;--line:3px;position:absolute;top:50%;left:50%;width:calc(var(--r) + 2*(var(--gap) + var(--line)))!important;height:calc(var(--r) + 2*(var(--gap) + var(--line)))!important;max-width:none;translate:-50% -50%;overflow:visible;fill:none;stroke-width:var(--line);pointer-events:none;animation:spin 1.4s linear infinite,come .3s .35s backwards}.ring circle{vector-effect:non-scaling-stroke}
 a{color:inherit;text-underline-offset:4px;text-decoration-color:rgb(255 241 234/.45)}a:hover{text-decoration-color:currentColor}
 svg{display:block;width:24px;height:24px;flex:none}small{display:block;font-size:14px;color:var(--soft)}
 /* Only the keyboard draws a ring (html.keys, set in main.js). A click never does. */
@@ -26,9 +29,9 @@ h1{margin:0 auto 0 0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-
 #top{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;padding:10px var(--side) 30px}
 #top h2{margin:0;font-size:clamp(70px,9.6vw,118px);line-height:.9;letter-spacing:-.065em;overflow-wrap:anywhere;text-shadow:-7px 1px 7px rgb(var(--g3)/.85),8px -1px 8px rgb(var(--g4)/.6)}#top h2.long{font-size:clamp(46px,6.2vw,76px);line-height:.95}#top h2.longer{font-size:clamp(34px,4.6vw,60px)}
 #top p{margin:16px 0 18px;font-size:18px}
-.go{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.go :is(button,.btn){display:flex;align-items:center;gap:9px;min-height:48px;padding:0 20px;border-radius:24px;background:rgb(var(--dark)/.42)}.go :is(button,.btn):hover{background:rgb(var(--dark)/.62)}.go svg{width:21px;height:21px}
-.go .p{background:var(--hot);color:var(--night);font-size:18px;font-weight:700;box-shadow:0 4px 18px rgb(var(--dark)/.35)}.go .p:hover{background:var(--ink)}.go .only{width:48px;padding:0;justify-content:center}
-.go :is([aria-pressed=true],[aria-checked=true]){background:var(--glow);color:var(--night);font-weight:700}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.go .btn{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 20px;border-radius:24px;background:rgb(var(--dark)/.42)}.go .btn:hover,.go .i:not(.fill):hover{background:rgb(var(--dark)/.62)}.go .i:not(.fill){--r:48px;background:rgb(var(--dark)/.42)}.go .fill{box-shadow:0 4px 18px rgb(var(--dark)/.35)}.go svg{width:21px;height:21px}
+.go .p{background:var(--hot);color:var(--night);font-size:18px;font-weight:700;box-shadow:0 4px 18px rgb(var(--dark)/.35)}.go .p:hover{background:var(--ink)}
+.go :is(.btn,.i):is([aria-pressed=true],[aria-checked=true]){background:var(--glow);color:var(--night);font-weight:700}
 #top .keep{display:inline-block;margin-top:10px;padding:8px 0;font-size:15px}
 .homes{flex:none;display:grid;grid-template-columns:auto auto;gap:2px 26px;padding:12px 20px;border-radius:14px;background:rgb(var(--dark)/.5)}
 .homes :is(a,button){display:flex;align-items:center;gap:10px;min-height:42px;padding:0;border-radius:0;background:none;font-size:16px;text-decoration:none}.homes svg{width:21px;height:21px}.homes a:hover span{text-decoration:underline}.homes :is(.look,button){color:var(--dim)}
@@ -49,7 +52,7 @@ h1{margin:0 auto 0 0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-
 .moods button::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 1px rgb(255 241 234/.25)}
 .moods .hazy{--dot:radial-gradient(circle at 35% 35%,#cfc6d6,#8a839f)}.moods .colorful{--dot:conic-gradient(from 200deg,#ff5c8f,#f0a03c,#2f8fb8,#6a3fae,#ff5c8f)}
 .moods .dark{--dot:radial-gradient(circle at 50% 95%,#d8420c,#1c1226 60%)}.moods .melancholic{--dot:linear-gradient(#32466a,#8b9cb0)}
-.screen,#tv.onpage{position:absolute;top:84px;right:var(--side);width:min(420px,36vw);height:auto;aspect-ratio:16/9;border-radius:8px;overflow:hidden}.screen button{display:block;width:100%;height:100%;padding:0;border-radius:0;background:var(--none)}.screen canvas{width:100%;height:100%;object-fit:cover}.screen i{position:absolute;inset:0;margin:auto;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--hot);color:var(--night)}
+.screen,#tv.onpage{position:absolute;top:84px;right:var(--side);width:min(420px,36vw);height:auto;aspect-ratio:16/9;border-radius:8px;overflow:hidden}.screen button{display:block;width:100%;height:100%;padding:0;border-radius:0;background:var(--none)}.screen canvas{width:100%;height:100%;object-fit:cover}.screen .fill{--r:64px;position:absolute;inset:0;margin:auto}
 .song #top{min-height:260px;padding-right:calc(var(--side) + min(420px,36vw) + 30px)}.song #top h2{font-size:clamp(56px,7.6vw,104px)}.song #top h2.long{font-size:clamp(40px,4.8vw,64px)}.song #top h2.longer{font-size:clamp(30px,3.4vw,44px)}
 
 /* A band */
@@ -90,9 +93,8 @@ h1{margin:0 auto 0 0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-
 .slot{flex:none;width:calc(var(--slot)*16/9);height:var(--slot);min-height:0;margin-right:14px;padding:0;border-radius:4px;overflow:hidden}.slot canvas{display:block;width:100%;height:100%;object-fit:cover}
 #names{display:grid;margin-right:8px;line-height:1.3}#names a{justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}#names a:hover{text-decoration:underline}#names .t{font-weight:700}#names .b{font-size:15px;color:var(--soft)}
 .how button,#grow{flex:none;width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:none;color:var(--soft)}@media(hover:hover){.how button:hover{background:rgb(255 241 234/.1)}}.side svg{width:23px;height:23px}.random.side{position:relative}.random.side i{position:absolute;right:-6px;bottom:-4px;padding:0 6px;border-radius:9px;background:var(--h2);color:var(--night);font:700 12px/17px Helvetica,Arial,sans-serif}.how .skip{color:var(--ink)}.skip svg{width:25px;height:25px}.how .side:is([aria-pressed=true],.set){color:var(--night);background:var(--glow)}
-.how #play{position:relative;width:52px;height:52px;background:var(--hot);color:var(--night)}@media(hover:hover){.how #play:hover{background:var(--ink)}}#play svg{width:25px;height:25px;transform:translateX(1px)}#play.going svg{transform:none}
-/* Its size and its middle come from the button, both written out: Safari does not stretch it between four edges. */
-.waiting{position:relative;--gap:5px}.waiting::after{content:"";position:absolute;box-sizing:border-box;top:50%;left:50%;width:calc(100% + 2*var(--gap));height:calc(100% + 2*var(--gap));margin:0;translate:-50% -50%;border-radius:50%;border:3px solid transparent;border-top-color:var(--glow);border-right-color:var(--teal);animation:spin 1s linear infinite,come .3s .35s backwards}@keyframes spin{to{rotate:360deg}}
+
+@keyframes spin{to{rotate:360deg}}
 .when span{flex:none;width:44px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}.when span:first-child{text-align:right}
 #bar input{flex:1;height:26px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;touch-action:none}#bar input:disabled{cursor:default}
 #bar input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--h2) var(--at),rgb(255 241 234/.24) var(--at))}
@@ -131,7 +133,7 @@ main.about{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 7
   :root{--side:18px;--head:56px;--mini:62px;--tabs:54px;--bar:calc(var(--mini) + var(--tabs) + 6px)}
   #colors>.i{--r:44px}#colors .all{inset:var(--top) 12px auto;width:auto}
   #top{display:block;padding:14px 18px 22px}#top h2{font-size:min(clamp(60px,22vw,90px),var(--fit))}#top h2.long{font-size:min(clamp(38px,12.6vw,52px),var(--fit))}#top h2.longer{font-size:min(34px,var(--fit))}#top h2{--fit:max(20px,calc((100vw - 40px)/(var(--word)*.53)))}#top p{margin:12px 0 14px;font-size:16px}
-  .go{gap:8px}.go :is(button,.btn){padding:0 15px;gap:7px;min-height:46px;font-size:15px}.go .p{font-size:16px}.go .only,.song .go .similar{flex:none;width:46px;height:46px;min-height:0;padding:0}.go .p.only{width:56px;height:56px;border-radius:50%}.go .p.only svg{width:26px;height:26px}
+  .go{gap:8px}.go .btn{padding:0 15px;gap:7px;min-height:46px;font-size:15px}.go .p{font-size:16px}.go .i:not(.fill){--r:46px}.go .fill{--r:56px}.song .go .similar{flex:none;width:46px;height:46px;min-height:0;padding:0}
   .homes{display:flex;flex-wrap:wrap;gap:0;justify-content:space-between;margin-top:18px;padding:4px 6px}.homes :is(a,button){justify-content:center;width:44px;min-height:44px}.homes span{display:none}.homes svg{width:23px;height:23px}
   .body{padding:18px 18px 30px}.row,.row:has(.lists){grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px}.row .al,.row .lists{display:none}.row .al.note{display:block;grid-column:2;grid-row:2;font-size:13px;padding-bottom:4px}.names{display:block}.names>*{display:table}.row .t,.row .b{padding:1px 0}.row .b{font-size:15px;color:var(--soft)}
   .cov svg{opacity:.9}.tiles{grid-template-columns:repeat(3,1fr);gap:16px 12px}.tile{font-size:14px}.tile b{font-size:26px}.tile i{display:none}

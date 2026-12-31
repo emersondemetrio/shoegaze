@@ -1,6 +1,8 @@
 <script>
   // The player of a computer. One bar at the bottom of every page, always about the song that was started.
   // The song's name opens the song, the band's name opens the band, the cover plays. The phone has its own (src/phone/Foot.svelte).
+  import Cover from './Cover.svelte';
+  import Button from './Button.svelte';
   import Round from './Round.svelte';
   import Icon from './Icon.svelte';
   import Play from './Play.svelte';
@@ -16,9 +18,9 @@
 </script>
 
 <div id="bar" role="region" aria-label="Player">
-  {#if sent}<p id="note" class="sent" role="status">{sent.text || `${sent.song.title} ${sent.said}`}<button onclick={undo}>undo</button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
+  {#if sent}<p id="note" class="sent" role="status">{sent.text || `${sent.song.title} ${sent.said}`}<Button onclick={undo}>undo</Button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
   <div class="what">
-    <Play class="slot" live={going} of={song.title} onclick={play}>{#snippet children()}<canvas width="96" height="96" {@attach cover(song.artist)}></canvas>{/snippet}</Play>
+    <Play class="slot" live={going} of={song.title} onclick={play}>{#snippet children()}<Cover of={song.artist} size={96} />{/snippet}</Play>
     <div id="names"><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a></div>
     <Act what="star" {song} of={song.title} />
     <Act what="add" {song} {rate} />
@@ -43,6 +45,6 @@
     <Act what="similar" on={player.similar} onclick={() => flip('similar')} />
     <Act what="queue" {song} {rate} />
     <a class="btn" id="records-open" href="records" title={open ? 'close the records' : 'the records'} aria-current={open ? 'page' : undefined} onclick={(e) => { if (open) { e.preventDefault(); e.stopPropagation(); leave(); } }}>records</a>
-    <button class="yolo" title="a random moment of a random compilation" aria-label="YOLO: a random moment of a random compilation" onclick={yolo}>YOLO</button>
+    <Button class="yolo" title="a random moment of a random compilation" aria-label="YOLO: a random moment of a random compilation" onclick={yolo}>YOLO</Button>
   </div>
 </div>

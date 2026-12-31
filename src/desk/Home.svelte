@@ -1,7 +1,6 @@
 <script>
   // The song that plays, everything you can do with it, and below the horizon what else there is to play.
   import { untrack } from 'svelte';
-  import Icon from '../lib/Icon.svelte';
   import Play from '../lib/Play.svelte';
   import Mood from '../lib/Mood.svelte';
   import Act from '../lib/Act.svelte';
@@ -25,13 +24,13 @@
   {#snippet before()}<a href={from ? from.n : 'all'}>{from ? from.name : 'All songs'}</a>{/snippet}
   {#snippet sub()}<a href={bandLink(song)}>{song.name}</a>{/snippet}
   {#snippet go()}
-    <Play class="p only" live={player.going} onclick={play} />
-    <Act what="star" class="only" {song} />
-    <Act what="add" class="only" {song} {rate} />
-    <Act what="grade" class="only" {song} {rate} />
-    <Act what="mood" class="only" {song} {rate} />
-    <Act what="similar" class="only" on={player.similar} onclick={() => flip('similar')} />
-    <Act what="nope" class="only" {song} onclick={nope} />
+    <Play live={player.going} onclick={play} />
+    <Act what="star" {song} />
+    <Act what="add" {song} {rate} />
+    <Act what="grade" {song} {rate} />
+    <Act what="mood" {song} {rate} />
+    <Act what="similar" on={player.similar} onclick={() => flip('similar')} />
+    <Act what="nope" {song} onclick={nope} />
   {/snippet}
   {#snippet side()}<Sleeve mood={moodOf(song, from)} name={song.name} paint={song.artist} live={player.going} {play} {next} skip={() => turn(1)} />{/snippet}
 </Top>

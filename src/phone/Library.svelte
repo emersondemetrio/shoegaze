@@ -3,10 +3,11 @@
 </script>
 <script>
   // Every playlist, every band, every compilation. A name opens, the button plays.
+  import Line from './Line.svelte';
+  import Letters from '../lib/Letters.svelte';
   import Round from '../lib/Round.svelte';
   import Icon from '../lib/Icon.svelte';
   import Play from '../lib/Play.svelte';
-  import { cover } from '../lib/covers.js';
   import { skyline } from './skyline.js';
   let { tab, lists, icon, every, volumes, player, playList, make, count, tofind } = $props(); // tab: 'library', 'bands', 'compilations'
   const TABS = [['library', 'lib', 'Playlists'], ['bands', 'people', 'Bands'], ['compilations', 'disc', 'Compilations']];
@@ -22,16 +23,14 @@
     <div class="head"><h2>{TABS.find(([t]) => t === tab)[2]}</h2><Round icon="plus" aria-label="New playlist" onclick={make} /></div>
     <nav class="tabs3">{#each TABS as [at, name, says] (at)}<a href={at} aria-label={says} aria-current={at === tab || undefined}><Icon {name} /></a>{/each}</nav>
   </section>
-  {#if tab === 'bands'}<nav id="letters" aria-label="Letters">{#each letters as l (l)}<button aria-current={l === letter || undefined} aria-label={l === '#' ? 'Other letters' : l} onclick={() => { letter = last = l; }}>{l}</button>{/each}</nav>{/if}
+  {#if tab === 'bands'}<Letters {letters} bind:letter pick={(l) => { last = l; }} />{/if}
   {#each shown as p (p.n)}
     {@const on = player.list === p && !!player.song}{@const live = on && player.going}
-    <div class={['prow', { here: on }]}>
-      <a class="main" href={p.n}><span class={['c', { round: p.artist }]}><canvas width="60" height="60" {@attach cover(p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n))}></canvas>{#if icon(p)}<Icon name={icon(p)} />{/if}</span><span class="n"><b>{p.name}</b><small>{p.songs.length ? p.says || songs(p.songs.length) : 'nothing yet'}</small></span></a>
-      {#if p.songs.length}<Play class="i" {live} of={p.name} onclick={() => playList(p)} />{/if}
-    </div>
+    <Line class={{ here: on }} href={p.n} round={p.artist} paint={p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n)} icon={icon(p)} name={p.name} small={p.songs.length ? p.says || songs(p.songs.length) : 'nothing yet'}>
+      {#if p.songs.length}<Play small {live} of={p.name} onclick={() => playList(p)} />{/if}</Line>
   {/each}
   {#if tab === 'library'}
-    <div class="prow"><a class="main" href="all"><span class="c"><canvas width="60" height="60" {@attach cover('list all')}></canvas><b>A</b></span><span class="n"><b>All songs</b><small>{songs(count)}</small></span></a></div>
-    {#if tofind}<div class="prow"><a class="main" href="to-find"><span class="c"><canvas width="60" height="60" {@attach cover('list to-find')}></canvas><Icon name="find" /></span><span class="n"><b>Songs to find</b><small>{songs(tofind)}</small></span></a></div>{/if}
+    <Line href="all" paint="list all" letter="A" name="All songs" small={songs(count)} />
+    {#if tofind}<Line href="to-find" paint="list to-find" icon="find" name="Songs to find" small={songs(tofind)} />{/if}
   {/if}
 </div>

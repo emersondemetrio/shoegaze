@@ -1,8 +1,8 @@
 <script>
   // Splits a video that is a whole album into its songs. Only for the admin.
   // Find the songs, paste a list, or mark them while you listen. Each line plays from its second, so you can check it.
+  import Button from './Button.svelte';
   import Round from './Round.svelte';
-  import Icon from './Icon.svelte';
   import { clock, seconds, readList, lookUp } from './split.js';
   let { player, playAt, save } = $props(); // playAt: plays the album from a second of its video
   let box, whole = $state.raw(null), rows = $state([]), text = $state(null), busy = $state(false), says = $state(''), was = false, n = 0;
@@ -37,10 +37,10 @@
     {#if text !== null}
       <!-- svelte-ignore a11y_autofocus -->
       <textarea autofocus bind:value={text} rows="10" aria-label="List of songs" placeholder={'0:00 First song\n3:45 Second song'}></textarea>
-      <div class="how2"><button type="button" onclick={() => { text = null; says = ''; }}>back</button><button type="button" class="yes" onclick={read}>use this list</button></div>
+      <div class="how2"><Button type="button" onclick={() => { text = null; says = ''; }}>back</Button><Button type="button" class="yes" onclick={read}>use this list</Button></div>
     {:else}
-      <div class="how2"><button type="button" disabled={busy} onclick={find}><Icon name="find" />{busy ? 'looking' : 'find the songs'}</button><button type="button" onclick={() => { text = rows.map((r) => `${r.time} ${r.title}`).join('\n'); says = ''; }}><Icon name="list" />paste a list</button>
-        {#if now === null}<button type="button" onclick={() => playAt(whole, start)}><Icon name="go" />listen</button>{:else}<button type="button" onclick={mark}><Icon name="plus" />mark {clock(now)}</button>{/if}</div>
+      <div class="how2"><Button icon="find" type="button" disabled={busy} onclick={find}>{busy ? 'looking' : 'find the songs'}</Button><Button icon="list" type="button" onclick={() => { text = rows.map((r) => `${r.time} ${r.title}`).join('\n'); says = ''; }}>paste a list</Button>
+        {#if now === null}<Button icon="go" type="button" onclick={() => playAt(whole, start)}>listen</Button>{:else}<Button icon="plus" type="button" onclick={mark}>mark {clock(now)}</Button>{/if}</div>
       <ol>{#each rows as r, i (r.key)}
         <li class={{ now: i === on, wrong: i === wrong }}>
           <Round icon="go" title="play from here" aria-label="Play from {r.time}" disabled={good[i].t === null} onclick={() => playAt(whole, good[i].t)} />
@@ -50,7 +50,7 @@
           <Round icon="close" title="take out" aria-label="Take out" onclick={() => { rows = rows.filter((x) => x !== r); }} />
         </li>{/each}</ol>
       {#if says || wrong >= 0}<p role="status">{wrong >= 0 ? `line ${wrong + 1} needs a time inside the video, and a name` : says}</p>{/if}
-      <div class="end2">{#if was}<button type="button" onclick={() => save(whole, null)}>one song again</button>{/if}<s></s><button type="button" onclick={() => box.close()}>cancel</button><button class="yes" disabled={rows.length < 2 || wrong >= 0}>save{rows.length > 1 ? ` ${rows.length} songs` : ''}</button></div>
+      <div class="end2">{#if was}<Button type="button" onclick={() => save(whole, null)}>one song again</Button>{/if}<s></s><Button type="button" onclick={() => box.close()}>cancel</Button><Button class="yes" disabled={rows.length < 2 || wrong >= 0}>save{rows.length > 1 ? ` ${rows.length} songs` : ''}</Button></div>
     {/if}
   </form>{/if}
 </dialog>

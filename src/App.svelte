@@ -1,4 +1,5 @@
 <script>
+  import Button from './lib/Button.svelte';
   import Round from './lib/Round.svelte';
   import { onMount, untrack } from 'svelte';
   import Crate from './lib/Crate.svelte';
@@ -14,10 +15,10 @@
   import Art from './lib/Art.svelte';
   import { Player } from './lib/player.svelte.js';
   import { SAME, tiny, bandLink, songLink } from './lib/catalog.js';
-  import { unsavedBands, settleBands, bandLines, bandsChanged, everyFollow, wakeBands } from './lib/bands.svelte.js';
+  import { unsavedBands, settleBands, bandsChanged, everyFollow, wakeBands, bandLines } from './lib/bands.svelte.js';
   import { mediaKeys } from './lib/keys.svelte.js';
   import { songsOf } from './lib/split.js';
-  import { setSplit, MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, settle, everything, asLines, lovedThere, gradeThere, renegade, sendAway, forgive, removed, takeOut, marksOf, putBack } from './lib/marks.svelte.js';
+  import { setSplit, MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, settle, everything, lovedThere, gradeThere, renegade, sendAway, forgive, removed, takeOut, marksOf, putBack, asLines } from './lib/marks.svelte.js';
   import { listens, listenCount } from './lib/listens.svelte.js';
   import History from './lib/History.svelte';
   import About from './lib/About.svelte';
@@ -588,7 +589,7 @@
   </View>
   {#if phone.on}
     {#if !records}<PFoot song={heard} {player} play={playHeard} {turn} at={tabOf} open={() => { go('records'); }} />{/if}
-    {#if sent}<p id="note" class="sent" role="status">{sent.text || `${sent.song.title} ${sent.said}`}<button onclick={undo}>undo</button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
+    {#if sent}<p id="note" class="sent" role="status">{sent.text || `${sent.song.title} ${sent.said}`}<Button onclick={undo}>undo</Button></p>{:else if player.note}<p id="note" role="status">{player.note}</p>{/if}
   {:else}<Bar song={heard} {player} {turn} play={playHeard} {flip} random={nextRandom} rate={openRate} {yolo} nope={() => nope()} {sent} {undo} open={records} leave={() => view.leave()} />{/if}
 </div>
 

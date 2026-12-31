@@ -11,9 +11,9 @@
   //   camera  the live picture        saving   making the PNG         says    while you drag or hold
   // On top of any of them: broken (no WebGL2, nothing works), asleep (the graphics card let go), over (a file above the page).
   // A failure never takes away what was on the wall before.
+  import Button from './Button.svelte';
   import Round from './Round.svelte';
   import { onMount, tick } from 'svelte';
-  import Icon from './Icon.svelte';
   import { makeHaze, smearOf, mixLook, LOOKS, KNOBS } from './haze.js';
   import { scene } from './scene.js';
   let { close } = $props();
@@ -247,14 +247,14 @@
       {:else if busy || asleep}
         <div id="art-wait" class={busy} role="status"><i class="orb"></i>
           <b>{asleep ? 'loading' : { photo: 'opening your photo', camera: 'starting the camera', saving: 'saving' }[busy]}</b>
-          {#if busy === 'camera'}<span>allow the camera if the browser asks</span><button onclick={leave}>cancel</button>{/if}
+          {#if busy === 'camera'}<span>allow the camera if the browser asks</span><Button onclick={leave}>cancel</Button>{/if}
         </div>
       {/if}
-      {#if oops}<button id="art-oops" role="alert" title="close" onclick={() => { oops = ''; }}>{oops}</button>{/if}
+      {#if oops}<Button id="art-oops" role="alert" title="close" onclick={() => { oops = ''; }}>{oops}</Button>{/if}
     </div>
   </div>
 
-  <div id="looks" role="group" aria-label="Look" bind:this={strip}>{#each [...LOOKS, ...(mix ? [mix] : [])] as x, i (x.name)}<button aria-pressed={x === look} onclick={() => { demo?.stop(); choose(x); reveal(); }}><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{x.name}{#if x.by}<small>{x.by}</small>{/if}</button>{/each}</div>
+  <div id="looks" role="group" aria-label="Look" bind:this={strip}>{#each [...LOOKS, ...(mix ? [mix] : [])] as x, i (x.name)}<Button plain aria-pressed={x === look} onclick={() => { demo?.stop(); choose(x); reveal(); }}><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{x.name}{#if x.by}<small>{x.by}</small>{/if}</Button>{/each}</div>
 
   {#if tuning && mode !== 'empty'}
     <div id="knobs">
@@ -276,10 +276,10 @@
     {:else}
       <Round class="round" icon="close" aria-label="Close the camera" title="close the camera" onclick={leave} />
       <Round class="round" icon="dice" aria-label="Random colors" title="random colors" onclick={surprise} />
-      <button id="shoot" aria-label="Take the picture" title="take the picture" disabled={!!busy} onclick={still}></button>
+      <Button plain id="shoot" aria-label="Take the picture" title="take the picture" disabled={!!busy} onclick={still}></Button>
       <Round class="round" icon="flip" aria-label="Turn the camera around" title="turn the camera around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)} />
     {/if}
     {#if mode !== 'empty'}<Round class="round" icon="tune" aria-label="Fine tuning" title="fine tuning" aria-pressed={tuning} onclick={() => { tuning = !tuning; }} />{/if}
   </div>
-  <button id="art-close" aria-label="Close" title="close" onclick={close}><Icon name="close" /></button>
+  <Round id="art-close" icon="close" aria-label="Close" title="close" onclick={close} />
 </section>

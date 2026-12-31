@@ -1,5 +1,6 @@
 <script>
   // Sign in or sign up, or your account. The first time, in the admin's own browser: make the account.
+  import Button from './Button.svelte';
   import Top from './Top.svelte';
   import { SERVER, wall } from './wall.svelte.js';
   import { account, signIn, signOut, signOutEverywhere, newPassword, canSetUp, setUp, signUp, leaveSite } from './account.svelte.js';
@@ -38,9 +39,9 @@
     <Shelf name="bands I follow" round lists={bands} {player} play={playList} />
     <h3>settings</h3>
     <div class="chips sets">
-      <button aria-expanded={changing} onclick={() => { changing = !changing; leaving = false; wrong = said = ''; }}>change password</button>
-      <button onclick={signOut}>sign out</button><button disabled={busy} onclick={() => run(signOutEverywhere)}>sign out everywhere</button>
-      {#if !account.admin}<button aria-expanded={leaving} onclick={() => { leaving = !leaving; changing = false; wrong = said = ''; }}>delete account</button>{/if}
+      <Button aria-expanded={changing} onclick={() => { changing = !changing; leaving = false; wrong = said = ''; }}>change password</Button>
+      <Button onclick={signOut}>sign out</Button><Button disabled={busy} onclick={() => run(signOutEverywhere)}>sign out everywhere</Button>
+      {#if !account.admin}<Button aria-expanded={leaving} onclick={() => { leaving = !leaving; changing = false; wrong = said = ''; }}>delete account</Button>{/if}
     </div>
   {/if}
   {#if SERVER && (changing || leaving || !account.token)}
@@ -49,22 +50,22 @@
         <p>your stars, grades, playlists and play counts are deleted. there is no way back</p>
         <input type="email" name="email" autocomplete="username" value={account.email} hidden readonly />
         <label>password<input type="password" name="password" autocomplete="current-password" required /></label>
-        <button class="p" disabled={busy}>delete my account</button>
+        <Button class="p" disabled={busy}>delete my account</Button>
       {:else if changing}
         <input type="email" name="email" autocomplete="username" value={account.email} hidden readonly />
         <label>current password<input type="password" name="old" autocomplete="current-password" required /></label>
         <label>new password<input type="password" name="password" autocomplete="new-password" minlength="10" required /></label>
-        <button class="p" disabled={busy}>change password</button>
+        <Button class="p" disabled={busy}>change password</Button>
       {:else if first}
         <label>email<input type="email" name="email" autocomplete="username" required /></label>
         <label>password<input type="password" name="password" autocomplete="new-password" minlength="10" required /></label>
         <label>again<input type="password" name="again" autocomplete="new-password" minlength="10" required /></label>
-        <button class="p" disabled={busy}>create account</button>
+        <Button class="p" disabled={busy}>create account</Button>
       {:else}
         <label>email<input type="email" name="email" autocomplete="username" required /></label>
         <label>password<input type="password" name="password" autocomplete={fresh ? 'new-password' : 'current-password'} minlength={fresh ? 8 : 1} maxlength="70" required /></label>
-        <button class="p" disabled={busy}>{fresh ? 'sign up' : 'sign in'}</button>
-        <button type="button" onclick={() => { fresh = !fresh; wrong = said = ''; }}>{fresh ? 'I have an account' : 'I am new here'}</button>
+        <Button class="p" disabled={busy}>{fresh ? 'sign up' : 'sign in'}</Button>
+        <Button type="button" onclick={() => { fresh = !fresh; wrong = said = ''; }}>{fresh ? 'I have an account' : 'I am new here'}</Button>
       {/if}
     </form>
   {/if}

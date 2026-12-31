@@ -1,8 +1,12 @@
 <script>
   // What comes up from below: everything for one song, its playlists, its grade, its mood, what plays next, and your account.
+  import Line from './Line.svelte';
+  import Moods from '../lib/Moods.svelte';
+  import Grades from '../lib/Grades.svelte';
+  import Button from '../lib/Button.svelte';
+  import Round from '../lib/Round.svelte';
   import Icon from '../lib/Icon.svelte';
-  import { cover } from '../lib/covers.js';
-  import { loved, toggleStar, gradeOf, setGrade, MOODS, moodsOf, toggleMood, renegade } from '../lib/marks.svelte.js';
+  import { loved, toggleStar, gradeOf, renegade } from '../lib/marks.svelte.js';
   import { openLists, makeList, putIn, takeFrom, holds, wantList } from '../lib/lists.svelte.js';
   import { need } from '../lib/join.svelte.js';
   import { me } from '../lib/wall.svelte.js';
@@ -45,12 +49,12 @@
   }
 </script>
 
-{#snippet it(icon, says, go, set, text)}<button class={{ set }} aria-pressed={set === undefined ? undefined : !!set} onclick={go}><i>{#if text}{text}{:else}<Icon name={icon} />{/if}</i>{says}</button>{/snippet}
+{#snippet it(icon, says, go, set, text)}<Button plain class={{ set }} aria-pressed={set === undefined ? undefined : !!set} onclick={go}><i>{#if text}{text}{:else}<Icon name={icon} />{/if}</i>{says}</Button>{/snippet}
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog id="sheet" class="pn" bind:this={box} aria-label={song ? song.title : 'Your account'} onclick={(e) => { if (e.target === box || e.target.closest('a')) shut(); }}>
   <div class="in">
-    {#if song && kind !== 'queue' && kind !== 'me'}<div class="prow top"><div class="main"><span class="c"><canvas width="60" height="60" {@attach cover(song.artist)}></canvas></span><span class="n"><b>{song.title}</b><small>{song.name}</small></span></div></div>{/if}
+    {#if song && kind !== 'queue' && kind !== 'me'}<Line class="top" paint={song.artist} name={song.title} small={song.name} />{/if}
     {#if kind === 'song'}
       <div class="grid">
         {@render it(loved(song) ? 'starred' : 'star', 'favorite', me.who === 'guest' ? then(() => toggleStar(song)) : () => toggleStar(song), !!loved(song))}
@@ -66,18 +70,18 @@
         {#if remove}{@render it('close', 'not shoegaze', then(() => remove(song)))}{/if}
       </div>
     {:else if kind === 'add'}
-      <form class="new" onsubmit={make}><input bind:value={name} placeholder="new playlist" aria-label="Name of a new playlist" maxlength="100" enterkeyhint="done" autocomplete="off" /><button class="go" aria-label="Create it"><Icon name="plus" /></button></form>
-      {#each lists as p (p.n)}{@const inside = holds(p, song)}<div class="prow"><button class="main" aria-pressed={inside} onclick={() => toggle(p)}><span class="c"><canvas width="60" height="60" {@attach cover('list ' + (p.was || p.n))}></canvas></span><span class="n"><b>{p.name}</b><small>{songs(p.songs.length)}</small></span><i class={['tick', { set: inside }]}>{#if inside}<Icon name="check" />{/if}</i></button></div>{/each}
+      <form class="new" onsubmit={make}><input bind:value={name} placeholder="new playlist" aria-label="Name of a new playlist" maxlength="100" enterkeyhint="done" autocomplete="off" /><Round fill type="submit" icon="plus" aria-label="Create it" /></form>
+      {#each lists as p (p.n)}{@const inside = holds(p, song)}<Line paint={'list ' + (p.was || p.n)} name={p.name} small={songs(p.songs.length)} tick={inside} onclick={() => toggle(p)} />{/each}
     {:else if kind === 'grade'}
-      <div class="ten">{#each { length: 10 }, i}<button class={{ set: gradeOf(song) === i + 1 }} aria-pressed={gradeOf(song) === i + 1} onclick={() => { setGrade(song, gradeOf(song) === i + 1 ? 0 : i + 1); shut(); }}>{i + 1}</button>{/each}</div>
+      <Grades class="ten" {song} after={shut} />
     {:else if kind === 'mood'}
-      <div class="grid feel">{#each MOODS as m (m)}{@const on = moodsOf(song).includes(m)}<button class={{ set: on }} aria-pressed={on} onclick={() => toggleMood(song, m)}><i class={m}>{#if on}<Icon name="check" />{/if}</i>{m}</button>{/each}</div>
+      <Moods big {song} />
     {:else if kind === 'queue'}
       <h3>next</h3>
-      {#if player.shuffle}<p>{player.shuffle === 'all' ? 'random, from all songs' : `random, from ${player.list?.name ?? 'all songs'}`}</p>{#if !phone.on}<button class="ask" role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><i class={['tick', { set: player.dice }]}>{#if player.dice}<Icon name="check" />{/if}</i>random ignores grades</button>{/if}{/if}
+      {#if player.shuffle}<p>{player.shuffle === 'all' ? 'random, from all songs' : `random, from ${player.list?.name ?? 'all songs'}`}</p>{#if !phone.on}<Button plain class="ask" role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><i class={['tick', { set: player.dice }]}>{#if player.dice}<Icon name="check" />{/if}</i>random ignores grades</Button>{/if}{/if}
       {#each next as s, i (i)}<Row slim song={s} {player} play={(x) => { playNext(x); shut(); }} rate={(x, what = 'song') => open(what, x)} />{/each}
     {:else if kind === 'me'}
-      <div class="prow top"><div class="main"><span class="who"><Avatar /></span><span class="n"><b>{account.email}</b><small>{account.late ? 'some changes are not saved yet' : account.admin ? 'admin' : 'your stars and playlists are saved'}</small></span></div></div>
+      <Line class="top" name={account.email} small={account.late ? 'some changes are not saved yet' : account.admin ? 'admin' : 'your stars and playlists are saved'}>{#snippet face()}<span class="who"><Avatar /></span>{/snippet}</Line>
       <div class="grid three">
         {@render it('clock', 'history', then(() => { go('history'); }))}
         {@render it('person', 'account', then(() => { go('account'); }))}

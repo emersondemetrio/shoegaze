@@ -3,13 +3,15 @@
 </script>
 <script>
   // Find a song, a band or a playlist. With `into`, the songs you tap go in that playlist.
+  import Line from './Line.svelte';
+  import Cover from '../lib/Cover.svelte';
+  import Button from '../lib/Button.svelte';
   import Round from '../lib/Round.svelte';
   import { untrack } from 'svelte';
   import Icon from '../lib/Icon.svelte';
   import Play from '../lib/Play.svelte';
   import Row from '../lib/Row.svelte';
   import Shelf from './Shelf.svelte';
-  import { cover } from '../lib/covers.js';
   import { fold } from '../lib/catalog.js';
   import { holds, putIn, takeFrom } from '../lib/lists.svelte.js';
   import Top from '../lib/Top.svelte';
@@ -31,24 +33,24 @@
   const TILES = [['all', 'any', 'Any song', playAny], ['bands', 'people', 'Bands', 'bands'], ['98', 'disc', 'Compilations', 'compilations'], ['ir3m', 'lib', 'Playlists', 'library'], ['sim', 'rabbit', 'Like the last song', similar], ['A to Z', 'list', 'All songs', 'all']];
 </script>
 
-{#if query !== undefined}<Top name={into ? `Add to ${into.name}` : query.trim() || 'Search'}>{#snippet sub()}{into && !words.length ? 'search a song or a band' : ''}{/snippet}{#snippet go()}{#if into}<button class="p" onclick={done}><Icon name="check" />done</button>{/if}{/snippet}</Top>{/if}
+{#if query !== undefined}<Top name={into ? `Add to ${into.name}` : query.trim() || 'Search'}>{#snippet sub()}{into && !words.length ? 'search a song or a band' : ''}{/snippet}{#snippet go()}{#if into}<Button icon="check" class="p" onclick={done}>done</Button>{/if}{/snippet}</Top>{/if}
 <div class={['pn', 'psearch', { into, body: query !== undefined }]}>
   {#if query === undefined}<form class="field" {@attach skyline} onsubmit={(e) => { e.preventDefault(); document.activeElement?.blur(); }}>
-    {#if into}<p><b>add to {into.name}</b><button onclick={done} type="button">done</button></p>{/if}
+    {#if into}<p><b>add to {into.name}</b><Button onclick={done} type="button">done</Button></p>{/if}
     <label><Icon name="find" /><input type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder={into ? 'song or band' : 'song, band or playlist'} aria-label="Search" bind:value={text} oninput={() => { more = 1; }} />{#if text}<Round icon="close" aria-label="Clear" onclick={(e) => { text = ''; e.currentTarget.parentNode.querySelector('input').focus(); }} />{/if}</label>
   </form>{/if}
   {#if words.length}
-    {#each found as p (p.n)}{@const live = player.going && player.list === p}<div class="prow"><a class="main" href={p.n}><span class={['c', { round: p.artist }]}><canvas width="60" height="60" {@attach cover(p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n))}></canvas>{#if icon(p)}<Icon name={icon(p)} />{/if}</span><span class="n"><b>{p.name}</b><small>{p.artist ? 'band' : 'playlist'}, {p.songs.length} {p.songs.length === 1 ? 'song' : 'songs'}</small></span></a>{#if p.songs.length}<Play class="i" {live} of={p.name} onclick={() => playList(p)} />{/if}</div>{/each}
+    {#each found as p (p.n)}{@const live = player.going && player.list === p}<Line href={p.n} round={p.artist} paint={p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n)} icon={icon(p)} name={p.name} small={`${p.artist ? 'band' : 'playlist'}, ${p.songs.length} ${p.songs.length === 1 ? 'song' : 'songs'}`}>{#if p.songs.length}<Play small {live} of={p.name} onclick={() => playList(p)} />{/if}</Line>{/each}
     {#each songs.slice(0, 40 * more) as s (s.id)}
-      {#if into}{@const inside = holds(into, s)}<div class="prow"><button class="main" aria-pressed={inside} onclick={() => (inside ? takeFrom(into, s) : putIn(into, s))}><span class="c"><canvas width="60" height="60" {@attach cover(s.artist)}></canvas></span><span class="n"><b>{s.title}</b><small>{s.name}</small></span><i class={['tick', { set: inside }]}><Icon name={inside ? 'check' : 'plus'} /></i></button></div>
+      {#if into}{@const inside = holds(into, s)}<Line paint={s.artist} name={s.title} small={s.name} tick={inside} empty="plus" onclick={() => (inside ? takeFrom(into, s) : putIn(into, s))} />
       {:else}<Row song={s} {player} play={pick} {rate} />{/if}
     {/each}
-    {#if songs.length > 40 * more}<button class="more" onclick={() => { more++; }}>{(songs.length - 40 * more).toLocaleString('en')} more</button>{/if}
+    {#if songs.length > 40 * more}<Button class="more" onclick={() => { more++; }}>{(songs.length - 40 * more).toLocaleString('en')} more</Button>{/if}
     {#if !songs.length && !found.length}<p class="none">no results</p>{/if}
   {:else if !into}
     {#if query === undefined}<div class="sky6">{#each TILES as [paint, name, says, go] (says)}
-      {#if typeof go === 'string'}<a href={go}><canvas width="80" height="80" {@attach cover('list ' + paint)}></canvas>{says}<Icon {name} /></a>
-      {:else}<button onclick={go}><canvas width="80" height="80" {@attach cover('list ' + paint)}></canvas>{says}<Icon {name} /></button>{/if}{/each}</div>{/if}
+      {#if typeof go === 'string'}<a href={go}><Cover of={'list ' + paint} size={80} />{says}<Icon {name} /></a>
+      {:else}<Button plain onclick={go}><Cover of={'list ' + paint} size={80} />{says}<Icon {name} /></Button>{/if}{/each}</div>{/if}
     <Shelf name="Bands" round lists={some} {player} play={playList} />
   {/if}
 </div>

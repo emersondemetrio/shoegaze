@@ -1,5 +1,6 @@
 <script>
   // The top of every page: a big name, what it is, and what you can do with it.
+  import Button from './Button.svelte';
   let { name, href, before, sub, go, side, keep } = $props(); // href: where the name leads
   // The longest word has to fit on a phone. Asian letters are almost twice as wide.
   const word = $derived(Math.max(1, ...name.split(/[\s-]+/).map((w) => [...w].reduce((n, c) => n + (c > '\u2e80' ? 1.8 : /[MWmw@]/.test(c) ? 1.5 : /[ilIjtf.,'()!]/.test(c) ? 0.6 : 1), 0))));
@@ -31,7 +32,7 @@
     <h2 style:--word={word} class={{ long: name.length > 12, longer: name.length > 24 }} {@attach fit}>{#if href}<a {href}>{name}</a>{:else}{name}{/if}</h2>
     {#if sub}<p>{@render sub()}</p>{/if}
     <div class="go">{@render go?.()}</div>
-    {#if keep?.count}{#if keep.url}<a class="keep" target="_blank" rel="noopener" href={keep.url}>save {keep.count} {keep.count === 1 ? 'change' : 'changes'} to github</a>{:else}<button class="keep" onclick={keep.again}>{keep.count} {keep.count === 1 ? 'change' : 'changes'} not saved. try again</button>{/if}{/if}
+    {#if keep?.count}{#if keep.url}<a class="keep" target="_blank" rel="noopener" href={keep.url}>save {keep.count} {keep.count === 1 ? 'change' : 'changes'} to github</a>{:else}<Button plain class="keep" onclick={keep.again}>{keep.count} {keep.count === 1 ? 'change' : 'changes'} not saved. try again</Button>{/if}{/if}
   </div>
   {@render side?.()}
 </section>

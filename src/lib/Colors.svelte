@@ -1,5 +1,6 @@
 <script>
   // The round button on top. A click goes to the next colors, in a loop. Click and hold (or right click) shows them all.
+  import Button from './Button.svelte';
   import Round from './Round.svelte';
   import { colors, nextColors, wearColors, PALETTES } from './colors.svelte.js';
   let { say } = $props();
@@ -20,7 +21,7 @@
   <Round aria-label="Change the colors" title="colors: {colors.name}. Hold to see all." aria-expanded={open} onpointerdown={down} onpointerup={up} onpointerleave={up} onpointercancel={up} onclick={click} oncontextmenu={all}><i></i></Round>
   {#if open}
     <div class="all" popover="manual" {@attach show} role="group" aria-label="Colors">
-      {#each PALETTES as p (p.name)}<button aria-pressed={p.name === colors.name} onclick={() => wearColors(p.name)}><i style:background="conic-gradient({[...p.four, p.four[0]].join()})"></i><span>{p.name}</span></button>{/each}
+      {#each PALETTES as p (p.name)}<Button plain aria-pressed={p.name === colors.name} onclick={() => wearColors(p.name)}><i style:background="conic-gradient({[...p.four, p.four[0]].join()})"></i><span>{p.name}</span></Button>{/each}
     </div>
   {/if}
 </div>

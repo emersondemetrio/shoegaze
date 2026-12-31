@@ -1,6 +1,7 @@
 <script>
   // Sign up or sign in, wherever you are. What you wanted to do is done right after.
-  import Icon from './Icon.svelte';
+  import Button from './Button.svelte';
+  import Round from './Round.svelte';
   import { join, joined, never } from './join.svelte.js';
   import { signUp, signIn } from './account.svelte.js';
   let { say } = $props();
@@ -27,9 +28,9 @@
       <label>email<input type="email" name="email" autocomplete={old ? 'username' : 'email'} required /></label>
       <label>password<input type="password" name="password" autocomplete={old ? 'current-password' : 'new-password'} minlength={old ? 1 : 8} maxlength="70" required /></label>
       <p role="alert">{wrong}</p>
-      <button class="yes" disabled={busy}>{busy ? 'one moment' : old ? 'sign in' : 'sign up'}</button>
-      <button type="button" class="other" onclick={() => { old = !old; wrong = ''; }}>{old ? 'I am new here' : 'I have an account'}</button>
-      <button type="button" class="shut" aria-label="Close" onclick={() => box.close()}><Icon name="close" /></button>
+      <Button class="yes" disabled={busy}>{busy ? 'one moment' : old ? 'sign in' : 'sign up'}</Button>
+      <Button type="button" class="other" onclick={() => { old = !old; wrong = ''; }}>{old ? 'I am new here' : 'I have an account'}</Button>
+      <Round class="shut" icon="close" aria-label="Close" onclick={() => box.close()} />
     </form>
   {/if}
 </dialog>

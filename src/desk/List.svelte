@@ -3,7 +3,8 @@
 </script>
 <script>
   // A playlist: its name, play, and every song in it.
-  import Icon from '../lib/Icon.svelte';
+  import Letters from '../lib/Letters.svelte';
+  import Button from '../lib/Button.svelte';
   import Play from '../lib/Play.svelte';
   import Top from '../lib/Top.svelte';
   import Row from '../lib/Row.svelte';
@@ -22,13 +23,13 @@
 <Top {name} {keep}>
   {#snippet sub()}{songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty}{/snippet}
   {#snippet go()}
-    {#if songs.length}<Play class="p only" {live} onclick={play} />
-      {#if !list?.like}<button aria-pressed={on && player.shuffle === 'list'} onclick={random}><Icon name="any" />random</button>{/if}{/if}
-    {#if own}<button onclick={edit}><Icon name="edit" />edit</button><button onclick={add}><Icon name="plus" />add songs</button>{/if}
+    {#if songs.length}<Play {live} onclick={play} />
+      {#if !list?.like}<Button icon="any" aria-pressed={on && player.shuffle === 'list'} onclick={random}>random</Button>{/if}{/if}
+    {#if own}<Button icon="edit" onclick={edit}>edit</Button><Button icon="plus" onclick={add}>add songs</Button>{/if}
   {/snippet}
   {#snippet side()}{#if songs.length}<Sleeve small mood={on ? moodOf(player.song, list) : list?.mood} {name} paint={'list ' + (list ? list.was || list.n : 'all')} {live} {play} />{/if}{/snippet}
 </Top>
 <main class="body">
-  {#if letters.length}<nav id="letters" aria-label="Letters">{#each letters as l (l)}<button aria-current={l === letter || undefined} aria-label={l === '#' ? 'Other letters' : l} onclick={() => { letter = last = l; }}>{l}</button>{/each}</nav>{/if}
+  {#if letters.length}<Letters {letters} bind:letter pick={(l) => { last = l; }} />{/if}
   <div class="rows">{#each shown as s (s.id)}<Row song={s} {player} play={playSong} {rate} note={list?.note?.(s)} />{/each}</div>
 </main>

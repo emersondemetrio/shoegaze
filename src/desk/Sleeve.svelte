@@ -1,5 +1,7 @@
 <script>
   // A record in its sleeve. The sleeve plays. While it plays, the record comes out and turns.
+  import Cover from '../lib/Cover.svelte';
+  import Button from '../lib/Button.svelte';
   import Icon from '../lib/Icon.svelte';
   import Play from '../lib/Play.svelte';
   import Pressed from '../lib/Pressed.svelte';
@@ -10,7 +12,7 @@
 </script>
 
 <div class={['sleeve2', { small, live }]}>
-  <Play class="front" {live} of={name} onclick={play}>{#snippet children(icon)}<canvas width="180" height="180" {@attach cover(paint)}></canvas>{#if !small}<b>{name}</b>{/if}<i><Icon name={icon} /></i>{/snippet}</Play>
+  <Play class="front" {live} of={name} onclick={play}>{#snippet children(icon)}<Cover of={paint} size={180} />{#if !small}<b>{name}</b>{/if}<i><Icon name={icon} /></i>{/snippet}</Play>
   <a class={['vinyl', { tinted: mood }]} href="records" title="records" aria-label="Records" style:--label="rgb({label})">{#if mood}<Pressed of={mood} />{/if}</a>
-  {#if next}<button class="behind" title="next" aria-label="Next song: {next.title}" onclick={skip}><canvas width="96" height="96" {@attach cover(next.artist)}></canvas></button>{/if}
+  {#if next}<Button plain class="behind" title="next" aria-label="Next song: {next.title}" onclick={skip}><Cover of={next.artist} size={96} /></Button>{/if}
 </div>
