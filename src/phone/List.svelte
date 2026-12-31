@@ -22,6 +22,14 @@
   const shown = $derived(list ? songs : songs.filter((s) => s.letter === letter));
   const key = $derived(band ? songs[0]?.by : null);
 
+  // Once the big name has gone up, the bar with the play button says where you are.
+  let gone = $state(false);
+  const passes = (node) => {
+    const o = new IntersectionObserver(([e]) => { gone = !e.isIntersecting && e.boundingClientRect.top < 0; });
+    o.observe(node);
+    return () => { o.disconnect(); gone = false; };
+  };
+
   /* ---------- changing it ---------- */
   let text = $state(''), order = $state.raw(null), held = $state.raw(null), rows = $state();
   $effect(() => { if (editing) untrack(() => { text = list.name; }); });
@@ -55,14 +63,14 @@
   {:else}
     <section class="hero" {@attach skyline}>
       <Play class={['face', { round: band }]} {live} of={name} onclick={play}>{#snippet children()}<Cover band={band && songs[0]} of={band ? undefined : 'list ' + (list ? list.was || list.n : 'all')} size={150} />{/snippet}</Play>
-      <h2 style:--word={longest(name)} class={{ long: name.length > 14, longer: name.length > 26 }}>{name}</h2>
+      <h2 style:--word={longest(name)} class={{ long: name.length > 14, longer: name.length > 26 }} {@attach passes}>{name}</h2>
       <p>{about || (songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty || 'No songs yet.')}</p>
     </section>
     <div class="act">
       {#if band}<Round icon={follows(key) ? 'starred' : 'star'} on={!!(follows(key))} lamp="warm" aria-label="Follow" aria-pressed={!!follows(key)} onclick={() => toggleFollow(key)} />
         <Round icon="rabbit" on={!!(isSimilar)} lamp="pink" role="switch" aria-checked={isSimilar} aria-label="Play Similar Songs" onclick={similar} />{/if}
       {#if own}<Round icon="edit" aria-label="Edit" onclick={() => { editing = true; scrollTo(0, 0); }} /><Round icon="plus" aria-label="Add Songs" onclick={add} />{/if}
-      <s></s>
+      <span class={['where', { gone, long: name.length > 14 }]} aria-hidden="true">{name}</span>
       {#if songs.length}<Round icon="any" on={!!(on && player.shuffle === 'list')} lamp="warm" aria-label="Random" aria-pressed={on && player.shuffle === 'list'} onclick={random} />
         <Play {live} onclick={play} />{/if}
     </div>
