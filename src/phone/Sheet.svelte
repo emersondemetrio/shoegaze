@@ -9,6 +9,7 @@
   import { account, signOut } from '../lib/account.svelte.js';
   import { bandLink, songLink } from '../lib/catalog.js';
   import Row from '../lib/Row.svelte';
+  import { go, linkTo } from '../lib/road.js';
   import Avatar from '../lib/Avatar.svelte';
   import { phone } from '../lib/phone.svelte.js';
   let { flip, player, similar, nope, remove, playNext } = $props();
@@ -26,6 +27,7 @@
   const shut = () => box.close();
   // Closed first, so a question to sign up is not under it.
   const then = (what) => () => { shut(); what(); };
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const songs = (n) => `${n} ${n === 1 ? 'song' : 'songs'}`;
   const lists = $derived(kind === 'add' ? order.filter((p) => !p.gone) : []);
   const next = $derived.by(() => {
@@ -35,8 +37,9 @@
   });
   function make(e) { e.preventDefault(); if (!name.trim()) return; const p = makeList(name, [song]); player.say(`added to ${p.name}`); shut(); }
   function toggle(p) { if (holds(p, song)) takeFrom(p, song); else putIn(p, song); }
-  async function share() {
-    const url = location.origin + location.pathname + songLink(song);
+  // `at`: the second it opens at.
+  async function share(at) {
+    const url = linkTo(songLink(song)) + (at ? `?t=${at}` : '');
     if (navigator.share) { try { await navigator.share({ title: `${song.title}, ${song.name}`, url }); } catch { /* closed */ } return; }
     try { await navigator.clipboard.writeText(url); player.say('link copied'); } catch { /* not allowed */ }
   }
@@ -55,9 +58,10 @@
         {@render it('rank', 'grade', me.who === 'guest' ? then(() => open('grade', song)) : () => open('grade', song), !!gradeOf(song), gradeOf(song) || '')}
         {@render it('mood', 'mood', me.who === 'guest' ? then(() => open('mood', song)) : () => open('mood', song))}
         {@render it('rabbit', 'similar', then(() => similar(song)))}
-        {@render it('people', 'band', then(() => { location.hash = bandLink(song); }))}
-        {@render it('info', 'details', then(() => { location.hash = songLink(song); }))}
-        {@render it('share', 'share', then(share))}
+        {@render it('people', 'band', then(() => { go(bandLink(song)); }))}
+        {@render it('info', 'details', then(() => { go(songLink(song)); }))}
+        {@render it('share', 'share', then(() => share()))}
+        {#if song === player.song && !player.kept && player.time > 5}{@render it('clock', `share at ${clock(player.time)}`, then(() => share(Math.floor(player.time))))}{/if}
         {@render it(renegade(song) ? 'noped' : 'nope', 'thumbs down', then(() => nope(song)), !!renegade(song))}
         {#if remove}{@render it('close', 'not shoegaze', then(() => remove(song)))}{/if}
       </div>
@@ -75,8 +79,8 @@
     {:else if kind === 'me'}
       <div class="prow top"><div class="main"><span class="who"><Avatar /></span><span class="n"><b>{account.email}</b><small>{account.late ? 'some changes are not saved yet' : account.admin ? 'admin' : 'your stars and playlists are saved'}</small></span></div></div>
       <div class="grid three">
-        {@render it('plays', 'most played', then(() => { location.hash = 'most-played'; }))}
-        {@render it('person', 'account', then(() => { location.hash = 'account'; }))}
+        {@render it('plays', 'most played', then(() => { go('most-played'); }))}
+        {@render it('person', 'account', then(() => { go('account'); }))}
         {@render it('close', 'sign out', then(signOut))}
       </div>
     {/if}

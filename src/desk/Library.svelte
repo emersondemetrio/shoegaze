@@ -17,12 +17,12 @@
 
 <Top name={NAMES[tab]} {keep}>
   {#snippet go()}
-    {#each TABS as [at, name, says] (at)}<a class="btn" href="#{at}" aria-current={at === tab ? 'page' : undefined}><Icon {name} />{says}</a>{/each}
+    {#each TABS as [at, name, says] (at)}<a class="btn" href={at} aria-current={at === tab ? 'page' : undefined}><Icon {name} />{says}</a>{/each}
     <button class="only" title="new playlist" aria-label="New playlist" onclick={make}><Icon name="plus" /></button>
   {/snippet}
 </Top>
 <main class="body">
   {#if tab === 'bands'}<nav id="letters" aria-label="Letters">{#each letters as l (l)}<button aria-current={l === letter || undefined} aria-label={l === '#' ? 'Other letters' : l} onclick={() => { letter = last = l; }}>{l}</button>{/each}</nav>{/if}
   <div class={['tiles', { round: tab === 'bands' }]}>{#each shown as p (p.n)}<Tile list={p} icon={icon(p)} {player} play={playList} />{/each}</div>
-  {#if tab === 'library' && tofind}<p class="more"><a href="#to-find">{tofind} songs to find</a></p>{/if}
+  {#if tab === 'library' && tofind}<p class="more"><a href="to-find">{tofind} songs to find</a></p>{/if}
 </main>

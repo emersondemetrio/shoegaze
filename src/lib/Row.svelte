@@ -25,7 +25,7 @@
 <div class={['row', 'dr', { here, own, slim }]} onclick={(e) => { if (!e.target.closest('a,button')) play(song); }}>
   <button class="cov" aria-label="{going ? 'Pause' : 'Play'} {song.title}, {song.name}" onclick={() => play(song)}><canvas width="60" height="60" {@attach cover(own ? `${song.name} ${song.album || song.title}` : song.artist)}></canvas><Icon name={going ? 'pause' : 'go'} /></button>
   <a class="t" href={songLink(song)}>{song.title}</a>
-  {#if own}<span class="al">{song.album !== song.title ? song.album : ''}</span><span class="lists">{#each homes || [] as p (p.n)}<a href="#{p.n}" title={p.name}>{p.name.replace('Shoegaze Compilation ', '')}</a>{/each}</span>
+  {#if own}<span class="al">{song.album !== song.title ? song.album : ''}</span><span class="lists">{#each homes || [] as p (p.n)}<a href={p.n} title={p.name}>{p.name.replace('Shoegaze Compilation ', '')}</a>{/each}</span>
   {:else}<a class="b" href={bandLink(song)}>{song.name}</a>{#if !slim}<span class={['al', { note }]}>{note || (song.album !== song.title ? song.album : '')}</span>{/if}{/if}
   <span class="marks">
     <button class={['i', 'star', { set: loved(song) }]} title="favorite" aria-label="Favorite: {what}" aria-pressed={!!loved(song)} onclick={() => toggleStar(song)}><Icon name={loved(song) ? 'starred' : 'star'} /></button>

@@ -8,7 +8,7 @@ header.desk{position:sticky;top:0;z-index:165;gap:6px;height:var(--lid);padding:
 header.down{background:rgb(var(--dark)/.8);backdrop-filter:blur(22px) saturate(1.4)}
 header.desk h1{margin:0 20px 0 0;font-size:38px}
 header.desk nav{display:flex;gap:4px;margin-right:auto}header.desk nav .i{width:46px;height:46px}header.desk nav svg{width:25px;height:25px}header.desk nav [aria-current]{background:rgb(var(--dark)/.42)}
-header.desk form{width:min(330px,32vw)}header.desk label{position:relative;display:block}header.desk label svg{position:absolute;left:14px;top:11px;width:22px;height:22px;pointer-events:none}
+header.desk form{width:min(330px,32vw);animation:wide .2s ease-out}@keyframes wide{from{width:46px;opacity:.4}}#search-open{width:46px;height:46px}#search-open svg{width:25px;height:25px}header.desk label{position:relative;display:block}header.desk label svg{position:absolute;left:14px;top:11px;width:22px;height:22px;pointer-events:none}
 #q{width:100%;height:44px;padding:0 12px 0 46px;border:0;border-radius:22px;background:rgb(var(--dark)/.4);color:var(--ink);font:inherit;appearance:none;transition:background .2s}#q:focus{background:rgb(var(--dark)/.75);outline:2px solid var(--glow);outline-offset:0}#q::placeholder{color:rgb(255 241 234/.72);opacity:1}
 header.desk .who{min-height:0;margin-left:4px;padding:0;background:none}header.desk .who:hover .avatar{box-shadow:0 0 0 3px var(--ink)}
 .dusk{height:calc(var(--sky,560px) - 16px)}
@@ -52,7 +52,7 @@ header.desk .who{min-height:0;margin-left:4px;padding:0;background:none}header.d
 
 /* The player */
 #bar{background:rgb(var(--dark)/.78);backdrop-filter:blur(26px) saturate(1.5);border-top:1px solid rgb(255 241 234/.12);box-shadow:none;grid-template-columns:minmax(0,1fr) minmax(300px,1.3fr) minmax(0,1fr)}
-#bar .i{width:42px;height:42px;color:var(--ink)}#bar .i svg{width:22px;height:22px}#bar .set{color:var(--glow);font-weight:700}#bar .skip svg{width:25px;height:25px}.how{gap:8px}.how .set{position:relative}.how .set::after{content:"";position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--glow)}
+#bar .i{width:42px;height:42px;color:var(--ink)}#bar .i svg{width:22px;height:22px}#bar .set{color:var(--glow);font-weight:700}#bar .skip svg{width:25px;height:25px}.how{gap:8px}.how .set{position:relative}.how .set::after{content:"";position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--glow)}.how .random b{position:absolute;right:-5px;bottom:-3px;padding:0 6px;border-radius:9px;background:var(--h2);color:var(--night);font-size:12px;line-height:17px}.how .random:has(b)::after{display:none}
 #play{position:relative;display:grid;place-items:center;width:52px;height:52px;min-height:0;padding:0;border-radius:50%}.then{gap:2px}.then :is(.yolo,.btn){display:grid;place-items:center;min-height:0;height:40px;margin-left:6px;padding:0 15px;border-radius:20px;font-size:15px;font-weight:700;background:rgb(255 241 234/.1)}.then .btn[aria-current]{background:var(--glow);color:var(--night)}.then :is(.yolo,.btn:not([aria-current])):hover{background:rgb(255 241 234/.22)}
 
 /* What opens on top */

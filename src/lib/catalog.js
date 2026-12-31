@@ -17,15 +17,18 @@ export function tiny(text) {
   return ((h ^ (h >> 32n)) % 36n ** 6n).toString(36).padStart(6, '0');
 }
 
-export const songLink = (song) => '#s/' + song.id;
-export const bandLink = (song) => '#' + song.band;
+export const songLink = (song) => 's/' + song.id;
+export const bandLink = (song) => song.band;
 
 // Only songs that can play are shown. The rest stays in the data files until it gets a video.
 // `dead` holds videos that YouTube refused on this device in the last days.
 // `out` holds the ids of songs that were taken out on this device.
 // `links` holds YouTube links pasted on this device: { songId: { v, t } }.
 export async function loadCatalog(dead, links_ = {}, out = []) {
-  const [data, links, volumes, mine, moods] = await Promise.all(['songs', 'links', 'playlists', 'mine', 'moods'].map(read));
+  return makeCatalog(await Promise.all(['songs', 'links', 'playlists', 'mine', 'moods'].map(read)), dead, links_, out);
+}
+// The server makes one too, for the previews of links (server/preview.js).
+export function makeCatalog([data, links, volumes, mine, moods], dead = [], links_ = {}, out = []) {
   // Taken out on this device, and maybe not in the data yet.
   const gone = data.songs.filter((s) => out.includes(s.id));
   data.songs = data.songs.filter((s) => !out.includes(s.id));

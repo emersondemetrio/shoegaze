@@ -16,5 +16,5 @@
     <button class="i" aria-label="Next song" onclick={() => turn(1)}><Icon name="next" /></button>
     <u><i style:width="{player.length ? player.time / player.length * 100 : 0}%"></i></u>
   </div>
-  <nav aria-label="Pages">{#each TABS as [to, name, says] (to)}<a href="#{to}" aria-label={says} aria-current={at === to ? 'page' : undefined}><Icon {name} /></a>{/each}</nav>
+  <nav aria-label="Pages">{#each TABS as [to, name, says] (to)}<a href={to || './'} aria-label={says} aria-current={at === to ? 'page' : undefined}><Icon {name} /></a>{/each}</nav>
 </div>

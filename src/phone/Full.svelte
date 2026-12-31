@@ -35,7 +35,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pn full" ontouchstart={start} ontouchend={end}>
   <div class="head"><button class="i" aria-label="Close the player" onclick={close}><Icon name="down" /></button>
-    {#if any || !player.list}<a href="#all">All songs</a>{:else}<a href="#{player.list.n}">{player.list.name}</a>{/if}
+    {#if any || !player.list}<a href="all">All songs</a>{:else}<a href={player.list.n}>{player.list.name}</a>{/if}
     <button class="i" aria-label="More for this song" onclick={() => sheet('song', song)}><Icon name="more" /></button></div>
   <div class="stand"><div class="sleeve"><canvas width="220" height="220" {@attach cover(`${song.name} ${song.album || song.title}`)}></canvas>
     <button class="screen16" {@attach screen} aria-label={player.going ? 'Pause' : 'Play'} onclick={play}><i class="go"><Icon name={player.going ? 'pause' : 'go'} /></i></button></div></div>

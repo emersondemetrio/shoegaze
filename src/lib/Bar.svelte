@@ -8,6 +8,7 @@
   import { me } from './wall.svelte.js';
   let { song, player, turn, play, flip, random, rate, yolo, nope, sent, undo, open, leave } = $props(); // open: this is the records page
   const going = $derived(player.going), felt = $derived(me.who !== 'guest' && moodsOf(song).length > 0);
+  const says = $derived({ '': 'off', list: 'this playlist', all: 'all playlists' }[player.shuffle]);
   let held = $state(null); // the spot under your finger while you drag
   const at = $derived(held ?? player.time);
   const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -23,7 +24,7 @@
     <button class={['i', 'nope', { set: renegade(song) }]} title={renegade(song) ? 'remove from Renegade Shoegaze' : 'thumbs down'} aria-label={renegade(song) ? 'Remove from Renegade Shoegaze' : 'Thumbs down'} aria-pressed={!!renegade(song)} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
   </div>
   <div class="how">
-    <button class={['i', 'random', { set: player.shuffle }]} title="random" aria-label="Random" aria-pressed={!!player.shuffle} onclick={random}><Icon name="any" /></button>
+    <button class={['i', 'random', { set: player.shuffle }]} title="random: {says}" aria-label="Random: {says}" aria-pressed={!!player.shuffle} onclick={random}><Icon name="any" />{#if player.shuffle === 'all'}<b>all</b>{/if}</button>
     <button class="i skip" id="prev" aria-label="Previous song" title="previous" onclick={() => turn(-1)}><Icon name="prev" /></button>
     <button id="play" class={{ going, waiting: player.status === 'loading' }} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>
     <button class="i skip" id="next" aria-label="Next song" title="next" onclick={() => turn(1)}><Icon name="next" /></button>
@@ -40,7 +41,7 @@
     <button class={['i', 'mood', { set: felt }]} title="mood" aria-label="Mood" onclick={() => rate(song, 'mood')}><Icon name="mood" /></button>
     <button class={['i', 'similar', { set: player.similar }]} role="switch" aria-checked={player.similar} aria-label="Play similar" title="play similar songs" onclick={() => flip('similar')}><Icon name="rabbit" /></button>
     <button class="i queue" title="what comes next" aria-label="What comes next" onclick={() => rate(song, 'queue')}><Icon name="queue" /></button>
-    <a class="btn" id="records-open" href="#records" title={open ? 'close the records' : 'the records'} aria-current={open ? 'page' : undefined} onclick={(e) => { if (open) { e.preventDefault(); e.stopPropagation(); leave(); } }}>records</a>
+    <a class="btn" id="records-open" href="records" title={open ? 'close the records' : 'the records'} aria-current={open ? 'page' : undefined} onclick={(e) => { if (open) { e.preventDefault(); e.stopPropagation(); leave(); } }}>records</a>
     <button class="yolo" title="a random moment of a random compilation" aria-label="YOLO: a random moment of a random compilation" onclick={yolo}>YOLO</button>
   </div>
 </div>

@@ -1,0 +1,93 @@
+// What a link is about: a title, a text and a picture for every page. It knows the songs from the site's own data files,
+// and asks the database for what changes: favorites, grades and playlists. Without the database it goes on with the files.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Worker } from 'node:worker_threads';
+import { beside } from './beside.js';
+const { makeCatalog, artistKey } = await import(beside('catalog.js'));
+
+const SITE = 'https://shoegaze.io/', TEXT = 'every shoegaze song i ever loved';
+const count = (n, what = 'song') => `${n.toLocaleString('en')} ${n === 1 ? what : what + 's'}`;
+const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+export function previews(root, index, db) {
+  const read = (name) => JSON.parse(readFileSync(join(root, 'data', name + '.json')));
+  const { all, byId, artists, volumes, mine } = makeCatalog(['songs', 'links', 'playlists', 'mine', 'moods'].map(read));
+  const places = read('bands'), bands = new Map([...artists.values()].map((a) => [a.n, a])), lists = new Map([...volumes, ...mine].map((p) => [p.n, p]));
+
+  // The admin's side of the database, which everybody sees on the site. Asked again after five minutes.
+  let wall = { songs: {}, bands: {}, lists: {} }, asked = 0, asking;
+  async function fresh() {
+    if (Date.now() - asked < 300000) return;
+    asking ??= fetch(db + '/api/shoegaze/wall', { signal: AbortSignal.timeout(2500) }).then((r) => (r.ok ? r.json() : null)).then((x) => { if (x?.songs) wall = { bands: {}, lists: {}, ...x }; })
+      .catch(() => {}).finally(() => { asked = Date.now(); asking = null; });
+    await asking;
+  }
+  const names = (songs) => { const some = [...new Set(songs.map((s) => s.name))]; return some.slice(0, 4).join(', ') + (some.length > 4 ? ' and more' : ''); };
+  const listed = (name, songs, paint, mood) => ({ title: name, text: songs.length ? `${count(songs.length)}: ${names(songs)}` : TEXT, card: { name, sub: count(songs.length), paint, mood } });
+  const gone = (s) => !!wall.songs[s.id]?.gone;
+
+  function about(at) {
+    if (at.startsWith('s/')) {
+      const s = byId.get(at.slice(2)); if (!s || gone(s)) return null;
+      const from = s.album && s.album !== s.title ? `from ${s.album}` : '';
+      return { title: `${s.title}, ${s.name}`, text: [from, s.year].filter(Boolean).join(', ') || TEXT, card: { name: s.title, sub: s.name, on: s.name, paint: s.artist } };
+    }
+    if (at.startsWith('a/')) {
+      const a = bands.get(at); if (!a) return null;
+      const place = places[artistKey(a.songs[0].artist)]?.place;
+      return { title: a.name, text: [place, count(a.songs.length)].filter(Boolean).join('. '), card: { name: a.name, sub: place || count(a.songs.length), paint: a.songs[0].artist } };
+    }
+    const here = all.filter((s) => !gone(s)), saved = wall.lists[at], list = lists.get(at);
+    if (saved?.gone) return null;
+    if (saved || list) {
+      const songs = (saved?.songs || list.ids).map((id) => byId.get(id)).filter((s) => s && !gone(s));
+      return listed(saved?.name || list.name, songs, 'list ' + (list?.was || at));
+    }
+    const has = (what) => here.filter((s) => wall.songs[s.id]?.[what]).sort((a, b) => (wall.songs[a.id][what] < wall.songs[b.id][what] ? 1 : -1));
+    if (at === 'favorites' || at === 'editorial') return listed('Favorites', has('star'), 'list favorites');
+    if (at === 'best') return listed('Best songs', has('grade'), 'list best');
+    if (['hazy', 'colorful', 'dark', 'melancholic'].includes(at)) return listed(at[0].toUpperCase() + at.slice(1), here.filter((s) => (wall.songs[s.id]?.moods || s.guess).includes(at)), 'list ' + at, at);
+    if (at === 'all') return { title: 'All songs', text: count(here.length), card: { name: 'All songs', sub: count(here.length), paint: 'list all' } };
+    if (at === 'bands') return { title: 'Bands', text: count(bands.size, 'band'), card: { name: 'Bands', sub: count(bands.size, 'band'), paint: 'list bands' } };
+    if (at === 'compilations') return { title: 'Compilations', text: count(volumes.length, 'compilation'), card: { name: 'Compilations', sub: String(volumes.length), paint: 'list 98' } };
+    if (at === 'library') return { title: 'Playlists', text: 'shoegaze playlists', card: { name: 'Playlists', paint: 'list y6h8' } };
+    if (at === 'art') return { title: 'Shoegaze yourself', text: 'shoegaze filters for your photo', card: { name: 'Shoegaze yourself', sub: 'shoegaze filters for your photo', paint: 'list art' } };
+    return null;
+  }
+  const home = { title: 'shoegaze', text: TEXT, card: { name: 'shoegaze', sub: TEXT, paint: 'list all' } };
+
+  /* ---------- pictures: one at a time, in a thread of their own. The last ones are kept. ---------- */
+  let worker, id = 0;
+  const waiting = new Map(), kept = new Map();
+  function thread() {
+    worker = new Worker(new URL('./card.js', import.meta.url)); worker.unref();
+    worker.on('message', (x) => { waiting.get(x.id)?.(x.picture && Buffer.from(x.picture)); waiting.delete(x.id); });
+    worker.on('error', (error) => { console.error('no pictures', error); worker = null; for (const done of waiting.values()) done(null); waiting.clear(); });
+  }
+  function draw(card) {
+    const key = JSON.stringify(card);
+    if (kept.has(key)) { const p = kept.get(key); kept.delete(key); kept.set(key, p); return p; }
+    if (waiting.size > 40) return Promise.resolve(null); // somebody asks for all of them at once
+    if (!worker) thread();
+    const n = ++id, p = new Promise((done) => { waiting.set(n, done); });
+    worker.ref(); worker.postMessage({ id: n, about: card });
+    kept.set(key, p); p.then((picture) => { if (!picture) kept.delete(key); if (!waiting.size) worker?.unref(); });
+    if (kept.size > 250) kept.delete(kept.keys().next().value);
+    return p;
+  }
+
+  const plain = index.replace(/<script id="base">.*?<\/script>/, '<base href="/">');
+  return {
+    // Anything that looks like a page. The site itself knows what to do with the ones it does not have.
+    isPage: (at) => /^(?:(?:s|a|like|artist)\/[^/]{1,200}|[\w-]{1,40})$/.test(at),
+    async html(at) {
+      await fresh();
+      const x = (at && about(at)) || home, page = x === home ? '' : at;
+      const tags = [`<meta name="description" content="${safe(x.text)}">`, ...Object.entries({ type: 'website', site_name: 'shoegaze', title: x.title, description: x.text, url: SITE + page, image: `${SITE}card/${page || 'home'}.jpg`, 'image:width': 1200, 'image:height': 630 })
+        .map(([k, v]) => `<meta property="og:${k}" content="${safe(v)}">`), '<meta name="twitter:card" content="summary_large_image">', `<link rel="canonical" href="${SITE + page}">`].join('\n');
+      return plain.replace(/<!--about-->[^]*?<!--\/about-->/, () => tags).replace(/<title>.*?<\/title>/, () => `<title>${x === home ? 'shoegaze' : safe(x.title) + ' - shoegaze'}</title>`);
+    },
+    async picture(at) { await fresh(); const x = at === 'home' ? home : about(at); return x && draw(x.card); },
+  };
+}

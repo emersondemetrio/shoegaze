@@ -39,7 +39,7 @@
     <h3>mood</h3>
     <div class="chips moods">{#each MOODS as m (m)}<button class={m} aria-pressed={moodsOf(song).includes(m)} onclick={() => toggleMood(song, m)}>{m}</button>{/each}</div>
     {#if said(song)}<h3>plays</h3><p class="plays">{said(song)}, last on {new Date(playsOf(song).l).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })}</p>{/if}
-    {#if homes.length}<h3>playlists</h3><div class="chips">{#each homes as p (p.n)}<a href="#{p.n}">{p.name}</a>{/each}</div>{/if}
+    {#if homes.length}<h3>playlists</h3><div class="chips">{#each homes as p (p.n)}<a href={p.n}>{p.name}</a>{/each}</div>{/if}
     <h3>links</h3>
     <div class="chips">{#each sites as [name, url] (name)}<a target="_blank" rel="noopener" href={url}><Icon {name} />{name}</a>{/each}<a target="_blank" rel="noopener" href={google}><Icon name="find" />google</a></div>
     {#if remove}<button class="remove" title="remove this song from the site" onclick={remove}><Icon name="close" />not shoegaze</button>{/if}

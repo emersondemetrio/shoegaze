@@ -22,7 +22,7 @@
   <section class="hero" {@attach skyline}>
     <div class="head">
       <button class="who" aria-label={account.token ? 'Your account' : 'Sign in'} onclick={who}><Avatar /></button>
-      <h1><a href="#">shoegaze</a></h1>
+      <h1><a href="./">shoegaze</a></h1>
       <Colors say={(what) => player.say(what)} />
     </div>
     <button class="any" onclick={playAny}><span><b>Play</b>any of {count.toLocaleString('en')} songs</span><i class="go"><Icon name={any ? 'pause' : 'go'} /></i></button>

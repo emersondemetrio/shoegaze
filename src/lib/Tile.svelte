@@ -9,5 +9,5 @@
 
 <div class={['tile', { now: player.list === list && !!player.song }]}>
   <button aria-label="{live ? 'Pause' : 'Play'} {list.name}" disabled={!list.songs.length} onclick={() => play(list)}><canvas width="130" height="130" {@attach cover(list.artist ? list.songs[0].artist : 'list ' + (list.was || list.n))}></canvas>{#if Number(list.n)}<b>#{list.n}</b>{:else if icon}<Icon name={icon} />{/if}<i><Icon name={live ? 'pause' : 'go'} /></i></button>
-  <a href="#{list.n}">{Number(list.n) ? `Compilation #${list.n}` : list.name}</a><small>{note || count}</small>
+  <a href={list.n}>{Number(list.n) ? `Compilation #${list.n}` : list.name}</a><small>{note || count}</small>
 </div>

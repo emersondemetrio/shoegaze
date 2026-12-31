@@ -27,7 +27,7 @@
 </script>
 
 <Top name={song.title} href={songLink(song)} {keep}>
-  {#snippet before()}<a href="#{from ? from.n : 'all'}">{from ? from.name : 'All songs'}</a>{/snippet}
+  {#snippet before()}<a href={from ? from.n : 'all'}>{from ? from.name : 'All songs'}</a>{/snippet}
   {#snippet sub()}<a href={bandLink(song)}>{song.name}</a>{/snippet}
   {#snippet go()}
     <button class="p" onclick={play}><Icon name={player.going ? 'pause' : 'go'} />{player.going ? 'pause' : 'play'}</button>
@@ -53,5 +53,5 @@
   <Shelf name="bands i follow" round lists={bands} {player} play={playList} />
   <Shelf name="bands" round lists={most} {player} play={playList} />
   <Shelf name="compilations" lists={[...volumes].reverse()} {player} play={playList} />
-  <p class="more"><a href="#bands">all {every.length.toLocaleString('en')} bands</a><a href="#all">all songs</a>{#if tofind}<a href="#to-find">{tofind} songs to find</a>{/if}</p>
+  <p class="more"><a href="bands">all {every.length.toLocaleString('en')} bands</a><a href="all">all songs</a>{#if tofind}<a href="to-find">{tofind} songs to find</a>{/if}</p>
 </main>

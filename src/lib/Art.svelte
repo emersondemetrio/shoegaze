@@ -268,7 +268,7 @@
     {:else if mode === 'photo'}
       <button class="round" aria-label="Choose a photo" title="another photo" disabled={!!busy} onclick={() => file.click()}><Icon name="image" /></button>
       <button class="round" aria-label="Use the camera" title="use the camera" disabled={!!busy} onclick={() => look_()}><Icon name="camera" /></button>
-      <button id="art-save" class="big" disabled={!!busy} onclick={save}><Icon name="save" />Download</button>
+      <button id="art-save" aria-label="Download" title="download" disabled={!!busy} onclick={save}><Icon name="save" /></button>
       <button class="round" aria-label="Random look" title="random look" onclick={surprise}><Icon name="dice" /></button>
     {:else}
       <button class="round" aria-label="Close the camera" title="close the camera" onclick={leave}><Icon name="close" /></button>

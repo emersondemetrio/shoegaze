@@ -10,6 +10,6 @@
 
 <div class={['sleeve2', { small, live }]}>
   <button class="front" aria-label="{live ? 'Pause' : 'Play'} {name}" onclick={play}><canvas width="180" height="180" {@attach cover(paint)}></canvas>{#if !small}<b>{name}</b>{/if}<i><Icon name={live ? 'pause' : 'go'} /></i></button>
-  <a class="vinyl" href="#records" title="records" aria-label="Records" style:--label="rgb({label})"></a>
+  <a class="vinyl" href="records" title="records" aria-label="Records" style:--label="rgb({label})"></a>
   {#if next}<button class="behind" title="next" aria-label="Next song: {next.title}" onclick={skip}><canvas width="96" height="96" {@attach cover(next.artist)}></canvas></button>{/if}
 </div>
