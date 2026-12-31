@@ -46,7 +46,7 @@
   </div>
   <div class="ac">
     <Act what="nope" {song} onclick={nope} />
-    <Act knob what="grade" {song} {rate} />
+    <Act what="grade" {song} {rate} />
     <Act what="mood" {song} {rate} />
     <Act what="similar" on={player.similar} onclick={() => { flip('similar'); player.say(player.similar ? 'Next come songs that sound close.' : 'Similar is off.'); }} />
     <Act what="queue" {song} {rate} />

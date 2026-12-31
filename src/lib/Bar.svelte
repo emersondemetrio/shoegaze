@@ -39,7 +39,7 @@
     <span>{player.length ? clock(player.length) : '-:--'}</span>
   </div>
   <div class="then">
-    <Act knob what="grade" {song} {rate} />
+    <Act what="grade" {song} {rate} />
     <Act what="mood" {song} {rate} />
     <Act what="similar" on={player.similar} onclick={() => flip('similar')} />
     <Act what="queue" {song} {rate} />

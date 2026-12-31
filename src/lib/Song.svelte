@@ -3,7 +3,6 @@
   import Cover from './Cover.svelte';
   import Moods from './Moods.svelte';
   import Looks from './Looks.svelte';
-  import Grades from './Grades.svelte';
   import Button from './Button.svelte';
   import Round from './Round.svelte';
   import { untrack } from 'svelte';
@@ -43,8 +42,6 @@
 
 <main class="body two">
   <div>
-    <h3>Grade</h3>
-    <Grades {song} />
     <h3>Mood</h3>
     <Moods {song} />
     <h3>Colors</h3>

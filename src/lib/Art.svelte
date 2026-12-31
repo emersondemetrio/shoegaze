@@ -93,12 +93,13 @@
   const reveal = () => tick().then(() => { const b = strip?.querySelector('[aria-pressed=true]'); if (b) strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); });
   let strip = $state();
 
-  /* ---------- before your photo: the haze comes and goes over a cat with its pedals ---------- */
+  /* ---------- before your photo: the haze comes and goes over a cat ---------- */
   let demo = $state.raw(null);
   // The picture, and its face for the small covers. If it does not load, a small drawn scene hangs there.
+  // The cat is Chelsea, by Stefan van der Walt. It is free to use (CC0).
   async function hello() {
-    const cut = (from, x, y, side) => { const c = document.createElement('canvas'); c.width = c.height = side; c.getContext('2d').drawImage(from, x, y, side, side, 0, 0, side, side); return c; };
-    try { const i = new Image(); i.src = cat; await i.decode(); return [cut(i, 90, 0, 1000), cut(i, 390, 200, 420)]; } catch { const c = scene(); return [c, c]; }
+    const cut = (from, x, y, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(from, x, y, w, h, 0, 0, w, h); return c; };
+    try { const i = new Image(); i.src = cat; await i.decode(); return [cut(i, 0, 0, i.width, i.height), cut(i, 270, 0, 840, 840)]; } catch { const c = scene(); return [c, c]; }
   }
   async function begin() {
     if (!await ready()) return;

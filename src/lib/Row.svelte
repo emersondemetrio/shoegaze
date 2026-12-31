@@ -21,7 +21,7 @@
   {#if place}<b class="place">{place}</b>{/if}
   <Play class="main" live={going} of="{song.title}, {song.name}" onclick={() => play(song)}>{#snippet children()}<span class="c"><Cover {song} album={own} /></span>
     <span class="n"><b>{#if here}<i class={['bars', { still: !going }]}><u></u><u></u><u></u></i>{/if}{song.title}</b><small>{note || (own ? song.album && song.album !== song.title ? song.album : '' : song.name)}</small></span>{/snippet}</Play>
-  {#if place}<Act knob what="grade" {song} {rate} of={what} />{:else}<Act what="star" {song} of={what} />{/if}
+  {#if place}<Act what="grade" {song} {rate} of={what} />{:else}<Act what="star" {song} of={what} />{/if}
   <Act what="song" class="dots" {song} {rate} of={what} />
 </div>
 {:else}
@@ -34,7 +34,7 @@
   {:else}<a class="b" href={bandLink(song)}>{song.name}</a>{#if !slim}<span class={['al', { note }]}>{note || (song.album !== song.title ? song.album : '')}</span>{/if}{/if}
   <span class="marks">
     <Act what="star" {song} of={what} />
-    <Act knob={!!place} what="grade" {song} {rate} of={what} />
+    <Act what="grade" {song} {rate} of={what} />
     {#if !slim}
       <Act what="add" {song} {rate} of={what} />
       <Act what="mood" class="wide" {song} {rate} of={what} />

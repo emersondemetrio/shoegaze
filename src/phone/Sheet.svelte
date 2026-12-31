@@ -5,6 +5,7 @@
   import Looks from '../lib/Looks.svelte';
   import Dot from '../lib/Dot.svelte';
   import { songLook } from '../lib/looks.svelte.js';
+  import Dial from '../lib/Dial.svelte';
   import Grader from '../lib/Grader.svelte';
   import Button from '../lib/Button.svelte';
   import Round from '../lib/Round.svelte';
@@ -52,7 +53,7 @@
   }
 </script>
 
-{#snippet it(icon, says, go, set, text)}<Button plain class={{ set }} aria-pressed={set === undefined ? undefined : !!set} onclick={go}><i>{#if text}{text}{:else}<Icon name={icon} />{/if}</i>{says}</Button>{/snippet}
+{#snippet it(icon, says, go, set, grade)}<Button plain class={{ set }} aria-pressed={set === undefined ? undefined : !!set} onclick={go}>{#if grade === undefined}<i><Icon name={icon} /></i>{:else}<i class={['knob', { on: grade }]}><Dial steps={10} at={Math.max(0, grade - 1)} on={!!grade} /><b>{#if grade}{grade}{:else}<Icon name={icon} />{/if}</b></i>{/if}{says}</Button>{/snippet}
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog id="sheet" class="pn" bind:this={box} aria-label={song ? song.title : 'Your Account'} onclick={(e) => { if (e.target === box || e.target.closest('a')) shut(); }}>
@@ -62,7 +63,7 @@
       <div class="grid">
         {@render it(loved(song) ? 'starred' : 'star', 'Favorite', me.who === 'guest' ? then(() => toggleStar(song)) : () => toggleStar(song), !!loved(song))}
         {@render it('addto', 'Playlist', me.who === 'guest' ? then(() => open('add', song)) : () => open('add', song))}
-        {@render it('rank', 'Grade', me.who === 'guest' ? then(() => open('grade', song)) : () => open('grade', song), !!gradeShown(song), gradeShown(song) || '')}
+        {@render it('rank', 'Grade', me.who === 'guest' ? then(() => open('grade', song)) : () => open('grade', song), !!gradeShown(song), gradeShown(song) || 0)}
         {@render it('mood', 'Mood', me.who === 'guest' ? then(() => open('mood', song)) : () => open('mood', song))}
         <Button plain onclick={() => open('colors', song)}><i><Dot of={songLook(song)} /></i>Colors</Button>
         {@render it('rabbit', 'Similar', then(() => similar(song)), player.similar && player.song === song)}
