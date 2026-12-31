@@ -72,11 +72,16 @@
         {@render it('share', 'Share', then(() => share()))}
         {#if song === player.song && !player.kept && player.time > 5}{@render it('clock', `Share at ${clock(player.time)}`, then(() => share(Math.floor(player.time))))}{/if}
         {@render it(renegade(song) ? 'noped' : 'nope', 'Dislike', then(() => nope(song)), !!renegade(song))}
-        {#if remove}{@render it('close', 'Not Shoegaze', then(() => remove(song)))}{/if}
+        {#if remove}{@render it('close', 'Not Shoegaze', () => open('gone', song))}{/if}
       </div>
     {:else if kind === 'add'}
       <form class="new" onsubmit={make}><input bind:value={name} placeholder="New playlist" aria-label="Name of a New Playlist" maxlength="100" enterkeyhint="done" autocomplete="off" /><Round fill type="submit" icon="plus" aria-label="Create It" /></form>
       {#each lists as p (p.n)}{@const inside = holds(p, song)}<Line paint={'list ' + (p.was || p.n)} name={p.name} small={songs(p.songs.length)} tick={inside} onclick={() => toggle(p)} />{/each}
+    {:else if kind === 'gone'}
+      <!-- It takes the song from everybody, so it asks first. -->
+      <h3>Not Shoegaze?</h3>
+      <p>It leaves the site and every playlist, for everybody.</p>
+      <div class="sure"><Button onclick={shut}>Keep It</Button><Button class="yes" onclick={then(() => remove(song))}>Remove It</Button></div>
     {:else if kind === 'grade'}
       <Grader {song} done={shut} />
     {:else if kind === 'mood'}
