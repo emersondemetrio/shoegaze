@@ -23,12 +23,12 @@
 .knob3{position:relative;display:block}.knob3 .dial{display:block}.knob3 .dial g,.knob3 .dial .cap,.knob3 .dial circle.lit{display:none}
 .knob3 i{position:absolute;inset:20%;display:grid;place-items:center;border-radius:50%;background:linear-gradient(color-mix(in srgb,var(--k1) 34%,var(--night)),color-mix(in srgb,var(--k1) 13%,var(--night)));color:var(--k1);box-shadow:inset 0 0 0 1px rgb(255 241 234/.2),0 2px 6px rgb(0 0 0/.35);rotate:calc(-135deg + 270deg*var(--v));transition:rotate .9s cubic-bezier(.2,.8,.2,1)}.held .knob3 i{transition:none}
 .knob3 i::before{content:"";position:absolute;top:2px;left:50%;width:2px;height:12%;margin-left:-1px;border-radius:2px;background:currentColor;opacity:.7}.knob3 b{font-size:17px;line-height:1;letter-spacing:-.04em}.turn3 line.lit{opacity:.75}
-.turn3.haze{--k1:#e6dff2}.turn3.haze b{opacity:calc(1 - var(--v)*.45);text-shadow:0 0 calc(var(--v)*6px) #fff}
-.turn3.blur{--k1:#a3c4ea}.turn3.blur b{filter:blur(calc(var(--v)*1.6px))}
-.turn3.glow{--k1:#f0cd8a}.turn3.glow b{text-shadow:0 0 calc(var(--v)*9px) var(--k1),0 0 calc(var(--v)*4px) var(--k1)}
-.turn3.color{--k1:#e3a5c0}.turn3.color b{background:linear-gradient(100deg,#f3a0b8,#f0cf95 35%,#9fdcc0 65%,#a9b8f2);-webkit-background-clip:text;background-clip:text;color:#0000;filter:saturate(calc(.2 + var(--v)*1.3))}
-.turn3.grain{--k1:#d9c4a2}.turn3.grain i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--grain);background-size:70px;mix-blend-mode:overlay;opacity:calc(var(--v)*1.1)}
-.turn3.echo{--k1:#9adbd0}.turn3.echo b{text-shadow:calc(var(--v)*4px) 0 rgb(154 219 208/.36),calc(var(--v)*8px) 0 rgb(154 219 208/.15)}
+.turn3.haze{--k1:#e6dff2}.turn3.haze b{opacity:calc(1 - var(--e)*.45);text-shadow:0 0 calc(var(--e)*6px) #fff}
+.turn3.blur{--k1:#a3c4ea}.turn3.blur b{filter:blur(calc(var(--e)*1.6px))}
+.turn3.glow{--k1:#f0cd8a}.turn3.glow b{text-shadow:0 0 calc(var(--e)*9px) var(--k1),0 0 calc(var(--e)*4px) var(--k1)}
+.turn3.color{--k1:#e3a5c0}.turn3.color b{background:linear-gradient(100deg,#f3a0b8,#f0cf95 35%,#9fdcc0 65%,#a9b8f2);-webkit-background-clip:text;background-clip:text;color:#0000;filter:saturate(calc(.2 + var(--e)*1.3))}
+.turn3.grain{--k1:#d9c4a2}.turn3.grain i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--grain);background-size:70px;mix-blend-mode:overlay;opacity:calc(var(--e)*1.1)}
+.turn3.echo{--k1:#9adbd0}.turn3.echo b{text-shadow:calc(var(--e)*4px) 0 rgb(154 219 208/.36),calc(var(--e)*8px) 0 rgb(154 219 208/.15)}
 @media(max-height:720px) and (min-width:601px){#art-top{gap:14px 12px;margin-bottom:26px}#art-view{margin-bottom:26px}.words h2{font-size:min(12vh,var(--fit))}.tuning .words h2{font-size:min(8vh,var(--fit))}.words p{margin-top:8px;font-size:17px}.tuning .words p{margin-top:4px}.turn3 .dial{width:58px;height:58px}#looks button{flex-basis:84px}#art-sky{bottom:150px}}
 @media(max-width:600px){
   /* On a phone it is a camera. The whole picture is always there, and what is left of the screen is the same picture out of focus. */
