@@ -24,7 +24,7 @@
   import History from './lib/History.svelte';
   import About from './lib/About.svelte';
   import { countPlays, mostPlayed, neverFinished, playsOf, said, starts } from './lib/plays.svelte.js';
-  import { account, startAccount, save } from './lib/account.svelte.js';
+  import { account, startAccount, save, keepVideo } from './lib/account.svelte.js';
   import { SERVER, me } from './lib/wall.svelte.js';
   import Account from './lib/Account.svelte';
   import Join from './lib/Join.svelte';
@@ -158,6 +158,7 @@
   // Your changes go to the database by themselves.
   const admin = $derived(account.admin), news = $derived({ songs: unsaved(everySong), bands: unsavedBands(), lists: unsavedLists() });
   const size = $derived(Object.values(news).reduce((n, x) => n + Object.keys(x).length, 0));
+  keepVideo(player);
   startAccount({
     names: (ids) => Object.fromEntries(ids.filter((id) => everySong.has(id)).map((id) => [id, `${everySong.get(id).artist} - ${everySong.get(id).title}`])),
     all: async () => { await wakeBands(); return { songs: everything([...everySong.values()]), bands: everyFollow() }; },
@@ -211,7 +212,7 @@
     if (by) look(centre + by); else tapped(centre);
   }
   // The video: on its record, on the page of its song, or in the player.
-  const place = $derived((phone.on && records) || (player.watching && player.seen && page.kind === 'song' && page.song === player.song) ? 'full' : 'bar'); // the covers are the picture, the video is small in the player until you ask for it
+  const place = $derived((phone.on && records) || (player.big && player.seen && page.kind === 'song' && page.song === player.song) ? 'full' : 'bar'); // the covers are the picture, the video is small in the player until you ask for it
 
   /* ---------- playing: only a click plays or changes the song ---------- */
   function play(s, songs, p, stay) { // stay: the page does not go to the song
