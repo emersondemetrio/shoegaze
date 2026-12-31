@@ -7,7 +7,7 @@
   import Avatar from '../lib/Avatar.svelte';
   import { account } from '../lib/account.svelte.js';
   let { at, query, find, who, leave, say } = $props(); // at: the open page. query: what is in the search field
-  const PAGES = [['', 'home', 'home'], ['library', 'lib', 'playlists, bands, compilations'], ['art', 'art', 'shoegaze yourself'], ['about', 'info', 'about']];
+  const PAGES = [['', 'home', 'Home'], ['library', 'lib', 'Playlists, Bands and Compilations'], ['art', 'image', 'Shoegaze Yourself'], ['about', 'info', 'About']];
   let down = $state(false), input = $state();
   let open = $state(false); // the search field. Closed, it is an icon
   const shown = $derived(open || at === 'search');
@@ -22,9 +22,9 @@
 <svelte:window onscroll={() => { down = scrollY > 40; }} />
 <header class={['desk', { down }]}>
   <h1><a href="./">shoegaze</a></h1>
-  <nav aria-label="Pages">{#each PAGES as [to, name, says] (to)}<Round icon={name} href={to || './'} title={says} aria-label={says} aria-current={at === to ? 'page' : undefined} onclick={(e) => close(e, to)} />{/each}</nav>
-  {#if shown}<form role="search" onsubmit={(e) => { e.preventDefault(); input.blur(); }}><label><Icon name="find" /><input id="q" bind:this={input} type="search" autocomplete="off" spellcheck="false" placeholder="song, band or playlist" aria-label="Search" value={query} oninput={(e) => find(e.target.value)} onblur={left} onkeydown={(e) => { if (e.key === 'Escape') { find(''); input.blur(); open = false; if (at === 'search') history.back(); } }} /></label></form>
-  {:else}<Round icon="find" id="search-open" title="search" aria-label="Search" onclick={focus} />{/if}
+  <nav aria-label="Pages">{#each PAGES as [to, name, says] (to)}<Round lamp="page" on={at === to} icon={name} href={to || './'} title={says} aria-label={says} aria-current={at === to ? 'page' : undefined} onclick={(e) => close(e, to)} />{/each}</nav>
+  {#if shown}<form role="search" onsubmit={(e) => { e.preventDefault(); input.blur(); }}><label><Icon name="find" /><input id="q" bind:this={input} type="search" autocomplete="off" spellcheck="false" placeholder="Song, band or playlist" aria-label="Search" value={query} oninput={(e) => find(e.target.value)} onblur={left} onkeydown={(e) => { if (e.key === 'Escape') { find(''); input.blur(); open = false; if (at === 'search') history.back(); } }} /></label></form>
+  {:else}<Round icon="find" id="search-open" title="Search" aria-label="Search" onclick={focus} />{/if}
   <Colors {say} />
-  <Round class="who" title={account.token ? 'your account' : 'sign in'} aria-label={account.token ? 'Your account' : 'Sign in'} onclick={who}><Avatar /></Round>
+  <Round class="who" title={account.token ? 'Your Account' : 'Sign In'} aria-label={account.token ? 'Your Account' : 'Sign In'} onclick={who}><Avatar /></Round>
 </header>

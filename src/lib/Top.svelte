@@ -32,7 +32,7 @@
     <h2 style:--word={word} class={{ long: name.length > 12, longer: name.length > 24 }} {@attach fit}>{#if href}<a {href}>{name}</a>{:else}{name}{/if}</h2>
     {#if sub}<p>{@render sub()}</p>{/if}
     <div class="go">{@render go?.()}</div>
-    {#if keep?.count}{#if keep.url}<a class="keep" target="_blank" rel="noopener" href={keep.url}>save {keep.count} {keep.count === 1 ? 'change' : 'changes'} to github</a>{:else}<Button plain class="keep" onclick={keep.again}>{keep.count} {keep.count === 1 ? 'change' : 'changes'} not saved. try again</Button>{/if}{/if}
+    {#if keep?.count}{#if keep.url}<a class="keep" target="_blank" rel="noopener" href={keep.url}>Save {keep.count} {keep.count === 1 ? 'Change' : 'Changes'} to GitHub</a>{:else}<Button plain class="keep" onclick={keep.again}>{keep.count} {keep.count === 1 ? 'change' : 'changes'} not saved. Try again.</Button>{/if}{/if}
   </div>
   {@render side?.()}
 </section>

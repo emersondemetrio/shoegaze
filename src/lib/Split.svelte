@@ -20,37 +20,37 @@
     const x = await lookUp(whole.artist, whole.title, end - start).catch(() => null), it = whole;
     busy = false;
     if (it !== whole) return;
-    if (!x) { says = 'not found. paste a list, or mark the songs while you listen'; return; }
+    if (!x) { says = 'Not found. Paste a list, or mark the songs while you listen.'; return; }
     rows = x.songs.map((s) => row({ ...s, t: s.t + start }));
     const off = Math.round(x.long - (end - start));
-    says = Math.abs(off) > 20 ? `the record is ${clock(x.long)} and the video ${clock(end - start)}, so check the times` : 'check the times, then save';
+    says = Math.abs(off) > 20 ? `The record is ${clock(x.long)} and the video ${clock(end - start)}, so check the times.` : 'Check the times, then save.';
   }
-  function read() { const x = readList(text); if (!x.length) { says = 'write one song per line, with its time: 3:45 Name'; return; } rows = x.map(row); text = null; says = ''; }
+  function read() { const x = readList(text); if (!x.length) { says = 'Write one song per line, with its time: 3:45 Name'; return; } rows = x.map(row); text = null; says = ''; }
   function mark() { rows = [...rows, row({ t: Math.floor(now), title: `part ${rows.length + 1}` })].sort((a, b) => (seconds(a.time) ?? 0) - (seconds(b.time) ?? 0)); }
   function done(e) { e.preventDefault(); if (text !== null) { read(); return; } if (rows.length < 2 || wrong >= 0) return; save(whole, { v: video.v, songs: $state.snapshot(good).sort((a, b) => a.t - b.t) }); }
 </script>
 
-<dialog id="split" bind:this={box} aria-label="Split into songs">
+<dialog id="split" bind:this={box} aria-label="Split into Songs">
   {#if whole}<form onsubmit={done}>
-    <h2>split into songs</h2>
+    <h2>Split into Songs</h2>
     <p class="of">{whole.title}, {whole.name}{end ? `, ${clock(end - start)}` : ''}</p>
     {#if text !== null}
       <!-- svelte-ignore a11y_autofocus -->
-      <textarea autofocus bind:value={text} rows="10" aria-label="List of songs" placeholder={'0:00 First song\n3:45 Second song'}></textarea>
-      <div class="how2"><Button type="button" onclick={() => { text = null; says = ''; }}>back</Button><Button type="button" class="yes" onclick={read}>use this list</Button></div>
+      <textarea autofocus bind:value={text} rows="10" aria-label="List of Songs" placeholder={'0:00 First Song\n3:45 Second Song'}></textarea>
+      <div class="how2"><Button type="button" onclick={() => { text = null; says = ''; }}>Back</Button><Button type="button" class="yes" onclick={read}>Use This List</Button></div>
     {:else}
-      <div class="how2"><Button icon="find" type="button" disabled={busy} onclick={find}>{busy ? 'looking' : 'find the songs'}</Button><Button icon="list" type="button" onclick={() => { text = rows.map((r) => `${r.time} ${r.title}`).join('\n'); says = ''; }}>paste a list</Button>
-        {#if now === null}<Button icon="go" type="button" onclick={() => playAt(whole, start)}>listen</Button>{:else}<Button icon="plus" type="button" onclick={mark}>mark {clock(now)}</Button>{/if}</div>
+      <div class="how2"><Button icon="find" type="button" disabled={busy} onclick={find}>{busy ? 'Looking' : 'Find the Songs'}</Button><Button icon="list" type="button" onclick={() => { text = rows.map((r) => `${r.time} ${r.title}`).join('\n'); says = ''; }}>Paste a List</Button>
+        {#if now === null}<Button icon="go" type="button" onclick={() => playAt(whole, start)}>Listen</Button>{:else}<Button icon="plus" type="button" onclick={mark}>Mark {clock(now)}</Button>{/if}</div>
       <ol>{#each rows as r, i (r.key)}
         <li class={{ now: i === on, wrong: i === wrong }}>
-          <Round icon="go" title="play from here" aria-label="Play from {r.time}" disabled={good[i].t === null} onclick={() => playAt(whole, good[i].t)} />
+          <Round icon="go" title="Play from Here" aria-label="Play from {r.time}" disabled={good[i].t === null} onclick={() => playAt(whole, good[i].t)} />
           <input class="time" bind:value={r.time} aria-label="Time" inputmode="numeric" />
-          <Round icon="clock" title="starts now" aria-label="It starts now" disabled={now === null} onclick={() => { r.time = clock(now); }} />
+          <Round icon="clock" title="Starts Now" aria-label="It starts now" disabled={now === null} onclick={() => { r.time = clock(now); }} />
           <input bind:value={r.title} aria-label="Name" maxlength="200" />
-          <Round icon="close" title="take out" aria-label="Take out" onclick={() => { rows = rows.filter((x) => x !== r); }} />
+          <Round icon="close" title="Take Out" aria-label="Take Out" onclick={() => { rows = rows.filter((x) => x !== r); }} />
         </li>{/each}</ol>
-      {#if says || wrong >= 0}<p role="status">{wrong >= 0 ? `line ${wrong + 1} needs a time inside the video, and a name` : says}</p>{/if}
-      <div class="end2">{#if was}<Button type="button" onclick={() => save(whole, null)}>one song again</Button>{/if}<s></s><Button type="button" onclick={() => box.close()}>cancel</Button><Button class="yes" disabled={rows.length < 2 || wrong >= 0}>save{rows.length > 1 ? ` ${rows.length} songs` : ''}</Button></div>
+      {#if says || wrong >= 0}<p role="status">{wrong >= 0 ? `Line ${wrong + 1} needs a time inside the video, and a name.` : says}</p>{/if}
+      <div class="end2">{#if was}<Button type="button" onclick={() => save(whole, null)}>One Song Again</Button>{/if}<s></s><Button type="button" onclick={() => box.close()}>Cancel</Button><Button class="yes" disabled={rows.length < 2 || wrong >= 0}>Save{rows.length > 1 ? ` ${rows.length} Songs` : ''}</Button></div>
     {/if}
   </form>{/if}
 </dialog>

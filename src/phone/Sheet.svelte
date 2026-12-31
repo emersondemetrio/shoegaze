@@ -2,7 +2,7 @@
   // What comes up from below: everything for one song, its playlists, its grade, its mood, what plays next, and your account.
   import Line from './Line.svelte';
   import Moods from '../lib/Moods.svelte';
-  import Grades from '../lib/Grades.svelte';
+  import Grader from '../lib/Grader.svelte';
   import Button from '../lib/Button.svelte';
   import Round from '../lib/Round.svelte';
   import Icon from '../lib/Icon.svelte';
@@ -39,53 +39,53 @@
     const q = player.queue, i = player.place;
     return q.slice(i + 1).filter((s) => player.flows(s)).slice(0, 25);
   });
-  function make(e) { e.preventDefault(); if (!name.trim()) return; const p = makeList(name, [song]); player.say(`added to ${p.name}`); shut(); }
+  function make(e) { e.preventDefault(); if (!name.trim()) return; const p = makeList(name, [song]); player.say(`Added to ${p.name}.`); shut(); }
   function toggle(p) { if (holds(p, song)) takeFrom(p, song); else putIn(p, song); }
   // `at`: the second it opens at.
   async function share(at) {
     const url = linkTo(songLink(song)) + (at ? `?t=${at}` : '');
     if (navigator.share) { try { await navigator.share({ title: `${song.title}, ${song.name}`, url }); } catch { /* closed */ } return; }
-    try { await navigator.clipboard.writeText(url); player.say('link copied'); } catch { /* not allowed */ }
+    try { await navigator.clipboard.writeText(url); player.say('Link copied.'); } catch { /* not allowed */ }
   }
 </script>
 
 {#snippet it(icon, says, go, set, text)}<Button plain class={{ set }} aria-pressed={set === undefined ? undefined : !!set} onclick={go}><i>{#if text}{text}{:else}<Icon name={icon} />{/if}</i>{says}</Button>{/snippet}
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog id="sheet" class="pn" bind:this={box} aria-label={song ? song.title : 'Your account'} onclick={(e) => { if (e.target === box || e.target.closest('a')) shut(); }}>
+<dialog id="sheet" class="pn" bind:this={box} aria-label={song ? song.title : 'Your Account'} onclick={(e) => { if (e.target === box || e.target.closest('a')) shut(); }}>
   <div class="in">
     {#if song && kind !== 'queue' && kind !== 'me'}<Line class="top" paint={song.artist} name={song.title} small={song.name} />{/if}
     {#if kind === 'song'}
       <div class="grid">
-        {@render it(loved(song) ? 'starred' : 'star', 'favorite', me.who === 'guest' ? then(() => toggleStar(song)) : () => toggleStar(song), !!loved(song))}
-        {@render it('addto', 'playlist', me.who === 'guest' ? then(() => open('add', song)) : () => open('add', song))}
-        {@render it('rank', 'grade', me.who === 'guest' ? then(() => open('grade', song)) : () => open('grade', song), !!gradeOf(song), gradeOf(song) || '')}
-        {@render it('mood', 'mood', me.who === 'guest' ? then(() => open('mood', song)) : () => open('mood', song))}
-        {@render it('rabbit', 'similar', then(() => similar(song)), player.similar && player.song === song)}
-        {@render it('people', 'band', then(() => { go(bandLink(song)); }))}
-        {@render it('info', 'details', then(() => { go(songLink(song)); }))}
-        {@render it('share', 'share', then(() => share()))}
-        {#if song === player.song && !player.kept && player.time > 5}{@render it('clock', `share at ${clock(player.time)}`, then(() => share(Math.floor(player.time))))}{/if}
-        {@render it(renegade(song) ? 'noped' : 'nope', 'thumbs down', then(() => nope(song)), !!renegade(song))}
-        {#if remove}{@render it('close', 'not shoegaze', then(() => remove(song)))}{/if}
+        {@render it(loved(song) ? 'starred' : 'star', 'Favorite', me.who === 'guest' ? then(() => toggleStar(song)) : () => toggleStar(song), !!loved(song))}
+        {@render it('addto', 'Playlist', me.who === 'guest' ? then(() => open('add', song)) : () => open('add', song))}
+        {@render it('rank', 'Grade', me.who === 'guest' ? then(() => open('grade', song)) : () => open('grade', song), !!gradeOf(song), gradeOf(song) || '')}
+        {@render it('mood', 'Mood', me.who === 'guest' ? then(() => open('mood', song)) : () => open('mood', song))}
+        {@render it('rabbit', 'Similar', then(() => similar(song)), player.similar && player.song === song)}
+        {@render it('people', 'Band', then(() => { go(bandLink(song)); }))}
+        {@render it('info', 'Details', then(() => { go(songLink(song)); }))}
+        {@render it('share', 'Share', then(() => share()))}
+        {#if song === player.song && !player.kept && player.time > 5}{@render it('clock', `Share at ${clock(player.time)}`, then(() => share(Math.floor(player.time))))}{/if}
+        {@render it(renegade(song) ? 'noped' : 'nope', 'Dislike', then(() => nope(song)), !!renegade(song))}
+        {#if remove}{@render it('close', 'Not Shoegaze', then(() => remove(song)))}{/if}
       </div>
     {:else if kind === 'add'}
-      <form class="new" onsubmit={make}><input bind:value={name} placeholder="new playlist" aria-label="Name of a new playlist" maxlength="100" enterkeyhint="done" autocomplete="off" /><Round fill type="submit" icon="plus" aria-label="Create it" /></form>
+      <form class="new" onsubmit={make}><input bind:value={name} placeholder="New playlist" aria-label="Name of a New Playlist" maxlength="100" enterkeyhint="done" autocomplete="off" /><Round fill type="submit" icon="plus" aria-label="Create It" /></form>
       {#each lists as p (p.n)}{@const inside = holds(p, song)}<Line paint={'list ' + (p.was || p.n)} name={p.name} small={songs(p.songs.length)} tick={inside} onclick={() => toggle(p)} />{/each}
     {:else if kind === 'grade'}
-      <Grades class="ten" {song} after={shut} />
+      <Grader {song} done={shut} />
     {:else if kind === 'mood'}
       <Moods big {song} />
     {:else if kind === 'queue'}
-      <h3>next</h3>
-      {#if player.shuffle}<p>{player.shuffle === 'all' ? 'random, from all songs' : `random, from ${player.list?.name ?? 'all songs'}`}</p>{#if !phone.on}<Button plain class="ask" role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><i class={['tick', { set: player.dice }]}>{#if player.dice}<Icon name="check" />{/if}</i>random ignores grades</Button>{/if}{/if}
+      <h3>What Comes Next</h3>
+      {#if player.shuffle}<p>{player.shuffle === 'all' ? 'Random, from all songs.' : `Random, from ${player.list?.name ?? 'all songs'}.`}</p>{#if !phone.on}<Button plain class="ask" role="switch" aria-checked={player.dice} onclick={() => flip('dice')}><i class={['tick', { set: player.dice }]}>{#if player.dice}<Icon name="check" />{/if}</i>Random Ignores Grades</Button>{/if}{/if}
       {#each next as s, i (i)}<Row slim song={s} {player} play={(x) => { playNext(x); shut(); }} rate={(x, what = 'song') => open(what, x)} />{/each}
     {:else if kind === 'me'}
-      <Line class="top" name={account.email} small={account.late ? 'some changes are not saved yet' : account.admin ? 'admin' : 'your stars and playlists are saved'}>{#snippet face()}<span class="who"><Avatar /></span>{/snippet}</Line>
+      <Line class="top" name={account.email} small={account.late ? 'Some changes are not saved yet.' : account.admin ? 'Admin' : 'Your stars and playlists are saved.'}>{#snippet face()}<span class="who"><Avatar /></span>{/snippet}</Line>
       <div class="grid three">
-        {@render it('clock', 'history', then(() => { go('history'); }))}
-        {@render it('person', 'account', then(() => { go('account'); }))}
-        {@render it('close', 'sign out', then(signOut))}
+        {@render it('clock', 'History', then(() => { go('history'); }))}
+        {@render it('person', 'Account', then(() => { go('account'); }))}
+        {@render it('close', 'Sign Out', then(signOut))}
       </div>
     {/if}
   </div>

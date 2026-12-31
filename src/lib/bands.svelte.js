@@ -74,7 +74,8 @@ export function recordsOf(band) {
 // Where they are from, and since when.
 export function aboutBand(key) {
   const x = bandOf(key), years = x.from && x.to ? (x.from === x.to ? x.from : `${x.from} to ${x.to}`) : x.from ? `since ${x.from}` : x.to ? `until ${x.to}` : x.over ? 'split up' : '';
-  return [x.place, years].filter(Boolean).join(', ');
+  const text = [x.place, years].filter(Boolean).join(', ');
+  return text && text[0].toUpperCase() + text.slice(1);
 }
 // Their pages: [site, link, look]. The four that matter are always there. With `look` it is a search, because nobody saved the page yet.
 export function homesOfBand(band) {

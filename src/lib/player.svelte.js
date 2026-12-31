@@ -10,7 +10,7 @@ export class Player {
   video = $state.raw(null);
   status = $state('idle'); // idle, loading, playing, paused
   dead = new SvelteSet();
-  repeat = $state(false);  // the same song again
+  repeat = $state('');     // 'one' the same song again, 'list' the same playlist again, '' neither
   shuffle = $state('');    // '' in order, 'list' any song of the list, 'all' any song
   dice = $state(false);    // true random: grades do not count
   similar = $state(false); // the next song sounds like this one
@@ -67,7 +67,7 @@ export class Player {
     if (!video) return false;
     this.song = song; this.video = video; this.status = 'loading';
     this.#ended = this.kept = false; this.time = this.#from = from; this.length = video.e ? video.e - video.t : 0;
-    if (this.where === 'bandcamp') { this.status = 'paused'; clearTimeout(this.#patience); this.#load(); this.#say('press play in the bandcamp player', 6); return true; }
+    if (this.where === 'bandcamp') { this.status = 'paused'; clearTimeout(this.#patience); this.#load(); this.#say('Press play in the Bandcamp player.', 6); return true; }
     this.#claim();
     this.#load();
     return true;
@@ -83,7 +83,7 @@ export class Player {
   toggle() {
     if (!this.song) return;
     if (this.kept) { if (!this.play(this.song, this.time)) this.next(); return; }
-    if (this.where === 'bandcamp') { if (this.going) { this.status = 'paused'; this.#youtube.pauseVideo(); } else this.#say('press play in the bandcamp player', 6); return; }
+    if (this.where === 'bandcamp') { if (this.going) { this.status = 'paused'; this.#youtube.pauseVideo(); } else this.#say('Press play in the Bandcamp player.', 6); return; }
     if (!this.#ready) {
       if (this.going) { this.status = 'paused'; this.#youtube?.pauseVideo(); } else { this.status = 'loading'; this.#claim(); if (this.where === 'youtube') this.#script(); else this.#load(); }
       return;
@@ -123,7 +123,7 @@ export class Player {
     clearTimeout(this.#patience); this.note = '';
     this.#patience = setTimeout(() => {
       if (this.status !== 'loading') return;
-      this.note = navigator.onLine === false ? 'you are offline' : this.#ready ? `${this.#site} is still loading` : `${this.#site} did not load. check your ad blocker and press play`;
+      this.note = navigator.onLine === false ? 'You are offline.' : this.#ready ? `${this.#site} is still loading.` : `${this.#site} did not load. Check your ad blocker and press play.`;
       if (!this.#ready) this.status = 'paused';
     }, 9000);
     clearTimeout(this.#stuck);
@@ -134,7 +134,7 @@ export class Player {
   #stopped() { return this.status === 'loading' && this.where === 'youtube' && this.#ready && [-1, 2, 5].includes(this.#youtube.getPlayerState?.()); }
   #stall() {
     this.status = 'paused';
-    if (document.hidden) this.#slept = true; else this.#say('press play once more', 8);
+    if (document.hidden) this.#slept = true; else this.#say('Press play once more.', 8);
   }
   get #site() { return { youtube: 'YouTube', soundcloud: 'SoundCloud', bandcamp: 'Bandcamp' }[this.where]; }
   say(text) { this.#say(text, 5); }
@@ -142,7 +142,7 @@ export class Player {
   #claim() { this.#wait(); this.#gaveWay = false; this.#tabs?.postMessage('play'); }
   #giveWay() {
     if (!this.song) return;
-    if (this.going) this.note = 'playing in another tab';
+    if (this.going) this.note = 'Playing in another tab.';
     this.#gaveWay = true;
     this.status = 'paused';
     if (this.#ready) this.#youtube.pauseVideo();
@@ -166,12 +166,12 @@ export class Player {
   #isOurs() { return this.video && this.#youtube.getVideoData?.()?.video_id === this.video.v; }
   // In a compilation the next song is the next part of the same video. Then nothing stops and nothing loads: the video just goes on.
   #runsOn() {
-    if (this.repeat || this.shuffle || this.similar || !this.video.e) return null;
+    if (this.repeat === 'one' || this.shuffle || this.similar || !this.video.e) return null;
     const at = this.near(1), song = this.queue[at], video = song && this.pick(song);
     return video && !video.on && video.v === this.video.v && Math.abs(video.t - this.video.e) <= 3 ? { at, song, video } : null;
   }
   #finish() {
-    if (this.repeat) { this.play(this.song); return; }
+    if (this.repeat === 'one') { this.play(this.song); return; }
     const on = this.#runsOn();
     if (on && this.#isOurs() && this.#youtube.getPlayerState?.() === 1) {
       this.#spot = on.at; this.song = on.song; this.video = on.video; this.#from = 0; this.time = 0; this.length = on.video.e ? on.video.e - on.video.t : 0;
@@ -208,13 +208,13 @@ export class Player {
     if (!this.song || this.#gaveWay || !this.#ready || this.status !== 'paused') return;
     this.status = 'loading'; this.#claim(); this.#youtube.playVideo();
     setTimeout(() => { if (this.status === 'loading' && this.#youtube.getPlayerState?.() === 2) this.status = 'paused'; }, 2500);
-    if (/iPhone|iPad/.test(navigator.userAgent) && !store.get('slept')) { store.set('slept', '1'); this.#say('an iPhone pauses the song when you leave. press play on the lock screen and it goes on', 10); }
+    if (/iPhone|iPad/.test(navigator.userAgent) && !store.get('slept')) { store.set('slept', '1'); this.#say('An iPhone pauses the song when you leave. Press play on the lock screen and it goes on.', 10); }
   }
   #script() {
     document.querySelector('script[data-youtube]')?.remove();
     const script = document.createElement('script');
     script.src = 'https://www.youtube.com/iframe_api'; script.dataset.youtube = '';
-    script.onerror = () => { if (!this.going || this.where !== 'youtube') return; clearTimeout(this.#patience); this.status = 'paused'; this.note = navigator.onLine === false ? 'you are offline' : 'YouTube did not load. check your ad blocker and press play'; };
+    script.onerror = () => { if (!this.going || this.where !== 'youtube') return; clearTimeout(this.#patience); this.status = 'paused'; this.note = navigator.onLine === false ? 'You are offline.' : 'YouTube did not load. Check your ad blocker and press play.'; };
     document.head.append(script);
   }
   #changed(state, from) {
@@ -239,13 +239,13 @@ export class Player {
   #failed(code, from) {
     if (!this.video || from !== this.where) return;
     // Gone, private, or not allowed outside YouTube. Anything else can be the network: do not blame the song.
-    if (![100, 101, 150].includes(code)) { this.status = 'paused'; this.#ended = true; this.#say(`${this.#site} error. press play to try again`); return; }
+    if (![100, 101, 150].includes(code)) { this.status = 'paused'; this.#ended = true; this.#say(`${this.#site} error. Press play to try again.`); return; }
     this.dead.add(this.video.v);
     refuse(this.video.v);
     this.#streak.push({ song: this.song, v: this.video.v });
     if (this.#streak.length > 5) { this.#shut(); return; }
     if (this.#gaveWay) { this.#ended = true; return; }
-    const gone = `${this.song.title} is not available on ${this.#site}`;
+    const gone = `${this.song.title} is not available on ${this.#site}.`;
     if (this.flows(this.song) && this.play(this.song)) return;
     setTimeout(() => this.#say(gone, 5));
     if (!this.turn(1)) this.onend();
@@ -259,7 +259,7 @@ export class Player {
     clearTimeout(this.#patience);
     this.song = all[0].song; this.video = this.pick(this.song);
     this.status = 'paused'; this.#ended = true; this.time = this.#from = 0;
-    this.#say(`${site} is blocking this connection. turn off your VPN and press play`, 12);
+    this.#say(`${site} is blocking this connection. Turn off your VPN and press play.`, 12);
   }
   // Many songs live inside one long video. This keeps the page and the video on the same song,
   // also after a phone slept through the end of a song, or after a jump inside YouTube's own bar.
@@ -267,7 +267,7 @@ export class Player {
     if (!this.#ready || !this.going || Date.now() - this.#since < 1500 || !this.#isOurs() || this.#youtube.getPlayerState() !== 1) return;
     const now = this.#youtube.getCurrentTime(), { v, t, e } = this.video;
     if (now >= t - 3 && !(e && now >= e)) return;
-    if (e && now >= e && (now < e + 8 || this.repeat)) { this.#finish(); return; }
+    if (e && now >= e && (now < e + 8 || this.repeat === 'one')) { this.#finish(); return; }
     for (const song of this.queue) {
       const video = song.videos.find((x) => x.v === v && now >= x.t && (!x.e || now < x.e));
       if (video) { this.song = song; this.video = video; return; }

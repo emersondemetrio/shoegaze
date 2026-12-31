@@ -24,7 +24,7 @@ class Playlist {
   get gone() { return !!this.#get('gone'); }
   get at() { return this.#get('at') ?? ''; }
   get made() { return !this.base; }
-  get empty() { return 'no songs yet'; }
+  get empty() { return 'No songs yet.'; }
 }
 const known = new Map();
 const one = (n, site) => { const key = (site ? 's ' : 'm ') + n; if (!known.has(key)) known.set(key, new Playlist(n, site)); return known.get(key); };

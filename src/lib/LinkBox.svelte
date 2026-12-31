@@ -9,6 +9,6 @@
     <h2>{name}</h2>
     <input type="text" inputmode="url" bind:value={text} placeholder={hint} aria-label={says} />
     <p role="alert">{wrong}</p>
-    <div><Button type="button" onclick={() => box.close()}>cancel</Button><Button type="submit">save</Button></div>
+    <div><Button type="button" onclick={() => box.close()}>Cancel</Button><Button type="submit">Save</Button></div>
   </form>{/if}
 </dialog>

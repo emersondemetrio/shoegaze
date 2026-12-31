@@ -1,0 +1,4 @@
+// How a name is written on the page: "pink haze" is Pink Haze.
+export const title = (text) => (text === 'mbv' ? text : text.replace(/(^| )[a-z]/g, (x) => x.toUpperCase()));
+const SITES = { youtube: 'YouTube', soundcloud: 'SoundCloud', bandcamp: 'Bandcamp', spotify: 'Spotify', instagram: 'Instagram', site: 'Their Site' };
+export const siteName = (name) => SITES[name] || title(name);

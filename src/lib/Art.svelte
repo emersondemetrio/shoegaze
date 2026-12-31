@@ -13,13 +13,14 @@
   // A failure never takes away what was on the wall before.
   import Button from './Button.svelte';
   import Round from './Round.svelte';
+  import { title } from './words.js';
   import { onMount, tick } from 'svelte';
   import { makeHaze, smearOf, mixLook, LOOKS, KNOBS } from './haze.js';
   import { scene } from './scene.js';
   let { close } = $props();
 
   const PHOTO = 2048, CAMERA = 1080; // the longest side
-  const LABELS = { blur: 'blur', glow: 'glow', wash: 'color', grain: 'grain', echo: 'echo' };
+  const LABELS = { blur: 'Blur', glow: 'Glow', wash: 'Color', grain: 'Grain', echo: 'Echo' };
   const pick = (look) => Object.fromEntries(KNOBS.map((k) => [k, look[k]]));
   let canvas = $state(), video = $state(), file = $state(), haze = null, picture = null;
   let mode = $state('empty'); // empty, photo, camera
@@ -68,7 +69,7 @@
   function press(e) {
     if (e.button) return;
     demo?.stop(); canvas.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, y: e.clientY, power, blur: knobs.blur, moved: false, wait: setTimeout(() => { plain = true; says = 'the original'; }, 260) };
+    drag = { x: e.clientX, y: e.clientY, power, blur: knobs.blur, moved: false, wait: setTimeout(() => { plain = true; says = 'The original'; }, 260) };
   }
   function pull(e) {
     if (!drag) return;
@@ -76,7 +77,7 @@
     if (!drag.moved) { if (plain || Math.hypot(dx, dy) < 7) return; drag.moved = known = true; clearTimeout(drag.wait); }
     const box = canvas.getBoundingClientRect();
     power = clamp(drag.power + dx / box.width * 1.4, 1.25); knobs.blur = clamp(drag.blur - dy / box.height * 1.2);
-    says = `haze ${Math.round(power * 80)} · blur ${Math.round(knobs.blur * 100)}`;
+    says = `Haze ${Math.round(power * 80)} · Blur ${Math.round(knobs.blur * 100)}`;
   }
   function drop_() { if (!drag) return; clearTimeout(drag.wait); drag = null; plain = false; says = ''; }
   // Random: colors and values that are new every time. It hangs at the end of the looks until the next one.
@@ -194,7 +195,7 @@
     if (!blob) { busy = ''; oops = 'The picture could not be saved. Try again.'; return; }
     const out = new File([blob], fileName(), { type: 'image/png' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = out.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    busy = ''; done = 'saved in your downloads';
+    busy = ''; done = 'Saved in your downloads.';
   }
   // shoegaze-pipe-dreams-<uuid>.png, or shoegaze-none-<uuid>.png when the haze is all the way down.
   function fileName() {
@@ -234,52 +235,52 @@
 
   <div id="art-view" style:--shape={shape}>
     <div id="frame">
-      {#key wall}<canvas id="photo" bind:this={canvas} aria-label="Your picture" onpointerdown={press} onpointermove={pull} onpointerup={drop_} onpointercancel={drop_} oncontextmenu={(e) => { if (touch) e.preventDefault(); }}
+      {#key wall}<canvas id="photo" bind:this={canvas} aria-label="Your Picture" onpointerdown={press} onpointermove={pull} onpointerup={drop_} onpointercancel={drop_} oncontextmenu={(e) => { if (touch) e.preventDefault(); }}
         onwebglcontextlost={lost} onwebglcontextrestored={wake}></canvas>{/key}
       {#if mode === 'empty'}
-        <div id="art-hello"><h2 id="art-h">Shoegaze yourself</h2><p>{broken ? 'This needs WebGL2. Update your browser.' : 'Shoegaze filters for your photo'}</p></div>
+        <div id="art-hello"><h2 id="art-h">Shoegaze Yourself</h2><p>{broken ? 'This needs WebGL2. Update your browser.' : 'Shoegaze Filters for Your Photo'}</p></div>
       {:else}
-        <h2 id="art-h" class="unseen">Shoegaze yourself</h2>
-        {#if says || done}<b id="art-says" role="status">{says || done}</b>{:else if !known && !busy && !oops}<span id="art-hint">drag for more haze, hold for the original</span>{/if}
+        <h2 id="art-h" class="unseen">Shoegaze Yourself</h2>
+        {#if says || done}<b id="art-says" role="status">{says || done}</b>{:else if !known && !busy && !oops}<span id="art-hint">Drag for more haze, hold for the original.</span>{/if}
       {/if}
       {#key flash}{#if flash}<i id="flash"></i>{/if}{/key}
-      {#if over}<div id="art-drop">drop it here</div>
+      {#if over}<div id="art-drop">Drop It Here</div>
       {:else if busy || asleep}
         <div id="art-wait" class={busy} role="status"><i class="orb"></i>
-          <b>{asleep ? 'loading' : { photo: 'opening your photo', camera: 'starting the camera', saving: 'saving' }[busy]}</b>
-          {#if busy === 'camera'}<span>allow the camera if the browser asks</span><Button onclick={leave}>cancel</Button>{/if}
+          <b>{asleep ? 'Loading' : { photo: 'Opening Your Photo', camera: 'Starting the Camera', saving: 'Saving' }[busy]}</b>
+          {#if busy === 'camera'}<span>Allow the camera if the browser asks.</span><Button onclick={leave}>Cancel</Button>{/if}
         </div>
       {/if}
-      {#if oops}<Button id="art-oops" role="alert" title="close" onclick={() => { oops = ''; }}>{oops}</Button>{/if}
+      {#if oops}<Button id="art-oops" role="alert" title="Close" onclick={() => { oops = ''; }}>{oops}</Button>{/if}
     </div>
   </div>
 
-  <div id="looks" role="group" aria-label="Look" bind:this={strip}>{#each [...LOOKS, ...(mix ? [mix] : [])] as x, i (x.name)}<Button plain aria-pressed={x === look} onclick={() => { demo?.stop(); choose(x); reveal(); }}><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{x.name}{#if x.by}<small>{x.by}</small>{/if}</Button>{/each}</div>
+  <div id="looks" role="group" aria-label="Look" bind:this={strip}>{#each [...LOOKS, ...(mix ? [mix] : [])] as x, i (x.name)}<Button plain aria-pressed={x === look} onclick={() => { demo?.stop(); choose(x); reveal(); }}><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{title(x.name)}{#if x.by}<small>{title(x.by)}</small>{/if}</Button>{/each}</div>
 
   {#if tuning && mode !== 'empty'}
     <div id="knobs">
-      <label>haze<input type="range" min="0" max="1.25" step="0.01" bind:value={power} style:--at="{power / 1.25 * 100}%" /></label>
+      <label>Haze<input type="range" min="0" max="1.25" step="0.01" bind:value={power} style:--at="{power / 1.25 * 100}%" /></label>
       {#each KNOBS as k (k)}<label>{LABELS[k]}<input type="range" min="0" max="1" step="0.01" bind:value={knobs[k]} style:--at="{knobs[k] * 100}%" /></label>{/each}
     </div>
   {/if}
 
   <div id="art-do">
     {#if mode === 'empty'}
-      <Round class="big" icon="image" aria-label="Choose a photo" title="choose a photo" disabled={broken || !!busy} onclick={() => file.click()} />
-      <Round class="big second" icon="camera" aria-label="Use the camera" title="use the camera" disabled={broken || !!busy} onclick={() => look_()} />
-      <small>{touch ? '' : 'or drop one here, or paste it. '}your photo stays on your device</small>
+      <Round class="big" icon="image" aria-label="Choose a Photo" title="Choose a Photo" disabled={broken || !!busy} onclick={() => file.click()} />
+      <Round class="big second" icon="camera" aria-label="Use the Camera" title="Use the Camera" disabled={broken || !!busy} onclick={() => look_()} />
+      <small>{touch ? '' : 'Or drop one here, or paste it. '}Your photo stays on your device.</small>
     {:else if mode === 'photo'}
-      <Round class="round" icon="image" aria-label="Choose a photo" title="another photo" disabled={!!busy} onclick={() => file.click()} />
-      <Round class="round" icon="camera" aria-label="Use the camera" title="use the camera" disabled={!!busy} onclick={() => look_()} />
-      <Round id="art-save" icon="save" aria-label="Download" title="download" disabled={!!busy} onclick={save} />
-      <Round class="round" icon="dice" aria-label="Random colors" title="random colors" onclick={surprise} />
+      <Round class="round" icon="image" aria-label="Choose a Photo" title="Another Photo" disabled={!!busy} onclick={() => file.click()} />
+      <Round class="round" icon="camera" aria-label="Use the Camera" title="Use the Camera" disabled={!!busy} onclick={() => look_()} />
+      <Round id="art-save" icon="save" aria-label="Download" title="Download" disabled={!!busy} onclick={save} />
+      <Round class="round" icon="dice" aria-label="Random Colors" title="Random Colors" onclick={surprise} />
     {:else}
-      <Round class="round" icon="close" aria-label="Close the camera" title="close the camera" onclick={leave} />
-      <Round class="round" icon="dice" aria-label="Random colors" title="random colors" onclick={surprise} />
-      <Button plain id="shoot" aria-label="Take the picture" title="take the picture" disabled={!!busy} onclick={still}></Button>
-      <Round class="round" icon="flip" aria-label="Turn the camera around" title="turn the camera around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)} />
+      <Round class="round" icon="close" aria-label="Close the Camera" title="Close the Camera" onclick={leave} />
+      <Round class="round" icon="dice" aria-label="Random Colors" title="Random Colors" onclick={surprise} />
+      <Button plain id="shoot" aria-label="Take the Picture" title="Take the Picture" disabled={!!busy} onclick={still}></Button>
+      <Round class="round" icon="flip" aria-label="Turn the Camera Around" title="Turn the Camera Around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)} />
     {/if}
-    {#if mode !== 'empty'}<Round class="round" icon="tune" aria-label="Fine tuning" title="fine tuning" aria-pressed={tuning} onclick={() => { tuning = !tuning; }} />{/if}
+    {#if mode !== 'empty'}<Round class="round" icon="tune" aria-label="Fine Tuning" title="Fine Tuning" aria-pressed={tuning} onclick={() => { tuning = !tuning; }} />{/if}
   </div>
-  <Round id="art-close" icon="close" aria-label="Close" title="close" onclick={close} />
+  <Round id="art-close" icon="close" aria-label="Close" title="Close" onclick={close} />
 </section>

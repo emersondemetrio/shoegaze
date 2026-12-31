@@ -26,12 +26,12 @@
 
 <Top name="History">
   {#snippet sub()}{total ? count(total) : list.empty}{/snippet}
-  {#snippet go()}{#if plays.length}<Play {live} onclick={play} /><Button icon="any" aria-pressed={on && player.shuffle === 'list'} onclick={random}>random</Button>{/if}{/snippet}
+  {#snippet go()}{#if plays.length}<Play {live} onclick={play} /><Button icon="any" aria-pressed={on && player.shuffle === 'list'} onclick={random}>Random</Button>{/if}{/snippet}
 </Top>
 <main class="body history">
-  {#if years.length > 1}<div class="chips"><Button aria-pressed={!year} onclick={() => { year = 0; }}>all</Button>{#each years as y (y)}<Button aria-pressed={year === y} onclick={() => { year = y; many = 150; }}>{y}</Button>{/each}</div>{/if}
+  {#if years.length > 1}<div class="chips"><Button aria-pressed={!year} onclick={() => { year = 0; }}>All</Button>{#each years as y (y)}<Button aria-pressed={year === y} onclick={() => { year = y; many = 150; }}>{y}</Button>{/each}</div>{/if}
   {#each days as d (d.name)}<h3>{d.says} <small>{count(d.rows.length)}</small></h3>
     <div class="rows">{#each d.rows as x (x.at + x.song.id)}<Row song={x.song} {player} play={() => playFrom(x.i)} {rate} note={note(x)} />{/each}</div>{/each}
-  {#if rows.length && rows.length <= many && new Date(rows.at(-1).at) < new Date(2026, 11, 31)}<p class="tell">before 31 december 2026 only the last play of each song was kept</p>{/if}
-  {#if rows.length > many}<Button class="more1" onclick={() => { many += 300; }}>more</Button>{/if}
+  {#if rows.length && rows.length <= many && new Date(rows.at(-1).at) < new Date(2026, 11, 31)}<p class="tell">Before 31 December 2026, only the last play of each song was kept.</p>{/if}
+  {#if rows.length > many}<Button class="more1" onclick={() => { many += 300; }}>More</Button>{/if}
 </main>

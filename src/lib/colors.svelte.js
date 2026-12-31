@@ -1,6 +1,7 @@
 // The colors of the whole site. The button on top picks another palette: one of the looks of the photo page, or the sunset it started with.
 // Everything comes from five colors of a look: dark, middle, light, another one, and the light that leaks in.
 import { store } from './store.js';
+import { title } from './words.js';
 import { LOOKS } from './haze.js';
 import { wear } from './skies.js';
 
@@ -22,13 +23,17 @@ function shades({ sky: [dark, middle, pale], other, leak }) {
   const cloud = (c) => until(c, ink, 2.4, dark);
   // In a gray look the color of what is on says too little. There it is white, and what is off steps back.
   const gray = Math.max(...rgb(glow)) - Math.min(...rgb(glow)) < 40, back = until(mix(soft, night, 0.42), night, 4.6, '#ffffff');
+  // The knobs and the lamps. The first knob and the grade are on the warm side of the look, the other knob is on its other side. No lamp is so dark that it looks off.
+  const teal = until(mix(other, pale, 0.4), night, 5, '#ffffff'), lit = (c, ratio) => until(c, night, ratio, '#ffffff'), white = mix(glow, '#ffffff', 0.55);
+  const lamps = gray ? { '--k1': '#ffffff', '--k2': mix(glow, '#ffffff', 0.4), '--k3': glow, '--j1': mix(glow, '#ffffff', 0.6), '--j2': mix(glow, '#ffffff', 0.15), '--j3': mix(glow, night, 0.18), '--warm': '#ffffff', '--cool': '#ffffff', '--pink': '#ffffff', '--here1': white, '--here2': white }
+    : { '--k1': mix(glow, '#ffffff', 0.2), '--k2': mix(glow, hot, 0.5), '--k3': mix(hot, ember, 0.55), '--j1': mix(teal, '#ffffff', 0.38), '--j2': teal, '--j3': lit(mix(teal, other, 0.4), 4.5), '--warm': lit(glow, 8), '--cool': lit(mix(teal, other, 0.2), 6.5), '--pink': lit(hot, 6.5), '--here1': lit(mix(teal, other, 0.25), 5.5), '--here2': lit(leak, 5) };
   return {
     night,
     skies: [[dusk(other, middle, ember), cloud(mix(middle, pale, 0.5)), cloud(middle), 0.8], [dusk(mix(other, middle, 0.3), middle, ember), cloud(mix(pale, middle, 0.5)), cloud(other), 0.8],
       [dusk(other, mix(middle, pale, 0.2), mix(ember, middle, 0.4)), cloud(middle), cloud(mix(other, pale, 0.3)), 0.8]],
     covers: [[night, other, middle, pale], [night, dark, middle, leak], [other, mix(other, middle, 0.5), middle, pale], [dark, other, mix(middle, pale, 0.5), pale], [night, mix(dark, middle, 0.5), middle, leak],
       [dark, middle, pale, other], [night, other, mix(other, pale, 0.5), middle]].map((four) => four.map(rgb)),
-    vars: { ...(gray && { '--on': '#ffffff', '--idle': back, '--dull': back }), '--teal': until(mix(other, pale, 0.4), night, 5, '#ffffff'), '--night': night, '--dark': rgb(night).join(' '), '--ink': ink, '--soft': soft, '--glow': glow, '--peach': until(mix(hot, pale, 0.4), night, 7, '#ffffff'), '--h1': hot, '--h2': ember, '--none': mix(night, middle, 0.3),
+    vars: { ...(gray && { '--on': '#ffffff', '--idle': back, '--dull': back }), '--teal': teal, ...lamps, '--off': gray ? back : mix(ink, night, 0.42), '--night': night, '--dark': rgb(night).join(' '), '--ink': ink, '--soft': soft, '--glow': glow, '--peach': until(mix(hot, pale, 0.4), night, 7, '#ffffff'), '--h1': hot, '--h2': ember, '--none': mix(night, middle, 0.3),
       '--g1': rgb(mix(other, '#ffffff', 0.2)).join(' '), '--g2': rgb(leak).join(' '), '--g3': rgb(other).join(' '), '--g4': rgb(leak).join(' '), '--c1': other, '--c2': middle, '--c3': pale, '--c4': leak },
   };
 }
@@ -59,5 +64,5 @@ export const wearQuietly = (name) => { if (find(name) && name !== colors.name) p
 export function nextColors() {
   const { name, by } = PALETTES[(PALETTES.findIndex((p) => p.name === colors.name) + 1) % PALETTES.length];
   wearColors(name);
-  return by ? `${name}, ${by}` : name;
+  return by ? `${title(name)}, ${title(by)}` : title(name);
 }

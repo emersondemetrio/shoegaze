@@ -21,7 +21,7 @@
 </script>
 
 <Top name={song.title} href={songLink(song)} {keep}>
-  {#snippet before()}<a href={from ? from.n : 'all'}>{from ? from.name : 'All songs'}</a>{/snippet}
+  {#snippet before()}<a href={from ? from.n : 'all'}>{from ? from.name : 'All Songs'}</a>{/snippet}
   {#snippet sub()}<a href={bandLink(song)}>{song.name}</a>{/snippet}
   {#snippet go()}
     <Play live={player.going} onclick={play} />
@@ -37,15 +37,15 @@
 
 <main class="body dhome">
   <div class="moods1">
-    <Mood of="any" live={any} title="any of {count.toLocaleString('en')} songs" onclick={playAny} />
+    <Mood of="any" live={any} title="Any of {count.toLocaleString('en')} songs" onclick={playAny} />
     {#each moods as p (p.n)}<Mood of={p.mood} live={live(p)} onclick={() => playList(p)} />{/each}
-    <Mood of="yolo" aria-label="YOLO: a random moment of a random compilation" title="a random moment of a random compilation" onclick={yolo} />
+    <Mood of="yolo" aria-label="YOLO: a random moment of a random compilation" title="A Random Moment of a Random Compilation" onclick={yolo} />
   </div>
-  <Shelf name={fresh ? 'random' : 'recent'} lists={quick} {icon} {player} play={playList} />
-  <Shelf name="my playlists" lists={mine} {player} play={playList} />
-  <Shelf name="playlists" lists={site} {player} play={playList} />
-  <Shelf name="bands I follow" round lists={bands} {player} play={playList} />
-  <Shelf name="bands" round lists={some} {player} play={playList} />
-  <Shelf name="compilations" lists={[...volumes].reverse()} {player} play={playList} />
-  <p class="more"><a href="bands">all {every.length.toLocaleString('en')} bands</a><a href="all">all songs</a>{#if tofind}<a href="to-find">{tofind} songs to find</a>{/if}</p>
+  <Shelf name={fresh ? 'Random' : 'Recent'} lists={quick} {icon} {player} play={playList} />
+  <Shelf name="My Playlists" lists={mine} {player} play={playList} />
+  <Shelf name="Playlists" lists={site} {player} play={playList} />
+  <Shelf name="Bands I Follow" round lists={bands} {player} play={playList} />
+  <Shelf name="Bands" round lists={some} {player} play={playList} />
+  <Shelf name="Compilations" lists={[...volumes].reverse()} {player} play={playList} />
+  <p class="more"><a href="bands">All {every.length.toLocaleString('en')} Bands</a><a href="all">All Songs</a>{#if tofind}<a href="to-find">{tofind} Songs to Find</a>{/if}</p>
 </main>

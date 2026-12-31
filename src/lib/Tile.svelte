@@ -6,7 +6,7 @@
   import { cover } from './covers.js';
   let { list, icon, player, play, note } = $props(); // note: shown in place of the number of songs
   const live = $derived(player.going && player.list === list);
-  const count = $derived(list.songs.length ? `${list.songs.length} ${list.songs.length === 1 ? 'song' : 'songs'}` : 'nothing yet');
+  const count = $derived(list.songs.length ? `${list.songs.length} ${list.songs.length === 1 ? 'song' : 'songs'}` : 'Nothing yet');
 </script>
 
 <div class={['tile', { now: player.list === list && !!player.song }]}>

@@ -20,17 +20,17 @@
 
 <div class="pn library">
   <section class="hero" {@attach skyline}>
-    <div class="head"><h2>{TABS.find(([t]) => t === tab)[2]}</h2><Round icon="plus" aria-label="New playlist" onclick={make} /></div>
+    <div class="head"><h2>{TABS.find(([t]) => t === tab)[2]}</h2><Round icon="plus" aria-label="New Playlist" onclick={make} /></div>
     <nav class="tabs3">{#each TABS as [at, name, says] (at)}<a href={at} aria-label={says} aria-current={at === tab || undefined}><Icon {name} /></a>{/each}</nav>
   </section>
   {#if tab === 'bands'}<Letters {letters} bind:letter pick={(l) => { last = l; }} />{/if}
   {#each shown as p (p.n)}
     {@const on = player.list === p && !!player.song}{@const live = on && player.going}
-    <Line class={{ here: on }} href={p.n} round={p.artist} paint={p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n)} icon={icon(p)} name={p.name} small={p.songs.length ? p.says || songs(p.songs.length) : 'nothing yet'}>
+    <Line class={{ here: on }} href={p.n} round={p.artist} paint={p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n)} icon={icon(p)} name={p.name} small={p.songs.length ? p.says || songs(p.songs.length) : 'Nothing yet'}>
       {#if p.songs.length}<Play small {live} of={p.name} onclick={() => playList(p)} />{/if}</Line>
   {/each}
   {#if tab === 'library'}
-    <Line href="all" paint="list all" letter="A" name="All songs" small={songs(count)} />
-    {#if tofind}<Line href="to-find" paint="list to-find" icon="find" name="Songs to find" small={songs(tofind)} />{/if}
+    <Line href="all" paint="list all" letter="A" name="All Songs" small={songs(count)} />
+    {#if tofind}<Line href="to-find" paint="list to-find" icon="find" name="Songs to Find" small={songs(tofind)} />{/if}
   {/if}
 </div>

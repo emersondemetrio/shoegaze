@@ -20,8 +20,8 @@ const start = () => loadWall().then(() => loadCatalog(Object.keys(refused()), pa
   .catch((error) => {
     console.error(error);
     const again = document.createElement('button'), text = document.createElement('p');
-    text.textContent = navigator.onLine === false ? 'you are offline' : 'the songs did not load';
-    again.textContent = 'try again'; again.onclick = () => location.reload();
+    text.textContent = navigator.onLine === false ? 'You are offline.' : 'The songs did not load.';
+    again.textContent = 'Try Again'; again.onclick = () => location.reload();
     const box = document.createElement('div'); box.id = 'wait'; box.className = 'failed'; box.append(text, again);
     target.replaceChildren(box);
   });

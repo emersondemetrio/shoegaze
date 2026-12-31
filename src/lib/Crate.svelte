@@ -1,11 +1,10 @@
 <script>
   // The row of records. Thousands of places, but only the records near the middle are built.
-  // The video is part of this row and sits on the record that plays, so it moves when the row moves.
-  // The record you look at comes in front of it.
+  // The video lives here too and only moves by CSS. It is always small, in the player.
   import { onMount, tick } from 'svelte';
   import { moodOf } from './marks.svelte.js';
   import Record from './Record.svelte';
-  let { songs, player, place, centre = $bindable(), settled, tapped } = $props(); // place: 'row' the video is on its record, 'page' on the song's page, 'bar' in the player, 'full' in the big player of a phone
+  let { songs, player, place, centre = $bindable(), settled, tapped } = $props(); // place: where the video is. 'bar' in the player, 'full' in the big player of a phone
 
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   let crate, frame = 0, timer = 0, held = false, byHand = false, aim = 0;
@@ -17,9 +16,7 @@
   const turned = (i) => { const c = Math.max(-1, Math.min(1, i - pos)); return `translateX(${c * 16}%) rotateY(${-c * 48}deg)`; };
   const playingAt = $derived(player.song && !player.kept ? songs.indexOf(player.song) : -1);
 
-  // On a phone the video is as wide as the screen: while it is in front, no record looks out from behind it.
   const away = () => !crate?.querySelector('li')?.offsetWidth; // on the other pages only the video of this row is shown
-  const still = $derived(place === 'row' && playingAt >= 0 && Math.abs(pos - playingAt) < 0.05);
 
   const last = () => songs.length - 1;
   const clamp = (i) => Math.max(0, Math.min(last(), i));
@@ -76,13 +73,13 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<ul id="crate" class={{ still }} bind:this={crate} tabindex="0" aria-label="Records" onscroll={scrolled} ontouchstart={grab} ontouchend={drop} ontouchcancel={drop} onwheel={wheel}>
+<ul id="crate" bind:this={crate} tabindex="0" aria-label="Records" onscroll={scrolled} ontouchstart={grab} ontouchend={drop} ontouchcancel={drop} onwheel={wheel}>
   {#each songs as song, i (song.id)}
-    <li aria-label="{song.name}, {song.title}" class={{ on: i === centre, here: i === playingAt && place === 'row' }} style:z-index={i >= from && i <= to ? depth(i) : null}>
+    <li aria-label="{song.name}, {song.title}" class={{ on: i === centre }} style:z-index={i >= from && i <= to ? depth(i) : null}>
       {#if i >= from && i <= to}
-        <div class="turn" style:transform={turned(i)}><Record {song} mood={i === centre ? moodOf(song, player.song === song ? player.list : null) : undefined} front={i === centre && (song !== player.song || player.kept)} onclick={() => tapped(i)} /></div>
+        <div class="turn" style:transform={turned(i)}><Record {song} mood={i === centre ? moodOf(song, player.song === song ? player.list : null) : undefined} front={i === centre && !(song === player.song && player.going)} onclick={() => tapped(i)} /></div>
       {/if}
     </li>
   {/each}
-  <div id="tv" class={[player.where, { away: !player.song || player.kept, floating: place === 'bar', onpage: place === 'page', full: place === 'full' }]} style:--x="{Math.max(playingAt, 0) * step}px" {@attach holder}></div>
+  <div id="tv" class={[player.where, { away: !player.song || player.kept, floating: place === 'bar', full: place === 'full' }]} {@attach holder}></div>
 </ul>

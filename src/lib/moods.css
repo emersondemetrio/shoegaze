@@ -7,6 +7,7 @@
 /* The label, with the hole in the middle: the sky of the mood shows through it. */
 .press::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgb(var(--dark)/.75) 0 calc(var(--hole) - .5px),var(--l) calc(var(--hole) + .5px) 15.5%,rgb(0 0 0/.35) 16% 17.2%,#0000 17.8%)}
 :is(.turn2,.shine){position:absolute;inset:0;border-radius:50%;overflow:hidden}.press .turn2{filter:brightness(.78) saturate(1.15)}.press .shine{box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)}
+.guitar{position:absolute;z-index:1;top:-69%;left:calc(79.5% - var(--h)*.506);height:184%;width:auto;max-width:none;opacity:.8;filter:drop-shadow(-3px 5px 9px rgb(6 18 46/.4));pointer-events:none;transition:translate .6s cubic-bezier(.2,.8,.2,1)}.moodbox:active .guitar{translate:-3px -2px}
 .turn2{animation:spin 5s linear infinite paused}.moodbox.live .turn2{animation-play-state:running}
 .turn2 :is(canvas,img){position:absolute;inset:-14%;width:128%;height:128%;max-width:none;object-fit:cover;filter:blur(1.5px) saturate(.85) brightness(1.08)}
 .turn2::before,.turn2::after{content:"";position:absolute;z-index:1;border-radius:50%;border:calc(var(--s)*.035) solid var(--b);opacity:.75;filter:blur(1px)}

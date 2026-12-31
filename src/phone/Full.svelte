@@ -1,13 +1,15 @@
 <script>
   // The big player: the song, and everything you can do with it, on one screen.
-  // Swipe sideways for another song, down to close. The video itself belongs to YouTube, so swipe around it.
+  // Swipe sideways for another song, down to close. The cover is the picture, the video is small beside the name.
   import Cover from '../lib/Cover.svelte';
   import Button from '../lib/Button.svelte';
   import Round from '../lib/Round.svelte';
   import Play from '../lib/Play.svelte';
   import Act from '../lib/Act.svelte';
+  import Mode from '../lib/Mode.svelte';
+  import Seek from '../lib/Seek.svelte';
   import { bandLink } from '../lib/catalog.js';
-  let { song, player, play, turn, random, flip, nope, sheet, close } = $props();
+  let { song, player, play, turn, random, repeat, flip, nope, sheet, close } = $props();
   const rate = (s, what) => sheet(what, s);
   let held = $state(null);
   const at = $derived(held ?? player.time), clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -36,29 +38,28 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pn full" ontouchstart={start} ontouchend={end}>
-  <div class="head"><Round icon="down" aria-label="Close the player" onclick={close} />
-    {#if any || !player.list}<a href="all">All songs</a>{:else}<a href={player.list.n}>{player.list.name}</a>{/if}
-    <Round icon="more" aria-label="More for this song" onclick={() => sheet('song', song)} /></div>
+  <div class="head"><Round icon="down" aria-label="Close the Player" onclick={close} />
+    {#if any || !player.list}<a href="all">All Songs</a>{:else}<a href={player.list.n}>{player.list.name}</a>{/if}
+    <Round icon="more" aria-label="More for This Song" onclick={() => sheet('song', song)} /></div>
   <div class="stand"><div class="sleeve"><Cover of={`${song.name} ${song.album || song.title}`} size={220} />
-    <Play class="screen16" live={player.going} {@attach screen} onclick={play}>{#snippet children(icon)}<Round as="i" fill {icon} />{/snippet}</Play></div></div>
-  <div class="who2"><div><Button plain class="t" onclick={() => sheet('song', song)}>{song.title}</Button><a class="b" href={bandLink(song)}>{song.name}</a></div>
+    <Play class="over" live={player.going} onclick={play}>{#snippet children()}{#if player.kept}<Round as="i" fill icon="go" />{/if}{/snippet}</Play></div></div>
+  <div class="who2"><!-- The small cover, until the video lies on it. --><span class="small-tv" {@attach screen}><Cover of={song.artist} /></span><div><Button plain class="t" onclick={() => sheet('song', song)}>{song.title}</Button><a class="b" href={bandLink(song)}>{song.name}</a></div>
     <Act what="add" {song} {rate} />
     <Act what="star" {song} of={song.title} /></div>
-  <input type="range" aria-label="Place in the song" aria-valuetext={clock(at)} min="0" max={player.length || 1} step="1" value={at} disabled={!player.length} style:--at="{player.length ? at / player.length * 100 : 0}%"
-    oninput={(e) => { held = Number(e.target.value); }} onchange={(e) => { player.seek(Number(e.target.value)); held = null; }} />
+  <Seek {player} bind:held />
   <div class="tm"><span>{clock(at)}</span><span>{player.length ? clock(player.length) : '-:--'}</span></div>
   <div class="ct">
-    <Round icon="any" on={!!(player.shuffle)} dot aria-label="Random" aria-pressed={!!player.shuffle} onclick={random} />
-    <Round class="skip" icon="prev" aria-label="Previous song" onclick={() => turn(-1)} />
+    <Mode what="random" {player} onclick={random} />
+    <Round class="skip" icon="prev" aria-label="Previous Song" onclick={() => turn(-1)} />
     <Play waiting={player.status === 'loading'} live={player.going} onclick={play} />
-    <Round class="skip" icon="next" aria-label="Next song" onclick={() => turn(1)} />
-    <Round icon="repeat" on={!!(player.repeat)} dot aria-label="Repeat this song" aria-pressed={player.repeat} onclick={() => { flip('repeat'); player.say(player.repeat ? 'this song repeats' : 'repeat is off'); }} />
+    <Round class="skip" icon="next" aria-label="Next Song" onclick={() => turn(1)} />
+    <Mode what="repeat" {player} onclick={repeat} />
   </div>
   <div class="ac">
     <Act what="nope" {song} onclick={nope} />
-    <Act what="grade" {song} {rate} />
+    <Act knob what="grade" {song} {rate} />
     <Act what="mood" {song} {rate} />
-    <Act what="similar" on={player.similar} onclick={() => { flip('similar'); player.say(player.similar ? 'now songs that sound close' : 'similar is off'); }} />
+    <Act what="similar" on={player.similar} onclick={() => { flip('similar'); player.say(player.similar ? 'Next come songs that sound close.' : 'Similar is off.'); }} />
     <Act what="queue" {song} {rate} />
   </div>
 </div>

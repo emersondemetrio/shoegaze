@@ -13,6 +13,6 @@
 
 <div class={['sleeve2', { small, live }]}>
   <Play class="front" {live} of={name} onclick={play}>{#snippet children(icon)}<Cover of={paint} size={180} />{#if !small}<b>{name}</b>{/if}<i><Icon name={icon} /></i>{/snippet}</Play>
-  <a class={['vinyl', { tinted: mood }]} href="records" title="records" aria-label="Records" style:--label="rgb({label})">{#if mood}<Pressed of={mood} />{/if}</a>
-  {#if next}<Button plain class="behind" title="next" aria-label="Next song: {next.title}" onclick={skip}><Cover of={next.artist} size={96} /></Button>{/if}
+  <a class={['vinyl', { tinted: mood }]} href="records" title="Records" aria-label="Records" style:--label="rgb({label})">{#if mood}<Pressed of={mood} />{/if}</a>
+  {#if next}<Button plain class="behind" title="Next Song" aria-label="Next Song: {next.title}" onclick={skip}><Cover of={next.artist} size={96} /></Button>{/if}
 </div>

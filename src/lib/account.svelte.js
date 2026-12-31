@@ -45,9 +45,9 @@ async function loadMine() {
   const x = await ask('shoegaze/mine', null, { method: 'GET', body: undefined });
   if (x.status === 200) setMine(x);
 }
-const problem = ({ status, said }, other) => (status === 429 ? 'too many tries. wait a minute' : status === 400 && !other ? 'wrong email or password' : (said || 'that did not work. try again').toLowerCase().replace(/\.$/, ''));
+const problem = ({ status, said }, other) => (status === 429 ? 'Too many tries. Wait a minute.' : status === 400 && !other ? 'Wrong email or password.' : (said ? said.replace(/(^|\. )[a-z]/g, (x) => x.toUpperCase()).replace(/\.?$/, '.') : 'That did not work. Try again.'));
 // Each of these gives '' when it worked, or what went wrong.
-const tried = async (what) => { try { return await what(); } catch { return 'no connection. try again'; } };
+const tried = async (what) => { try { return await what(); } catch { return 'No connection. Try again.'; } };
 export const signIn = (email, password) => tried(async () => {
   const x = await ask('collections/users/auth-with-password', { identity: email, password });
   if (x.status !== 200) return problem(x);

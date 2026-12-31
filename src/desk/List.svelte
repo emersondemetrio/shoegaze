@@ -11,7 +11,7 @@
   import { moodOf } from '../lib/marks.svelte.js';
   import Sleeve from './Sleeve.svelte';
   let { list, songs, player, play, playSong, random, rate, keep, empty, aim, edit, add } = $props(); // list is null for all songs
-  const name = $derived(list ? list.name : 'All songs'), own = $derived(!!list?.here);
+  const name = $derived(list ? list.name : 'All Songs'), own = $derived(!!list?.here);
   const on = $derived(player.list === list && songs.includes(player.song)), live = $derived(on && player.going);
   // Thousands of songs come one letter at a time.
   const letters = $derived(list ? [] : [...new Set(songs.map((s) => s.letter))]);
@@ -24,8 +24,8 @@
   {#snippet sub()}{songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty}{/snippet}
   {#snippet go()}
     {#if songs.length}<Play {live} onclick={play} />
-      {#if !list?.like}<Button icon="any" aria-pressed={on && player.shuffle === 'list'} onclick={random}>random</Button>{/if}{/if}
-    {#if own}<Button icon="edit" onclick={edit}>edit</Button><Button icon="plus" onclick={add}>add songs</Button>{/if}
+      {#if !list?.like}<Button icon="any" aria-pressed={on && player.shuffle === 'list'} onclick={random}>Random</Button>{/if}{/if}
+    {#if own}<Button icon="edit" onclick={edit}>Edit</Button><Button icon="plus" onclick={add}>Add Songs</Button>{/if}
   {/snippet}
   {#snippet side()}{#if songs.length}<Sleeve small mood={on ? moodOf(player.song, list) : list?.mood} {name} paint={'list ' + (list ? list.was || list.n : 'all')} {live} {play} />{/if}{/snippet}
 </Top>

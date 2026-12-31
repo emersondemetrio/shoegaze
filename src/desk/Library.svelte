@@ -9,7 +9,7 @@
   import Top from '../lib/Top.svelte';
   import Tile from '../lib/Tile.svelte';
   let { tab, lists, icon, every, volumes, player, playList, make, tofind, keep } = $props(); // tab: 'library', 'bands', 'compilations'
-  const TABS = [['library', 'lib', 'playlists'], ['bands', 'people', 'bands'], ['compilations', 'disc', 'compilations'], ['all', 'list', 'all songs']];
+  const TABS = [['library', 'lib', 'Playlists'], ['bands', 'people', 'Bands'], ['compilations', 'disc', 'Compilations'], ['all', 'list', 'All Songs']];
   const NAMES = { library: 'Playlists', bands: 'Bands', compilations: 'Compilations' };
   const letterOf = (a) => a.songs[0].letter;
   const letters = $derived([...new Set(every.map(letterOf))]);
@@ -20,11 +20,11 @@
 <Top name={NAMES[tab]} {keep}>
   {#snippet go()}
     {#each TABS as [at, name, says] (at)}<Button icon={name} href={at} aria-current={at === tab ? 'page' : undefined}>{says}</Button>{/each}
-    <Round icon="plus" title="new playlist" aria-label="New playlist" onclick={make} />
+    <Round icon="plus" title="New Playlist" aria-label="New Playlist" onclick={make} />
   {/snippet}
 </Top>
 <main class="body">
   {#if tab === 'bands'}<Letters {letters} bind:letter pick={(l) => { last = l; }} />{/if}
   <div class={['tiles', { round: tab === 'bands' }]}>{#each shown as p (p.n)}<Tile list={p} icon={icon(p)} {player} play={playList} />{/each}</div>
-  {#if tab === 'library' && tofind}<p class="more"><a href="to-find">{tofind} songs to find</a></p>{/if}
+  {#if tab === 'library' && tofind}<p class="more"><a href="to-find">{tofind} Songs to Find</a></p>{/if}
 </main>

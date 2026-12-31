@@ -10,7 +10,7 @@
   function save(e) {
     e.preventDefault();
     const video = readLink(text);
-    if (!video || (!video.v && !admin)) { wrong = `paste the link of one song on youtube${admin ? ', soundcloud or bandcamp' : ' or soundcloud'}`; return; }
+    if (!video || (!video.v && !admin)) { wrong = `Paste the link of one song on YouTube${admin ? ', SoundCloud or Bandcamp' : ' or SoundCloud'}.`; return; }
     setVideo(song, video);
     done = [...done, song.id];
     plays += 1;
@@ -23,11 +23,11 @@
     {#each songs as s (s.id)}
       <div class="line">
         <a href={look(s)} target="_blank" rel="noopener">{s.name}<small>{s.title}</small></a>
-        {#if admin}<Button onclick={() => ask(s)}>{done.includes(s.id) ? 'added' : 'add link'}</Button>{/if}
+        {#if admin}<Button onclick={() => ask(s)}>{done.includes(s.id) ? 'Added' : 'Add Link'}</Button>{/if}
       </div>
     {/each}
   </div>
 </main>
-{#if plays}<div id="reload"><Button onclick={() => location.reload()}>{plays} added. reload to play {plays === 1 ? 'it' : 'them'}</Button></div>{/if}
+{#if plays}<div id="reload"><Button onclick={() => location.reload()}>{plays} Added. Reload to Play {plays === 1 ? 'It' : 'Them'}</Button></div>{/if}
 
-<LinkBox bind:box bind:text name={song && `${song.name}, ${song.title}`} {wrong} {save} says="Link to the song" hint={admin ? 'youtube, soundcloud or bandcamp' : 'youtube or soundcloud'} />
+<LinkBox bind:box bind:text name={song && `${song.name}, ${song.title}`} {wrong} {save} says="Link to the Song" hint={admin ? 'YouTube, SoundCloud or Bandcamp' : 'YouTube or SoundCloud'} />

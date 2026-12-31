@@ -6,8 +6,8 @@
   export function open(b) { band = b; text = wrong = ''; box.showModal(); }
   function save(e) {
     e.preventDefault();
-    if (addPage(band.songs[0].by, text)) box.close(); else wrong = 'paste a link that starts with https://';
+    if (addPage(band.songs[0].by, text)) box.close(); else wrong = 'Paste a link that starts with https://';
   }
 </script>
 
-<LinkBox bind:box bind:text name={band?.name} {wrong} {save} says="Link to a page of the band" hint="bandcamp, youtube, instagram, their site" />
+<LinkBox bind:box bind:text name={band?.name} {wrong} {save} says="Link to a Page of the Band" hint="Bandcamp, YouTube, Instagram, their site" />
