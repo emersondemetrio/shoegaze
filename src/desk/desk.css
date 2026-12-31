@@ -50,7 +50,7 @@ header.desk .who{min-height:0;margin-left:4px;padding:0;background:none}header.d
 /* The player */
 #bar{background:rgb(var(--dark)/.78);backdrop-filter:blur(26px) saturate(1.5);border-top:1px solid rgb(255 241 234/.12);box-shadow:none;grid-template-columns:minmax(0,1fr) minmax(300px,1.3fr) minmax(0,1fr)}
 #bar .i:not(.fill,.lamp,.knob){color:var(--idle)}#bar .i:not(.knob) svg{width:22px;height:22px}#bar .then .knob{--r:46px}#bar .i.skip{color:var(--ink)}#bar .skip svg{width:25px;height:25px}.how{gap:8px}
-.then{gap:2px}.then :is(.yolo,.btn){display:grid;place-items:center;min-height:0;height:40px;margin-left:6px;padding:0 15px;border-radius:20px;font-size:15px;font-weight:700;background:rgb(255 241 234/.1)}.then .btn[aria-current]{background:var(--glow);color:var(--night)}.then :is(.yolo,.btn:not([aria-current])):hover{background:rgb(255 241 234/.22)}
+.then{gap:2px}#bar .i.yolo{color:var(--ink)}#bar .i.yolo svg{width:24px;height:24px}
 
 /* What opens on top */
 #sheet{inset:0;width:410px;max-height:78dvh;margin:auto;border-radius:18px;background:rgb(var(--dark)/.9);backdrop-filter:blur(30px) saturate(1.5);box-shadow:0 20px 70px rgb(10 4 10/.6);scrollbar-width:thin;scrollbar-color:rgb(255 241 234/.3) transparent}#sheet .in{padding-top:14px}#sheet .in::before{display:none}#sheet[open]{animation:come .16s}#sheet button:hover{background-color:rgb(255 241 234/.07)}#sheet .grid button{border-radius:14px}#sheet .go:hover{background:var(--ink)}#sheet .row{margin:0 16px}#sheet:has(.row){width:480px}

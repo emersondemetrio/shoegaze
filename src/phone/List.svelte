@@ -15,7 +15,7 @@
   import { follows, toggleFollow } from '../lib/bands.svelte.js';
   import { rename, reorder, takeFrom } from '../lib/lists.svelte.js';
   import { skyline, longest } from './skyline.js';
-  let { list, songs, player, play, playSong, random, rate, aim, empty, back, similar, isSimilar, about, sites, openIt, add, remove, editing = $bindable(false), more } = $props(); // list is null for all songs
+  let { list, songs, player, play, playSong, random, rate, aim, empty, similar, isSimilar, about, sites, openIt, add, remove, editing = $bindable(false), more } = $props(); // list is null for all songs
   const name = $derived(list ? list.name : 'All Songs'), band = $derived(!!list?.artist), own = $derived(!!list?.here);
   const on = $derived(player.list === list && songs.includes(player.song)), live = $derived(on && player.going);
   const letters = $derived(list ? [] : [...new Set(songs.map((s) => s.letter))]);
@@ -56,7 +56,6 @@
     <Line icon="plus" name="Add Songs" onclick={add} />
   {:else}
     <section class="hero" {@attach skyline}>
-      <Round class="back" icon="back" aria-label="Back" onclick={back} />
       <Play class={['face', { round: band }]} {live} of={name} onclick={play}>{#snippet children()}<Cover of={band ? songs[0].artist : 'list ' + (list ? list.was || list.n : 'all')} size={150} />{/snippet}</Play>
       <h2 style:--word={longest(name)} class={{ long: name.length > 14, longer: name.length > 26 }}>{name}</h2>
       <p>{about || (songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty || 'No songs yet.')}</p>

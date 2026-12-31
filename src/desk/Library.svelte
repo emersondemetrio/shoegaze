@@ -4,7 +4,6 @@
 <script>
   // Every playlist, every band, every compilation. A cover plays, a name opens.
   import Letters from '../lib/Letters.svelte';
-  import Button from '../lib/Button.svelte';
   import Round from '../lib/Round.svelte';
   import Top from '../lib/Top.svelte';
   import Tile from '../lib/Tile.svelte';
@@ -19,7 +18,7 @@
 
 <Top name={NAMES[tab]} {keep}>
   {#snippet go()}
-    {#each TABS as [at, name, says] (at)}<Button icon={name} href={at} aria-current={at === tab ? 'page' : undefined}>{says}</Button>{/each}
+    {#each TABS as [at, name, says] (at)}<Round lamp="page" on={at === tab} icon={name} href={at} title={says} aria-label={says} aria-current={at === tab ? 'page' : undefined} />{/each}
     <Round icon="plus" title="New Playlist" aria-label="New Playlist" onclick={make} />
   {/snippet}
 </Top>

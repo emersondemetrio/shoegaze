@@ -1,6 +1,5 @@
 <script>
   // The top of a band's page: who they are, play, follow, and every place where they live online.
-  import Button from './Button.svelte';
   import Round from './Round.svelte';
   import Top from './Top.svelte';
   import Play from './Play.svelte';
@@ -20,9 +19,9 @@
   {#snippet sub()}{line}{/snippet}
   {#snippet go()}
     <Play live={playing} onclick={play} />
-    <Button icon="any" aria-pressed={on && player.shuffle === 'list'} onclick={random}>Random</Button>
-    <Button icon="rabbit" role="switch" aria-checked={similar} title="Play Similar Songs" onclick={rabbit}>Similar</Button>
-    <Button icon={follows(key) ? 'starred' : 'star'} aria-pressed={!!follows(key)} onclick={() => toggleFollow(key)}>{follows(key) ? 'Following' : 'Follow'}</Button>
+    <Round icon="any" lamp="warm" on={!!(on && player.shuffle === 'list')} title="Random" aria-label="Random" aria-pressed={on && player.shuffle === 'list'} onclick={random} />
+    <Round icon="rabbit" lamp="pink" on={!!similar} role="switch" aria-checked={similar} title="Play Similar Songs" aria-label="Play Similar Songs" onclick={rabbit} />
+    <Round icon={follows(key) ? 'starred' : 'star'} lamp="warm" on={!!follows(key)} title={follows(key) ? 'Following' : 'Follow'} aria-label="Follow" aria-pressed={!!follows(key)} onclick={() => toggleFollow(key)} />
     {#each homes as [name, url, look] (url)}<Round class={{ look }} icon={icons[name] ? name : 'site'} target="_blank" rel="noopener" href={url} title={look ? `Search ${siteName(name)}` : siteName(name)} aria-label={look ? `Search ${siteName(name)}` : siteName(name)} />{/each}
     {#if me.who === 'admin'}<Round icon="plus" onclick={addLink} title="Add Link" aria-label="Add a link to {band.name}" />{/if}
   {/snippet}

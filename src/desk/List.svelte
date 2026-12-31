@@ -4,7 +4,7 @@
 <script>
   // A playlist: its name, play, and every song in it.
   import Letters from '../lib/Letters.svelte';
-  import Button from '../lib/Button.svelte';
+  import Round from '../lib/Round.svelte';
   import Play from '../lib/Play.svelte';
   import Top from '../lib/Top.svelte';
   import Row from '../lib/Row.svelte';
@@ -24,8 +24,8 @@
   {#snippet sub()}{songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty}{/snippet}
   {#snippet go()}
     {#if songs.length}<Play {live} onclick={play} />
-      {#if !list?.like}<Button icon="any" aria-pressed={on && player.shuffle === 'list'} onclick={random}>Random</Button>{/if}{/if}
-    {#if own}<Button icon="edit" onclick={edit}>Edit</Button><Button icon="plus" onclick={add}>Add Songs</Button>{/if}
+      {#if !list?.like}<Round icon="any" lamp="warm" on={!!(on && player.shuffle === 'list')} title="Random" aria-label="Random" aria-pressed={on && player.shuffle === 'list'} onclick={random} />{/if}{/if}
+    {#if own}<Round icon="edit" title="Edit" aria-label="Edit" onclick={edit} /><Round icon="plus" title="Add Songs" aria-label="Add Songs" onclick={add} />{/if}
   {/snippet}
   {#snippet side()}{#if songs.length}<Sleeve small mood={on ? moodOf(player.song, list) : list?.mood} {name} paint={'list ' + (list ? list.was || list.n : 'all')} {live} {play} />{/if}{/snippet}
 </Top>

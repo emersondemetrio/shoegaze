@@ -10,13 +10,12 @@ button,.btn{min-height:44px;padding:9px 18px;border:0;border-radius:23px;backgro
 .i{--r:42px;position:relative;background:none;color:inherit}.i.i{flex:none;display:grid;place-items:center;width:var(--r);height:var(--r);min-height:0;padding:0;border-radius:50%}.i.set{color:var(--on);font-weight:700}@media(hover:hover){.i:hover{background:rgb(255 241 234/.14)}}
 .i.fill{--r:52px;background:var(--hot);color:var(--night)}.i.i.fill.fill>svg:not(.ring){width:calc(var(--r)*.47);height:calc(var(--r)*.47)}@media(hover:hover){.i.fill:hover{background:var(--ink)}}
 /* A lamp: the icon itself lights up, nearly white inside, with its color around it. Dim when it is off. --halo: no light around the small ones in a list. */
-.i.i.lamp{color:var(--off);transition:color .5s}.lamp.red{--lamp:var(--red)}.lamp.warm{--lamp:var(--warm)}.lamp.cool{--lamp:var(--cool)}.lamp.pink{--lamp:var(--pink)}
-.i.i.lamp.set{background:none;color:color-mix(in srgb,var(--lamp) 52%,#fff6ea)}.i.lamp>:is(svg,b){transition:filter .5s}.i.lamp.set>:is(svg,b){filter:var(--halo,drop-shadow(0 0 1px var(--lamp)) drop-shadow(0 0 7px var(--lamp)));animation:flare 1.2s ease-out}
-.i.i.lamp.page.set{color:#fff8ef}.i.lamp.page.set>svg{filter:drop-shadow(-2.4px 0 2.6px var(--here1)) drop-shadow(2.4px 0 2.6px var(--here2));animation-name:swell}
-@keyframes flare{0%{filter:brightness(1.5) drop-shadow(0 0 2px var(--lamp)) drop-shadow(0 0 14px var(--lamp))}}@keyframes swell{0%{filter:brightness(1.4) drop-shadow(-6px 0 7px var(--here1)) drop-shadow(6px 0 7px var(--here2))}}
+.i.i.lamp{color:var(--off)}.lamp.red{--lamp:var(--red)}.lamp.warm{--lamp:var(--warm)}.lamp.cool{--lamp:var(--cool)}.lamp.pink{--lamp:var(--pink)}.i.lamp.set{transition:background-color 1s}
+.light{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:color-mix(in srgb,var(--lamp) 52%,#fff6ea)}.light>:is(svg,b){filter:var(--halo,drop-shadow(0 0 1px var(--lamp)) drop-shadow(0 0 7px var(--lamp)))}
+.i.i.lamp.set{background:none}.go .i.i.lamp.set{background:rgb(var(--dark)/.42)}.page>.light{color:#fff8ef}.page>.light>svg{filter:drop-shadow(-2.4px 0 2.6px var(--here1)) drop-shadow(2.4px 0 2.6px var(--here2))}
 /* A knob (Knob.svelte). The picture fills the button, the icon is on its cap. */
 .i.i.knob{--r:52px;background:none;color:var(--off)}.i.i.knob.on{color:var(--night)}.i.knob>.dial{position:absolute;inset:0;width:100%!important;height:100%!important}.i.knob>span{position:relative;display:grid;place-items:center}.i.i.knob>span svg{width:calc(var(--r)*.33);height:calc(var(--r)*.33)}.i.knob b{font-size:calc(var(--r)*.32);line-height:1}@media(hover:hover){.i.knob:hover .dial{filter:brightness(1.1)}}
-.dial{overflow:visible}.dial line{stroke:rgb(255 241 234/.28);stroke-width:2.1;stroke-linecap:round;transition:stroke .3s}.dial .lit,.dial .hand,.dial g{transition:opacity .4s,stroke .3s,transform .45s cubic-bezier(.3,.7,.2,1)}
+.dial{overflow:visible}.dial line{stroke:rgb(255 241 234/.28);stroke-width:2.1;stroke-linecap:round;transition:stroke .9s}.dial .lit,.dial .hand,.dial g{transition:opacity .9s,stroke .9s,transform .45s cubic-bezier(.3,.7,.2,1)}
 .dial line.lit{stroke:var(--k1)}.dial.cool line.lit{stroke:var(--j1)}.dial .d1{stop-color:color-mix(in srgb,var(--night) 78%,#fff)}.dial .d2{stop-color:color-mix(in srgb,var(--night) 45%,#000)}.dial path{filter:drop-shadow(0 1.6px 2px rgb(0 0 0/.45))}
 .dial .cap{fill:color-mix(in srgb,var(--night) 86%,#fff);stroke:rgb(255 241 234/.34);stroke-width:.8}.dial circle.lit{opacity:0}.dial.on circle.lit{opacity:1}.dial .hand{stroke:rgb(255 241 234/.6);stroke-width:2.7}.dial.on .hand{stroke:var(--night)}
 .k1{stop-color:var(--k1)}.k2{stop-color:var(--k2)}.k3{stop-color:var(--k3)}.cool .k1{stop-color:var(--j1)}.cool .k2{stop-color:var(--j2)}.cool .k3{stop-color:var(--j3)}
@@ -147,13 +146,12 @@ main.about{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 7
   :root{--side:18px;--head:56px;--mini:62px;--tabs:54px;--bar:calc(var(--mini) + var(--tabs) + 6px)}
   #colors>.i{--r:44px}#colors .all{inset:var(--top) 12px auto;width:auto}
   #top{display:block;padding:14px 18px 22px}#top h2{font-size:min(clamp(60px,22vw,90px),var(--fit))}#top h2.long{font-size:min(clamp(38px,12.6vw,52px),var(--fit))}#top h2.longer{font-size:min(34px,var(--fit))}#top h2{--fit:max(20px,calc((100vw - 40px)/(var(--word)*.53)))}#top p{margin:12px 0 14px;font-size:16px}
-  .go{gap:8px}.go .btn{padding:0 15px;gap:7px;min-height:46px;font-size:15px}.go .p{font-size:16px}.go .i:not(.fill){--r:46px}.go .fill{--r:56px}.song .go .similar{flex:none;width:46px;height:46px;min-height:0;padding:0}
+  .go{gap:8px}.go .btn{padding:0 15px;gap:7px;min-height:46px;font-size:15px}.go .p{font-size:16px}.go .i:not(.fill){--r:46px}.go .fill{--r:56px}
   .homes{display:flex;flex-wrap:wrap;gap:0;justify-content:space-between;margin-top:18px;padding:4px 6px}.homes :is(a,button){justify-content:center;width:44px;min-height:44px}.homes span{display:none}.homes svg{width:23px;height:23px}
   .body{padding:18px 18px 30px}.row,.row:has(.lists){grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px}.row .al,.row .lists{display:none}.row .al.note{display:block;grid-column:2;grid-row:2;font-size:13px;padding-bottom:4px}.names{display:block}.names>*{display:table}.row .t,.row .b{padding:1px 0}.row .b{font-size:15px;color:var(--soft)}
   .cov svg{opacity:.9}.tiles{grid-template-columns:repeat(3,1fr);gap:16px 12px}.tile{font-size:14px}.tile b{font-size:26px}.tile i{display:none}
   #records{gap:12px;scrollbar-width:none}#records>*{flex-basis:112px;width:112px}#records canvas{width:112px;height:112px}
   .song #top,.song #top.x{min-height:0;padding:calc((100vw - 36px)*.5625 + 22px) 18px 22px}.screen{top:calc(var(--head) + 6px);right:18px;width:calc(100vw - 36px)}.song #top h2{font-size:min(clamp(44px,15vw,64px),var(--fit))}.song #top h2.long{font-size:min(38px,var(--fit))}.song #top h2.longer{font-size:min(28px,var(--fit))}
-  .song .go .word{display:none}.song .go .similar{width:46px;padding:0;justify-content:center}
   .grades{display:grid;grid-template-columns:repeat(5,1fr)}.grades button{width:auto}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

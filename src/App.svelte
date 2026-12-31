@@ -1,6 +1,5 @@
 <script>
   import Button from './lib/Button.svelte';
-  import Round from './lib/Round.svelte';
   import { onMount, untrack } from 'svelte';
   import Crate from './lib/Crate.svelte';
   import Bar from './lib/Bar.svelte';
@@ -37,6 +36,7 @@
   import PLibrary from './phone/Library.svelte';
   import PList from './phone/List.svelte';
   import PSearch from './phone/Search.svelte';
+  import PHead from './phone/Head.svelte';
   import PFull from './phone/Full.svelte';
   import PFoot from './phone/Foot.svelte';
   import PSheet from './phone/Sheet.svelte';
@@ -557,20 +557,20 @@
   <Sky mood={list?.mood ?? (player.song && !player.kept && (!phone.on || ['home', 'records'].includes(page.kind)) ? player.list?.mood : undefined)} />
   {#if player.similar && !art}<Rabbit going={player.going} />{/if}
   {#if phone.on}
-    {#if ['song', 'account', 'tofind', 'wait', 'history', 'about'].includes(page.kind)}<header><Round icon="back" aria-label="Back" onclick={back} /><h1><a href="./">shoegaze</a></h1><span></span></header>{/if}
+    {#if !records}<PHead back={['home', 'search', 'library', 'art'].includes(page.kind) ? null : back} {who} say={(what) => player.say(what)} />{/if}
   {:else}<Head bind:this={head} at={page.kind === 'home' ? '' : page.kind === 'library' ? 'library' : ['art', 'records', 'search'].includes(page.kind) ? page.kind : page.at} query={page.kind === 'search' ? query : ''} find={lookFor} {who} leave={() => view.leave()} say={(what) => player.say(what)} />{/if}
   <!-- Always here, because the video lives in it. Only the records page shows the records. -->
   <div id="stage" class={{ away: !records || phone.on }}><Crate bind:this={crate} songs={records && !phone.on ? line : []} {player} {place} bind:centre {settled} {tapped} /></div>
   <View bind:this={view} bind:page {read} {player}>
     {#snippet library({ at })}{#if !phone.on}<Library tab={at} lists={[...own, ...moods, ...mine]} icon={iconOf} {every} {volumes} {player} playList={tapList} make={newList} tofind={unfound.songs.length} {keep} />{:else}<PLibrary tab={at} lists={[...own, ...moods, ...mine]} icon={iconOf} {every} {volumes} {player} playList={tapList} make={newList} count={every.reduce((n, a) => n + a.songs.length, 0)} tofind={unfound.songs.length} />{/if}{/snippet}
     {#snippet search()}<PSearch query={phone.on ? undefined : query} {all} lists={[...own, ...moods, ...mine, ...volumes]} {artists} {every} {player} pick={tapSong} playList={tapList} {playAny} rate={openRate} {into} done={back} similar={likeLast} icon={iconOf} />{/snippet}
-    {#snippet home()}{#if phone.on}<PHome {player} song={heard} from={player.list} play={playHeard} count={playable(all).length} {quick} icon={iconOf} {moods} mine={me.who === 'admin' ? mine.filter((p) => !p.mix) : ownLists()} site={me.who === 'admin' ? mine.filter((p) => p.mix) : siteLists()} {volumes} {artists} {every} {playAny} playList={tapList} {yolo} {who} {keep} />{:else}<Home song={heard} from={player.song ? player.list : firstList} next={upNext} {player} count={playable(all).length} {quick} fresh={!recent.length} icon={iconOf} {moods} mine={me.who === 'admin' ? mine.filter((p) => !p.mix) : ownLists()} site={me.who === 'admin' ? mine.filter((p) => p.mix) : siteLists()} {volumes} {artists} {every} tofind={unfound.songs.length} play={playHeard} {turn} {flip} nope={() => nope()} rate={openRate} {playAny} playList={tapList} {yolo} {keep} />{/if}{/snippet}
-    {#snippet list({ list }, aim)}{#if phone.on || editing}<PList {list} songs={playable(list ? list.songs : all)} {player} play={() => tapList(list)} playSong={(s) => tapSong(s, list ? list.songs : all, list)} random={() => mixList(list)} rate={openRate} {aim} empty={list?.empty || ''} {back} add={() => addTo(list)} remove={() => dropList(list)} bind:editing />{:else}<List {list} songs={playable(list ? list.songs : all)} {player} play={() => tapList(list)} playSong={(s) => tapSong(s, list ? list.songs : all, list)} random={() => mixList(list)} rate={openRate} {keep} {aim} empty={list?.empty || ''} edit={() => { editing = true; scrollTo(0, 0); }} add={() => addTo(list)} />{/if}{/snippet}
+    {#snippet home()}{#if phone.on}<PHome {player} song={heard} from={player.list} play={playHeard} count={playable(all).length} {quick} icon={iconOf} {moods} mine={me.who === 'admin' ? mine.filter((p) => !p.mix) : ownLists()} site={me.who === 'admin' ? mine.filter((p) => p.mix) : siteLists()} {volumes} {artists} {every} {playAny} playList={tapList} {yolo} {keep} />{:else}<Home song={heard} from={player.song ? player.list : firstList} next={upNext} {player} count={playable(all).length} {quick} fresh={!recent.length} icon={iconOf} {moods} mine={me.who === 'admin' ? mine.filter((p) => !p.mix) : ownLists()} site={me.who === 'admin' ? mine.filter((p) => p.mix) : siteLists()} {volumes} {artists} {every} tofind={unfound.songs.length} play={playHeard} {turn} {flip} nope={() => nope()} rate={openRate} {playAny} playList={tapList} {yolo} {keep} />{/if}{/snippet}
+    {#snippet list({ list }, aim)}{#if phone.on || editing}<PList {list} songs={playable(list ? list.songs : all)} {player} play={() => tapList(list)} playSong={(s) => tapSong(s, list ? list.songs : all, list)} random={() => mixList(list)} rate={openRate} {aim} empty={list?.empty || ''} add={() => addTo(list)} remove={() => dropList(list)} bind:editing />{:else}<List {list} songs={playable(list ? list.songs : all)} {player} play={() => tapList(list)} playSong={(s) => tapSong(s, list ? list.songs : all, list)} random={() => mixList(list)} rate={openRate} {keep} {aim} empty={list?.empty || ''} edit={() => { editing = true; scrollTo(0, 0); }} add={() => addTo(list)} />{/if}{/snippet}
     {#snippet song({ song })}<Song split={(admin || !SERVER) && cuttable(song) ? () => splitter.open(cuttable(song)) : null} {song} {player} {all} homes={homesOf(song)} sites={sitesOf(song)} google={google(song)} play={() => tapSong(song)} playSong={(s) => tapSong(s)} similar={() => { const p = homesOf(song)[0] || null; similarTo(song, p ? p.songs : all, p); }} nope={() => nope(song)} remove={admin || !SERVER ? () => notShoegaze(song) : null} rate={openRate} {keep} />{/snippet}
     {#snippet band({ list: band })}
       {@const left = playable(band.songs)}{@const shown = left.length && left.length < band.songs.length ? { ...band, songs: left } : band}
       {#if phone.on}
-        <PList list={shown} songs={shown.songs} {player} play={() => { orderly(); play(songOf(band), band.songs, band); }} playSong={(s) => tapSong(s, band.songs, band)} random={() => mixList(band)} rate={openRate} {back} similar={() => similarTo(songOf(band), band.songs, band)} isSimilar={player.similar && band.songs.includes(player.song)}
+        <PList list={shown} songs={shown.songs} {player} play={() => { orderly(); play(songOf(band), band.songs, band); }} playSong={(s) => tapSong(s, band.songs, band)} random={() => mixList(band)} rate={openRate} similar={() => similarTo(songOf(band), band.songs, band)} isSimilar={player.similar && band.songs.includes(player.song)}
           about={[aboutBand(band.songs[0].by), `${shown.songs.length} ${shown.songs.length === 1 ? 'song' : 'songs'}`].filter(Boolean).join('. ')} sites={homesOfBand(band)} openIt={admin || !SERVER ? () => addLink.open(band) : null}>
           {#snippet more()}<Works part="around" band={shown} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} />{/snippet}
         </PList>

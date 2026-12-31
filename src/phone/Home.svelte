@@ -7,15 +7,12 @@
   import Icon from '../lib/Icon.svelte';
   import Mood from '../lib/Mood.svelte';
   import Play from '../lib/Play.svelte';
-  import Colors from '../lib/Colors.svelte';
-  import Avatar from '../lib/Avatar.svelte';
   import Shelf from './Shelf.svelte';
   import { skyline, longest } from './skyline.js';
   import { bandLink, songLink } from '../lib/catalog.js';
-  import { account } from '../lib/account.svelte.js';
   import { me } from '../lib/wall.svelte.js';
   import { follows, wakeBands } from '../lib/bands.svelte.js';
-  let { player, song, from, play, count, quick, icon, moods, mine, site, volumes, artists, every, playAny, playList, yolo, who, keep } = $props();
+  let { player, song, from, play, count, quick, icon, moods, mine, site, volumes, artists, every, playAny, playList, yolo, keep } = $props();
   $effect(() => { wakeBands(); });
   const any = $derived(player.going && player.shuffle === 'all');
   const bands = $derived(me.who === 'guest' ? [] : [...artists.values()].filter((a) => follows(a.songs[0].by)).sort((a, b) => follows(b.songs[0].by).localeCompare(follows(a.songs[0].by))));
@@ -27,12 +24,6 @@
 
 <div class="pn home">
   <section class="hero" {@attach skyline}>
-    <div class="head">
-      <Round class="who" aria-label={account.token ? 'Your Account' : 'Sign In'} onclick={who}><Avatar /></Round>
-      <h1><a href="./">shoegaze</a></h1>
-      <Round class="about1" icon="info" href="about" aria-label="About" />
-      <Colors say={(what) => player.say(what)} />
-    </div>
     {#if player.song}<div class="any song1"><div><a class="from" href={from ? from.n : 'all'}>{from ? from.name : 'All Songs'}</a>
       <a class="t" href={songLink(song)} style:--word={longest(song.title)}><b class={{ long: song.title.length > 14, longer: song.title.length > 26 }}>{song.title}</b></a><a class="b" href={bandLink(song)}>{song.name}</a></div>
       <Play waiting={player.status === 'loading'} live={player.going} of={song.title} onclick={play} /></div>

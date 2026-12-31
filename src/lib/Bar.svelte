@@ -44,6 +44,6 @@
     <Act what="similar" on={player.similar} onclick={() => flip('similar')} />
     <Act what="queue" {song} {rate} />
     <Round lamp="page" on={open} icon="disc" id="records-open" href="records" title={open ? 'Close the Records' : 'Records'} aria-label={open ? 'Close the Records' : 'Records'} aria-current={open ? 'page' : undefined} onclick={(e) => { if (open) { e.preventDefault(); e.stopPropagation(); leave(); } }} />
-    <Button class="yolo" title="A Random Moment of a Random Compilation" aria-label="YOLO: a random moment of a random compilation" onclick={yolo}>YOLO</Button>
+    <Round class="yolo" icon="guitar" title="YOLO: A Random Moment of a Random Compilation" aria-label="YOLO: a random moment of a random compilation" onclick={yolo} />
   </div>
 </div>

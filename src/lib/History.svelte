@@ -1,6 +1,7 @@
 <script>
   // Every play, one after the other, the latest first. The same song as often as you played it. It is a playlist too.
   import Button from './Button.svelte';
+  import Round from './Round.svelte';
   import Play from './Play.svelte';
   import Top from './Top.svelte';
   import Row from './Row.svelte';
@@ -26,7 +27,7 @@
 
 <Top name="History">
   {#snippet sub()}{total ? count(total) : list.empty}{/snippet}
-  {#snippet go()}{#if plays.length}<Play {live} onclick={play} /><Button icon="any" aria-pressed={on && player.shuffle === 'list'} onclick={random}>Random</Button>{/if}{/snippet}
+  {#snippet go()}{#if plays.length}<Play {live} onclick={play} /><Round icon="any" lamp="warm" on={!!(on && player.shuffle === 'list')} title="Random" aria-label="Random" aria-pressed={on && player.shuffle === 'list'} onclick={random} />{/if}{/snippet}
 </Top>
 <main class="body history">
   {#if years.length > 1}<div class="chips"><Button aria-pressed={!year} onclick={() => { year = 0; }}>All</Button>{#each years as y (y)}<Button aria-pressed={year === y} onclick={() => { year = y; many = 150; }}>{y}</Button>{/each}</div>{/if}

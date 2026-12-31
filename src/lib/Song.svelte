@@ -28,12 +28,12 @@
   {#snippet sub()}by <a href={bandLink(song)}>{song.name}</a>{#if song.album && song.album !== song.title}, from {song.album}{/if}{#if song.year}, {song.year}{/if}{/snippet}
   {#snippet go()}
     <Play live={going} onclick={play} />
-    <Button icon="rabbit" role="switch" aria-checked={player.similar && here} title="Play Similar Songs" aria-label="Similar" class="similar" onclick={similar}><span class="word">Similar</span></Button>
+    <Round icon="rabbit" lamp="pink" on={!!(player.similar && here)} role="switch" aria-checked={player.similar && here} title="Play Similar Songs" aria-label="Play Similar Songs" class="similar" onclick={similar} />
     <Act what="star" {song} />
     <Act what="add" {song} {rate} />
     <Act what="grade" {song} {rate} />
     <Act what="nope" {song} onclick={nope} />
-    {#if split}<Button icon="cut" title="Split the Video into Its Songs" onclick={split}>Split</Button>{/if}
+    {#if split}<Round icon="cut" title="Split the Video into Its Songs" aria-label="Split the Video into Its Songs" onclick={split} />{/if}
   {/snippet}
 </Top>
 
