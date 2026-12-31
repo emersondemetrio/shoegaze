@@ -2,6 +2,7 @@
   // The top of a band's page: who they are, play, follow, and every place where they live online.
   import Top from './Top.svelte';
   import Icon from './Icon.svelte';
+  import Play from './Play.svelte';
   import Sleeve from '../desk/Sleeve.svelte';
   import { icons } from './icons.js';
   import { follows, toggleFollow, aboutBand, homesOfBand } from './bands.svelte.js';
@@ -15,7 +16,7 @@
 <Top name={band.name} {keep}>
   {#snippet sub()}{line}{/snippet}
   {#snippet go()}
-    <button class="p only" title={playing ? 'pause' : 'play'} aria-label={playing ? 'Pause' : 'Play'} onclick={play}><Icon name={playing ? 'pause' : 'go'} /></button>
+    <Play class="p only" live={playing} onclick={play} />
     <button aria-pressed={on && player.shuffle === 'list'} onclick={random}><Icon name="any" />random</button>
     <button role="switch" aria-checked={similar} title="play similar songs" onclick={rabbit}><Icon name="rabbit" />similar</button>
     <button aria-pressed={!!follows(key)} onclick={() => toggleFollow(key)}><Icon name={follows(key) ? 'starred' : 'star'} />{follows(key) ? 'following' : 'follow'}</button>

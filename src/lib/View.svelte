@@ -40,6 +40,7 @@
     scrollTo(0, y);
   }
 
+  // The page never scrolls to the song, and play on a page never leaves it.
   // While you look around, the page waits. It comes along when you choose a song, or with the next one after 20 seconds without a touch.
   async function comeAlong() {
     const at = sourceOf(base), chose = Date.now() - asked < 1500, alone = Date.now() - busy;
@@ -52,13 +53,7 @@
       driven = clicked = true;
       aim = player.song;
       await open(true);
-    } else if (!chose && alone < 5000) return;
-    if (base.kind === 'song') return;
-    aim = player.song;
-    await tick();
-    const row = document.querySelector('#page .row.here')?.getBoundingClientRect();
-    const lid = document.querySelector('header.desk')?.offsetHeight || 0; // it stays on top of the page
-    if (row && (row.top < lid || row.bottom > document.querySelector('#bar,#foot').getBoundingClientRect().top)) scrollTo(0, scrollY + row.top - innerHeight * 0.35);
+    }
   }
   let song = null, list;
   $effect(() => {

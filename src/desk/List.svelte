@@ -4,6 +4,7 @@
 <script>
   // A playlist: its name, play, and every song in it.
   import Icon from '../lib/Icon.svelte';
+  import Play from '../lib/Play.svelte';
   import Top from '../lib/Top.svelte';
   import Row from '../lib/Row.svelte';
   import Sleeve from './Sleeve.svelte';
@@ -20,7 +21,7 @@
 <Top {name} {keep}>
   {#snippet sub()}{songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty}{/snippet}
   {#snippet go()}
-    {#if songs.length}<button class="p only" title={live ? 'pause' : 'play'} aria-label={live ? 'Pause' : 'Play'} onclick={play}><Icon name={live ? 'pause' : 'go'} /></button>
+    {#if songs.length}<Play class="p only" {live} onclick={play} />
       {#if !list?.like}<button aria-pressed={on && player.shuffle === 'list'} onclick={random}><Icon name="any" />random</button>{/if}{/if}
     {#if own}<button onclick={edit}><Icon name="edit" />edit</button><button onclick={add}><Icon name="plus" />add songs</button>{/if}
   {/snippet}

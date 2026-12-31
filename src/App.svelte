@@ -182,8 +182,8 @@
   const place = $derived(phone.on && records ? 'full' : records && front === player.song ? 'row' : page.kind === 'song' && page.song === player.song && screenSeen ? 'page' : 'bar');
 
   /* ---------- playing: only a click plays or changes the song ---------- */
-  function play(s, songs, p) {
-    view.choose();
+  function play(s, songs, p, stay) { // stay: the page does not go to the song
+    if (!stay) view.choose();
     if (s === player.song) { player.toggle(); return; }
     player.setQueue(songs, p);
     if (player.play(s) && player.where === 'bandcamp') go(songLink(s)); // its own play button is there
@@ -194,7 +194,8 @@
     const p = homesOf(s)[0] || null;
     play(s, p ? p.songs : all, p);
   }
-  const playHeard = () => { if (player.kept) view.choose(); if (player.song) player.toggle(); else play(heard, firstSongs, firstList); };
+  // The play button of the player. Only the page of another song goes along.
+  const playHeard = () => { const stay = page.kind !== 'song'; if (player.kept && !stay) view.choose(); if (player.song) player.toggle(); else play(heard, firstSongs, firstList, stay); };
   function playList(p) {
     const songs = p ? p.songs : all;
     if (player.song && player.list === p && songs.includes(player.song)) { player.toggle(); return; }

@@ -4,6 +4,7 @@
 <script>
   // Every playlist, every band, every compilation. A name opens, the button plays.
   import Icon from '../lib/Icon.svelte';
+  import Play from '../lib/Play.svelte';
   import { cover } from '../lib/covers.js';
   import { skyline } from './skyline.js';
   let { tab, lists, icon, every, volumes, player, playList, make, count, tofind } = $props(); // tab: 'library', 'bands', 'compilations'
@@ -25,7 +26,7 @@
     {@const on = player.list === p && !!player.song}{@const live = on && player.going}
     <div class={['prow', { here: on }]}>
       <a class="main" href={p.n}><span class={['c', { round: p.artist }]}><canvas width="60" height="60" {@attach cover(p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n))}></canvas>{#if icon(p)}<Icon name={icon(p)} />{/if}</span><span class="n"><b>{p.name}</b><small>{p.songs.length ? songs(p.songs.length) : 'nothing yet'}</small></span></a>
-      {#if p.songs.length}<button class="i" aria-label="{live ? 'Pause' : 'Play'} {p.name}" onclick={() => playList(p)}><Icon name={live ? 'pause' : 'go'} /></button>{/if}
+      {#if p.songs.length}<Play class="i" {live} of={p.name} onclick={() => playList(p)} />{/if}
     </div>
   {/each}
   {#if tab === 'library'}

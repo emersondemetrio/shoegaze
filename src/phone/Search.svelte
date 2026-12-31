@@ -5,6 +5,7 @@
   // Find a song, a band or a playlist. With `into`, the songs you tap go in that playlist.
   import { untrack } from 'svelte';
   import Icon from '../lib/Icon.svelte';
+  import Play from '../lib/Play.svelte';
   import Row from '../lib/Row.svelte';
   import Shelf from './Shelf.svelte';
   import { cover } from '../lib/covers.js';
@@ -36,7 +37,7 @@
     <label><Icon name="find" /><input type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder={into ? 'song or band' : 'song, band or playlist'} aria-label="Search" bind:value={text} oninput={() => { more = 1; }} />{#if text}<button type="button" class="i" aria-label="Clear" onclick={(e) => { text = ''; e.currentTarget.parentNode.querySelector('input').focus(); }}><Icon name="close" /></button>{/if}</label>
   </form>{/if}
   {#if words.length}
-    {#each found as p (p.n)}{@const live = player.going && player.list === p}<div class="prow"><a class="main" href={p.n}><span class={['c', { round: p.artist }]}><canvas width="60" height="60" {@attach cover(p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n))}></canvas>{#if icon(p)}<Icon name={icon(p)} />{/if}</span><span class="n"><b>{p.name}</b><small>{p.artist ? 'band' : 'playlist'}, {p.songs.length} {p.songs.length === 1 ? 'song' : 'songs'}</small></span></a>{#if p.songs.length}<button class="i" aria-label="Play {p.name}" onclick={() => playList(p)}><Icon name={live ? 'pause' : 'go'} /></button>{/if}</div>{/each}
+    {#each found as p (p.n)}{@const live = player.going && player.list === p}<div class="prow"><a class="main" href={p.n}><span class={['c', { round: p.artist }]}><canvas width="60" height="60" {@attach cover(p.artist ? p.songs[0].artist : 'list ' + (p.was || p.n))}></canvas>{#if icon(p)}<Icon name={icon(p)} />{/if}</span><span class="n"><b>{p.name}</b><small>{p.artist ? 'band' : 'playlist'}, {p.songs.length} {p.songs.length === 1 ? 'song' : 'songs'}</small></span></a>{#if p.songs.length}<Play class="i" {live} of={p.name} onclick={() => playList(p)} />{/if}</div>{/each}
     {#each songs.slice(0, 40 * more) as s (s.id)}
       {#if into}{@const inside = holds(into, s)}<div class="prow"><button class="main" aria-pressed={inside} onclick={() => (inside ? takeFrom(into, s) : putIn(into, s))}><span class="c"><canvas width="60" height="60" {@attach cover(s.artist)}></canvas></span><span class="n"><b>{s.title}</b><small>{s.name}</small></span><i class={['tick', { set: inside }]}><Icon name={inside ? 'check' : 'plus'} /></i></button></div>
       {:else}<Row song={s} {player} play={pick} {rate} />{/if}

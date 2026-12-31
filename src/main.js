@@ -26,3 +26,7 @@ const start = () => loadWall().then(() => loadCatalog(Object.keys(refused()), pa
     target.replaceChildren(box);
   });
 start();
+
+// The ring around a button is for people who move with the keyboard: Tab or the arrows turn it on, a click turns it off.
+addEventListener('keydown', (e) => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) document.documentElement.classList.add('keys'); }, true);
+addEventListener('pointerdown', () => document.documentElement.classList.remove('keys'), true);

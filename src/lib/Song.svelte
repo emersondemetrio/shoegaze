@@ -2,9 +2,11 @@
   // Everything about one song.
   import { untrack } from 'svelte';
   import Icon from './Icon.svelte';
+  import Play from './Play.svelte';
+  import Act from './Act.svelte';
   import Top from './Top.svelte';
   import Row from './Row.svelte';
-  import { MOODS, moodsOf, toggleMood, gradeOf, setGrade, loved, toggleStar, renegade } from './marks.svelte.js';
+  import { MOODS, moodsOf, toggleMood, gradeOf, setGrade } from './marks.svelte.js';
   import { rabbit, wake, closest } from './rabbit.svelte.js';
   import { playsOf, said } from './plays.svelte.js';
   import { cover } from './covers.js';
@@ -18,17 +20,17 @@
 
 <div class="screen" {@attach eye}>
   <!-- The video lies on top of this when the song plays. -->
-  <button aria-label="{going ? 'Pause' : 'Play'} {song.title}" onclick={play}><canvas width="200" height="200" {@attach cover(`${song.name} ${song.album || song.title}`)}></canvas><i><Icon name="go" /></i></button>
+  <Play live={going} of={song.title} onclick={play}>{#snippet children()}<canvas width="200" height="200" {@attach cover(`${song.name} ${song.album || song.title}`)}></canvas><i><Icon name="go" /></i>{/snippet}</Play>
 </div>
 <Top name={song.title} {keep}>
   {#snippet sub()}by <a href={bandLink(song)}>{song.name}</a>{#if song.album && song.album !== song.title}, from {song.album}{/if}{#if song.year}, {song.year}{/if}{/snippet}
   {#snippet go()}
-    <button class="p only" title={going ? 'pause' : 'play'} aria-label={going ? 'Pause' : 'Play'} onclick={play}><Icon name={going ? 'pause' : 'go'} /></button>
+    <Play class="p only" live={going} onclick={play} />
     <button role="switch" aria-checked={player.similar && here} title="play similar songs" aria-label="Similar" class="similar" onclick={similar}><Icon name="rabbit" /><span class="word">similar</span></button>
-    <button class="only" aria-pressed={!!loved(song)} aria-label="Favorite" title="favorite" onclick={() => toggleStar(song)}><Icon name={loved(song) ? 'starred' : 'star'} /></button>
-    <button class="only" aria-label="Add to playlist" title="add to playlist" onclick={() => rate(song, 'add')}><Icon name="addto" /></button>
-    <button class="only" aria-pressed={!!gradeOf(song)} aria-label="Grade" title="grade" onclick={() => rate(song, 'grade')}>{#if gradeOf(song)}<b>{gradeOf(song)}</b>{:else}<Icon name="rank" />{/if}</button>
-    <button class="only" aria-pressed={!!renegade(song)} aria-label={renegade(song) ? 'Remove from Renegade Shoegaze' : 'Thumbs down'} title={renegade(song) ? 'remove from Renegade Shoegaze' : 'thumbs down'} onclick={nope}><Icon name={renegade(song) ? 'noped' : 'nope'} /></button>
+    <Act what="star" class="only" {song} />
+    <Act what="add" class="only" {song} {rate} />
+    <Act what="grade" class="only" {song} {rate} />
+    <Act what="nope" class="only" {song} onclick={nope} />
     {#if split}<button title="split the video into its songs" onclick={split}><Icon name="cut" />split</button>{/if}
   {/snippet}
 </Top>

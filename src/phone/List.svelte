@@ -5,6 +5,7 @@
   // A playlist, a compilation or a band: play, random, and every song. Your own playlists can be changed here.
   import { untrack } from 'svelte';
   import Icon from '../lib/Icon.svelte';
+  import Play from '../lib/Play.svelte';
   import Row from '../lib/Row.svelte';
   import { icons } from '../lib/icons.js';
   import { cover } from '../lib/covers.js';
@@ -53,7 +54,7 @@
   {:else}
     <section class="hero" {@attach skyline}>
       <button class="i back" aria-label="Back" onclick={back}><Icon name="back" /></button>
-      <button class={['face', { round: band }]} aria-label="{live ? 'Pause' : 'Play'} {name}" onclick={play}><canvas width="150" height="150" {@attach cover(band ? songs[0].artist : 'list ' + (list ? list.was || list.n : 'all'))}></canvas></button>
+      <Play class={['face', { round: band }]} {live} of={name} onclick={play}>{#snippet children()}<canvas width="150" height="150" {@attach cover(band ? songs[0].artist : 'list ' + (list ? list.was || list.n : 'all'))}></canvas>{/snippet}</Play>
       <h2 style:--word={longest(name)} class={{ long: name.length > 14, longer: name.length > 26 }}>{name}</h2>
       <p>{about || (songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty || 'no songs yet')}</p>
       {#if sites}<nav class="sites">{#each sites.slice(0, 7) as [site, url, look] (url)}<a class={{ look }} target="_blank" rel="noopener" href={url} aria-label={look ? `Search ${site}` : site}><Icon name={icons[site] ? site : 'site'} /></a>{/each}{#if openIt}<button aria-label="Add a link to {name}" onclick={openIt}><Icon name="plus" /></button>{/if}</nav>{/if}
@@ -64,7 +65,7 @@
       {#if own}<button class="i" aria-label="Edit" onclick={() => { editing = true; scrollTo(0, 0); }}><Icon name="edit" /></button><button class="i" aria-label="Add songs" onclick={add}><Icon name="plus" /></button>{/if}
       <s></s>
       {#if songs.length}<button class={['i', { set: on && player.shuffle === 'list' }]} aria-label="Random" aria-pressed={on && player.shuffle === 'list'} onclick={random}><Icon name="any" /></button>
-        <button class="go" aria-label={live ? 'Pause' : 'Play'} onclick={play}><Icon name={live ? 'pause' : 'go'} /></button>{/if}
+        <Play class="go" {live} onclick={play} />{/if}
     </div>
     {#if letters.length}<nav id="letters" aria-label="Letters">{#each letters as l (l)}<button aria-current={l === letter || undefined} aria-label={l === '#' ? 'Other letters' : l} onclick={() => { letter = last = l; }}>{l}</button>{/each}</nav>{/if}
     <div class="rows">{#each shown as s (s.id)}<Row song={s} {player} play={playSong} {rate} own={band} note={list?.note?.(s)} />{/each}</div>
