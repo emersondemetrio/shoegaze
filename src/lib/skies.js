@@ -1,9 +1,17 @@
-// Each artist gets a sky, always the same one, in colours read from one real sunset.
+// Each artist and each playlist gets a cover, always the same one, whatever colors the site has on: one of the twelve looks of the photo page, a little faded.
 export const seed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
 const SUNSET=[['#2b1720','#66629d','#ac6ca0','#f05c5e'],['#2e1b24','#7a3f6a','#f05c5e','#fe6a1c'],['#35305e','#6b81b4','#8e6ba3','#d36a83'],['#3b2f5c','#8e6ba3','#d36a83','#f8774e'],['#241420','#5b2c4a','#c2474e','#fe5402'],['#2c2a52','#66629d','#7b8eb7','#d99aa8'],['#2b1720','#4f4a82','#d36a83','#ff7a2a']].map(p=>p.map(c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16))));
 // What colors.svelte.js put on: { night, skies, covers }, or nothing for the sunset.
-let worn=null;export const wear=look=>{worn=look||null};export const covers=()=>worn?.covers||SUNSET;
-export const paint=(cv,name)=>{const n=seed(name),N=cv.width,x=cv.getContext('2d'),im=x.createImageData(N,N),sky=covers()[n%7],ox=n%997,oy=(n>>>9)%991;
+let worn=null;export const wear=look=>{worn=look||null};
+const rgb3=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)),mid=(a,b,f)=>a.map((v,e)=>v+(b[e]-v)*f);
+// Dark, middle, light, another one and the light that leaks in, of every look but the sunset (haze.js). Seven covers are made from each.
+const TONES=['#3a0526 #ff2f6e #ffc3cf #c01fa8 #ff2a4a','#1b0b5c #ff3fa0 #fff06a #00b8d8 #ff7a1a','#04202e #1f7f94 #d9f5e4 #3a4fae #66d6c0','#6b5a78 #e9bfa6 #fffbee #b9a6dc #ffe2a8','#1f2a22 #8f8a4e #f3e3b4 #4f7a68 #d9682a','#0a0f1c #6d7c92 #f2f5fa #495a80 #aebfe0','#0a0d09 #7c4120 #cdb27c #4d5c36 #7a2c12','#040404 #5a5a5a #ededed #4a4a4a #3c3c3c','#2a0f3a #d03c78 #ffd3c2 #5f4fd0 #ff5a86','#544f9c #e884ac #fff1e2 #6fa3e8 #ffa98e','#0c0614 #a52a48 #ffa468 #3a3596 #fe5402'].map(five=>{const [d,m,p,o,l]=five.split(' ').map(rgb3),n=mid(d,m,.08);
+return[[n,o,m,p],[n,d,m,l],[o,mid(o,m,.5),m,p],[d,o,mid(m,p,.5),p],[n,mid(d,m,.5),m,l],[d,m,p,o],[n,o,mid(o,p,.5),m]]});
+// The same faded print on all of them, so they look like one shelf.
+const FADED=[...TONES,SUNSET].map(seven=>seven.map(four=>four.map(c=>mid(mid(c,Array(3).fill(c[0]*.3+c[1]*.59+c[2]*.11),.16),[92,70,96],.08))));
+// The four colors of a cover. themed: in the colors that are on, for what belongs to the site and not to a band.
+export const tones=(n,themed)=>themed?(worn?.covers||SUNSET)[n%7]:FADED[(n>>>4)%FADED.length][n%7];
+export const paint=(cv,name,themed)=>{const n=seed(name),N=cv.width,x=cv.getContext('2d'),im=x.createImageData(N,N),sky=tones(n,themed),ox=n%997,oy=(n>>>9)%991;
 const rnd=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263)+n|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const noise=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=u*u*(3-2*u),t=v*v*(3-2*v),p=rnd(i,j),q=rnd(i,j+1);return(p+(rnd(i+1,j)-p)*s)*(1-t)+(q+(rnd(i+1,j+1)-q)*s)*t};
 const fog=(a,b,o)=>{let v=0,m=.5;while(o--){v+=m*noise(a,b);a=a*2+7.3;b=b*2+3.1;m/=2}return v};

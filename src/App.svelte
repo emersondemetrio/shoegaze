@@ -37,6 +37,7 @@
   import PSheet from './phone/Sheet.svelte';
   import './phone/phone.css';
   import './desk/desk.css';
+  import './lib/vinyl.css';
   import { phone } from './lib/phone.svelte.js';
   import { need, ask } from './lib/join.svelte.js';
   import { startLists, siteLists, ownLists, makeList, throwAway, bringBack, wantList, unsavedLists, settleLists } from './lib/lists.svelte.js';

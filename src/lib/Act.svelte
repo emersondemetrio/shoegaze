@@ -17,5 +17,5 @@
   const act = $derived(ACTS[what]());
 </script>
 
-<button class={[look, what, { set: act.on }]} title={act.title || act.says} aria-label={of ? `${act.says}${what === 'song' ? ' for' : ':'} ${of}` : act.says} aria-pressed={'on' in act ? !!act.on : undefined}
+<button class={[look, what, { set: act.on }]} title={act.title || act.says[0].toLowerCase() + act.says.slice(1)} aria-label={of ? `${act.says}${what === 'song' ? ' for' : ':'} ${of}` : act.says} aria-pressed={'on' in act ? !!act.on : undefined}
   onclick={act.click || (() => rate(song, what))} {...rest}>{#if what === 'grade' && act.on}<b>{act.on}</b>{:else}<Icon name={act.icon} />{/if}</button>

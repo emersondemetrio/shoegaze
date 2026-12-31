@@ -4,6 +4,7 @@
   import Icon from './Icon.svelte';
   import Play from './Play.svelte';
   import Sleeve from '../desk/Sleeve.svelte';
+  import { moodOf } from './marks.svelte.js';
   import { icons } from './icons.js';
   import { follows, toggleFollow, aboutBand, homesOfBand } from './bands.svelte.js';
   import { me } from './wall.svelte.js';
@@ -23,5 +24,5 @@
     {#each homes as [name, url, look] (url)}<a class={['btn', 'only', { look }]} target="_blank" rel="noopener" href={url} title={look ? `search ${name}` : name} aria-label={look ? `Search ${name}` : name}><Icon name={icons[name] ? name : 'site'} /></a>{/each}
     {#if me.who === 'admin'}<button class="only" onclick={addLink} title="add link" aria-label="Add a link to {band.name}"><Icon name="plus" /></button>{/if}
   {/snippet}
-  {#snippet side()}<Sleeve small name={band.name} paint={band.songs[0].artist} live={playing} {play} />{/snippet}
+  {#snippet side()}<Sleeve small mood={band.songs.includes(player.song) ? moodOf(player.song, player.list) : undefined} name={band.name} paint={band.songs[0].artist} live={playing} {play} />{/snippet}
 </Top>

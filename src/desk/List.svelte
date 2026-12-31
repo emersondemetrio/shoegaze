@@ -7,6 +7,7 @@
   import Play from '../lib/Play.svelte';
   import Top from '../lib/Top.svelte';
   import Row from '../lib/Row.svelte';
+  import { moodOf } from '../lib/marks.svelte.js';
   import Sleeve from './Sleeve.svelte';
   let { list, songs, player, play, playSong, random, rate, keep, empty, aim, edit, add } = $props(); // list is null for all songs
   const name = $derived(list ? list.name : 'All songs'), own = $derived(!!list?.here);
@@ -25,7 +26,7 @@
       {#if !list?.like}<button aria-pressed={on && player.shuffle === 'list'} onclick={random}><Icon name="any" />random</button>{/if}{/if}
     {#if own}<button onclick={edit}><Icon name="edit" />edit</button><button onclick={add}><Icon name="plus" />add songs</button>{/if}
   {/snippet}
-  {#snippet side()}{#if songs.length}<Sleeve small {name} paint={'list ' + (list ? list.was || list.n : 'all')} {live} {play} />{/if}{/snippet}
+  {#snippet side()}{#if songs.length}<Sleeve small mood={on ? moodOf(player.song, list) : list?.mood} {name} paint={'list ' + (list ? list.was || list.n : 'all')} {live} {play} />{/if}{/snippet}
 </Top>
 <main class="body">
   {#if letters.length}<nav id="letters" aria-label="Letters">{#each letters as l (l)}<button aria-current={l === letter || undefined} aria-label={l === '#' ? 'Other letters' : l} onclick={() => { letter = last = l; }}>{l}</button>{/each}</nav>{/if}

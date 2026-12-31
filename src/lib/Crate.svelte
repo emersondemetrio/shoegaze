@@ -3,6 +3,7 @@
   // The video is part of this row and sits on the record that plays, so it moves when the row moves.
   // The record you look at comes in front of it.
   import { onMount, tick } from 'svelte';
+  import { moodOf } from './marks.svelte.js';
   import Record from './Record.svelte';
   let { songs, player, place, centre = $bindable(), settled, tapped } = $props(); // place: 'row' the video is on its record, 'page' on the song's page, 'bar' in the player, 'full' in the big player of a phone
 
@@ -79,7 +80,7 @@
   {#each songs as song, i (song.id)}
     <li aria-label="{song.name}, {song.title}" class={{ on: i === centre, here: i === playingAt && place === 'row' }} style:z-index={i >= from && i <= to ? depth(i) : null}>
       {#if i >= from && i <= to}
-        <div class="turn" style:transform={turned(i)}><Record {song} front={i === centre && (song !== player.song || player.kept)} onclick={() => tapped(i)} /></div>
+        <div class="turn" style:transform={turned(i)}><Record {song} mood={i === centre ? moodOf(song, player.song === song ? player.list : null) : undefined} front={i === centre && (song !== player.song || player.kept)} onclick={() => tapped(i)} /></div>
       {/if}
     </li>
   {/each}

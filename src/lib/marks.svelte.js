@@ -20,6 +20,8 @@ export const MOODS = ['hazy', 'colorful', 'dark', 'melancholic'];
 // Yours, then what Emerson says, then the first guess.
 const moodsBefore = (song) => said('songs')[song.id]?.moods ?? wall.songs[song.id]?.moods ?? song.moods ?? song.guess;
 export const moodsOf = (song) => marks[song.id]?.moods ?? moodsBefore(song);
+// The mood a record is colored in: the one of the playlist it plays from, or the first one of the song.
+export const moodOf = (song, list) => { const some = moodsOf(song); return some.includes(list?.mood) ? list.mood : some[0]; };
 function set(song, mark) {
   marks[song.id] = { ...marks[song.id], ...mark };
   store.set('marks', JSON.stringify(marks));
