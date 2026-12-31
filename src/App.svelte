@@ -193,7 +193,7 @@
     if (by) look(centre + by); else tapped(centre);
   }
   // The video: on its record, on the page of its song, or in the player.
-  const place = $derived(phone.on && records ? 'full' : 'bar'); // the covers are the picture, the video stays small in the player
+  const place = $derived((phone.on && records) || (player.watching && player.seen && page.kind === 'song' && page.song === player.song) ? 'full' : 'bar'); // the covers are the picture, the video is small in the player until you ask for it
 
   /* ---------- playing: only a click plays or changes the song ---------- */
   function play(s, songs, p, stay) { // stay: the page does not go to the song

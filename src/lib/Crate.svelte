@@ -4,7 +4,7 @@
   import { onMount, tick } from 'svelte';
   import { moodOf } from './marks.svelte.js';
   import Record from './Record.svelte';
-  let { songs, player, place, centre = $bindable(), settled, tapped } = $props(); // place: where the video is. 'bar' in the player, 'full' in the big player of a phone
+  let { songs, player, place, centre = $bindable(), settled, tapped } = $props(); // place: where the video is. 'bar' in the player, 'full' on the spot that the page has for it (spot.js)
 
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   let crate, frame = 0, timer = 0, held = false, byHand = false, aim = 0;

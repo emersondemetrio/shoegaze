@@ -1,6 +1,6 @@
 <script>
   // The big player: the song, and everything you can do with it, on one screen.
-  // Swipe sideways for another song, down to close. The cover is the picture, the video is small beside the name.
+  // Swipe sideways for another song, down to close. The cover is the picture, the video is small beside the name. The button on the cover makes it big.
   import Cover from '../lib/Cover.svelte';
   import Button from '../lib/Button.svelte';
   import Round from '../lib/Round.svelte';
@@ -8,25 +8,14 @@
   import Act from '../lib/Act.svelte';
   import Mode from '../lib/Mode.svelte';
   import Seek from '../lib/Seek.svelte';
+  import Watch from '../lib/Watch.svelte';
   import { bandLink } from '../lib/catalog.js';
+  import { spot } from '../lib/spot.js';
   let { song, player, play, turn, random, repeat, flip, nope, sheet, close } = $props();
   const rate = (s, what) => sheet(what, s);
   let held = $state(null);
   const at = $derived(held ?? player.time), clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const any = $derived(player.shuffle === 'all');
-  // Where the video goes. It lives elsewhere on the page and only moves by CSS.
-  // Its place can change without its size changing, so every frame has a look. It only writes when something moved.
-  const screen = (node) => {
-    let was = '', frame;
-    const root = document.documentElement.style;
-    const look = () => {
-      const b = node.getBoundingClientRect(), now = [b.left, b.top + scrollY, b.width, b.height].join(' ');
-      if (now !== was) { was = now; root.setProperty('--fx', b.left + 'px'); root.setProperty('--fy', b.top + scrollY + 'px'); root.setProperty('--fw', b.width + 'px'); root.setProperty('--fh', b.height + 'px'); }
-      frame = requestAnimationFrame(look);
-    };
-    look();
-    return () => cancelAnimationFrame(frame);
-  };
   let from = null;
   const start = (e) => { from = e.target.closest('input') || e.touches.length > 1 ? null : e.touches[0]; };
   const end = (e) => {
@@ -42,8 +31,9 @@
     {#if any || !player.list}<a href="all">All Songs</a>{:else}<a href={player.list.n}>{player.list.name}</a>{/if}
     <Round icon="more" aria-label="More for This Song" onclick={() => sheet('song', song)} /></div>
   <div class="stand"><div class="sleeve"><Cover of={`${song.name} ${song.album || song.title}`} size={220} />
-    <Play class="over" live={player.going} onclick={play}>{#snippet children()}{#if player.kept}<Round as="i" fill icon="go" />{/if}{/snippet}</Play></div></div>
-  <div class="who2"><!-- The small cover, until the video lies on it. --><span class="small-tv" {@attach screen}><Cover of={song.artist} /></span><div><Button plain class="t" onclick={() => sheet('song', song)}>{song.title}</Button><a class="b" href={bandLink(song)}>{song.name}</a></div>
+    <Play class="over" live={player.going} onclick={play}>{#snippet children()}{#if player.kept}<Round as="i" fill icon="go" />{/if}{/snippet}</Play>
+    {#if player.watching && player.song}<div class="big-tv" {@attach spot()}></div>{/if}<Watch {song} {player} {play} /></div></div>
+  <div class="who2"><!-- The small cover, until the video lies on it. --><span class="small-tv">{#if !player.watching}<i {@attach spot()}></i>{/if}<Cover of={song.artist} /></span><div><Button plain class="t" onclick={() => sheet('song', song)}>{song.title}</Button><a class="b" href={bandLink(song)}>{song.name}</a></div>
     <Act what="add" {song} {rate} />
     <Act what="star" {song} of={song.title} /></div>
   <Seek {player} bind:held />

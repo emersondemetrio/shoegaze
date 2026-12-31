@@ -8,6 +8,8 @@
   import { untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import { siteName } from './words.js';
+  import { spot } from './spot.js';
+  import Watch from './Watch.svelte';
   import Play from './Play.svelte';
   import Act from './Act.svelte';
   import Top from './Top.svelte';
@@ -21,7 +23,7 @@
   const like = $derived(rabbit.ready ? untrack(() => closest(song, all.filter((s) => player.playable(s)), 6)) : []);
 </script>
 
-<div class="screen">
+<div class="screen" {@attach spot((yes) => { player.seen = yes; })}>
   <Play live={going} of={song.title} onclick={play}>{#snippet children()}<Cover of={`${song.name} ${song.album || song.title}`} size={200} />{#if !going}<Round as="i" fill icon="go" />{/if}{/snippet}</Play>
 </div>
 <Top name={song.title} {keep}>
@@ -33,6 +35,7 @@
     <Act what="add" {song} {rate} />
     <Act what="grade" {song} {rate} />
     <Act what="nope" {song} onclick={nope} />
+    <Watch {song} {player} {play} />
     {#if split}<Round icon="cut" title="Split the Video into Its Songs" aria-label="Split the Video into Its Songs" onclick={split} />{/if}
   {/snippet}
 </Top>

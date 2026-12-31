@@ -15,6 +15,8 @@ export class Player {
   dice = $state(false);    // true random: grades do not count
   similar = $state(false); // the next song sounds like this one
   onshuffle = () => false; // plays one, and says if it did
+  seen = $state(false); // the place for it, on the page of a song, is on the screen
+  watching = $state(false); // the video is big, in place of the cover
   note = $state('');       // what is going on, when it is not simply playing
   onend = () => {};        // the list is over, and the music goes on
   time = $state(0);        // seconds into the song, not into the video

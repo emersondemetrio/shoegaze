@@ -101,7 +101,7 @@ h1{margin:0 auto 0 0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-
 #front{margin-bottom:auto;padding:0 20px 30px;text-align:center}#front a{text-decoration:none}#front a:hover{text-decoration:underline}#front .t{display:table;margin:0 auto;font-size:44px;font-weight:700;line-height:1.05;letter-spacing:-.045em;text-shadow:-3px 0 4px rgb(var(--g3)/.8),3px 0 4px rgb(var(--g4)/.5)}#front .b{display:table;margin:8px auto 0;font-size:20px}#front p{margin:12px 0 0;font-size:15px;color:#f3dfe0}#front p a{text-decoration:underline}
 /* The video: small, in the player */
 #tv{overflow:hidden;background:#000;border-radius:4px}
-#tv.floating{position:fixed;z-index:171;top:auto;left:var(--pad);width:calc(var(--slot)*16/9);height:var(--slot);bottom:calc((var(--bar) - var(--slot))/2 + var(--foot))}#tv.away{visibility:hidden}
+#tv.floating{position:fixed;z-index:171;top:auto;left:var(--pad);width:calc(var(--slot)*16/9);height:var(--slot);bottom:calc((var(--bar) - var(--slot))/2 + var(--foot))}#tv.full{position:absolute;z-index:3;left:var(--fx);top:var(--fy);width:var(--fw);height:var(--fh);border-radius:7px}#tv.away{visibility:hidden}
 #tv iframe{display:block;width:100%;height:100%;border:0}#tv iframe:is(.soundcloud,.bandcamp){position:absolute;inset:0}#tv .bandcamp{width:auto;aspect-ratio:1;margin:auto}#tv:is(.soundcloud,.bandcamp) iframe:not(.soundcloud,.bandcamp),#tv:not(.soundcloud) .soundcloud,#tv:not(.bandcamp) .bandcamp{visibility:hidden}
 
 /* The player */
@@ -146,7 +146,7 @@ main.about{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 7
   :root{--side:18px;--head:56px;--mini:62px;--tabs:54px;--bar:calc(var(--mini) + var(--tabs) + 6px)}
   #colors>.i{--r:44px}#colors .all{inset:var(--top) 12px auto;width:auto}
   #top{display:block;padding:14px 18px 22px}#top h2{font-size:min(clamp(60px,22vw,90px),var(--fit))}#top h2.long{font-size:min(clamp(38px,12.6vw,52px),var(--fit))}#top h2.longer{font-size:min(34px,var(--fit))}#top h2{--fit:max(20px,calc((100vw - 40px)/(var(--word)*.53)))}#top p{margin:12px 0 14px;font-size:16px}
-  .go{gap:8px}.go .btn{padding:0 15px;gap:7px;min-height:46px;font-size:15px}.go .p{font-size:16px}.go .i:not(.fill){--r:46px}.go .fill{--r:56px}
+  .go{gap:8px}.song .go{gap:4px;--r:46px}.go .btn{padding:0 15px;gap:7px;min-height:46px;font-size:15px}.go .p{font-size:16px}.go .i:not(.fill){--r:46px}.go .fill{--r:56px}
   .homes{display:flex;flex-wrap:wrap;gap:0;justify-content:space-between;margin-top:18px;padding:4px 6px}.homes :is(a,button){justify-content:center;width:44px;min-height:44px}.homes span{display:none}.homes svg{width:23px;height:23px}
   .body{padding:18px 18px 30px}.row,.row:has(.lists){grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px}.row .al,.row .lists{display:none}.row .al.note{display:block;grid-column:2;grid-row:2;font-size:13px;padding-bottom:4px}.names{display:block}.names>*{display:table}.row .t,.row .b{padding:1px 0}.row .b{font-size:15px;color:var(--soft)}
   .cov svg{opacity:.9}.tiles{grid-template-columns:repeat(3,1fr);gap:16px 12px}.tile{font-size:14px}.tile b{font-size:26px}.tile i{display:none}
@@ -155,6 +155,7 @@ main.about{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 7
   .grades{display:grid;grid-template-columns:repeat(5,1fr)}.grades button{width:auto}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:390px){.song .go .i:not(.fill){--r:40px}}
 /* An album, split into its songs */
 #split{width:min(640px,100vw - 24px);max-height:88dvh;padding:22px 20px 18px;border:0;border-radius:18px;background:var(--night);color:var(--ink);scrollbar-width:thin;scrollbar-color:rgb(255 241 234/.3) transparent}#split::backdrop{background:rgb(18 8 16/.66)}#split h2{margin:0;font-size:29px;line-height:1.05;letter-spacing:-.045em}#split p{margin:10px 0;font-size:15px;color:var(--soft)}#split .of{margin:4px 0 14px}
 #split button{min-height:44px;padding:0 15px;font-size:15.5px}#split :is(.how2,.end2){display:flex;flex-wrap:wrap;gap:8px;align-items:center}#split .how2 button{display:flex;align-items:center;gap:8px}#split .how2 svg{width:19px;height:19px}#split .end2{position:sticky;bottom:-18px;margin:0 -20px -18px;padding:14px 20px 18px;background:var(--night)}.end2 s{flex:1}#split .yes{background:var(--glow);color:var(--night);font-weight:700}#split button:disabled{opacity:.45;cursor:default}
