@@ -12,7 +12,9 @@ const FADED=[...TONES.slice(0,11),SUNSET,...TONES.slice(11)].map(seven=>seven.ma
 // Which look a name gets. Bands that made one of those records get their own. The others get one of the first twelve:
 // a new look goes at the end of NAMES, and no cover changes because of it.
 export const NAMES=['loveless','colour trip','souvlaki','treasure','stratosphere','nowhere','pipe dreams','around','pink haze','pastel','noise','sunset','seabed sunset'];
-const OWN={whirr:'pipe dreams','ringo deathstarr':'colour trip','sinking summer':'seabed sunset'};
+// And so does the cover of a mood that has to look like its name.
+const CLOUDS='#4f6fc0 #a79be6 #f6bfdc #fff4ec';
+const OWN={'list dreamy':CLOUDS,whirr:'pipe dreams','ringo deathstarr':'colour trip','sinking summer':'seabed sunset'};
 export const lookOf=name=>OWN[name.toLowerCase()]??NAMES[(seed(name)>>>4)%12];
 // The four colors of a cover. themed: in the colors that are on, for what belongs to the site and not to a band. look: a chosen one, in place of the one that comes with the name.
 // Or four colors of its own, from dark to light, as the real cover has them: '#3a3a3a #5f5f5f #7a7a7a #acacac'.

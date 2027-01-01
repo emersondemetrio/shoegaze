@@ -7,6 +7,7 @@
   import { ofBand, hasStory } from './stories.svelte.js';
   import Row from './Row.svelte';
   import Tile from './Tile.svelte';
+  import { drag } from './drag.js';
   import Links from './Links.svelte';
   import In from './In.svelte';
   import { sourcesOfBand, moreOfBand } from './links.js';
@@ -47,7 +48,7 @@
   {#if part !== 'around'}
     <h3>Songs</h3>
     <div class="rows">{#each band.songs as s (s.id)}<Row song={s} {player} own play={pick} {rate} homes={homesOf(s).slice(0, 2)} />{/each}</div>
-    {#if near.length}<h3>Similar Bands</h3><div class="shelf round">{#each near as [other, why] (other.n)}<Tile list={other} note={why} {player} play={playList} />{/each}</div>{/if}
+    {#if near.length}<h3>Similar Bands</h3><div class="shelf round" {@attach drag}>{#each near as [other, why] (other.n)}<Tile list={other} note={why} {player} play={playList} />{/each}</div>{/if}
   {:else if near.length}
     <h3>Similar Bands</h3>
     {#each near as [other, why] (other.n)}<div class="near"><Button plain aria-label="Play {other.name}" onclick={() => playList(other)}><Cover band={other.songs[0]} /><Icon name="go" /></Button><div><a href={other.n}>{other.name}</a><small>{why}</small></div></div>{/each}

@@ -61,6 +61,9 @@ h1{margin:0 auto 0 0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-
 .tile b{position:absolute;left:10px;bottom:8px;font-size:30px;line-height:1;letter-spacing:-.05em;text-shadow:0 0 10px rgb(var(--dark)/.7)}.tile button>svg{position:absolute;left:10px;bottom:10px;width:30px;height:30px;filter:drop-shadow(0 0 6px rgb(var(--dark)/.8))}.tile i{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--hot);color:var(--night);opacity:0;transition:opacity .15s}.tile i svg{width:19px;height:19px}.tile :is(button:hover,button:focus-visible) i{opacity:1}.tile button:disabled{opacity:.55;cursor:default}.tile button:disabled i{display:none}
 .round .tile{text-align:center}.tile a{text-decoration:none;overflow-wrap:anywhere}.tile a:hover{text-decoration:underline}.tile small{font-size:13px}.more{display:flex;gap:26px;margin:28px 0 0}
 
+/* A row that is being pulled with the mouse (drag.js). */
+.pulled.pulled{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing;user-select:none}.pulled.pulled *{cursor:grabbing}
+
 /* A song */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 60px}.two h3{margin-top:24px}.two>div>h3:first-child,.two>section>h3:first-child{margin-top:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips :is(a,button){display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 16px;border-radius:20px;background:rgb(255 244 234/.1);font-size:15px;text-decoration:none}.chips :is(a,button):hover{background:rgb(255 244 234/.22)}.chips svg{width:18px;height:18px}.chips [aria-pressed=true],.chips [aria-pressed=true]:hover{background:var(--glow);color:var(--night);font-weight:700}

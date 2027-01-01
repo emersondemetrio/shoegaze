@@ -1,4 +1,5 @@
 <script>
+  import { drag } from './drag.js';
   // The colors of a song: its cover in each of the looks. big: in the sheet, for a finger.
   // The switch says if the choice is for this song or for all of the band.
   import { untrack } from 'svelte';
@@ -21,7 +22,7 @@
     <Button plain aria-pressed={whole} onclick={() => { whole = true; }}><span>All of {song.name}</span></Button>{/if}
     {#if picked(song, whole)}<Button plain class="undo" onclick={() => pickLook(song, '', whole, whole ? theirs : [])}>Reset</Button>{/if}
   </div>{/if}
-  <div class="covers1" role="group" aria-label="Colors" {@attach reach}>
+  <div class="covers1" role="group" aria-label="Colors" {@attach drag} {@attach reach}>
     {#each PALETTES as p (p.name)}<Button plain aria-pressed={p.name === now} onclick={() => pickLook(song, p.name, whole, theirs)}><Cover of={song.artist} look={p.name} size={90} />{title(p.name)}</Button>{/each}
   </div>
 </div>

@@ -3,6 +3,7 @@
   import { untrack } from 'svelte';
   import Play from '../lib/Play.svelte';
   import Mood from '../lib/Mood.svelte';
+  import { drag } from '../lib/drag.js';
   import Act from '../lib/Act.svelte';
   import Top from '../lib/Top.svelte';
   import Shelf from '../phone/Shelf.svelte';
@@ -35,7 +36,7 @@
 </Top>
 
 <main class="body dhome">
-  <div class="moods1">
+  <div class="moods1" {@attach drag}>
     <Mood of="any" live={any} on={anyOn} {another} title="Any of {count.toLocaleString('en')} songs" onclick={playAny} />
     {#each moods as p (p.n)}<Mood of={p.mood} live={player.plays(p)} onclick={() => playList(p)} />{/each}
     <Mood of="yolo" aria-label="YOLO: a random moment of a random compilation" title="A Random Moment of a Random Compilation" onclick={yolo} />
