@@ -25,18 +25,22 @@
 
 {#snippet links()}<Links sources={sourcesOfBand(band)} more={moreOfBand(band)} add={addLink} />{/snippet}
 {#snippet face(r)}<Cover of={band.name + ' ' + r.title} look={r.songs[0] && songLook(r.songs[0])} size={130} /><span>{r.title}</span><small>{r.songs.length ? [r.year, r.songs.length === 1 ? '1 song' : `${r.songs.length} songs`].filter(Boolean).join(', ') : r.year ? r.year : ''}</small>{/snippet}
+{#snippet shelf()}
+  <h3>Records <small>{records.length}</small></h3>
+  <div id="records">
+    {#each records as r (r.title)}
+      {#if r.songs.length}<Button plain onclick={() => pick(r.songs[0])} title="Play {r.title}">{@render face(r)}</Button>
+      {:else}<a class="no" target="_blank" rel="noopener" href={look(r)} title="Search on YouTube">{@render face(r)}</a>{/if}
+    {/each}
+  </div>
+{/snippet}
 
 <main class="body">
-  {#if part !== 'around'}{#if hasStory(ofBand(band))}<div class="two beside"><Story title="Me and {band.name}" about={ofBand(band)} /><div>{@render links()}</div></div>{:else}{@render links()}{/if}{/if}
-  {#if records.length}
-    <h3>Records <small>{records.length}</small></h3>
-    <div id="records">
-      {#each records as r (r.title)}
-        {#if r.songs.length}<Button plain onclick={() => pick(r.songs[0])} title="Play {r.title}">{@render face(r)}</Button>
-        {:else}<a class="no" target="_blank" rel="noopener" href={look(r)} title="Search on YouTube">{@render face(r)}</a>{/if}
-      {/each}
-    </div>
-  {/if}
+  {#if part === 'around'}{#if records.length}{@render shelf()}{/if}
+  {:else if records.length && hasStory(ofBand(band))}
+    <!-- The records come right under the story, so a short one leaves no hole next to the links. -->
+    <div class="two beside"><div><Story title="Me and {band.name}" about={ofBand(band)} />{@render shelf()}</div><div>{@render links()}</div></div>
+  {:else}<Story title="Me and {band.name}" about={ofBand(band)} />{@render links()}{#if records.length}{@render shelf()}{/if}{/if}
   {#if part !== 'around'}
     <h3>Songs</h3>
     <div class="rows">{#each band.songs as s (s.id)}<Row song={s} {player} own play={pick} {rate} homes={homesOf(s).slice(0, 2)} />{/each}</div>
