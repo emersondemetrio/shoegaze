@@ -23,6 +23,7 @@
   import { makeDream, led } from './dream.js';
   import cat from './cat.webp';
   import Turn from './Turn.svelte';
+  import ArtAbout from './ArtAbout.svelte';
   import Icon from './Icon.svelte';
   import { phone } from './phone.svelte.js';
 
@@ -30,6 +31,7 @@
   const LABELS = { blur: 'Blur', glow: 'Glow', wash: 'Color', grain: 'Grain', echo: 'Echo' };
   // A wallpaper is hazy already, so a look does about half of what it does to a photo.
   const pick = (look, soft = 1) => Object.fromEntries(KNOBS.map((k) => [k, look[k] * soft]));
+  let about = $state();
   let canvas = $state(), video = $state(), file = $state(), haze = null, picture = null;
   let mode = $state('empty'); // empty, photo, camera, made
   const soft = $derived(mode === 'made' ? 0.55 : 1);
@@ -349,7 +351,8 @@
       {#if mode === 'camera'}<Round icon="close" aria-label="Close the Camera" title="Close the Camera" onclick={leave} />
         <Round icon="flip" aria-label="Turn the Camera Around" title="Turn the Camera Around" disabled={!!busy || cameras < 2} onclick={() => look_(!front)} />
       {:else if mode !== 'made'}<Round icon="camera" aria-label="Use the Camera" title="Use the Camera" disabled={broken || !!busy} onclick={() => look_()} />{/if}
-      {#if mode === 'empty'}<Round icon="wand" aria-label="Make a Wallpaper" title="Make a Wallpaper" disabled={broken || !!busy} onclick={make} />{/if}
+      {#if mode === 'empty'}<Round icon="wand" aria-label="Make a Wallpaper" title="Make a Wallpaper" disabled={broken || !!busy} onclick={make} />
+        <Round icon="what" aria-label="What Is This?" title="What Is This?" onclick={() => about.showModal()} />{/if}
       {#if mode === 'photo' || mode === 'camera'}<Round icon="dice" aria-label="Random Colors" title="Random Colors" onclick={surprise} />{/if}
         {#if mode !== 'empty'}<Round icon="knob" lamp="warm" on={tuning} aria-label="Fine Tuning" title="Fine Tuning" aria-pressed={tuning} onclick={() => { tuning = !tuning; }} />{/if}
       {#if mode === 'made' && !phone.on}{@render off()}{/if}
@@ -362,3 +365,5 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div id="looks" role="group" aria-label="Look" bind:this={strip} onscroll={rolled} onscrollend={rolled} onpointerdown={() => { thumb = true; }}>{#each all as x, i (x.name)}<Button plain aria-pressed={x === look} aria-label={phone.on ? x === look ? does[1] : title(x.name) : undefined} onclick={() => tapped(x)}><span><canvas width="168" height="168" bind:this={stamps[i]} style:background="linear-gradient({x.other},{x.sky[1]} 55%,{x.sky[2]})"></canvas>{#if phone.on && x === look}<Icon name={does[0]} />{/if}</span><b>{title(x.name)}</b>{#if x.by}<small>{title(x.by)}</small>{/if}</Button>{/each}</div>
 </section>
+
+<ArtAbout bind:box={about} />
