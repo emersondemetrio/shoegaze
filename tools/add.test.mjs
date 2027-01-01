@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readYouTube, readTimes, readVideo } from '../src/lib/add.js';
+import { splitName, readYouTube, readTimes, readVideo } from '../src/lib/add.js';
 const V = 'KxO10JSWyKI', bands = ['Whirr', 'Slowdive', 'Nothing'], known = (x) => bands.includes(x);
 test('links', () => {
   assert.deepEqual(readYouTube(`https://youtu.be/${V}?si=x`), { video: V, list: '' });
@@ -28,4 +28,8 @@ test('a compilation written the other way around', () => {
 test('an album, with its list in a comment', () => {
   const x = readVideo({ v: V, title: 'Whirr - Distressor (Full Album)', by: 'x', len: 900, text: 'nice', comments: ['love 2:10', '0:00 Preface\n3:00 Leave\n6:00 Ghost'] }, known);
   assert.equal(x.kind, 'album'); assert.deepEqual(x.rows[1], { v: V, t: 180, e: 360, artist: 'Whirr', album: 'Distressor', title: 'Leave', sure: true });
+});
+test('a country is no part of a name', () => {
+  const names = ['Candy Claws - Into the Deep Time (One Sun) (USA)', 'Féroces - Sometimes (jamais on ne nous dit ces choses-là)(France)*', 'Hussy (UK) - YLMD', 'A - B (Hong Kong)', 'A - B [USA/Japan]', 'A - B 🇯🇵', 'Slowdive - Alison (Live)', 'Ringo Deathstarr - Two Girls (Demo)'];
+  assert.deepEqual(names.map((x) => splitName(x)).map((x) => `${x.artist} | ${x.title}`), ['Candy Claws | Into the Deep Time (One Sun)', 'Féroces | Sometimes (jamais on ne nous dit ces choses-là)', 'Hussy | YLMD', 'A | B', 'A | B', 'A | B', 'Slowdive | Alison (Live)', 'Ringo Deathstarr | Two Girls (Demo)']);
 });

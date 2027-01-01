@@ -19,7 +19,7 @@
   import { unsavedBands, settleBands, bandsChanged, everyFollow, wakeBands, bandLines } from './lib/bands.svelte.js';
   import { mediaKeys } from './lib/keys.svelte.js';
   import { songsOf } from './lib/split.js';
-  import { setSplit, MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, settle, everything, lovedThere, gradeShown, renegade, sendAway, forgive, removed, takeOut, marksOf, putBack, asLines } from './lib/marks.svelte.js';
+  import { leave, setSplit, MOODS, RARE, moodsOf, oddsOf, loved, gradeOf, unsaved, settle, everything, lovedThere, gradeShown, renegade, sendAway, forgive, removed, takeOut, marksOf, putBack, asLines } from './lib/marks.svelte.js';
   import { listens, listenCount } from './lib/listens.svelte.js';
   import History from './lib/History.svelte';
   import About from './lib/About.svelte';
@@ -546,7 +546,13 @@
   const guesses = mixed([...volumes, ...mine]).slice(0, 14);
   const quick = $derived([...new Set([favorites, me.who === 'member' ? editorial : best, ...recent.map(find), ...guesses])].filter((p) => p && !p.gone && p.songs.length).slice(0, phone.on ? 6 : 10));
   const newList = () => { if (!wantList(newList)) return; const p = makeList('New Playlist'); go(p.n); setTimeout(() => { editing = true; }, 60); };
-  function dropList(p) { throwAway(p); editing = false; tell({ text: `${p.name} was deleted.`, back: () => { bringBack(p); go(p.n); } }, 8); go('library', true); }
+  // The songs that came with a playlist (Add) go with it, but not the ones with a star or a grade, or in another playlist.
+  function dropList(p) {
+    const some = [...p.songs]; throwAway(p); editing = false;
+    const others = siteLists(), gone = admin ? some.filter((s) => s.came?.includes(p.n) && !loved(s) && !gradeOf(s) && !others.some((x) => x.ids.includes(s.id))) : [];
+    leave(gone);
+    tell({ text: gone.length ? `Deleted, with ${gone.length === 1 ? 'its song' : `${gone.length} songs`}: ${p.name}` : `${p.name} was deleted.`, back: () => { leave(gone, false); bringBack(p); go(p.n); } }, 8); go('library', true);
+  }
   const addTo = (p) => { into = p; editing = false; query = ''; go('search'); head?.focus(); };
   // On a computer the search field is on every page. Typing in it opens the results.
   let query = $state(''), head = $state();

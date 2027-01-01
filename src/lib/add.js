@@ -13,10 +13,14 @@ export function readYouTube(text) {
   const video = /^[\w-]{11}$/.test(v) ? v : '', real = /^(PL|OLAK|UU|FL)[\w-]{10,}$/.test(list) ? list : '';
   return video || real ? { video, list: real } : null;
 }
+// Some lists say where a band is from: "Band - Song (Japan)". That is no part of the name.
+const COUNTRY = new Set(['usa', 'us', 'u s a', 'u s', 'uk', 'u k', 'england', 'scotland', 'wales', 'northern ireland', 'korea', 'czech republic', 'turkey', 'hong kong', 'macau', 'holland', 'the netherlands', 'brasil', 'españa', 'ivory coast', 'bosnia', 'macedonia', 'burma']);
+try { const say = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' }), A = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']; for (const a of A) for (const b of A) { const x = say.of(a + b); if (x) COUNTRY.add(x.toLowerCase()); } } catch { /* an old browser knows only the ones above */ }
+const noCountry = (text) => text.replace(/\p{RI}\p{RI}/gu, ' ').replace(/\s*[([]([^()[\]]{2,40})[)\]]\s*\**\s*$/u, (all, x) => (x.split(/\s*[/,&]\s*/).every((y) => COUNTRY.has(y.replace(/\./g, ' ').trim().toLowerCase())) ? '' : all));
 export function splitName(text) {
   const clean = trim(text.replace(/^\s*\d{1,3}\s*[.)\]]\s*/, ''));
   const cut = clean.match(/^(.+?)\s+[-–—|~]\s+(.+)$/) || clean.match(/^(.+?)[-–—]\s+(.+)$/) || clean.match(/^(.+?)\s[-–—](.+)$/);
-  return cut ? { artist: trim(cut[1]), title: trim(cut[2]) } : { artist: '', title: clean };
+  return cut ? { artist: trim(noCountry(cut[1])), title: trim(noCountry(cut[2])) } : { artist: '', title: trim(noCountry(clean)) };
 }
 // "12. Band - Song 3:45", "[3:45] Band - Song", or the name with its time on the next line. Less than three times is no list.
 export function readTimes(text) {

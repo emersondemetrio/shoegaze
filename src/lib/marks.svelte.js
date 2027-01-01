@@ -38,7 +38,10 @@ export const renegade = (song) => mine(song, 'nope', song.renegade) ?? '';
 export const sendAway = (song) => set(song, { nope: new Date().toISOString(), ...(loved(song) && { star: '' }) });
 export const forgive = (song) => set(song, { nope: '' });
 // Not shoegaze: gone everywhere at once.
-export const removed = (song) => !!((admin() ? marks[song.id]?.gone : undefined) ?? wall.songs[song.id]?.gone);
+// Songs that went with the playlist they came with, until the next visit. Then the database leaves them out (db/pb_hooks/add.js).
+const left = $state({});
+export const leave = (songs, away = true) => { for (const s of songs) left[s.id] = away; };
+export const removed = (song) => !!(left[song.id] || ((admin() ? marks[song.id]?.gone : undefined) ?? wall.songs[song.id]?.gone));
 export const takeOut = (song) => set(song, { gone: new Date().toISOString() });
 export const takenOut = () => [...new Set([...Object.keys(marks), ...Object.keys(wall.songs)])].filter((id) => removed({ id }));
 // For undo: how it was. It is a change like any other, because the first one may be in the database already.

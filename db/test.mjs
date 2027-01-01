@@ -111,9 +111,16 @@ if (process.env.YT) await t('songs from YouTube: only the admin, added and taken
   for (const x of [{ rows: [] }, { rows: [{ ...row(A, 'x', 0), v: 'no' }] }, { rows: [row(A, '', 0)] }]) is(await api('shoegaze/add', x, token), 400);
   const all = { name: 'Mix', rows: [row(A, 'Glass', 0), row(B, '둘', 180)], lists: [{ id: 'zmix1', name: 'Mix', songs: [A, B] }] };
   is(await api('shoegaze/add', all, token), 200); is(await api('shoegaze/add', all, token), 200); r = await wall();
-  assert.deepEqual(r.added, [[A, 'Sun Chair', 'Glass', '', 'aaaaaaaaaaa', 0, 100], [B, 'Sun Chair', '둘', '', 'aaaaaaaaaaa', 180, 280]]); assert.deepEqual(r.lists.zmix1.songs, [A, B]);
-  const { list } = await api('shoegaze/added', {}, token); assert.deepEqual(list.map((x) => [x.name, x.songs]), [['Mix', 2]]);
-  is(await api('shoegaze/added', { takeBack: list[0].batch }, token), 200); r = await wall(); assert.deepEqual(r.added, []); assert.equal(r.lists.zmix1.gone, true);
+  assert.deepEqual(r.added, [[A, 'Sun Chair', 'Glass', '', 'aaaaaaaaaaa', 0, 100, 'zmix1'], [B, 'Sun Chair', '둘', '', 'aaaaaaaaaaa', 180, 280, 'zmix1']]);
+  // Deleted, the playlist takes its songs along, but not one with a star. Brought back, they are all there.
+  const ids = async () => (await wall()).added.map((x) => x[0]), put = (x) => api('shoegaze/wall', x, token);
+  is(await put({ lists: { zmix1: { gone: true } } }), 200); assert.deepEqual(await ids(), []);
+  is(await put({ songs: { [B]: { star: L } } }), 200); assert.deepEqual(await ids(), [B]); is(await put({ songs: { [B]: { star: '' } } }), 200);
+  is(await put({ lists: { zmix2: { name: 'Other', songs: [A] } } }), 200); assert.deepEqual(await ids(), [A]); is(await put({ lists: { zmix2: { gone: true } } }), 200); assert.deepEqual(await ids(), []);
+  is(await api('shoegaze/add', { ...all, lists: [] , rows: all.rows.slice(0, 1) }, token), 200); assert.deepEqual(await ids(), [A]);
+  is(await put({ lists: { zmix1: { gone: false } } }), 200); assert.deepEqual((await ids()).sort(), [A, B]); r = await wall(); assert.deepEqual(r.lists.zmix1.songs, [A, B]);
+  const { list } = await api('shoegaze/added', {}, token); assert.deepEqual(list.map((x) => [x.name, x.songs]), [['Mix', 1], ['Mix', 1]]);
+  for (const x of list) is(await api('shoegaze/added', { takeBack: x.batch }, token), 200); r = await wall(); assert.deepEqual(r.added, []); assert.equal(r.lists.zmix1.gone, true);
   // One without an end gets it later.
   is(await api('shoegaze/add', { name: 'x', rows: [{ ...row(A, 'Long', 0), v: process.env.YT, e: 0 }], lists: [] }, token), 200); assert.equal((await wall()).added[0][6], 0);
   boss = (await api('collections/_superusers/auth-with-password', { identity: me.email, password: me.password })).token; is(await api('crons/shoegaze_lengths', null, boss), 204);

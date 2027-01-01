@@ -30,12 +30,12 @@ export async function loadCatalog(dead, links_ = {}, out = [], splits = {}, adde
 }
 // The server makes one too, for the previews of links (server/preview.js).
 export function makeCatalog([data, links, volumes, mine, moods, covers], dead = [], links_ = {}, out = [], splits = {}, added = []) {
-  // Songs from YouTube links: [song, band, title, album, video, from, to]. One that is here already gets the video as a spare.
+  // Songs from YouTube links: [song, band, title, album, video, from, to, the playlists it came with]. One that is here already gets the video as a spare.
   if (added.length) {
     const known = new Map(data.songs.map((s) => [s.id, s]));
-    for (const [id, artist, title, album, v, t, e] of added) {
+    for (const [id, artist, title, album, v, t, e, lists] of added) {
       let s = known.get(id);
-      if (!s) { s = { id, artist, title, ...(album && { album }), videos: [] }; known.set(id, s); data.songs.push(s); }
+      if (!s) { s = { id, artist, title, ...(album && { album }), ...(lists && { came: lists.split(' ') }), videos: [] }; known.set(id, s); data.songs.push(s); }
       s.videos ??= [];
       if (!s.videos.some((x) => x.v === v && x.t === t)) s.videos.push({ v, t, ...(e && { e }) });
     }
