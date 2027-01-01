@@ -1,0 +1,12 @@
+name: The bands on Wikipedia
+on: { push: { branches: [round], paths: [tools/wiki.mjs] } }
+permissions: { contents: write }
+jobs:
+  wiki:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/wiki.mjs
+      - run: |
+          git config user.name "Emerson Demetrio"; git config user.email emersondemetrio@users.noreply.github.com
+          git add wiki.json; git commit -m "The bands on Wikipedia"; git push
