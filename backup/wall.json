@@ -1,36 +1,713 @@
 {
+ "lists": {
+  "kx7z": {
+   "at": "2027-01-01 03:39:33.122Z",
+   "name": "International Shoegaze",
+   "songs": [
+    "a118b2c707",
+    "a81a7616e8",
+    "ad84f4d0ee",
+    "3468aecdaa",
+    "5d6c8525e6",
+    "38127eaf7b",
+    "539759803b",
+    "fd6a886953",
+    "7ad6b7a3aa",
+    "5b2688f6e7",
+    "496ed5351a",
+    "18930f456a",
+    "fb9bb61add",
+    "af88cc6d61",
+    "bfeaa302bc",
+    "5dcb811f06",
+    "4730c7d9ee",
+    "5aa209dd3c",
+    "3b143d18c7",
+    "af81b76719",
+    "18177e13c7",
+    "7f99838990",
+    "da54666f45",
+    "76b188cd5e"
+   ]
+  },
+  "n14i64j": {
+   "name": "International Dream Pop//Shoegaze Compilation Vol.6",
+   "songs": [],
+   "at": "2027-01-01 05:27:18.516Z",
+   "gone": true
+  },
+  "k5db52z": {
+   "name": "Glare",
+   "songs": [
+    "c11a259870",
+    "e607cb7413",
+    "67202264c3",
+    "39c3f8acfe",
+    "21a9740a8f",
+    "bd3a79542c",
+    "d06cf20763",
+    "4adf49f6c5",
+    "7b277e5769",
+    "b97144441d",
+    "edbce86fc7",
+    "8ad4ccad0e"
+   ],
+   "at": "2027-01-01 05:37:50.252Z"
+  },
+  "nsax4oe": {
+   "name": "Trauma Ray Mix",
+   "songs": [
+    "65653ee3ee",
+    "f0ae75e391",
+    "217e09a825",
+    "36abb398fc",
+    "e15949de23",
+    "17a4ddb43f",
+    "acc0e3beba",
+    "bec8887bfe",
+    "b2c4bc12b1",
+    "b4493c5637",
+    "230d62ed9c",
+    "e88b5d9d92",
+    "826f21a4f7",
+    "2837811233",
+    "9e4db9f8b8",
+    "5473d5da25",
+    "f913903e43",
+    "c6a639973b",
+    "277938334c",
+    "10dc936a59",
+    "4bdb0d518a",
+    "50e63da036",
+    "a40c0a4407",
+    "41b865c3a3",
+    "c05ba044be"
+   ],
+   "at": "2027-01-01 05:49:52.123Z"
+  },
+  "o9mrjf9": {
+   "name": "[trauma ray]",
+   "songs": [
+    "e87823af89",
+    "3c5a69ad5b",
+    "47639a4f80",
+    "11fb32b15d"
+   ],
+   "at": "2027-01-01 05:57:59.416Z"
+  },
+  "mbksxp1": {
+   "name": "New Playlist",
+   "songs": [],
+   "at": "2027-01-01 06:16:18.422Z",
+   "gone": true
+  }
+ },
+ "added": [
+  [
+   "303993cb20",
+   "Kmac2021",
+   "Affliction / I Havent Forgotten About You",
+   "",
+   "WSUq8bwn_FM",
+   0,
+   515
+  ],
+  [
+   "c11a259870",
+   "Glare",
+   "Into Me",
+   "",
+   "yoWDQX-MM9k",
+   0,
+   124,
+   "k5db52z"
+  ],
+  [
+   "e607cb7413",
+   "Glare",
+   "Blank",
+   "",
+   "1HvqSNwwnL8",
+   0,
+   217,
+   "k5db52z"
+  ],
+  [
+   "67202264c3",
+   "Glare",
+   "Do Not Enter",
+   "",
+   "gm8vfUA81fk",
+   0,
+   171,
+   "k5db52z"
+  ],
+  [
+   "39c3f8acfe",
+   "Glare",
+   "Void in Blue",
+   "",
+   "n8Rp_5lvhFI",
+   0,
+   279,
+   "k5db52z"
+  ],
+  [
+   "21a9740a8f",
+   "Glare",
+   "Passing Dream",
+   "",
+   "RdE-bL5JYPA",
+   0,
+   136,
+   "k5db52z"
+  ],
+  [
+   "bd3a79542c",
+   "Glare",
+   "Bloom",
+   "",
+   "5mBXuKl65OU",
+   0,
+   140,
+   "k5db52z"
+  ],
+  [
+   "d06cf20763",
+   "Glare",
+   "Floating",
+   "",
+   "eJ3Wo_4ecaU",
+   0,
+   198,
+   "k5db52z"
+  ],
+  [
+   "4adf49f6c5",
+   "Glare",
+   "Soft",
+   "",
+   "_eZySDhulmg",
+   0,
+   202,
+   "k5db52z"
+  ],
+  [
+   "7b277e5769",
+   "Glare",
+   "Heavenly",
+   "",
+   "H5IQVFl8DXQ",
+   0,
+   173,
+   "k5db52z"
+  ],
+  [
+   "b97144441d",
+   "Glare",
+   "Ghastly",
+   "",
+   "smLnotqEkuY",
+   0,
+   147,
+   "k5db52z"
+  ],
+  [
+   "edbce86fc7",
+   "Glare",
+   "Mourning Haze",
+   "",
+   "waX9l664ASI",
+   0,
+   208,
+   "k5db52z"
+  ],
+  [
+   "8ad4ccad0e",
+   "Glare",
+   "Sunny",
+   "",
+   "WO__Ywm2Qg4",
+   0,
+   203,
+   "k5db52z"
+  ],
+  [
+   "65653ee3ee",
+   "trauma ray",
+   "Ember",
+   "",
+   "HqEGTb9aO88",
+   0,
+   258,
+   "nsax4oe"
+  ],
+  [
+   "f0ae75e391",
+   "trauma ray",
+   "Chameleon",
+   "",
+   "KPrrZv38E4k",
+   0,
+   195,
+   "nsax4oe"
+  ],
+  [
+   "217e09a825",
+   "trauma ray",
+   "Spectre",
+   "",
+   "OWkiGvsuWWY",
+   0,
+   233,
+   "nsax4oe"
+  ],
+  [
+   "36abb398fc",
+   "trauma ray",
+   "Clown",
+   "",
+   "qJ57btbiCDg",
+   0,
+   268,
+   "nsax4oe"
+  ],
+  [
+   "e15949de23",
+   "trauma ray",
+   "Bardo",
+   "",
+   "I-7dEcRS1rE",
+   0,
+   205,
+   "nsax4oe"
+  ],
+  [
+   "17a4ddb43f",
+   "trauma ray",
+   "Breath",
+   "",
+   "KGKuqunlojk",
+   0,
+   258,
+   "nsax4oe"
+  ],
+  [
+   "acc0e3beba",
+   "trauma ray",
+   "Torn",
+   "",
+   "zQ3TWUGM1Fw",
+   0,
+   217,
+   "nsax4oe"
+  ],
+  [
+   "bec8887bfe",
+   "trauma ray",
+   "Träumerei",
+   "",
+   "Nl5rjyFeEts",
+   0,
+   355,
+   "nsax4oe"
+  ],
+  [
+   "b2c4bc12b1",
+   "trauma ray",
+   "ISO",
+   "",
+   "Sxz9i0JQIzo",
+   0,
+   333,
+   "nsax4oe"
+  ],
+  [
+   "b4493c5637",
+   "trauma ray",
+   "U.S.D.D.O.S.",
+   "",
+   "7tV6m2ViMSc",
+   0,
+   437,
+   "nsax4oe"
+  ],
+  [
+   "230d62ed9c",
+   "trauma ray",
+   "Elegy",
+   "",
+   "z6uczuPkRRQ",
+   0,
+   340,
+   "nsax4oe"
+  ],
+  [
+   "e88b5d9d92",
+   "trauma ray",
+   "Bishop",
+   "",
+   "ixCxLXzGgJw",
+   0,
+   218,
+   "nsax4oe"
+  ],
+  [
+   "826f21a4f7",
+   "trauma ray",
+   "Halley",
+   "",
+   "L7LkohnSBX0",
+   0,
+   245,
+   "nsax4oe"
+  ],
+  [
+   "2837811233",
+   "trauma ray",
+   "Méliès",
+   "",
+   "NjavgO7XH-U",
+   0,
+   341,
+   "nsax4oe"
+  ],
+  [
+   "9e4db9f8b8",
+   "trauma ray",
+   "WMD",
+   "",
+   "2AI3KbRaILA",
+   0,
+   270,
+   "nsax4oe"
+  ],
+  [
+   "5473d5da25",
+   "trauma ray",
+   "Funhouse",
+   "",
+   "ihbQaFEDy-o",
+   0,
+   380,
+   "nsax4oe"
+  ],
+  [
+   "f913903e43",
+   "trauma ray",
+   "Träumerei | Audiotree Live",
+   "",
+   "15mirjAV2I0",
+   0,
+   332,
+   "nsax4oe"
+  ],
+  [
+   "c6a639973b",
+   "trauma ray",
+   "Liftoff | Audiotree Live",
+   "",
+   "B1kQ3V80UvY",
+   0,
+   399,
+   "nsax4oe"
+  ],
+  [
+   "277938334c",
+   "trauma ray",
+   "Seen",
+   "",
+   "ptmZi9HC1cU",
+   0,
+   222,
+   "nsax4oe"
+  ],
+  [
+   "10dc936a59",
+   "trauma ray",
+   "Nühevan",
+   "",
+   "-tOLuNehcGc",
+   0,
+   202,
+   "nsax4oe"
+  ],
+  [
+   "4bdb0d518a",
+   "Superheaven",
+   "Youngest Daughter",
+   "",
+   "r-P1pcayiZk",
+   0,
+   250,
+   "nsax4oe"
+  ],
+  [
+   "50e63da036",
+   "trauma ray",
+   "Grind",
+   "",
+   "PuZ2xZYjVsU",
+   0,
+   242,
+   "nsax4oe"
+  ],
+  [
+   "a40c0a4407",
+   "BASEMENT",
+   "Are You The One",
+   "",
+   "94t-YtxulOk",
+   0,
+   181,
+   "nsax4oe"
+  ],
+  [
+   "41b865c3a3",
+   "Nothing",
+   "Chloroform",
+   "",
+   "6SH8sPpbUcs",
+   0,
+   281,
+   "nsax4oe"
+  ],
+  [
+   "c05ba044be",
+   "trauma ray",
+   "Liftoff",
+   "",
+   "y9d8Ov4rfiQ",
+   0,
+   420,
+   "nsax4oe"
+  ],
+  [
+   "e87823af89",
+   "trauma ray",
+   "Blend",
+   "[trauma ray]",
+   "o1e_BlD_kUw",
+   0,
+   266,
+   "o9mrjf9"
+  ],
+  [
+   "3c5a69ad5b",
+   "trauma ray",
+   "Relay",
+   "[trauma ray]",
+   "7a2UhwaGfaI",
+   0,
+   203,
+   "o9mrjf9"
+  ],
+  [
+   "47639a4f80",
+   "trauma ray",
+   "Solstice",
+   "",
+   "7LcbttzI-g8",
+   0,
+   396,
+   "o9mrjf9"
+  ],
+  [
+   "11fb32b15d",
+   "trauma ray",
+   "Starve",
+   "",
+   "6A1aBLeb5nw",
+   0,
+   298,
+   "o9mrjf9"
+  ]
+ ],
  "ready": true,
  "songs": {
-  "da032c2cf8": {
-   "star": "2026-12-29"
-  },
   "d5eca7e781": {
    "star": "2026-12-29"
   },
-  "b1b8dd7bd5": {
+  "e607cb7413": {
+   "star": "2027-01-01T05:37:54.718Z",
+   "moods": [
+    "dark"
+   ]
+  },
+  "3885487d7f": {
+   "star": "2026-12-29",
+   "grade": 10
+  },
+  "5b2688f6e7": {
+   "star": "2026-12-29"
+  },
+  "b999eb72f5": {
+   "star": "2026-12-31T21:28:38.208Z",
+   "grade": 8
+  },
+  "ca1bf88c9c": {
+   "star": "2027-01-01T05:23:22.287Z",
+   "grade": 10
+  },
+  "65653ee3ee": {
+   "star": "2027-01-01T06:04:45.574Z"
+  },
+  "826f21a4f7": {
+   "star": "2027-01-01T06:32:54.439Z",
+   "grade": 10
+  },
+  "18930f456a": {
+   "star": "2026-12-29"
+  },
+  "32fa73bfb1": {
+   "star": "2026-12-29"
+  },
+  "b84d1d53a7": {
+   "star": "2026-12-31T03:19:03.043Z"
+  },
+  "8eb1a603d5": {
+   "star": "2026-12-29"
+  },
+  "d0c621771d": {
+   "star": "2026-12-29"
+  },
+  "a6cec8d61a": {
+   "star": "2026-12-30"
+  },
+  "018af8e4e0": {
+   "nope": "2026-12-29"
+  },
+  "97ac0dea43": {
+   "moods": [
+    "colorful"
+   ]
+  },
+  "7f99838990": {
+   "star": "2026-12-29"
+  },
+  "eee0ba6e7a": {
+   "star": "2026-12-31T03:18:18.359Z"
+  },
+  "676e42c279": {
+   "gone": "yes"
+  },
+  "7cfcf925c6": {
    "star": "2026-12-29"
   },
   "a118b2c707": {
    "star": "2026-12-31T02:19:52.152Z"
   },
-  "4cad9ce317": {
+  "33f0bbf954": {
+   "star": "2026-12-31T03:18:06.441Z"
+  },
+  "de15d45304": {
+   "star": "2027-01-01T03:41:58.919Z",
+   "nope": ""
+  },
+  "1d545ad87b": {
+   "star": "2027-01-01T03:36:38.411Z"
+  },
+  "303993cb20": {
+   "split": {
+    "v": "WSUq8bwn_FM",
+    "songs": [
+     {
+      "t": 0,
+      "title": "Affliction"
+     },
+     {
+      "t": 289,
+      "title": "I Haven't Forgotten About You"
+     }
+    ]
+   }
+  },
+  "19762f71d2": {
    "star": "2026-12-29"
   },
-  "29ca69c32b": {
+  "5524adeebe": {
    "star": "2026-12-29"
   },
-  "f85a59181b": {
+  "79986c5038": {
    "star": "2026-12-29"
+  },
+  "e830cde30e": {
+   "star": "2026-12-29"
+  },
+  "abbbb09a8c": {
+   "star": "2026-12-29",
+   "grade": 10
+  },
+  "a40feaa5bb": {
+   "star": "2026-12-29",
+   "grade": 10
+  },
+  "b59731ff2f": {
+   "nope": "2026-12-29"
+  },
+  "af4770ad2f": {
+   "star": "2026-12-29"
+  },
+  "57b2c4fc79": {
+   "nope": "2026-12-31T19:07:34.566Z"
+  },
+  "20fc2095ad": {
+   "star": "2026-12-29"
+  },
+  "b1b8dd7bd5": {
+   "star": "2026-12-29"
+  },
+  "85e0570004": {
+   "star": "2026-12-31T03:18:35.779Z"
+  },
+  "ab455fde69": {
+   "star": "2026-12-31T13:31:27.081Z",
+   "grade": 10
+  },
+  "92bbc1c120": {
+   "star": "2026-12-31T20:09:51.868Z",
+   "grade": 10
   },
   "6c812210ec": {
    "moods": [
     "melancholic"
    ]
   },
+  "d005c91033": {
+   "grade": 0
+  },
+  "76b188cd5e": {
+   "star": "2027-01-01T03:39:30.300Z"
+  },
+  "1febde7b5a": {
+   "star": "2027-01-01T05:07:40.609Z",
+   "grade": 10,
+   "moods": [
+    "melancholic"
+   ]
+  },
+  "c05ba044be": {
+   "star": "2027-01-01T05:57:13.398Z"
+  },
+  "cd47bce5b7": {
+   "star": "2027-01-01T15:49:29.961Z"
+  },
+  "f85a59181b": {
+   "star": "2026-12-29"
+  },
   "be148150ac": {
    "moods": [
     "hazy"
    ]
+  },
+  "cd2acc0ced": {
+   "grade": 0
+  },
+  "fa87849eda": {
+   "star": "2027-01-01T03:37:18.970Z"
+  },
+  "da032c2cf8": {
+   "star": "2026-12-29"
   },
   "dc4dc36e0e": {
    "moods": [
@@ -42,56 +719,79 @@
     "melancholic"
    ]
   },
-  "ab455fde69": {
-   "star": "2026-12-31T13:31:27.081Z"
+  "29ca69c32b": {
+   "star": "2026-12-29"
   },
-  "3885487d7f": {
+  "ff38a2206c": {
    "star": "2026-12-29",
    "grade": 10
   },
-  "b59731ff2f": {
-   "nope": "2026-12-29"
+  "c59e54a07c": {
+   "star": "2026-12-30",
+   "grade": 10
   },
-  "6ac5c5a0cb": {
-   "star": "2026-12-30"
+  "3f145cf42a": {
+   "star": "2026-12-31T03:01:17.435Z"
   },
-  "19762f71d2": {
+  "44108b0895": {
    "star": "2026-12-29"
   },
-  "5b2688f6e7": {
+  "4cad9ce317": {
+   "moods": [
+    "colorful"
+   ],
    "star": "2026-12-29"
+  },
+  "a966bd85fe": {
+   "star": "2026-12-29"
+  },
+  "64e12732ed": {
+   "star": "2026-12-31T03:17:43.126Z"
+  },
+  "e7c133adcf": {
+   "star": "2027-01-01T05:07:39.376Z",
+   "grade": 10,
+   "moods": [
+    "dark"
+   ]
   },
   "c25ee2c33b": {
    "nope": "2026-12-29"
-  },
-  "32fa73bfb1": {
-   "star": "2026-12-29"
-  },
-  "b84d1d53a7": {
-   "star": "2026-12-31T03:19:03.043Z"
-  },
-  "e0f282cae8": {
-   "moods": [
-    "colorful"
-   ]
-  },
-  "8eb1a603d5": {
-   "star": "2026-12-29"
-  },
-  "d0c621771d": {
-   "star": "2026-12-29"
-  },
-  "79986c5038": {
-   "star": "2026-12-29"
-  },
-  "e830cde30e": {
-   "star": "2026-12-29"
   },
   "323c4d9db2": {
    "star": "2026-12-29",
    "grade": 10
   },
-  "97ac0dea43": {
+  "4941879763": {
+   "star": "2027-01-01T04:00:52.482Z"
+  },
+  "bb4a8599dc": {
+   "star": "2027-01-01T05:25:18.334Z",
+   "grade": 8
+  },
+  "15b0e3bf5d": {
+   "star": "2026-12-29"
+  },
+  "fdacf454eb": {
+   "nope": "2026-12-29"
+  },
+  "dd1c2817ac": {
+   "grade": 9
+  },
+  "cdd55ae867": {
+   "star": "2026-12-31T03:06:21.426Z"
+  },
+  "02a134d6ea": {
+   "star": "2026-12-31T21:33:32.990Z",
+   "grade": 10,
+   "moods": [
+    "melancholic"
+   ]
+  },
+  "13499f29ba": {
+   "gone": "yes"
+  },
+  "e0f282cae8": {
    "moods": [
     "colorful"
    ]
@@ -99,89 +799,16 @@
   "3382cef6d7": {
    "star": "2026-12-31T03:10:18.198Z"
   },
-  "a40feaa5bb": {
-   "star": "2026-12-29",
-   "grade": 10
+  "01f6a2211c": {
+   "nope": ""
   },
-  "018af8e4e0": {
-   "nope": "2026-12-29"
-  },
-  "7f99838990": {
-   "star": "2026-12-29"
-  },
-  "dd1c2817ac": {
-   "grade": 9
-  },
-  "c59e54a07c": {
-   "star": "2026-12-30",
-   "grade": 10
-  },
-  "eee0ba6e7a": {
-   "star": "2026-12-31T03:18:18.359Z"
-  },
-  "676e42c279": {
-   "gone": "yes"
-  },
-  "de15d45304": {
-   "star": "2026-12-31T13:47:22.077Z"
-  },
-  "18930f456a": {
-   "star": "2026-12-29"
-  },
-  "a966bd85fe": {
-   "star": "2026-12-29"
-  },
-  "abbbb09a8c": {
-   "star": "2026-12-29",
-   "grade": 10
-  },
-  "20fc2095ad": {
-   "star": "2026-12-29"
-  },
-  "ff38a2206c": {
-   "star": "2026-12-29",
-   "grade": 10
-  },
-  "cdd55ae867": {
-   "star": "2026-12-31T03:06:21.426Z"
-  },
-  "64e12732ed": {
-   "star": "2026-12-31T03:17:43.126Z"
-  },
-  "85e0570004": {
-   "star": "2026-12-31T03:18:35.779Z"
-  },
-  "fdacf454eb": {
-   "nope": "2026-12-29"
-  },
-  "15b0e3bf5d": {
-   "star": "2026-12-29"
-  },
-  "a6cec8d61a": {
+  "6ac5c5a0cb": {
    "star": "2026-12-30"
-  },
-  "57b2c4fc79": {
-   "nope": "2026-12-29"
-  },
-  "3f145cf42a": {
-   "star": "2026-12-31T03:01:17.435Z"
-  },
-  "33f0bbf954": {
-   "star": "2026-12-31T03:18:06.441Z"
-  },
-  "44108b0895": {
-   "star": "2026-12-29"
-  },
-  "5524adeebe": {
-   "star": "2026-12-29"
-  },
-  "af4770ad2f": {
-   "star": "2026-12-29"
-  },
-  "7cfcf925c6": {
-   "star": "2026-12-29"
   }
  },
- "bands": {},
- "lists": {}
+ "bands": {
+  "kmac2021": {
+   "follow": ""
+  }
+ }
 }
