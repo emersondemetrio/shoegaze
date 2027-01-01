@@ -8,6 +8,7 @@
   import Round from './Round.svelte';
   import { untrack } from 'svelte';
   import Links from './Links.svelte';
+  import In from './In.svelte';
   import { sourcesOf, moreOf } from './links.js';
   import { wakeBands } from './bands.svelte.js';
   import { spot } from './spot.js';
@@ -54,7 +55,7 @@
     <h3>Colors</h3>
     <Looks {song} songs={all} />{/if}
     {#if said(song)}<h3>Plays</h3><p class="plays">{said(song)}, last on {new Date(playsOf(song).l).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })}</p>{/if}
-    {#if homes.length}<h3>Playlists</h3><div class="chips">{#each homes as p (p.n)}<a href={p.n}>{p.name}</a>{/each}</div>{/if}
+    <In lists={homes} />
     {#if remove}<Button danger icon="close" class="remove" title="Remove This Song from the Site" onclick={remove}>Not Shoegaze</Button>{/if}
   </div>
   <div>

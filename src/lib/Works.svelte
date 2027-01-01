@@ -8,11 +8,12 @@
   import Row from './Row.svelte';
   import Tile from './Tile.svelte';
   import Links from './Links.svelte';
+  import In from './In.svelte';
   import { sourcesOfBand, moreOfBand } from './links.js';
   import { bandOf, recordsOf } from './bands.svelte.js';
   import { rabbit, alike } from './rabbit.svelte.js';
   import { songLook } from './looks.svelte.js';
-  let { part, band, artists, all, player, pick, playList, rate, homesOf, addLink } = $props();
+  let { part, band, artists, all, player, pick, playList, rate, homesOf, lists, addLink } = $props();
   const key = $derived(band.songs[0].by);
   const records = $derived(recordsOf(band));
   const near = $derived.by(() => {
@@ -23,7 +24,7 @@
   const look = (r) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${band.name} ${r.title} full album`);
 </script>
 
-{#snippet links()}<Links sources={sourcesOfBand(band)} more={moreOfBand(band)} add={addLink} />{/snippet}
+{#snippet links()}<Links sources={sourcesOfBand(band)} more={moreOfBand(band)} add={addLink} /><In {lists} />{/snippet}
 {#snippet face(r)}<Cover of={band.name + ' ' + r.title} look={r.songs[0] && songLook(r.songs[0])} size={130} /><span>{r.title}</span><small>{r.songs.length ? [r.year, r.songs.length === 1 ? '1 song' : `${r.songs.length} songs`].filter(Boolean).join(', ') : r.year ? r.year : ''}</small>{/snippet}
 {#snippet shelf()}
   <h3>Records <small>{records.length}</small></h3>
@@ -36,7 +37,7 @@
 {/snippet}
 
 <main class="body">
-  {#if part === 'around'}{#if records.length}{@render shelf()}{/if}
+  {#if part === 'around'}{#if records.length}{@render shelf()}{/if}<In {lists} />
   {:else if records.length && hasStory(ofBand(band))}
     <!-- The records come right under the story, so a short one leaves no hole next to the links. -->
     <div class="two beside"><div><Story title="Me and {band.name}" about={ofBand(band)} />{@render shelf()}</div><div>{@render links()}</div></div>
