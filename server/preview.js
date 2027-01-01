@@ -19,7 +19,7 @@ export function previews(root, index, db) {
     const splits = Object.fromEntries(Object.entries(songs).filter(([, x]) => x.split).map(([id, x]) => [id, x.split])), now = JSON.stringify(splits);
     if (now === known) return;
     known = now;
-    const made = makeCatalog(['songs', 'links', 'playlists', 'mine', 'moods'].map(read), [], {}, [], splits);
+    const made = makeCatalog(['songs', 'links', 'playlists', 'mine', 'moods', 'covers'].map(read), [], {}, [], splits);
     ({ all, byId, volumes, wholes, expand } = made);
     bands = new Map([...made.artists.values()].map((a) => [a.n, a])); lists = new Map([...volumes, ...made.mine].map((p) => [p.n, p]));
   }
@@ -41,12 +41,12 @@ export function previews(root, index, db) {
     if (at.startsWith('s/')) {
       const whole = wholes.get(at.slice(2)), s = whole ? { ...whole, year: whole.year } : byId.get(at.slice(2)); if (!s || gone(s)) return null;
       const from = s.album && s.album !== s.title ? `from ${s.album}` : '';
-      return { title: `${s.title}, ${s.name}`, text: [from, s.year].filter(Boolean).join(', ') || TEXT, card: { name: s.title, sub: s.name, on: s.name, paint: s.artist } };
+      return { title: `${s.title}, ${s.name}`, text: [from, s.year].filter(Boolean).join(', ') || TEXT, card: { name: s.title, sub: s.name, on: s.name, paint: s.artist, look: s.cover } };
     }
     if (at.startsWith('a/')) {
       const a = bands.get(at); if (!a) return null;
       const place = places[artistKey(a.songs[0].artist)]?.place;
-      return { title: a.name, text: [place, count(a.songs.length)].filter(Boolean).join('. '), card: { name: a.name, sub: place || count(a.songs.length), paint: a.songs[0].artist } };
+      return { title: a.name, text: [place, count(a.songs.length)].filter(Boolean).join('. '), card: { name: a.name, sub: place || count(a.songs.length), paint: a.songs[0].artist, look: a.songs[0].bandCover } };
     }
     const here = all.filter((s) => !gone(s)), saved = wall.lists[at], list = lists.get(at);
     if (saved?.gone) return null;

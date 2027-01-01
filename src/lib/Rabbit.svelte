@@ -1,7 +1,7 @@
 <script>
   import { fade } from 'svelte/transition';
   import { paint } from './skies.js';
-  import { colors, PALETTES } from './colors.svelte.js';
+  import { colors, fourOf } from './colors.svelte.js';
   // While play similar is on and a song plays, a rabbit drifts through the back of the page now and then: a photo of it that took too long.
   // Nothing says so, and nothing can be clicked.
   let { going } = $props();
@@ -21,7 +21,7 @@
   const coat = $derived.by(() => { void colors.name; const cv = document.createElement('canvas'); cv.width = cv.height = 120; paint(cv, 'rabbit' + Math.random(), true); return cv.toDataURL(); });
 
   // Its body goes through the four colors of the look, each time another way.
-  const four = $derived(PALETTES.find((p) => p.name === colors.name).four);
+  const four = $derived(fourOf(colors.name));
   let turn = $state(0);
 
   // Any place, any direction: it fades in, drifts along a slight curve while it grows a little, and fades out. It never lies on its back.

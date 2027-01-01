@@ -70,12 +70,12 @@ const mix = (rgb, o, color, a) => { for (let e = 0; e < 3; e++) rgb[o + e] += (c
 const INK = [255, 241, 234], BLUE = [107, 129, 180], EMBER = [254, 84, 2], NIGHT = [43, 23, 32];
 
 // { name, sub, on (what the sleeve says), paint (what the cover is made from), mood }
-export function card({ name, sub, on, paint: from, mood }) {
+export function card({ name, sub, on, paint: from, look, mood }) {
   const rgb = new Float32Array(W * H * 3), px = [0, 0, 0], n = seed(from);
   const sky = painted(260, 170, (cv) => dusk(cv, mood, 4 * (n % 60) + 2, 0, 170, true));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { sky(x / W * 259, y / H * 169, px); rgb.set(px, (y * W + x) * 3); }
   // The record looks out of its sleeve.
-  const S = 400, sx = 640, sy = 92, art = painted(200, 200, (cv) => paint(cv, from)), cx = sx + S * 0.86, cy = sy + S / 2, R = S * 0.47;
+  const S = 400, sx = 640, sy = 92, art = painted(200, 200, (cv) => paint(cv, from, false, look)), cx = sx + S * 0.86, cy = sy + S / 2, R = S * 0.47;
   art(100, 100, px); const label = [...px];
   for (let y = 0; y < H; y++) for (let x = 560; x < W; x++) {
     const o = (y * W + x) * 3, d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), edge = Math.max(0, Math.min(1, R - d));

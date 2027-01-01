@@ -4,7 +4,7 @@
   import Round from './Round.svelte';
   import Dot from './Dot.svelte';
   import { title } from './words.js';
-  import { colors, nextColors, wearColors, wearAuto, PALETTES } from './colors.svelte.js';
+  import { colors, called, nextColors, wearColors, wearAuto, PALETTES } from './colors.svelte.js';
   let { say } = $props();
   let open = $state(false), box, timer, held = false;
   const down = (e) => { held = false; if (e.button) return; clearTimeout(timer); timer = setTimeout(() => { held = true; open = true; }, 400); };
@@ -20,10 +20,10 @@
 
 <svelte:window onpointerdowncapture={outside} onkeydowncapture={key} onscroll={() => { open = false; }} onblur={() => { open = false; }} />
 <div id="colors" bind:this={box}>
-  <Round aria-label="Change the Colors" title="Colors: {colors.auto ? 'Auto, ' : ''}{title(colors.name)}. Hold to see all." aria-expanded={open} onpointerdown={down} onpointerup={up} onpointerleave={up} onpointercancel={up} onclick={click} oncontextmenu={all}><i></i></Round>
+  <Round aria-label="Change the Colors" title="Colors: {colors.auto ? 'Auto, ' : ''}{called(colors.name)}. Hold to see all." aria-expanded={open} onpointerdown={down} onpointerup={up} onpointerleave={up} onpointercancel={up} onclick={click} oncontextmenu={all}><i></i></Round>
   {#if open}
     <div class="all" popover="manual" {@attach show} role="group" aria-label="Colors">
-      <Button plain class="auto" aria-pressed={colors.auto} onclick={wearAuto}><Dot of="auto" /><span>Auto</span><small>{colors.auto ? title(colors.name) : 'The Colors of the Song'}</small></Button>
+      <Button plain class="auto" aria-pressed={colors.auto} onclick={wearAuto}><Dot of="auto" /><span>Auto</span><small>{colors.auto ? called(colors.name) : 'The Colors of the Song'}</small></Button>
       {#each PALETTES as p (p.name)}<Button plain class={{ worn: colors.auto && p.name === colors.name }} aria-pressed={!colors.auto && p.name === colors.name} onclick={() => wearColors(p.name)}><Dot of={p.name} /><span>{title(p.name)}</span></Button>{/each}
     </div>
   {/if}

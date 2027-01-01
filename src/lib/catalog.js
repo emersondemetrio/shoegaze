@@ -26,10 +26,10 @@ export const bandLink = (song) => song.band;
 // `out` holds the ids of songs that were taken out on this device.
 // `links` holds YouTube links pasted on this device: { songId: { v, t } }.
 export async function loadCatalog(dead, links_ = {}, out = [], splits = {}) {
-  return makeCatalog(await Promise.all(['songs', 'links', 'playlists', 'mine', 'moods'].map(read)), dead, links_, out, splits);
+  return makeCatalog(await Promise.all([...['songs', 'links', 'playlists', 'mine', 'moods'].map(read), read('covers').catch(() => undefined)]), dead, links_, out, splits);
 }
 // The server makes one too, for the previews of links (server/preview.js).
-export function makeCatalog([data, links, volumes, mine, moods], dead = [], links_ = {}, out = [], splits = {}) {
+export function makeCatalog([data, links, volumes, mine, moods, covers], dead = [], links_ = {}, out = [], splits = {}) {
   // Taken out on this device, and maybe not in the data yet.
   const gone = data.songs.filter((s) => out.includes(s.id));
   data.songs = data.songs.filter((s) => !out.includes(s.id));
@@ -37,6 +37,8 @@ export function makeCatalog([data, links, volumes, mine, moods], dead = [], link
   // moods.json is a first guess, picked by hand from titles and bands.
   const guesses = new Map();
   for (const [mood, ids] of Object.entries(moods)) for (const id of ids) guesses.set(id, [...(guesses.get(id) || []), mood]);
+  // The colors of the record a song is on, from tools/covers.mjs.
+  for (const s of data.songs) s.cover = covers?.sets[covers.of[s.id]];
   const turn = new Map([...guesses.keys()].map((id, i) => [id, i]));
   for (const s of data.songs) { s.saved = [...(s.videos || [])]; s.guess = guesses.get(s.id) || []; s.turn = turn.get(s.id) ?? -1; }
   for (const s of data.songs) if (links_[s.id]) s.videos = [links_[s.id], ...(s.videos || [])];
@@ -72,6 +74,13 @@ export function makeCatalog([data, links, volumes, mine, moods], dead = [], link
     if (!artists.has(s.by)) artists.set(s.by, { n: 'a/' + tiny(s.by), was: 'artist/' + s.by, name: s.name, artist: true, videos: [], songs: [] });
     artists.get(s.by).songs.push(s);
     s.band = artists.get(s.by).n;
+  }
+  // A band is in the colors of the record that most of its songs are on. So are its songs that have no colors of their own.
+  for (const { songs } of artists.values()) {
+    const many = new Map();
+    for (const { cover } of songs) if (cover) many.set(cover, (many.get(cover) || 0) + 1);
+    const most = [...many].sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (most) for (const s of songs) { s.bandCover = most; s.cover ??= most; }
   }
   const list = (p) => ({ ...p, n: p.id || String(p.n), was: p.id && p.n, ids: expand(p.songs), songs: expand(p.songs).map((id) => byId.get(id)).filter(Boolean) });
   const full = (l) => l.songs.length;

@@ -15,7 +15,9 @@ export const NAMES=['loveless','colour trip','souvlaki','treasure','stratosphere
 const OWN={whirr:'pipe dreams','ringo deathstarr':'colour trip','sinking summer':'seabed sunset'};
 export const lookOf=name=>OWN[name.toLowerCase()]??NAMES[(seed(name)>>>4)%12];
 // The four colors of a cover. themed: in the colors that are on, for what belongs to the site and not to a band. look: a chosen one, in place of the one that comes with the name.
-export const tones=(name,themed,look=lookOf(name))=>{const n=seed(name);return themed?(worn?.covers||SUNSET)[n%7]:FADED[NAMES.indexOf(look)][n%7]};
+// Or four colors of its own, from dark to light, as the real cover has them: '#3a3a3a #5f5f5f #7a7a7a #acacac'.
+const fade=c=>mid(mid(c,Array(3).fill(c[0]*.3+c[1]*.59+c[2]*.11),.16),[92,70,96],.08),own=new Map(),ownOf=look=>{if(!own.has(look))own.set(look,look.split(' ').map(c=>fade(rgb3(c))));return own.get(look)};
+export const tones=(name,themed,look=lookOf(name))=>{const n=seed(name);return look[0]==='#'&&!themed?ownOf(look):themed?(worn?.covers||SUNSET)[n%7]:FADED[NAMES.indexOf(look)][n%7]};
 export const paint=(cv,name,themed,look)=>{const n=seed(name),N=cv.width,x=cv.getContext('2d'),im=x.createImageData(N,N),sky=tones(name,themed,look),ox=n%997,oy=(n>>>9)%991;
 const rnd=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263)+n|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const noise=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=u*u*(3-2*u),t=v*v*(3-2*v),p=rnd(i,j),q=rnd(i,j+1);return(p+(rnd(i+1,j)-p)*s)*(1-t)+(q+(rnd(i+1,j+1)-q)*s)*t};
