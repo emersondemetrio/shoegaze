@@ -107,7 +107,8 @@ export function card({ name, sub, over, on, paint: from, look, mood, person }) {
   }
   }
   if (on && readable(on)) { const [size, ls] = lines(on, S * 0.86, 46, 26, 3); ls.forEach((l, i) => write(text, l, size, sx + S * 0.07, sy + S * 0.07 + size * 0.85 + i * size)); }
-  const say = name.normalize('NFC');
+  // A title in letters that the font doesn't have gives its place to the name of the band.
+  const own = name.normalize('NFC'), say = readable(own) || !sub ? own : sub; if (say !== own) sub = '';
   if (readable(say)) {
     const [size, ls] = lines(say, 520, 132, 50, 3), under = sub && readable(sub) ? 34 : 0, tall = ls.length * size * 0.94 + (under ? 54 : 0), top = Math.max(60, 292 - tall / 2);
     ls.forEach((l, i) => write(text, l, size, 62, top + size * 0.78 + i * size * 0.94));
