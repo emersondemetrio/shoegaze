@@ -1,0 +1,13 @@
+name: The artists on Spotify
+on: { push: { branches: [round], paths: [tools/artists.mjs, .github/workflows/artists.yml] } }
+permissions: { contents: write }
+jobs:
+  artists:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node tools/artists.mjs
+        env: { LIMIT: 30 }
+      - run: |
+          git config user.name "Emerson Demetrio"; git config user.email emersondemetrio@users.noreply.github.com
+          git add artists.json; git commit -m "The artists on Spotify"; git push
