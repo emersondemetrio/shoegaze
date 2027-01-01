@@ -18,6 +18,12 @@ export class Player {
   seen = $state(false); // the place for it, on the page of a song, is on the screen
   watching = $state(store.get('video') === 'on'); // the video is big, in place of the cover, on every song. Your account keeps it (account.svelte.js)
   onwatch = () => {};
+  // Another device of yours makes the sound (sync.svelte.js): 'computer', 'phone', 'tablet' or 'tab'. Then this player only shows the song, counts along, and says what you chose.
+  away = $state('');
+  #mark = { second: 0, at: 0 }; // where the other one was, and when
+  onseek = () => {};
+  ongave = () => {};        // another tab took the sound
+  bring = () => {};         // the music comes here
   note = $state('');       // what is going on, when it is not simply playing
   onend = () => {};        // the list is over, and the music goes on
   time = $state(0);        // seconds into the song, not into the video
@@ -45,7 +51,7 @@ export class Player {
   #streak = []; // refused one after the other, with nothing heard in between
 
   // Nothing is there to look at before the song starts.
-  get big() { return this.watching && !!this.song && !this.kept; }
+  get big() { return this.watching && !!this.song && !this.kept && !this.away; }
   watch(on) { this.watchQuietly(on); this.onwatch(on); }
   watchQuietly(on) { this.watching = on; store.set('video', on ? 'on' : 'off'); }
 
@@ -78,11 +84,27 @@ export class Player {
     if (!video) return false;
     this.song = song; this.video = video; this.status = 'loading';
     this.#ended = this.kept = false; this.time = this.#from = from; this.length = video.e ? video.e - video.t : 0;
+    if (this.where === 'bandcamp') this.away = ''; // only its own button plays it, and that is here
+    if (this.away) { this.status = 'playing'; this.#count(from); return true; }
     if (this.where === 'bandcamp') { this.status = 'paused'; clearTimeout(this.#patience); this.#load(); this.#say('Press play in the Bandcamp player.', 6); return true; }
     this.#claim();
     this.#load();
     return true;
   }
+  /* The sound is somewhere else. */
+  #count(second) { this.time = second; this.#mark = { second, at: Date.now() }; }
+  follow(song, { second, going, length, where }) {
+    const video = this.pick(song) || song.videos[0];
+    if (!this.away) { this.away = where; clearTimeout(this.#patience); clearTimeout(this.#stuck); this.#hush(); this.#slept = this.#gaveWay = false; this.note = ''; }
+    this.away = where; this.song = song; this.video = video; this.kept = this.#ended = false;
+    this.status = going ? 'playing' : 'paused'; this.length = video.e ? video.e - video.t : length; this.#count(second);
+  }
+  // The other one is gone. The song waits here.
+  alone() { this.away = ''; this.kept = true; this.status = 'paused'; }
+  // The same, for a song that nobody plays.
+  rest(song, time, length) { if (this.going) return; this.song = null; this.keep(song, time, length); }
+  // From here on the sound is here.
+  take() { const { song, time } = this; this.away = ''; this.#gaveWay = false; if (!this.play(song, time)) this.next(); }
   // Puts a song back where it was, without a sound.
   keep(song, time, length) {
     const video = this.pick(song);
@@ -93,6 +115,7 @@ export class Player {
   }
   toggle() {
     if (!this.song) return;
+    if (this.away) { this.#count(this.time); this.status = this.going ? 'paused' : 'playing'; return; }
     if (this.kept) { if (!this.play(this.song, this.time)) this.next(); return; }
     if (this.where === 'bandcamp') { if (this.going) { this.status = 'paused'; this.#youtube.pauseVideo(); } else this.#say('Press play in the Bandcamp player.', 6); return; }
     if (!this.#ready) {
@@ -105,6 +128,7 @@ export class Player {
   // Puts the player away.
   clear() {
     if (!this.song) return;
+    if (this.away) { if (this.going) this.toggle(); return; }
     this.#hush(); this.song = this.video = null; this.status = 'idle'; this.kept = false;
   }
   next() { if (!this.turn(1)) this.onend(); }
@@ -116,12 +140,14 @@ export class Player {
   turn(by) { if (by > 0 && this.shuffle && this.onshuffle()) return true; const i = this.near(by), song = this.queue[i]; if (!song) return false; this.#spot = i; return this.play(song); }
 
   seek(seconds) {
+    if (this.away) { this.#count(seconds); this.onseek(); return; }
     if (this.kept) { this.time = seconds; return; }
     if (!this.#ready || !this.song || !this.#isOurs()) return;
     this.time = seconds; this.#ended = false; this.#since = Date.now();
-    this.#youtube.seekTo(this.video.t + seconds, true);
+    this.#youtube.seekTo(this.video.t + seconds, true); this.onseek();
   }
   #tick() {
+    if (this.away) { if (this.going) { const now = this.#mark.second + (Date.now() - this.#mark.at) / 1000; this.time = this.length ? Math.min(this.length, now) : now; } return; }
     if (!this.#ready || this.where === 'bandcamp' || !this.#isOurs() || Date.now() - this.#since < 700) return;
     const { t, e } = this.video, end = e || this.#youtube.getDuration?.() || 0;
     this.length = Math.max(0, end - t);
@@ -152,7 +178,8 @@ export class Player {
   #say(text, seconds) { this.note = text; if (seconds) setTimeout(() => { if (this.note === text) this.note = ''; }, seconds * 1000); }
   #claim() { this.#wait(); this.#gaveWay = false; this.#tabs?.postMessage('play'); }
   #giveWay() {
-    if (!this.song) return;
+    if (!this.song || this.away) return;
+    this.ongave();
     if (this.going) this.note = 'Playing in another tab.';
     this.#gaveWay = true;
     this.status = 'paused';
@@ -198,7 +225,7 @@ export class Player {
     window.onYouTubeIframeAPIReady = () => {
       this.#tube = new YT.Player(box, {
         width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0 },
-        events: { onReady: () => { this.#tubeReady = true; if (this.where !== 'youtube') return; this.note = ''; if (this.song && this.going) this.#load(); else if (this.song) this.#ended = true; }, onStateChange: (e) => this.#changed(e.data, 'youtube'), onError: (e) => this.#failed(e.data, 'youtube') },
+        events: { onReady: () => { this.#tubeReady = true; if (this.where !== 'youtube') return; this.note = ''; if (this.away) return; if (this.song && this.going) this.#load(); else if (this.song) this.#ended = true; }, onStateChange: (e) => this.#changed(e.data, 'youtube'), onError: (e) => this.#failed(e.data, 'youtube') },
       });
     };
     this.#script();
@@ -209,6 +236,7 @@ export class Player {
   // Play on the lock screen goes on. And when you are back here, the song goes on by itself, if it was the phone that paused it.
   #hidden = 0; #back = 0; #slept = false;
   #sleep() {
+    if (this.away) return;
     if (document.hidden) { this.#hidden = this.status === 'playing' ? Date.now() : 0; this.#slept = false; return; }
     this.#back = Date.now();
     if (this.#stopped() && !this.#gaveWay) { this.#claim(); this.#youtube.playVideo(); return; }
@@ -225,10 +253,11 @@ export class Player {
     document.querySelector('script[data-youtube]')?.remove();
     const script = document.createElement('script');
     script.src = 'https://www.youtube.com/iframe_api'; script.dataset.youtube = '';
-    script.onerror = () => { if (!this.going || this.where !== 'youtube') return; clearTimeout(this.#patience); this.status = 'paused'; this.note = navigator.onLine === false ? 'You are offline.' : 'YouTube did not load. Check your ad blocker and press play.'; };
+    script.onerror = () => { if (this.away || !this.going || this.where !== 'youtube') return; clearTimeout(this.#patience); this.status = 'paused'; this.note = navigator.onLine === false ? 'You are offline.' : 'YouTube did not load. Check your ad blocker and press play.'; };
     document.head.append(script);
   }
   #changed(state, from) {
+    if (this.away) { if (state === 1) this.#playerOf(from)?.pauseVideo(); return; }
     if (from !== this.where) { if (state === 1) this.#playerOf(from)?.pauseVideo(); return; }
     // Late news about the video before this one is not about this song.
     if (!this.#isOurs()) { if (!this.song && state === 1) this.#youtube.pauseVideo(); return; }
@@ -248,7 +277,7 @@ export class Player {
     if (state === 0 && !this.#gaveWay && Date.now() - this.#since > 1500) this.#finish();
   }
   #failed(code, from) {
-    if (!this.video || from !== this.where) return;
+    if (!this.video || this.away || from !== this.where) return;
     // Gone, private, or not allowed outside YouTube. Anything else can be the network: do not blame the song.
     if (![100, 101, 150].includes(code)) { this.status = 'paused'; this.#ended = true; this.#say(`${this.#site} error. Press play to try again.`); return; }
     this.dead.add(this.video.v);
@@ -275,7 +304,7 @@ export class Player {
   // Many songs live inside one long video. This keeps the page and the video on the same song,
   // also after a phone slept through the end of a song, or after a jump inside YouTube's own bar.
   #follow() {
-    if (!this.#ready || !this.going || Date.now() - this.#since < 1500 || !this.#isOurs() || this.#youtube.getPlayerState() !== 1) return;
+    if (this.away || !this.#ready || !this.going || Date.now() - this.#since < 1500 || !this.#isOurs() || this.#youtube.getPlayerState() !== 1) return;
     const now = this.#youtube.getCurrentTime(), { v, t, e } = this.video;
     if (now >= t - 3 && !(e && now >= e)) return;
     if (e && now >= e && (now < e + 8 || this.repeat === 'one')) { this.#finish(); return; }

@@ -5,6 +5,7 @@
   import Round from '../lib/Round.svelte';
   import Play from '../lib/Play.svelte';
   import Act from '../lib/Act.svelte';
+  import Away from '../lib/Away.svelte';
   import Mode from '../lib/Mode.svelte';
   import Seek from '../lib/Seek.svelte';
   import Watch from '../lib/Watch.svelte';
@@ -36,7 +37,7 @@
     <Act what="add" {song} {rate} />
     <Act what="star" {song} of={song.title} /></div>
   <Seek {player} bind:held />
-  <div class="tm"><span>{clock(at)}</span><span>{player.length ? clock(player.length) : '-:--'}</span></div>
+  <div class="tm"><span>{clock(at)}</span>{#if player.away}<span class="on2"><Away {player} says /><Away {player} /></span>{/if}<span>{player.length ? clock(player.length) : '-:--'}</span></div>
   <div class="ct">
     <Mode what="random" {player} onclick={random} />
     <Round class="skip" icon="prev" aria-label="Previous Song" onclick={() => turn(-1)} />

@@ -25,6 +25,7 @@
   import About from './lib/About.svelte';
   import { countPlays, mostPlayed, neverFinished, playsOf, said, starts } from './lib/plays.svelte.js';
   import Add from './lib/Add.svelte';
+  import { syncPlayers, taking } from './lib/sync.svelte.js';
   import { account, startAccount, save, keepVideo, ask as askDatabase } from './lib/account.svelte.js';
   import { SERVER, me } from './lib/wall.svelte.js';
   import Account from './lib/Account.svelte';
@@ -410,7 +411,7 @@
     const p = came?.songs.includes(s) ? came : homesOf(s)[0] || null;
     player.setQueue(p ? p.songs : all, p);
   }
-  $effect(() => { if (player.song) untrack(() => dig()); });
+  $effect(() => { if (player.song) untrack(() => { if (!taking) dig(); }); }); // on another device the chain is made there
 
   /* ---------- an album in one video ---------- */
   let splitter = $state();
@@ -444,6 +445,8 @@
   $effect(() => {
     if (player.song && !player.kept) store.set('last', JSON.stringify({ id: player.song.id, list: player.list ? player.list.n : 'all', time: second, length: Math.round(player.length) }));
   });
+  let linked = false;
+  syncPlayers(player, { find: (n) => find(n), song: (id) => byId.get(id), linked: () => linked });
   function remember() {
     let last, again = false;
     // The same tab goes on where it was. A new visit starts with another song.
@@ -481,7 +484,7 @@
     document.title = s ? `${s.title} • ${s.name}` : name ? `${name} | Shoegaze` : 'Shoegaze';
   });
   onMount(() => {
-    if (!moment()) remember();
+    if (moment()) linked = true; else remember();
     const hands = ['pointerdown', 'keydown', 'wheel', 'touchmove'], touch = (e) => { if (touched && e.target.closest?.('#stage')) touched = Date.now(); };
     for (const h of hands) addEventListener(h, touch, { passive: true });
     return () => { for (const h of hands) removeEventListener(h, touch); };
