@@ -31,7 +31,7 @@ const a=sky[k|0],b=sky[(k|0)+1],f=k%1,o=(j*N+i)*4;for(let e=0;e<3;e++)im.data[o+
 x.putImageData(im,0,0)};
 // The sky behind the page. It never ends and never comes back: every mood has three skies, and each new one is
 // a different blend of two of them with its colours turned a little, so it stays in its mood.
-// One sky: [stops from top to bottom], near clouds, far clouds, how much cloud.
+// One sky: [stops from top to bottom], near clouds, far clouds, how much cloud, and if it is up in the clouds (Dreamy), with big soft ones everywhere.
 const DUSKS={
 none:[['#50528c,#61609f,#7468a6,#6985b8,#c2797e,#fe4623,#fe5a08,#b8473c','#e8626f','#94669f',.9],
 ['#3f3f7d,#5a4c93,#85589b,#a86a9c,#d97a72,#ff6a35,#ff8a2a,#b8553c','#f08a72','#6f5fae',.9],
@@ -39,9 +39,9 @@ none:[['#50528c,#61609f,#7468a6,#6985b8,#c2797e,#fe4623,#fe5a08,#b8473c','#e8626
 hazy:[['#66698c,#77769a,#8780a3,#9489a4,#a08d9f,#b3949a,#b58f8e,#7f5d68','#c9a9b4','#a9a6c6',.75],
 ['#5f7288,#6f8296,#8190a2,#93989f,#a39a9a,#b5a094,#b89a86,#80655f','#c4b7ae','#9db0c0',.75],
 ['#71658a,#836f94,#95799b,#a2849c,#b08d98,#bd9691,#ba8f86,#825b64','#d6b0ae','#a898c4',.75]],
-dreamy:[['#5a69b4,#7479c2,#9184c8,#ad8cc6,#c995bd,#dda3b0,#e6b5a6,#80627f','#edbdd2','#7f95dc',.95],
-['#4b80ae,#6296ba,#7fa4c4,#9da4ca,#b79cc8,#d09dbc,#deafb4,#76658a','#dcc2dc','#78b4c6',.95],
-['#685cae,#8570bd,#a181c2,#bb8cbd,#d198b3,#dea6a8,#e6bda0,#846375','#eebfc4','#9384d6',.95]],
+dreamy:[['#5f7fc8,#7b92d6,#9a9edd,#b9a6df,#d5add9,#e6b3cf,#e9b6c6,#7f6f9c','#f6d3e6','#7ea2e2',1,1],
+['#5a8ac6,#78a0d4,#98addc,#b6b2e0,#d2b3dc,#e6b6d2,#ecbccb,#7a719c','#f8dbe8','#86b6de',1,1],
+['#7379cc,#8e8bd8,#ab9bde,#c6a6dc,#deadd4,#eab5ca,#efbfbf,#866d98','#fbd9e2','#8f9ce6',1,1]],
 colorful:[['#3a3d9c,#6a3fae,#b8439a,#2f8fb8,#f0a03c,#ff4f6d,#ff7a1a,#b8473c','#ff5c8f','#25a0b0',1],
 ['#1f5f9e,#2387a4,#3f6fc0,#9a45b0,#f0508a,#ff7a3a,#ffa52a,#b8583c','#ffb04a','#7a4fd0',1],
 ['#7a2f8e,#b03a86,#e0566a,#d9803a,#3f9f9a,#e84a80,#ff6030,#a83f50','#38b0a8','#ff7a5a',1]],
@@ -56,15 +56,16 @@ const luck=(n,k)=>{let h=Math.imul(n+1,374761393)+Math.imul(k+7,668265263);h=Mat
 // Turns a colour around the grey axis, and makes it a little lighter or darker.
 const turn=([r,g,b],rad,lum)=>{const c=Math.cos(rad),q=(1-c)/3,w=Math.sin(rad)*Math.sqrt(1/3),d=c+q;return[r*d+g*(q-w)+b*(q+w),r*(q+w)+g*d+b*(q-w),r*(q-w)+g*(q+w)+b*d].map(v=>Math.max(0,Math.min(255,v*lum)))};
 // Sky number n of a mood: [stops, near clouds, far clouds, how much cloud].
-const skyOf=(skies,n)=>{const [a,near,far,much]=skies[n%3],[b,near2,far2]=skies[(n+1+(luck(n,1)>.5))%3],f=luck(n,2)*.5,rad=(luck(n,3)-.5)*.55,lum=.93+luck(n,4)*.12,one=(x,y)=>turn(blend(hex(x),hex(y),f),rad,lum),bs=b.split(',');
-return[[...a.split(',').map((c,k)=>one(c,bs[k])),hex(worn?.night||'#2b1720')],one(near,near2),one(far,far2),much]};
+const skyOf=(skies,n)=>{const [a,near,far,much,puff]=skies[n%3],[b,near2,far2]=skies[(n+1+(luck(n,1)>.5))%3],f=luck(n,2)*.5,rad=(luck(n,3)-.5)*.55,lum=.93+luck(n,4)*.12,one=(x,y)=>turn(blend(hex(x),hex(y),f),rad,lum),bs=b.split(',');
+return[[...a.split(',').map((c,k)=>one(c,bs[k])),hex(worn?.night||'#2b1720')],one(near,near2),one(far,far2),much,puff]};
 const AT=[0,.28,.52,.74,.83,.88,.92,.95,1];
 // `at` is the time in steps: a new sky every 4 steps, clouds move a little with each one, unless `still`. `top` and `end`: only these rows.
-export const dusk=(cv,mood,at=0,top=0,end=cv.height,still=false)=>{const skies=DUSKS[mood]||worn?.skies||DUSKS.none,i=Math.floor(at/4),[stops,near,far,much]=skyOf(skies,i),[stops2,near2,far2]=skyOf(skies,i+1),go=at/4%1,move=still?0:at*.05;const W=cv.width,H=cv.height,x=cv.getContext('2d'),im=x.createImageData(W,end-top);
+export const dusk=(cv,mood,at=0,top=0,end=cv.height,still=false)=>{const skies=DUSKS[mood]||worn?.skies||DUSKS.none,i=Math.floor(at/4),[stops,near,far,much,puff]=skyOf(skies,i),[stops2,near2,far2]=skyOf(skies,i+1),go=at/4%1,move=still?0:at*.05;const W=cv.width,H=cv.height,x=cv.getContext('2d'),im=x.createImageData(W,end-top);
 const R=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},S=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=u*u*(3-2*u),t=v*v*(3-2*v),p=R(i,j),q=R(i,j+1);return(p+(R(i+1,j)-p)*s)*(1-t)+(q+(R(i+1,j+1)-q)*s)*t},F=(a,b)=>S(a,b)*.5+S(a*2+5,b*2+9)*.27+S(a*4+3,b*4+1)*.15+S(a*8,b*8+7)*.08;
 const mix=blend,clip=v=>Math.max(0,Math.min(1,v));
 const G=stops.map((c,k)=>[AT[k],mix(c,stops2[k],go)]),pink=mix(near,near2,go),mauve=mix(far,far2,go);
 for(let j=top;j<end;j++)for(let i=0;i<W;i++){const u=i/W,v=j/H,x0=u+move,w=F(x0*3,v*5+move),y=clip(v+(w-.5)*.05*(v<.95));let k=1;while(k<G.length-1&&G[k][0]<y)k++;
 let c=mix(G[k-1][1],G[k][1],clip((y-G[k-1][0])/(G[k][0]-G[k-1][0])));const z=F(x0*2.2+w,(v-u*.32)*7+w*1.4),veil=clip((z-.42)*3.4)*clip((v-.05)*3)*clip((.9-v)*9);
-c=mix(c,mix(mauve,pink,clip(v*1.5-.25+u*.15)),veil*much);const o=((j-top)*W+i)*4;im.data.set([...c,255],o)}
+if(puff){const big=F(x0*1.5+w*1.5+3,(v+u*.14)*3.1+w*1.5+7),k=clip((big-.2)*1.55+(.5-v)*.16-clip((.3-v)*4)*.34)*2.6,ramp=[G[0][1],mix(G[1][1],G[3][1],.35),mix(G[4][1],pink,.25),pink],l=Math.floor(k);c=mix(c,mix(ramp[l],ramp[l+1],k-l),clip((.94-v)*9))}
+c=mix(c,mix(mauve,pink,clip(v*1.5-.25+u*.15)),puff?0:veil*much);const o=((j-top)*W+i)*4;im.data.set([...c,255],o)}
 x.putImageData(im,0,top)};

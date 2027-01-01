@@ -35,7 +35,7 @@ const about = previews(root, files.get('/index.html').raw.toString(), process.en
 
 // Every shoegaze band out there, for the Yellow Book. Only my server asks for it, or a test.
 const world = scene(DATA, process.env.SCENE ? { from: process.env.SCENE, wait: 1 } : {});
-if (process.env.LIVE || process.env.SCENE) { world.fresh(); setInterval(world.fresh, 3600000); }
+if (process.env.LIVE || process.env.SCENE) { world.fresh(); setInterval(world.fresh, 600000); }
 
 const HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'strict-transport-security': 'max-age=31536000' };
 const say = (res, status, body, more) => res.writeHead(status, { ...HEADERS, 'content-type': 'application/json', 'cache-control': 'no-store', ...more }).end(JSON.stringify(body));
