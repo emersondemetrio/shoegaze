@@ -19,7 +19,7 @@
   const songs = $derived(found.filter((x) => x.kind === 'song')), sets = $derived(found.filter((x) => x.kind !== 'song'));
   const shown = (some) => (only ? some.filter((r) => r.state === only) : some);
 
-  let whole = $state.raw(null), latest = $state([]); // whole: the playlist the video came from. latest: what was added with each link
+  let whole = $state.raw(null), latest = $state([]); // whole: the other thing the link has, its playlist or its video. latest: what was added with each link
   ask('shoegaze/added').then((x) => { latest = x.list || []; }).catch(() => {});
   async function takeBack(x) { busy = 'Taking It Back'; const y = await ask('shoegaze/added', { takeBack: x.batch }).catch(() => ({ said: 'No connection. Try again.' })); if (y.list) done('add'); else { busy = ''; wrong = y.said; } }
   const ago = (at) => new Date(at).toLocaleDateString('en', { day: 'numeric', month: 'short' });
@@ -29,10 +29,15 @@
     const link = from ? { ...from } : readYouTube(text);
     if (!link) { wrong = 'Paste a link to a video or a playlist on YouTube.'; return; }
     wrong = ''; busy = 'Reading';
-    // A video of a playlist is that video, and its playlist is offered. A mix that was started is the mix.
-    if (!from && link.video && link.mix !== 'now') { whole = link.list && { list: link.list, video: link.video, mix: link.mix }; delete link.list; } else whole = null;
+    // A link may have a video and its playlist. One of them is read, and the other one is offered.
+    let first = link.list && link.first !== 'video' ? 'list' : 'video';
+    const offer = () => { whole = link.video && link.list ? { ...link, first: first === 'list' ? 'video' : 'list' } : null; };
     const read = (what) => ask('shoegaze/look', what, { signal: AbortSignal.timeout(180000) }).catch(() => ({ said: 'No connection. Try again.' }));
-    const x = await read(link.list ? { list: link.list, video: link.mix ? link.video : '' } : { videos: [link.video] });
+    const one = () => read({ videos: [link.video] });
+    let x = await (first === 'list' ? read({ list: link.list, video: link.mix ? link.video : '' }) : one());
+    // One compilation out of a playlist with many would take minutes, and some playlists are private. Then it is the video.
+    if (!from && first === 'list' && link.video && !(x.videos?.filter((v) => v.more).length <= 8)) { first = 'video'; x = await one(); }
+    offer();
     if (!x.videos) { busy = ''; wrong = x.said || 'That did not work. Try again.'; return; }
     // The long ones of a playlist may be many songs: their descriptions come too, a few at a time.
     const long = x.videos.filter((v) => v.more).map((v) => v.v), full = new Map();
@@ -94,7 +99,7 @@
     {#if wrong || busy}<p class="tell" role="alert">{wrong || `${busy}...`}</p>{/if}
     {#if naming}<!-- svelte-ignore a11y_autofocus --><input class="called" autofocus bind:value={list} maxlength="100" aria-label="Name of the Playlist" onkeydown={(e) => { if (e.key === 'Enter') naming = false; }} />{/if}
     <div class="chips pick"><Button aria-pressed={!only} onclick={() => { only = ''; }}>All {rows.length}</Button>{#each [['new', 'New'], ['here', 'Here'], ['check', 'Check']] as [state, says] (state)}{#if count(state)}<Button aria-pressed={only === state} onclick={() => { only = only === state ? '' : state; }}>{says} {count(state)}</Button>{/if}{/each}</div>
-    {#if whole}<div class="chips from1"><Button icon="lib" disabled={!!busy} onclick={() => look(null, whole)}>{whole.mix ? 'Read the Mix' : 'Read the Whole Playlist'}</Button></div>{/if}
+    {#if whole}<div class="chips from1"><Button icon={whole.first === 'list' ? 'lib' : 'youtube'} disabled={!!busy} onclick={() => look(null, whole)}>{whole.first === 'video' ? 'Only the Video of the Link' : whole.mix ? 'Read the Mix' : 'Read the Whole Playlist'}</Button></div>{/if}
     {#if songs.length}{#if sets.length}<h3>Songs <small>{songs.length}</small></h3>{/if}<div class="news">{#each shown(songs.flatMap((x) => x.rows)) as r (r.key)}{@render line(r)}{/each}</div>{/if}
     {#each sets as x (x.v)}{@const some = shown(x.rows)}{#if some.length}
       {#if found.length > 1}<h3>{x.name} <small>{x.rows.length}</small></h3>{/if}

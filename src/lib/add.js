@@ -4,16 +4,16 @@ import { artistKey, fold } from './catalog.js';
 
 const TIME = /(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)(?!\d)/, NOISE = /\s*[([][^)\]]*\b(?:official|video|audio|lyrics?|visuali[sz]er|hd|hq|4k|remaster(?:ed)?|full|album|ep|lp|stream(?:ing)?|premiere|mv|m\/v|shoegaze|dream ?pop|vinyl|live session)\b[^)\]]*[)\]]/gi;
 const trim = (t) => t.replace(/^[\s\-–—|~:.,•·]+|[\s\-–—|~:,•·]+$/g, '').replace(/\s+/g, ' ').trim();
-// "https://youtu.be/ID?list=..." and all the other ways to write it. A video in a playlist is that video, and its playlist is offered.
+// "https://youtu.be/ID?list=..." and all the other ways to write it. first: what it is when it has a video and a playlist. The other one is offered.
 export function readYouTube(text) {
   let url;
   try { url = new URL(/^https?:/i.test(text.trim()) ? text.trim() : 'https://' + text.trim()); } catch { return null; }
   if (!/(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname)) return null;
   const v = (url.hostname.endsWith('youtu.be') ? url.pathname.slice(1) : url.searchParams.get('v') || /^\/(?:shorts|live|embed)\/([^/]+)/.exec(url.pathname)?.[1] || '').slice(0, 11), list = url.searchParams.get('list') || '';
   const video = /^[\w-]{11}$/.test(v) ? v : '', real = /^(PL|OLAK|UU|FL|RD)[\w-]{10,}$/.test(list) ? list : '';
-  // A mix never ends, and a link keeps it when you only share one video of it. So it is read at once only when the link starts it.
-  const mix = real.startsWith('RD') && !!video;
-  return video || real ? { video, list: real, ...(mix && { mix: real.startsWith('RDEM') || url.searchParams.has('start_radio') ? 'now' : 'later' }) } : null;
+  // A link out of a playlist or a record has both. It is the whole one, except for a mix: those never end, and a link keeps them when you share one video.
+  const mix = real.startsWith('RD') && !!video, alone = !real || (mix && !real.startsWith('RDEM') && !url.searchParams.has('start_radio'));
+  return video || real ? { video, list: real, ...(mix && { mix }), ...(video && real && { first: alone ? 'video' : 'list' }) } : null;
 }
 // Some lists say where a band is from: "Band - Song (Japan)". That is no part of the name.
 const COUNTRY = new Set(['usa', 'us', 'u s a', 'u s', 'uk', 'u k', 'england', 'scotland', 'wales', 'northern ireland', 'korea', 'czech republic', 'turkey', 'hong kong', 'macau', 'holland', 'the netherlands', 'brasil', 'españa', 'ivory coast', 'bosnia', 'macedonia', 'burma']);
