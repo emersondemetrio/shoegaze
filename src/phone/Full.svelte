@@ -35,6 +35,13 @@
   <div class="who2"><!-- The small cover, until the video lies on it. --><span class="small-tv">{#if !player.big}<i {@attach spot()}></i>{/if}<Cover {song} /></span><div><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a></div>
     <Act what="add" {song} {rate} />
     <Act what="star" {song} of={song.title} /></div>
+  <div class="ac">
+    <Act what="nope" {song} onclick={nope} />
+    <Act what="grade" {song} {rate} />
+    <Act what="mood" {song} {rate} />
+    <Act what="similar" on={player.similar} onclick={() => { flip('similar'); player.say(player.similar ? 'Next come songs that sound close.' : 'Similar is off.'); }} />
+    <Act what="queue" {song} {rate} />
+  </div>
   <Seek {player} bind:held />
   <div class="tm"><span>{clock(at)}</span><span>{player.length ? clock(player.length) : '-:--'}</span></div>
   <div class="ct">
@@ -43,12 +50,5 @@
     <Play waiting={player.status === 'loading'} live={player.going} onclick={play} />
     <Round class="skip" icon="next" aria-label="Next Song" onclick={() => turn(1)} />
     <Mode what="repeat" {player} onclick={repeat} />
-  </div>
-  <div class="ac">
-    <Act what="nope" {song} onclick={nope} />
-    <Act what="grade" {song} {rate} />
-    <Act what="mood" {song} {rate} />
-    <Act what="similar" on={player.similar} onclick={() => { flip('similar'); player.say(player.similar ? 'Next come songs that sound close.' : 'Similar is off.'); }} />
-    <Act what="queue" {song} {rate} />
   </div>
 </div>
