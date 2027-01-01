@@ -1,6 +1,6 @@
 <script>
-  // The big player: the song, and everything you can do with it.
-  // Swipe sideways for another song, down to close (from the top of the page). The cover is the picture, the video is small beside the name. The button on the cover makes it big.
+  // The big player: the song, and everything you can do with it, on one screen.
+  // Swipe sideways for another song, down to close. The cover is the picture, the video is small beside the name. The button on the cover makes it big.
   import Cover from '../lib/Cover.svelte';
   import Round from '../lib/Round.svelte';
   import Play from '../lib/Play.svelte';
@@ -15,12 +15,12 @@
   let held = $state(null);
   const at = $derived(held ?? player.time), clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const any = $derived(player.shuffle === 'all');
-  let from = null, top = true;
-  const start = (e) => { top = scrollY < 1; from = e.target.closest('input') || e.touches.length > 1 ? null : e.touches[0]; };
+  let from = null;
+  const start = (e) => { from = e.target.closest('input') || e.touches.length > 1 ? null : e.touches[0]; };
   const end = (e) => {
     if (!from) return;
     const t = e.changedTouches[0], x = t.clientX - from.clientX, y = t.clientY - from.clientY; from = null;
-    if (Math.abs(x) > 60 && Math.abs(x) > 1.6 * Math.abs(y)) turn(x < 0 ? 1 : -1); else if (top && y > 90 && y > 1.6 * Math.abs(x)) close();
+    if (Math.abs(x) > 60 && Math.abs(x) > 1.6 * Math.abs(y)) turn(x < 0 ? 1 : -1); else if (y > 90 && y > 1.6 * Math.abs(x)) close();
   };
 </script>
 
