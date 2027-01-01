@@ -125,8 +125,8 @@
   for (const [old, key] of Object.entries(SAME)) if (artists.has(key)) { bands.set('a/' + tiny(old), artists.get(key)); moved['artist/' + old] = artists.get(key); }
   const find = (n) => (n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('a/') ? bands.get(n) : n === 'editorial' ? editorial : n?.startsWith('artist/') ? artists.get(n.slice(7)) || moved[n] : [...own, ...moods, unfound, ...mine, ...volumes].find((p) => p.n === n || p.was === n));
   const homesOf = (s) => [...volumes, ...mine].filter((p) => p.songs.includes(s));
-  // What a song's page shows: every list it is in, Favorites, Best Songs and the moods too. homesOf is only where it plays from.
-  const listsOf = (s) => [...own, ...moods, ...mine, ...volumes].filter((p) => p.songs.includes(s));
+  // What a song's page shows: every list it is in, Favorites, Best Songs and the moods too. Not History: every song you open was played. homesOf is only where it plays from.
+  const listsOf = (s) => [...own, ...moods, ...mine, ...volumes].filter((p) => p !== diary && p.songs.includes(s));
   const every = $derived([...artists.values()].filter((a) => a.songs.some((s) => player.playable(s))).sort((a, b) => a.songs[0].key.localeCompare(b.songs[0].key, 'en')));
   const playable = (songs) => songs.filter((s) => player.playable(s));
 
