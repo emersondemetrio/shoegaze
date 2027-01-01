@@ -64,10 +64,10 @@ export class Player {
   isOn(list) { return !!this.song && this.list === list && (!list || list.songs.includes(this.song)); }
   plays(list) { return this.going && this.isOn(list); }
   get going() { return this.status === 'loading' || this.status === 'playing'; }
-  // A song can be in many videos. Take the one from this list, or any that plays here.
+  // A song to find has no video yet. A song can be in many videos: take the one from this list, or any that plays here.
   pick(song, list = this.list) {
     if (removed(song)) return null;
-    const alive = song.videos.filter((x) => !this.dead.has(x.v));
+    const alive = (song.videos || []).filter((x) => !this.dead.has(x.v));
     return alive.find((x) => list?.videos?.some((y) => y.v === x.v)) || alive[0] || null;
   }
   playable(song) { return !!this.pick(song); }
