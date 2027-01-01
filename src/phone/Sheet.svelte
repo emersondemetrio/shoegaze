@@ -58,7 +58,7 @@
     : kind === 'me' ? account.email : kind === 'gone' ? `${song.title} leaves the site and every playlist, for everybody.` : song && `${song.title}, ${song.name}`]);
 </script>
 
-{#snippet line(icon, says, go, set)}<Button plain class={['way', { set }]} onclick={go}><Icon name={icon} /><span>{says}</span></Button>{/snippet}
+{#snippet line(icon, says, go, set, danger)}<Button plain {danger} class={['way', { set }]} onclick={go}><Icon name={icon} /><span>{says}</span></Button>{/snippet}
 
 <Modal id="sheet" class={["pn", { tall: kind === 'add' || next.length > 4 }]} bind:box title={head[0]} sub={head[1]} song={kind === 'me' || kind === 'queue' ? undefined : song} look={kind === 'colors' ? songLook(song) : undefined} onclick={(e) => { if (e.target.closest('a')) shut(); }}>
   {#snippet face()}{#if kind === 'me'}<span class="you"><Avatar /></span>{/if}{/snippet}
@@ -79,7 +79,7 @@
       {@render line('share', 'Share', then(() => share()))}
       {#if song === player.song && !player.kept && player.time > 5}{@render line('clock', `Share at ${clock(player.time)}`, then(() => share(Math.floor(player.time))))}{/if}
       {@render line(renegade(song) ? 'noped' : 'nope', 'Dislike', then(() => nope(song)), !!renegade(song))}
-      {#if remove}{@render line('close', 'Not Shoegaze', () => open('gone', song))}{/if}
+      {#if remove}{@render line('close', 'Not Shoegaze', () => open('gone', song), false, true)}{/if}
     </div>
   {:else if kind === 'add'}
     <form class="new" onsubmit={make}><input bind:value={name} placeholder="New playlist" aria-label="Name of a New Playlist" maxlength="100" enterkeyhint="done" autocomplete="off" /><Round fill={!!name.trim()} type="submit" icon="plus" aria-label="Create It" /></form>
