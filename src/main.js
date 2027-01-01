@@ -3,7 +3,7 @@ import './style.css';
 import './art.css';
 import App from './App.svelte';
 import { loadCatalog } from './lib/catalog.js';
-import { loadWall } from './lib/wall.svelte.js';
+import { loadWall, wall } from './lib/wall.svelte.js';
 import { refused } from './lib/store.js';
 import { pastedLinks, takenOut, splits } from './lib/marks.svelte.js';
 
@@ -15,7 +15,7 @@ fetch(location.pathname, { cache: 'no-cache' }).then((r) => r.text()).then((html
   sessionStorage.setItem('shoegaze.v', build);
   location.reload();
 }).catch(() => {});
-const start = () => loadWall().then(() => loadCatalog(Object.keys(refused()), pastedLinks(), takenOut(), splits()))
+const start = () => loadWall().then(() => loadCatalog(Object.keys(refused()), pastedLinks(), takenOut(), splits(), wall.added))
   .then((catalog) => {
     // The loading screen lies over the page and fades away.
     const wait = document.getElementById('wait');

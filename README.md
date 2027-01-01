@@ -186,6 +186,7 @@ Without a photo it can make a wallpaper, as big as your screen. [`src/lib/dream.
 | `src/lib/Art.svelte`, `haze.js`, `dream.js` | the photo page |
 | `src/lib/rabbit.svelte.js` | similar songs |
 | `src/lib/account.svelte.js` | accounts, and saving |
+| `src/lib/Add.svelte`, `db/pb_hooks/add.js` | the admin's page that adds songs from a YouTube link |
 | `server/` | the web server, and the pictures of links |
 | `db/` | the database |
 | `public/data/` | songs, playlists, bands, moods, colors and sound |

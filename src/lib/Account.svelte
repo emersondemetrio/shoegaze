@@ -32,6 +32,7 @@
 </Top>
 <main class="body account">
   {#if account.token}
+    {#if account.admin}<div class="chips"><Button href="add" icon="plus">Add from YouTube</Button></div>{/if}
     <div class="nums">{#each numbers as [n, says, to] (says)}<a href={to}><b>{n.toLocaleString('en')}</b>{says}</a>{/each}</div>
     {#if latest.length}<h3>History <a href="history">All of It</a></h3>
       <div class="rows">{#each latest as x, i (x.at + x.song.id)}<Row song={x.song} {player} play={() => playFrom(i)} {rate} note={[phone.on && x.song.name, ago(x.at)].filter(Boolean).join(', ')} />{/each}</div>{/if}

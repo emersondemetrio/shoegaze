@@ -15,11 +15,11 @@ export function previews(root, index, db) {
   const places = read('bands'), photo = readFileSync(join(root, 'card.jpg')); // the home page has a real photo
   let all, byId, volumes, bands, lists, wholes, expand, known;
   // Again when an album was split into its songs, or is one again.
-  function build(songs) {
-    const splits = Object.fromEntries(Object.entries(songs).filter(([, x]) => x.split).map(([id, x]) => [id, x.split])), now = JSON.stringify(splits);
+  function build(songs, added = []) {
+    const splits = Object.fromEntries(Object.entries(songs).filter(([, x]) => x.split).map(([id, x]) => [id, x.split])), now = JSON.stringify([splits, added]);
     if (now === known) return;
     known = now;
-    const made = makeCatalog(['songs', 'links', 'playlists', 'mine', 'moods', 'covers'].map(read), [], {}, [], splits);
+    const made = makeCatalog(['songs', 'links', 'playlists', 'mine', 'moods', 'covers'].map(read), [], {}, [], splits, added);
     ({ all, byId, volumes, wholes, expand } = made);
     bands = new Map([...made.artists.values()].map((a) => [a.n, a])); lists = new Map([...volumes, ...made.mine].map((p) => [p.n, p]));
   }
@@ -29,7 +29,7 @@ export function previews(root, index, db) {
   let wall = { songs: {}, bands: {}, lists: {} }, asked = 0, asking;
   async function fresh() {
     if (Date.now() - asked < 300000) return;
-    asking ??= fetch(db + '/api/shoegaze/wall', { signal: AbortSignal.timeout(2500) }).then((r) => (r.ok ? r.json() : null)).then((x) => { if (x?.songs) { build(x.songs); wall = { bands: {}, lists: {}, ...x }; } })
+    asking ??= fetch(db + '/api/shoegaze/wall', { signal: AbortSignal.timeout(2500) }).then((r) => (r.ok ? r.json() : null)).then((x) => { if (x?.songs) { build(x.songs, x.added); wall = { bands: {}, lists: {}, ...x }; } })
       .catch(() => {}).finally(() => { asked = Date.now(); asking = null; });
     await asking;
   }

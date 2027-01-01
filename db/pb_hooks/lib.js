@@ -33,6 +33,7 @@ const admin = (app) => row(app, 'users', "role = 'admin'", {});
 // Somebody's stars, grades, playlists and the rest, as the site wants them. Without a name: the admin's. What was never said is left out.
 function wall(app, somebody) {
   const out = { ready: false, songs: {}, bands: {}, lists: {} }, who = somebody || admin(app);
+  if (!somebody) out.added = require(`${__hooks}/add.js`).added(app); // songs from YouTube links, for everybody
   if (!who) return out;
   out.ready = true;
   const when = (r, field) => (r.getString(field) === 'yes' ? r.getString(field + '_at') || 'yes' : '');

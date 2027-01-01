@@ -41,9 +41,13 @@ export const ownLists = () => (me.who === 'member' ? all(false) : []);
 export const openLists = () => (me.who === 'admin' ? siteLists() : ownLists());
 
 function change(list, news) { changed[list.n] = { ...changed[list.n], ...news }; keep(); }
-export function makeList(name, songs = []) {
+export function newName() {
   let n;
   do n = Math.random().toString(36).slice(2, 9); while (n.length < 7 || !/\d/.test(n) || first.has(n) || said('lists')[n] || changed[n]);
+  return n;
+}
+export function makeList(name, songs = []) {
+  const n = newName();
   changed[n] = { name: name.trim().slice(0, 100), songs: songs.map((s) => s.id), at: new Date().toISOString() }; keep();
   return one(n, me.who === 'admin');
 }

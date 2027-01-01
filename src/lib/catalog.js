@@ -25,11 +25,21 @@ export const bandLink = (song) => song.band;
 // `dead` holds videos that YouTube refused on this device in the last days.
 // `out` holds the ids of songs that were taken out on this device.
 // `links` holds YouTube links pasted on this device: { songId: { v, t } }.
-export async function loadCatalog(dead, links_ = {}, out = [], splits = {}) {
-  return makeCatalog(await Promise.all([...['songs', 'links', 'playlists', 'mine', 'moods'].map(read), read('covers').catch(() => undefined)]), dead, links_, out, splits);
+export async function loadCatalog(dead, links_ = {}, out = [], splits = {}, added = []) {
+  return makeCatalog(await Promise.all([...['songs', 'links', 'playlists', 'mine', 'moods'].map(read), read('covers').catch(() => undefined)]), dead, links_, out, splits, added);
 }
 // The server makes one too, for the previews of links (server/preview.js).
-export function makeCatalog([data, links, volumes, mine, moods, covers], dead = [], links_ = {}, out = [], splits = {}) {
+export function makeCatalog([data, links, volumes, mine, moods, covers], dead = [], links_ = {}, out = [], splits = {}, added = []) {
+  // Songs from YouTube links: [song, band, title, album, video, from, to]. One that is here already gets the video as a spare.
+  if (added.length) {
+    const known = new Map(data.songs.map((s) => [s.id, s]));
+    for (const [id, artist, title, album, v, t, e] of added) {
+      let s = known.get(id);
+      if (!s) { s = { id, artist, title, ...(album && { album }), videos: [] }; known.set(id, s); data.songs.push(s); }
+      s.videos ??= [];
+      if (!s.videos.some((x) => x.v === v && x.t === t)) s.videos.push({ v, t, ...(e && { e }) });
+    }
+  }
   // Taken out on this device, and maybe not in the data yet.
   const gone = data.songs.filter((s) => out.includes(s.id));
   data.songs = data.songs.filter((s) => !out.includes(s.id));

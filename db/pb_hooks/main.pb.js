@@ -14,6 +14,21 @@ routerAdd('POST', '/api/shoegaze/wall', (e) => {
   save(e.auth, body(e));
   return e.json(200, wall($app));
 }, $apis.requireAuth('users'), $apis.bodyLimit(2000000));
+// Adding songs from YouTube (add.js): look at a link, add what is left of it, what was added, and take one link back.
+routerAdd('POST', '/api/shoegaze/look', (e) => {
+  if (e.auth.getString('role') !== 'admin') throw new ForbiddenError('only the admin');
+  return e.json(200, require(`${__hooks}/add.js`).look(require(`${__hooks}/lib.js`).body(e)));
+}, $apis.requireAuth('users'), $apis.bodyLimit(1000));
+routerAdd('POST', '/api/shoegaze/add', (e) => {
+  if (e.auth.getString('role') !== 'admin') throw new ForbiddenError('only the admin');
+  return e.json(200, require(`${__hooks}/add.js`).add(e.auth, require(`${__hooks}/lib.js`).body(e)));
+}, $apis.requireAuth('users'), $apis.bodyLimit(4000000));
+routerAdd('POST', '/api/shoegaze/added', (e) => {
+  if (e.auth.getString('role') !== 'admin') throw new ForbiddenError('only the admin');
+  const { takeBack, batches } = require(`${__hooks}/add.js`), x = require(`${__hooks}/lib.js`).body(e);
+  if (x.takeBack) takeBack(e.auth, x.takeBack);
+  return e.json(200, { list: batches($app) });
+}, $apis.requireAuth('users'), $apis.bodyLimit(1000));
 // Everybody has their own stars, grades and playlists. For the admin they are the same as the site's.
 routerAdd('GET', '/api/shoegaze/mine', (e) => {
   const { wall } = require(`${__hooks}/lib.js`);

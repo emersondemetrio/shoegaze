@@ -7,15 +7,15 @@ import { store } from './store.js';
 export const SERVER = import.meta.env.VITE_DB || '';
 const read = (key) => { try { return JSON.parse(store.get(key)) || {}; } catch { return {}; } };
 const last = read('wall'), kept = read('account'), mine = read('own');
-export const wall = $state({ songs: last.songs || {}, bands: last.bands || {}, lists: last.lists || {}, ready: !!last.ready }); // ready: there is an admin
+export const wall = $state({ songs: last.songs || {}, bands: last.bands || {}, lists: last.lists || {}, added: last.added || [], ready: !!last.ready }); // ready: there is an admin. added: songs from YouTube links (db/pb_hooks/add.js)
 export const me = $state({ who: !SERVER || kept.admin ? 'admin' : kept.token ? 'member' : 'guest', songs: mine.songs || {}, bands: mine.bands || {}, lists: mine.lists || {} });
 // What was said by whoever is here.
 export const said = (kind) => (me.who === 'admin' ? wall : me)[kind];
 
-export function setWall({ songs, bands, lists, ready }) {
+export function setWall({ songs, bands, lists, added, ready }) {
   if (!songs || !bands) return;
-  wall.songs = songs; wall.bands = bands; wall.lists = lists || {}; wall.ready = !!ready;
-  store.set('wall', JSON.stringify({ songs, bands, lists: wall.lists, ready }));
+  wall.songs = songs; wall.bands = bands; wall.lists = lists || {}; wall.added = added || []; wall.ready = !!ready;
+  store.set('wall', JSON.stringify({ songs, bands, lists: wall.lists, added: wall.added, ready }));
 }
 export function setMine({ songs, bands, lists }) {
   if (!songs || !bands) return;

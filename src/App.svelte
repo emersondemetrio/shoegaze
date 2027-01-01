@@ -15,7 +15,7 @@
   import { songLook } from './lib/looks.svelte.js';
   import Art from './lib/Art.svelte';
   import { Player } from './lib/player.svelte.js';
-  import { SAME, tiny, bandLink, songLink } from './lib/catalog.js';
+  import { SAME, artistKey, tiny, bandLink, songLink } from './lib/catalog.js';
   import { unsavedBands, settleBands, bandsChanged, everyFollow, wakeBands, bandLines } from './lib/bands.svelte.js';
   import { mediaKeys } from './lib/keys.svelte.js';
   import { songsOf } from './lib/split.js';
@@ -24,7 +24,8 @@
   import History from './lib/History.svelte';
   import About from './lib/About.svelte';
   import { countPlays, mostPlayed, neverFinished, playsOf, said, starts } from './lib/plays.svelte.js';
-  import { account, startAccount, save, keepVideo } from './lib/account.svelte.js';
+  import Add from './lib/Add.svelte';
+  import { account, startAccount, save, keepVideo, ask as askDatabase } from './lib/account.svelte.js';
   import { SERVER, me } from './lib/wall.svelte.js';
   import Account from './lib/Account.svelte';
   import Join from './lib/Join.svelte';
@@ -137,7 +138,7 @@
     if (asked === 'search') return { kind: asked, at: asked };
     if (asked === 'art' || asked === 'records') return { kind: asked, at: asked };
     if (asked === 'account' || asked === 'admin' || asked === 'signin' || asked.startsWith('sync')) return { kind: 'account', at: 'account' };
-    if (asked === 'about') return { kind: asked, at: asked };
+    if (asked === 'about' || (asked === 'add' && account.admin)) return { kind: asked, at: asked };
     if (asked === 'all') return { kind: 'list', at: asked, list: null };
     // The album is gone, its first song is there.
     if (asked.startsWith('s/') && wholes.has(asked.slice(2))) { const [first] = wholes.get(asked.slice(2)).songs; rename('s/' + first.id, true); asked = 's/' + first.id; }
@@ -423,6 +424,12 @@
     player.setQueue(some.length > 1 ? some : p ? p.songs : all, p);
     player.play(s, Math.max(0, second - at(s)));
   }
+  // A song from a YouTube link that is not saved yet, from its second. Nothing follows it.
+  function playAt1(r) {
+    const s = { id: r.song, artist: r.artist || '', name: r.artist || '', title: r.title || '', by: artistKey(r.artist || ''), links: {}, artistLinks: {}, guess: [], videos: [{ v: r.v, t: r.t, e: r.e || undefined }] };
+    if (player.song?.id === s.id) { player.toggle(); return; }
+    justThis(); player.setQueue([s], null); player.play(s);
+  }
   // The songs are made when the site loads, so it loads again, on the first one.
   async function saveSplit(whole, split) {
     setSplit(whole, split);
@@ -468,7 +475,7 @@
     return player.keep(s, length && at > length - 5 ? 0 : at, length);
   }
   // The tab says what plays (Song • Band), and what page this is when nothing plays (Page | Shoegaze).
-  const PAGES = { library: 'Playlists', bands: 'Bands', compilations: 'Compilations', records: 'Records', art: 'Shoegaze Yourself', search: 'Search', account: 'Account', about: 'About', all: 'All Songs' };
+  const PAGES = { library: 'Playlists', bands: 'Bands', compilations: 'Compilations', records: 'Records', art: 'Shoegaze Yourself', search: 'Search', account: 'Account', about: 'About', add: 'Add', all: 'All Songs' };
   $effect(() => {
     const s = player.going ? player.song : null, name = page.song ? `${page.song.title} by ${page.song.name}` : page.list?.name || PAGES[page.at];
     document.title = s ? `${s.title} • ${s.name}` : name ? `${name} | Shoegaze` : 'Shoegaze';
@@ -502,7 +509,10 @@
   // Leaving "any song" for a playlist or a song: it plays in order again.
   // The random knob has "all" too. Set there, it stays on until you change it there.
   const orderly = () => { if (player.shuffle === 'all' && anyTile) random(''); };
-  const tapList = (p) => { if (!player.isOn(p)) orderly(); playList(p); };
+  // You chose this playlist or band, so that is what plays, in its order: random and the rabbit go off.
+  const justThis = () => { if (player.similar) flip('similar'); if (player.shuffle) random(''); };
+  const tapList = (p) => { if (!player.isOn(p)) justThis(); playList(p); };
+  const playBand = (b) => { if (!player.isOn(b)) justThis(); play(songOf(b), b.songs, b); };
   const tapSong = (s, songs, p) => { if (s !== player.song) orderly(); if (songs) play(s, songs, p); else playSong(s); };
   // The random button of a playlist plays it, in any order. While it plays, it is a switch.
   function mixList(p) {
@@ -584,13 +594,13 @@
     {#snippet band({ list: band })}
       {@const left = playable(band.songs)}{@const shown = left.length && left.length < band.songs.length ? { ...band, songs: left } : band}
       {#if phone.on}
-        <PList list={shown} songs={shown.songs} {player} play={() => { orderly(); play(songOf(band), band.songs, band); }} playSong={(s) => tapSong(s, band.songs, band)} random={() => mixList(band)} rate={openRate} similar={() => leap(songOf(band), band.songs, band)} isSimilar={player.similar}
+        <PList list={shown} songs={shown.songs} {player} play={() => playBand(band)} playSong={(s) => tapSong(s, band.songs, band)} random={() => mixList(band)} rate={openRate} similar={() => leap(songOf(band), band.songs, band)} isSimilar={player.similar}
           about={[aboutBand(band.songs[0].by), `${shown.songs.length} ${shown.songs.length === 1 ? 'song' : 'songs'}`].filter(Boolean).join('. ')}>
           {#snippet links()}<div class="body links"><Links sources={sourcesOfBand(shown)} more={moreOfBand(shown)} add={admin || !SERVER ? () => addLink.open(band) : null} /><h3>Songs</h3></div>{/snippet}
           {#snippet more()}<Works part="around" band={shown} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} />{/snippet}
         </PList>
       {:else}
-      <Band {player} on={player.list === band} random={() => mixList(band)} band={shown} playing={player.going && band.songs.includes(player.song)} similar={player.similar} play={() => { orderly(); play(songOf(band), band.songs, band); }} rabbit={() => leap(songOf(band), band.songs, band)} {keep} />
+      <Band {player} on={player.list === band} random={() => mixList(band)} band={shown} playing={player.going && band.songs.includes(player.song)} similar={player.similar} play={() => playBand(band)} rabbit={() => leap(songOf(band), band.songs, band)} {keep} />
       <Works addLink={admin || !SERVER ? () => addLink.open(band) : null} band={shown} {artists} {all} {player} pick={(s) => tapSong(s, band.songs, band)} playList={tapList} rate={openRate} {homesOf} />
       {/if}
     {/snippet}
@@ -598,6 +608,7 @@
     {#snippet account()}<Account {player} {playFrom} playList={tapList} rate={openRate} icon={iconOf} latest={heardAll.slice(0, 5)} lists={own.filter((p) => p !== editorial && p.songs.length)} bands={[...artists.values()].filter((a) => follows(a.songs[0].by))}
       numbers={[[numbers.plays, 'plays', 'history'], [numbers.songs, 'songs', 'most-played'], [numbers.bands, 'bands', 'bands'], [favorites.songs.length, 'favorites', 'favorites']]} />{/snippet}
     {#snippet history()}<History list={diary} plays={heardAll} total={listenCount()} {player} play={() => tapList(diary)} {playFrom} random={() => mixList(diary)} rate={openRate} />{/snippet}
+    {#snippet add()}<Add all={[...everySong.values()]} ask={askDatabase} playAt={playAt1} done={(to) => location.assign(linkTo(to))} />{/snippet}
     {#snippet about()}<About count={playable(all).length} tofind={unfound.songs.length} />{/snippet}
     {#snippet wait()}<Top name="Loading" />{/snippet}
     {#snippet art()}<Art />{/snippet}

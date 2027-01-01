@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readYouTube, readTimes, readVideo } from '../src/lib/add.js';
+const V = 'KxO10JSWyKI', bands = ['Whirr', 'Slowdive', 'Nothing'], known = (x) => bands.includes(x);
+test('links', () => {
+  assert.deepEqual(readYouTube(`https://youtu.be/${V}?si=x`), { video: V, list: '' });
+  assert.deepEqual(readYouTube(`www.youtube.com/watch?v=${V}&list=PLH1OeJxcO4JbAN8pQLjO2_wFj7TzVo5Cg&index=2`), { video: V, list: 'PLH1OeJxcO4JbAN8pQLjO2_wFj7TzVo5Cg' });
+  assert.deepEqual(readYouTube('https://music.youtube.com/playlist?list=OLAK5uy_abcdefghijklmnop'), { video: '', list: 'OLAK5uy_abcdefghijklmnop' });
+  assert.equal(readYouTube('https://vimeo.com/123'), null); assert.equal(readYouTube('hello'), null);
+});
+test('times, in the ways people write them', () => {
+  assert.deepEqual(readTimes('0:00 Whirr - Drain\n[3:45] Slowdive – Alison\n03. Nothing - Dig (1:02:03)'), [{ t: 0, artist: 'Whirr', title: 'Drain' }, { t: 225, artist: 'Slowdive', title: 'Alison' }, { t: 3723, artist: 'Nothing', title: 'Dig' }]);
+  assert.deepEqual(readTimes('Whirr - Drain\n0:00 - 3:45\nSlowdive - Alison\n3:45').map((x) => [x.t, x.title]), [[0, 'Drain'], [225, 'Alison']]);
+});
+test('one song', () => {
+  assert.deepEqual(readVideo({ v: V, title: 'Whirr - Drain (Official Video)', by: 'Graveface', len: 300, text: 'out now' }).rows, [{ v: V, t: 0, artist: 'Whirr', title: 'Drain', sure: true }]);
+  assert.deepEqual(readVideo({ v: V, title: 'Drain', by: 'Whirr - Topic', len: 300, text: '' }).rows[0], { v: V, t: 0, artist: 'Whirr', title: 'Drain', sure: true });
+  assert.equal(readVideo({ v: V, title: 'Drain', by: 'Somebody', len: 300, text: '' }).rows[0].sure, false);
+});
+test('a compilation', () => {
+  const x = readVideo({ v: V, title: 'Shoegaze Mix [Full Album]', by: 'x', len: 900, text: '0:00 Whirr - Drain\n3:00 Slowdive - Alison\n6:00 ID\n9:00 Aa - Bb' }, known);
+  assert.equal(x.kind, 'mix'); assert.equal(x.name, 'Shoegaze Mix'); assert.deepEqual(x.rows.map((r) => [r.t, r.e, r.sure]), [[0, 180, true], [180, 360, true], [360, 540, false], [540, 900, true]]);
+});
+test('a compilation written the other way around', () => {
+  const x = readVideo({ v: V, title: 'mix', by: 'x', len: 900, text: '0:00 Drain - Whirr\n3:00 Alison - Slowdive\n6:00 Dig - Nothing' }, known);
+  assert.deepEqual(x.rows.map((r) => r.artist), ['Whirr', 'Slowdive', 'Nothing']);
+});
+test('an album, with its list in a comment', () => {
+  const x = readVideo({ v: V, title: 'Whirr - Distressor (Full Album)', by: 'x', len: 900, text: 'nice', comments: ['love 2:10', '0:00 Preface\n3:00 Leave\n6:00 Ghost'] }, known);
+  assert.equal(x.kind, 'album'); assert.deepEqual(x.rows[1], { v: V, t: 180, e: 360, artist: 'Whirr', album: 'Distressor', title: 'Leave', sure: true });
+});

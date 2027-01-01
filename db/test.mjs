@@ -1,6 +1,7 @@
 // Tries the real database from start to end, on a throwaway copy. Never on the real one: it makes an account.
 //   DB=http://pocketbase:8090 OLD=http://old:8080 node db/test.mjs
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
 const DB = process.env.DB, OLD = process.env.OLD, D = '11111111-1111-4111-8111-111111111111', D2 = '22222222-2222-4222-8222-222222222222', S = 'ff38a2206c', L = '2026-12-29T10:00:00.000Z';
 const ask = async (url, body, token, method = 'POST') => {
   const r = await fetch(url, { method, headers: { 'content-type': 'application/json', origin: 'https://shoegaze.io', ...(token && { authorization: token }) }, ...(body && { body: JSON.stringify(body) }) });
@@ -98,6 +99,28 @@ await t('the admin\'s playlists are the site\'s, and can go and come back', asyn
   is(await api('shoegaze/wall', { lists: { late: { gone: true } } }, token), 200); assert.equal((await api('shoegaze/wall', null, null, 'GET')).lists.late.gone, true);
   is(await api('shoegaze/wall', { lists: { late: { gone: false } } }, token), 200); assert.deepEqual((await api('shoegaze/wall', null, null, 'GET')).lists.late.songs, [S, S]);
   assert.equal((await api('shoegaze/mine', null, hers, 'GET')).lists.late, undefined);
+});
+// A small YouTube of our own (the database needs YOUTUBE_KEY=k and YOUTUBE_API=http://<this machine>:8145).
+if (process.env.YT) await t('songs from YouTube: only the admin, added and taken back', async () => {
+  const text = '0:00 Sun Chair - Glass\n3:00 Velvet - Fade\n7:00 Whirr - Drain';
+  createServer((q, r) => {
+    const u = new URL(q.url, 'http://x'), gone = u.search.includes('PLgone'), key = q.headers['x-goog-api-key'] === 'k';
+    const x = { '/playlists': { items: [{ snippet: { title: 'Finds é 둘' } }] }, '/playlistItems': { items: [{ contentDetails: { videoId: 'aaaaaaaaaaa' } }, { contentDetails: { videoId: 'goneaaaaaaa' } }] },
+      '/videos': { items: [{ id: 'aaaaaaaaaaa', snippet: { title: 'Mix', channelTitle: 'x', description: u.searchParams.get('id')?.includes('goneaaaaaaa') ? text : '' }, contentDetails: { duration: 'PT1H2M3S' }, status: { embeddable: true } }] },
+      '/commentThreads': { items: [{ snippet: { topLevelComment: { snippet: { textDisplay: text } } } }] } }[u.pathname];
+    r.writeHead(!key ? 403 : gone ? 404 : 200, { 'content-type': 'application/json' }); r.end(JSON.stringify(key && !gone ? x : { error: { errors: [{ reason: 'no' }] } }));
+  }).listen(8145).unref();
+  for (const p of ['look', 'add', 'added']) { is(await api('shoegaze/' + p, {}), 401); is(await api('shoegaze/' + p, {}, hers), 403); }
+  let r = await api('shoegaze/look', { list: 'PLabcdefghijkl' }, token); is(r, 200); assert.deepEqual([r.name, r.gone, r.videos[0].len, r.videos[0].text, r.videos[0].comments], ['Finds é 둘', 1, 3723, text, []]);
+  r = await api('shoegaze/look', { video: 'aaaaaaaaaaa' }, token); is(r, 200); assert.deepEqual(r.videos[0].comments, [text]);
+  is(await api('shoegaze/look', { list: 'PLgonegonegone' }, token), 400); is(await api('shoegaze/look', { video: '?' }, token), 400);
+  const row = (song, title, at) => ({ song, artist: 'Sun Chair', title, album: '', v: 'aaaaaaaaaaa', t: at, e: at + 100 }), A = 'aaaaaaaaa1', B = 'aaaaaaaaa2', wall = async () => api('shoegaze/wall', null, null, 'GET');
+  for (const x of [{ rows: [] }, { rows: [{ ...row(A, 'x', 0), v: 'no' }] }, { rows: [row(A, '', 0)] }]) is(await api('shoegaze/add', x, token), 400);
+  const all = { name: 'Mix', rows: [row(A, 'Glass', 0), row(B, '둘', 180)], lists: [{ id: 'zmix1', name: 'Mix', songs: [A, B] }] };
+  is(await api('shoegaze/add', all, token), 200); is(await api('shoegaze/add', all, token), 200); r = await wall();
+  assert.deepEqual(r.added, [[A, 'Sun Chair', 'Glass', '', 'aaaaaaaaaaa', 0, 100], [B, 'Sun Chair', '둘', '', 'aaaaaaaaaaa', 180, 280]]); assert.deepEqual(r.lists.zmix1.songs, [A, B]);
+  const { list } = await api('shoegaze/added', {}, token); assert.deepEqual(list.map((x) => [x.name, x.songs]), [['Mix', 2]]);
+  is(await api('shoegaze/added', { takeBack: list[0].batch }, token), 200); r = await wall(); assert.deepEqual(r.added, []); assert.equal(r.lists.zmix1.gone, true);
 });
 await t('she can delete her account, the admin cannot', async () => { is(await api('shoegaze/leave', { password: 'x' }, hers), 400); is(await api('shoegaze/leave', { password: me.password }, token), 403); is(await api('shoegaze/leave', { password: she.password }, hers), 200); is(await api('shoegaze/mine', null, hers, 'GET'), 401); });
 console.log(`done: ${ok} ok, ${bad} bad`);

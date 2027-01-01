@@ -23,7 +23,7 @@ function device() {
   if (!id) { id = crypto.randomUUID(); store.set('device', id); }
   return id;
 }
-async function ask(path, body, more) {
+export async function ask(path, body, more) {
   const token = state.token;
   const r = await fetch(`${SERVER}/api/${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...(token && { authorization: token }) }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(20000), ...more });
   const x = await r.json().catch(() => ({}));

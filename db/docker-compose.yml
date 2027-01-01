@@ -17,6 +17,7 @@ services:
       BRANCH: live
       ORIGINS: https://shoegaze.io
       OLD_SERVER: http://shoegaze:8080
+      YOUTUBE_KEY: "" # reads YouTube for the Add page. Filled in on the server only, this repo is public
     volumes:
       - data:/pb
     networks: [traefik]
