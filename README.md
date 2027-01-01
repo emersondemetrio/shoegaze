@@ -6,7 +6,7 @@
 
 <p align="center">░░░░▒▒▒▒▓▓▓▓ &nbsp; <b><a href="https://shoegaze.io/">shoegaze.io</a></b> &nbsp; ▓▓▓▓▒▒▒▒░░░░</p>
 
-<p align="center"><a href="https://shoegaze.io/"><img src="assets/crate.jpg" alt="a row of records in front of a blurry sunset, with the player at the bottom" width="100%"></a></p>
+<p align="center"><a href="https://shoegaze.io/"><img src="assets/home.jpg" alt="a song with its record in front of a blurry sunset, the moods under it, and the player at the bottom" width="100%"></a></p>
 
 <br>
 
@@ -14,9 +14,9 @@
 
 Songs find you once, at 2am, and then they are gone.
 
-The ones I loved stay here. 4,269 of them, and 4,206 can play.
+The ones I loved stay here. 4,221 of them, by 4,001 bands.
 
-Flip through the records, press play, leave it on. Star the ones that hurt, grade them from 1 to 10. Or pick a mood: hazy, colorful, dark, melancholic. The sky follows.
+Press play, leave it on. Star the ones that hurt, grade them from 1 to 10. Or pick a mood: hazy, colorful, dark, melancholic. The sky follows.
 
 Or press YOLO: a random second of a random compilation. Good luck.
 
@@ -44,7 +44,7 @@ Put a song on, look away, look back.
 
 ### s h o e g a z e &nbsp; y o u r s e l f
 
-A photo goes in. Haze comes out. **[try it](https://shoegaze.io/#art)**
+A photo goes in. Haze comes out. **[try it](https://shoegaze.io/art)**
 
 <p align="center"><img src="assets/yourself.jpg" alt="a cat and a cup of coffee, before and after" width="100%"></p>
 
@@ -60,7 +60,9 @@ A photo goes in. Haze comes out. **[try it](https://shoegaze.io/#art)**
 
 ### t h e &nbsp; b o r i n g &nbsp; p a r t &nbsp; ( i n &nbsp; f o c u s )
 
-A static site: [Svelte 5](https://svelte.dev), [Vite](https://vite.dev), plain JavaScript. No backend, no database, no accounts. The songs are JSON files in this repo and the sound comes from YouTube's own player.
+The site is [Svelte 5](https://svelte.dev), [Vite](https://vite.dev) and plain JavaScript. The songs are JSON files in this repo, and the sound comes from YouTube's own player.
+
+It runs on my own server: a small web server in Node, without packages, and [PocketBase](https://pocketbase.io) for the accounts. Listening needs no account. Favorites, grades and playlists do, because they have to be kept somewhere.
 
 ```bash
 npm install
@@ -69,7 +71,7 @@ npm test         # tests for the data tools
 npm run build    # writes dist/
 ```
 
-A push to `main` runs the tests, builds the site and publishes it to GitHub Pages.
+A push to `main` runs the tests and builds the site. The result goes to the branch `live`, and my server takes it from there when it starts.
 
 #### One rule
 
@@ -77,12 +79,18 @@ A cover plays, a name takes you there. The same on every page: a band's name ope
 
 | | |
 |---|---|
-| `#` | home: where you left off, every playlist, the bands you follow |
-| `#90`, `#2e7q`, `#favorites`, `#all` | a list |
-| `#s/ff38a2206c` | a song: the video, grade, mood, its playlists, where to find it, and what sounds like it |
-| `#bands`, `#a/t6gbk1` | every band, and a band |
-| `#records` | what plays, as records |
-| `#art` | shoegaze yourself |
+| `/` | home: where you left off, moods, playlists, the bands you follow |
+| `/90`, `/2e7q`, `/favorites`, `/all` | a list |
+| `/hazy`, `/colorful`, `/dark`, `/melancholic` | a mood |
+| `/s/ff38a2206c` | a song: the video, where it is, where to find more, its playlists, and what sounds like it |
+| `/bands`, `/a/t6gbk1` | every band, and a band |
+| `/records` | what plays, as records |
+| `/search` | search |
+| `/art` | shoegaze yourself |
+
+Old addresses with a `#` still open. A link you send has a picture of its own, painted by the server, with the cover and the name of what it opens.
+
+The tab says what plays, like Spotify does: `Distress • Trementina`. When nothing plays it says the page: `Whirr | Shoegaze`.
 
 #### Many songs, one video
 
@@ -113,8 +121,8 @@ The player checks YouTube's clock twice a second. That keeps the names right, gi
 - Old, long links still work.
 - Refresh the page and press play: the song goes on from the second you left it, in the same playlist.
 - Songs play from YouTube, SoundCloud or Bandcamp, in that order. Bandcamp only starts with its own play button, so random and the next song skip those.
-- "add link" in Songs to find takes a link from any of the three.
-- Every band has a page: where they are from, where they live online, their records (also the ones you never heard), their songs, and the bands close to them. "follow" keeps a band, "add a page" keeps a link. `tools/bands.js` asks MusicBrainz about all of them, on demand.
+- Every band has a page: where they live online, their records, their songs, and the bands close to them.
+- **Sources** are places that have this very song, or the band's own pages. **More** is where to look for the rest. On an Android phone the Spotify search opens the app.
 - The media keys of a computer work: previous, play and next (F7, F8 and F9 on a MacBook).
 - Thumbs down is the opposite of a star: the next song starts at once, and this one goes to a playlist called Renegade Shoegaze. Random, moods and YOLO give a renegade a twentieth of its chance, true random too. Play similar never picks one. In a normal playlist it keeps its place.
 - "not shoegaze" takes a song out: on its page, and in the box behind the rank icon. Only for the admin. It is gone from every list at once, and nothing is deleted.
@@ -134,7 +142,10 @@ Shoegaze is repetition. Turn on **play similar** and the song you hear becomes t
 #### The records
 
 - The list can hold thousands of records, but only the ones near the middle are built.
-- There are no cover images. Each cover is noise painted on a canvas, in colours read from one photo of a sunset. The artist's name is the seed, so a band always gets the same sky.
+- There are no cover images. Each cover is noise painted on a canvas. The band's name is the seed, so a band always gets the same clouds.
+- The colors are the four main colors of the real record, when it is known. That is the case for 1,740 songs. Only the four color codes are kept, in `public/data/covers.json`. Every other cover gets one of the looks below.
+
+<p align="center"><img src="assets/covers.jpg" alt="eight painted covers, each in the colors of the real record" width="100%"></p>
 
 #### The sky
 
@@ -154,7 +165,7 @@ Shoegaze is repetition. Turn on **play similar** and the song you hear becomes t
 4. The light of the picture picks a color from the sunset, with violet and pink drifting through it like clouds.
 5. Light leaks, a soft edge and grain.
 
-The round button on top puts the whole site in the colors of a look. **Auto** takes the look of the song that plays: the first song at once, the next ones after ten seconds. Every song has one, and its cover is painted in it. On the page of a song you can pick another, for that song or for all of its band. What you pick stays in your browser.
+The round button on top puts the whole site in the colors of a look. **Auto** takes the colors of the song that plays: the first song at once, the next ones after ten seconds. They are the same ones its cover is painted in. On the page of a song you can pick another, for that song or for all of its band. You need an account for that.
 
 There are thirteen looks. Nine are named after shoegaze records: loveless, colour trip, souvlaki, treasure, stratosphere, nowhere, pipe dreams, around and seabed sunset. They are about how those records feel, and no sleeve was copied. Sunset has the colors of the site. Each one is a list of numbers and five colors in that file. Drag on the photo to change the haze, hold it to see the original.
 
@@ -167,29 +178,28 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 | | |
 |---|---|
 | `src/App.svelte` | the music: what plays, and what comes next |
-| `src/lib/View.svelte` | the page: gets every view as a snippet, and keeps the page and the music together |
-| `src/lib/Top.svelte`, `Row.svelte` | the top of every page, and a song in every list |
-| `src/lib/Home.svelte`, `List.svelte`, `Song.svelte`, `Bands.svelte` | the pages |
-| `src/lib/Tile.svelte` | a playlist or a band as a cover |
-| `src/lib/Bar.svelte` | the player: a bar on a computer, half the screen on a phone |
-| `src/lib/Menu.svelte` | the side menu |
-| `src/lib/others.js` | SoundCloud's and Bandcamp's players |
-| `src/lib/bands.svelte.js`, `Band.svelte`, `Works.svelte` | a band's page |
-| `src/lib/plays.svelte.js` | how often a song was played, and finished. Saved in the browser |
-| `src/lib/account.svelte.js`, `db/` | signing in, and saving stars, grades and plays in a small database on my own server |
-| `server/` | the web server of shoegaze.io |
-| `src/lib/keys.svelte.js` | the media keys: previous, play and next |
+| `src/lib/` | everything that the phone and the computer share |
+| `src/phone/`, `src/desk/` | the pages that are different on a phone and on a computer |
+| `src/lib/player.svelte.js`, `others.js` | the one player: YouTube's, or SoundCloud's and Bandcamp's |
+| `src/lib/Song.svelte`, `Works.svelte`, `Links.svelte` | a song, a band, and where to find them |
+| `src/lib/Modal.svelte`, `Button.svelte`, `Round.svelte`, `Knob.svelte`, `Row.svelte`, `Tile.svelte` | the parts every page is made of. Fix one, and it is fixed everywhere |
+| `src/lib/Act.svelte` | what you can do with a song: star, grade, playlist, mood, thumbs down |
+| `src/lib/skies.js`, `Cover.svelte` | the painted covers |
+| `src/lib/looks.svelte.js` | the colors of a song: the ones picked for it, the ones of its record, or a look |
+| `src/lib/colors.svelte.js` | the round button on top: the colors of the whole site |
 | `src/lib/rabbit.svelte.js` | play similar: the chain of songs |
-| `src/lib/Crate.svelte` | the row of records |
-| `src/lib/skies.js` | the painted covers and the colours of every sky |
 | `src/lib/Sky.svelte` | the slow drift |
-| `src/lib/looks.svelte.js` | the colors of a song or a band: its own, or the ones that come with the band's name |
-| `src/lib/colors.svelte.js` | the round button on top: the whole site in the colors of a look |
-| `src/lib/Art.svelte`, `haze.js`, `dream.js`, `scene.js` | shoegaze yourself |
-| `src/lib/marks.svelte.js` | stars, thumbs down, grades and moods |
+| `src/lib/Art.svelte`, `Turn.svelte`, `haze.js`, `dream.js` | shoegaze yourself |
+| `src/lib/account.svelte.js`, `wall.svelte.js`, `marks.svelte.js` | signing in, and stars, grades, moods and thumbs down |
+| `src/lib/road.js` | the addresses |
+| `server/` | the web server of shoegaze.io, and the pictures of links |
+| `db/` | the database: accounts, favorites, grades, playlists and plays |
 | `public/data/songs.json` | every song |
-| `public/data/moods.json` | a first guess of which song has which mood, picked from titles. Your own choice wins |
 | `public/data/playlists.json`, `mine.json` | the lists, as song ids |
+| `public/data/bands.json` | the pages of 1,973 bands |
+| `public/data/covers.json` | the colors of the real records |
+| `public/data/moods.json` | a first guess of which song has which mood, picked from titles |
+| `public/data/sound.json` | how every song sounds, in 24 numbers |
 | `tools/` | scripts that read tracklists and fill in the data |
 
 #### The data
@@ -198,12 +208,16 @@ The top of [`src/lib/Art.svelte`](src/lib/Art.svelte) lists every state the page
 node tools/import.mjs   # tracklists become songs and playlists
 node tools/lists.mjs    # albums, links and more playlists
 node tools/videos.mjs   # videos for the songs that had none
+node tools/covers.mjs round.json           # the colors of the real records
+node tools/pages.mjs round.json wiki.json  # the pages of every band
 node tools/guard.mjs    # stops if a song, a link, a video or a note would be lost
 ```
 
 The scripts only add. Nothing leaves this list by accident.
 
-Stars, thumbs down, grades and moods are saved in the browser. I can sign in, and then what I change goes to the database on my server ([PocketBase](https://pocketbase.io), in [`db/`](db)), and everybody sees it. The colors of the site, and whether the video is shown in place of the cover, are kept there too. Once a day a copy of it is saved in [`backup/`](backup).
+`round.json` is what MusicBrainz and the Cover Art Archive know about our bands. It is made on GitHub, on the branch `round`: it reads the whole database that MusicBrainz publishes, which takes about two hours, and keeps what is about us. A band only counts when one of our songs is theirs.
+
+What the admin stars, grades and changes is what everybody sees on the site. Everybody else has their own. Once a day a copy of the admin's is saved in [`backup/`](backup).
 
 <br>
 

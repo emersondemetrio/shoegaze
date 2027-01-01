@@ -26,7 +26,8 @@ function search(name, title, known, s) {
   return all.filter(([site]) => !known.some(([x]) => x === site)).map(([site, url]) => [site, url, true]);
 }
 const pages = (by) => pagesOf(by).filter(([, url]) => secure(url));
-export const moreOf = (s) => { const known = pages(s.by); return [...known, ...search(s.name, no(s.title), known, s)]; };
+// A song only gets the places to listen. The other pages of its band are on the page of the band.
+export const moreOf = (s) => { const known = pages(s.by).filter(([site]) => ['bandcamp', 'spotify', 'soundcloud', 'youtube'].includes(site)); return [...known, ...search(s.name, no(s.title), known, s)]; };
 // The same for a band: its own pages, and a search on the sites that are left.
 export const sourcesOfBand = (band) => pages(band.songs[0].by);
 export const moreOfBand = (band) => search(band.name, '', sourcesOfBand(band));

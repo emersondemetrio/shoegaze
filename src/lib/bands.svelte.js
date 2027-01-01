@@ -13,7 +13,7 @@ let loading = null;
 export const wakeBands = () => loading ||= fetch('data/bands.json', { cache: 'no-cache' }).then((r) => r.json()).then((x) => { kept.bands = x; }).catch(() => { loading = null; });
 
 const SITES = [['youtube', /(^|\.)(youtube\.com|youtu\.be)$/], ['bandcamp', /(^|\.)bandcamp\.com$/], ['soundcloud', /(^|\.)soundcloud\.com$/], ['spotify', /(^|\.)spotify\.com$/],
-  ['instagram', /(^|\.)instagram\.com$/], ['facebook', /(^|\.)facebook\.com$/], ['last.fm', /(^|\.)last\.fm$/], ['discogs', /(^|\.)discogs\.com$/]];
+  ['instagram', /(^|\.)instagram\.com$/], ['facebook', /(^|\.)facebook\.com$/], ['last.fm', /(^|\.)last\.fm$/], ['discogs', /(^|\.)discogs\.com$/], ['wikipedia', /(^|\.)wikipedia\.org$/]];
 export function siteName(link) {
   try {
     const url = new URL(link);
