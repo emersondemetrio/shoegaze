@@ -12,29 +12,34 @@ function named(app, handle) {
 }
 const clean = (x) => String(x || '').trim().replace(/^@/, '').toLowerCase();
 
-// Your name, and whether your favorites are on your page. An empty name takes the page down.
+// Your name, whether your page is up, and whether your favorites are on it. A name is for good, only the admin can change theirs: a link that somebody shared goes on working, and never leads to another person.
+// users.hidden: 'own' when the person took the page down, 'yes' when the admin did.
 function settle(user, x) {
   if (x.name !== undefined) {
     const handle = clean(x.name);
-    if (handle) {
-      if (!HANDLE.test(handle)) throw new BadRequestError('use 3 to 20 letters and numbers');
-      const there = named($app, handle);
-      if ((there && there.id !== user.id) || (!boss(user) && KEPT.indexOf(handle) >= 0)) throw new ApiError(409, 'somebody has this name', {});
-    }
-    user.set('handle', handle);
+    if (!HANDLE.test(handle)) throw new BadRequestError('use 3 to 20 letters and numbers');
+    if (!boss(user) && user.getString('handle') && user.getString('named') === 'yes' && handle !== user.getString('handle')) throw new ForbiddenError('a name is for good');
+    const there = named($app, handle);
+    if ((there && there.id !== user.id) || (!boss(user) && KEPT.indexOf(handle) >= 0)) throw new ApiError(409, 'somebody has this name', {});
+    user.set('handle', handle); user.set('named', 'yes');
+  }
+  if (x.down !== undefined) {
+    if (x.down !== true && x.down !== false) throw new BadRequestError('yes or no');
+    if (user.getString('hidden') === 'yes') throw new ForbiddenError('this page is hidden');
+    user.set('hidden', x.down ? 'own' : '');
   }
   if (x.stars !== undefined) {
     if (x.stars !== true && x.stars !== false) throw new BadRequestError('yes or no');
     user.set('stars', x.stars ? 'yes' : '');
   }
   $app.save(user);
-  return { name: user.getString('handle'), stars: user.getString('stars') === 'yes' };
+  return { handle: user.getString('handle'), stars: user.getString('stars'), named: user.getString('named'), hidden: user.getString('hidden') };
 }
 
 // What everybody may see. The admin has the same locks. The playlists are on the site either way, and the first ones are not in the database, so the site adds those (people.svelte.js).
 function person(who, name) {
-  const user = named($app, clean(name)), hidden = !!user && user.getString('hidden') === 'yes';
-  if (!user || (hidden && !boss(who) && !(who && who.id === user.id))) throw new NotFoundError('nobody has this name');
+  const user = named($app, clean(name)), why = user ? user.getString('hidden') : '', hidden = !!why;
+  if (!user || (hidden && !(who && who.id === user.id) && !(why === 'yes' && boss(who)))) throw new NotFoundError('nobody has this name');
   const lists = [];
   for (const r of $app.findRecordsByFilter('playlists', 'user = {:u}', '', 0, 0, { u: user.id })) {
     if (r.getString('removed') === 'yes' || r.getString('open') !== 'yes') continue;
@@ -52,7 +57,7 @@ function person(who, name) {
 // The admin takes a page away, or gives it back.
 function hide(name, hidden) {
   const user = named($app, clean(name));
-  if (!user || boss(user)) throw new NotFoundError('nobody has this name');
+  if (!user || boss(user) || user.getString('hidden') === 'own') throw new NotFoundError('nobody has this name');
   user.set('hidden', hidden ? 'yes' : ''); $app.save(user);
 }
 
