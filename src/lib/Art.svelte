@@ -20,7 +20,7 @@
   import { makeHaze, smearOf, mixLook, LOOKS, KNOBS } from './haze.js';
   import { scene } from './scene.js';
   import { store } from './store.js';
-  import { makeDream, scenesOf } from './dream.js';
+  import { makeDream } from './dream.js';
   import cat from './cat.webp';
   import Turn from './Turn.svelte';
   import Icon from './Icon.svelte';
@@ -71,7 +71,7 @@
   function hang(c) { picture = taken = small = c; show(c, c.width, c.height, false); mode = 'photo'; draw(); reveal(true); previews(c, c.width, c.height); }
   /* ---------- a wallpaper ---------- */
   // made: its number and what is on it. form: for which screen it is, yours at first.
-  let made = $state.raw(null), form = $state(phone.on ? 'phone' : 'computer'), dream = null, bare = $state(false);
+  let made = $state.raw(null), form = $state(phone.on ? 'phone' : 'computer'), dream = null, bare = $state(false), given = null; // given: the colors the last wallpaper came with
   // shoegazy: guitars, pedals and hair are on the wallpapers. It stays as you left it.
   let shoegazy = $state(store.get('shoegazy') !== 'off');
   function gaze() { shoegazy = !shoegazy; store.set('shoegazy', shoegazy ? 'on' : 'off'); make().then(() => { done = shoegazy ? 'Shoegazy On' : 'Shoegazy Off'; }); }
@@ -90,9 +90,11 @@
   async function make() {
     if (busy || !await ready()) return;
     demo?.stop(); stop(); task++; oops = done = '';
-    const others = scenesOf(shoegazy).filter((s) => s !== made?.scene), first = mode !== 'made';
-    made = { seed: Math.random(), scene: others[Math.floor(Math.random() * others.length)] };
-    mode = 'made'; taken = null; power = 1; choose(first ? LOOKS[Math.floor(Math.random() * LOOKS.length)] : look); reveal(first);
+    dream ??= makeDream(); if (!dream) return;
+    const first = mode !== 'made'; made = dream.pick(made, shoegazy);
+    mode = 'made'; taken = null; power = 1; 
+    // New colors every time, until you choose some yourself. Those stay.
+    if (first || look === given) { const rest = LOOKS.filter((l) => l !== look); given = rest[Math.floor(Math.random() * rest.length)]; choose(given); reveal(first); } else choose(look);
     await tick(); woven();
   }
   // The covers of the looks: the same wallpaper in the colors of each.
@@ -100,7 +102,9 @@
     board ??= document.createElement('canvas'); dream ??= makeDream();
     try { board.haze ??= makeHaze(board); } catch { return; }
     if (!board.haze || !dream) return;
-    all.forEach((l, i) => { if (!stamps[i]) return; board.haze.load(dream.draw({ look: l, ...made }, 168, 168), 168, 168); board.haze.draw({ look: l, knobs: { ...l, ...pick(l, 0.55), smear: l.smear * 0.55 }, seed, taps: 8 }); stamps[i].getContext('2d').drawImage(board, 0, 0); });
+    // The middle of the same picture, so a cover never shows something else than the big one.
+    const [pw, ph] = pixels(), k = 168 / Math.min(pw, ph), w = Math.round(pw * k), h = Math.round(ph * k), cut = document.createElement('canvas'), x = cut.getContext('2d'); cut.width = cut.height = 168;
+    all.forEach((l, i) => { if (!stamps[i]) return; x.drawImage(dream.draw({ look: l, ...made }, w, h), (w - 168) / 2, (h - 168) / 2, 168, 168, 0, 0, 168, 168); board.haze.load(cut, 168, 168); board.haze.draw({ look: l, knobs: { ...l, ...pick(l, 0.55), smear: l.smear * 0.55 }, seed, taps: 8 }); stamps[i].getContext('2d').drawImage(board, 0, 0); });
     weave();
   }
   function show(source, w, h, mirrored) { shape = w / h; haze?.load(source, w, h, mirrored); }
