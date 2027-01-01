@@ -16,7 +16,7 @@
   import { holds, putIn, takeFrom } from '../lib/lists.svelte.js';
   import Top from '../lib/Top.svelte';
   import { skyline } from './skyline.js';
-  let { all, lists, artists, every, player, pick, playList, playAny, rate, into, done, similar, icon, query } = $props(); // query: on a computer the field is at the top of the window
+  let { all, lists, artists, every, player, pick, playList, playAny, another, anyOn, rate, into, done, similar, icon, query } = $props(); // query: on a computer the field is at the top of the window
   let text = $state(untrack(() => (into ? '' : last))), more = $state(1);
   $effect(() => { if (!into) last = text; });
   $effect(() => { void query; more = 1; });
@@ -30,7 +30,7 @@
   const songs = $derived(words.length ? all.filter((s) => has(s.text) && player.playable(s)).map((s) => [Math.min(rank(s.title), rank(s.name)), s]).sort((a, b) => a[0] - b[0]).map((x) => x[1]) : []);
   // A few bands to look at. Others tomorrow.
   const day = Math.floor(Date.now() / 86400000), some = untrack(() => every.filter((a) => a.songs.length > 1).map((a, i) => [Math.imul(i + 1, 2654435761 + day * 7919) >>> 0, a]).sort((a, b) => a[0] - b[0]).slice(0, 14).map((x) => x[1]));
-  const TILES = [['all', 'any', 'Any Song', playAny], ['bands', 'people', 'Bands', 'bands'], ['98', 'disc', 'Compilations', 'compilations'], ['ir3m', 'lib', 'Playlists', 'library'], ['sim', 'rabbit', 'Like the Last Song', similar], ['A to Z', 'list', 'All Songs', 'all']];
+  const TILES = [['all', 'any', 'All Songs', playAny], ['bands', 'people', 'Bands', 'bands'], ['98', 'disc', 'Compilations', 'compilations'], ['ir3m', 'lib', 'Playlists', 'library'], ['sim', 'rabbit', 'Follow the White Rabbit', similar], ['fav', 'star', 'Favorites', 'favorites']];
 </script>
 
 {#if query !== undefined}<Top name={into ? `Add to ${into.name}` : query.trim() || 'Search'}>{#snippet sub()}{into && !words.length ? 'Search a song or a band.' : ''}{/snippet}{#snippet go()}{#if into}<Button icon="check" class="p" onclick={done}>Done</Button>{/if}{/snippet}</Top>{/if}
@@ -50,7 +50,7 @@
   {:else if !into}
     {#if query === undefined}<div class="sky6">{#each TILES as [paint, name, says, go] (says)}
       {#if typeof go === 'string'}<a href={go}><Cover of={'list ' + paint} size={80} />{says}<Icon {name} /></a>
-      {:else}<Button plain onclick={go}><Cover of={'list ' + paint} size={80} />{says}<Icon {name} /></Button>{/if}{/each}</div>{/if}
+      {:else}{@const live = player.going && (name === 'any' ? anyOn : player.similar)}<div><Cover of={'list ' + paint} size={80} />{says}<Play class="all6" {live} of={says} onclick={go}>{#snippet children(icon)}<Round as="i" fill {icon} class="pp" />{/snippet}</Play>{#if name !== 'any'}<Icon {name} />{:else if anyOn}<Round class="again" icon="any" aria-label="Another Song at Random" onclick={another} />{/if}</div>{/if}{/each}</div>{/if}
     <Shelf name="Bands" round lists={some} {player} play={playList} />
   {/if}
 </div>

@@ -4,12 +4,13 @@
   import Play from './Play.svelte';
   import Pressed from './Pressed.svelte';
   import MoodSky from './MoodSky.svelte';
+  import Round from './Round.svelte';
   import guitar from './guitar.webp';
   import { title } from './words.js';
-  let { of, live = false, ...rest } = $props();
-  const name = $derived({ any: 'Any Song', yolo: 'YOLO' }[of] || title(of));
+  let { of, live = false, on = false, another, ...rest } = $props(); // another: All Songs has a second button, for another song at random. on: it is what plays
+  const name = $derived({ any: 'All Songs', yolo: 'YOLO' }[of] || title(of));
 </script>
 
-<Play class={['moodbox', { live }]} data-of={of} {live} of={name} {...rest}>
-  {#snippet children()}<span class="sky1"><MoodSky {of} /></span><b>{name}</b>{#if of === 'yolo'}<img class="guitar" src={guitar} alt="" draggable="false" />{:else}<span class="press"><Pressed {of} /></span>{/if}{/snippet}
-</Play>
+<div class={['cell', { on }]}><Play class={['moodbox', { live }]} data-of={of} {live} of={name} {...rest}>
+  {#snippet children(go)}<span class="sky1"><MoodSky {of} /></span><b>{name}</b>{#if of === 'yolo'}<img class="guitar" src={guitar} alt="" draggable="false" />{:else}<span class="press"><Pressed {of} /></span><Round as="i" fill icon={go} class="pp" />{/if}{/snippet}
+</Play>{#if another}<Round class="again" icon="any" title="Another Song" aria-label="Another Song at Random" onclick={another} />{/if}</div>

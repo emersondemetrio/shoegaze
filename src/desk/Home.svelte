@@ -11,7 +11,7 @@
   import { follows, wakeBands } from '../lib/bands.svelte.js';
   import { bandLink, songLink } from '../lib/catalog.js';
   import { me } from '../lib/wall.svelte.js';
-  let { song, from, next, player, count, quick, fresh, icon, moods, mine, site, volumes, artists, every, tofind, play, turn, flip, nope, rate, playAny, playList, yolo, keep } = $props(); // song: the one that plays, or that waits
+  let { song, from, next, player, count, quick, fresh, icon, moods, mine, site, volumes, artists, every, tofind, play, turn, flip, nope, rate, playAny, another, anyOn, playList, yolo, keep } = $props(); // song: the one that plays, or that waits
   $effect(() => { wakeBands(); });
   const any = $derived(player.going && player.shuffle === 'all');
   const bands = $derived(me.who === 'guest' ? [] : [...artists.values()].filter((a) => follows(a.songs[0].by)).sort((a, b) => follows(b.songs[0].by).localeCompare(follows(a.songs[0].by))));
@@ -36,7 +36,7 @@
 
 <main class="body dhome">
   <div class="moods1">
-    <Mood of="any" live={any} title="Any of {count.toLocaleString('en')} songs" onclick={playAny} />
+    <Mood of="any" live={any} on={anyOn} {another} title="Any of {count.toLocaleString('en')} songs" onclick={playAny} />
     {#each moods as p (p.n)}<Mood of={p.mood} live={player.plays(p)} onclick={() => playList(p)} />{/each}
     <Mood of="yolo" aria-label="YOLO: a random moment of a random compilation" title="A Random Moment of a Random Compilation" onclick={yolo} />
   </div>
