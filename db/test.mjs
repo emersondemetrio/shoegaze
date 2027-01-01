@@ -139,5 +139,12 @@ if (process.env.YT) await t('songs from YouTube: only the admin, added and taken
   boss = (await api('collections/_superusers/auth-with-password', { identity: me.email, password: me.password })).token; is(await api('crons/shoegaze_lengths', null, boss), 204);
   for (let i = 0; i < 20 && !r.added?.[0]?.[6]; i++) { await pause(2); r = await wall(); } console.log('end', r.added[0][6]); assert.ok(r.added[0][6] > 3000);
 });
+await t('stories: only the admin writes them, everybody reads them', async () => {
+  const put = (about, text, who = token) => api('shoegaze/story', { about, text }, who), read = async () => (await api('shoegaze/wall', null, null, 'GET')).stories;
+  assert.ok((await read())['b/whirr'].text);
+  is(await put('s/' + S, 'x', hers), 403); is(await put('s/' + S, 'x', null), 401); for (const a of ['', 'x/' + S, 's/no', 's/../x']) is(await put(a, 'x'), 400);
+  const long = 'Olá, é uma história 둘.\n\n'.repeat(700); let r = await put('s/' + S, long); is(r, 200); assert.equal((await read())['s/' + S].text, long.trim());
+  const at = r.story.at; r = await put('s/' + S, 'Short.'); assert.deepEqual(r.story, { text: 'Short.', at }); is(await put('s/' + S, ''), 200); assert.equal((await read())['s/' + S], undefined); is(await put('s/' + S, 'x'.repeat(20001)), 400);
+});
 await t('she can delete her account, the admin cannot', async () => { is(await api('shoegaze/leave', { password: 'x' }, hers), 400); is(await api('shoegaze/leave', { password: me.password }, token), 403); is(await api('shoegaze/leave', { password: she.password }, hers), 200); is(await api('shoegaze/mine', null, hers, 'GET'), 401); });
 console.log(`done: ${ok} ok, ${bad} bad`);

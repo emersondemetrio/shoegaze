@@ -34,6 +34,7 @@ const admin = (app) => row(app, 'users', "role = 'admin'", {});
 function wall(app, somebody) {
   const out = { ready: false, songs: {}, bands: {}, lists: {} }, who = somebody || admin(app);
   if (!somebody) out.added = require(`${__hooks}/add.js`).added(app); // songs from YouTube links, for everybody
+  if (!somebody) { out.stories = {}; for (const r of app.findRecordsByFilter('stories', "text != ''", '', 0, 0)) out.stories[r.getString('about')] = { text: r.getString('text'), at: r.getString('at') }; }
   if (!who) return out;
   out.ready = true;
   const when = (r, field) => (r.getString(field) === 'yes' ? r.getString(field + '_at') || 'yes' : '');
@@ -204,4 +205,18 @@ function setPlaying(user, x) {
   return answer;
 }
 
-module.exports = { playing, setPlaying, seed, body, admin, wall, save, savePlays, otherPlays, saveListens, listens, DEVICE };
+// A story with a song or a band. What it said before stays in the row, so nothing written is lost by one wrong save.
+function tell(about, text) {
+  about = String(about || ''); text = String(text || '').trim();
+  const kind = { 's/': 'songs', 'b/': 'bands' }[about.slice(0, 2)];
+  if (!kind || !NAME[kind].test(about.slice(2))) throw new BadRequestError('not a song or a band');
+  if (text.length > 20000) throw new BadRequestError('too long');
+  let r = $app.findRecordsByFilter('stories', 'about = {:a}', '', 1, 0, { a: about })[0];
+  if (!r) { if (!text) return null; r = new Record($app.findCollectionByNameOrId('stories')); r.set('about', about); }
+  if (r.getString('text') && r.getString('text') !== text) r.set('before', r.getString('text'));
+  if (!r.getString('text')) r.set('at', new Date().toISOString());
+  r.set('text', text); $app.save(r);
+  return text ? { text, at: r.getString('at') } : null;
+}
+
+module.exports = { tell, playing, setPlaying, seed, body, admin, wall, save, savePlays, otherPlays, saveListens, listens, DEVICE };

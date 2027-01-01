@@ -15,6 +15,8 @@
   import Play from './Play.svelte';
   import Act from './Act.svelte';
   import Top from './Top.svelte';
+  import Story from './Story.svelte';
+  import { ofSong } from './stories.svelte.js';
   import Row from './Row.svelte';
   import { rabbit, wake, closest } from './rabbit.svelte.js';
   import { playsOf, said } from './plays.svelte.js';
@@ -44,6 +46,7 @@
 
 <main class="body two">
   <div>
+    <Story title="Liner Notes" about={ofSong(song)} />
     <Links sources={sourcesOf(song)} more={moreOf(song)} />
     <!-- Only for you to choose, so a guest does not see them here. The buttons above ask to sign up. -->
     {#if me.who !== 'guest'}<h3>Mood</h3>

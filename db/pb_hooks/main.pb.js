@@ -14,6 +14,12 @@ routerAdd('POST', '/api/shoegaze/wall', (e) => {
   save(e.auth, body(e));
   return e.json(200, wall($app));
 }, $apis.requireAuth('users'), $apis.bodyLimit(2000000));
+// A story with a song or a band.
+routerAdd('POST', '/api/shoegaze/story', (e) => {
+  if (e.auth.getString('role') !== 'admin') throw new ForbiddenError('only the admin');
+  const { body, tell } = require(`${__hooks}/lib.js`), x = body(e);
+  return e.json(200, { story: tell(x.about, x.text) });
+}, $apis.requireAuth('users'), $apis.bodyLimit(100000));
 // Adding songs from YouTube (add.js): look at a link, add what is left of it, what was added, and take one link back.
 routerAdd('POST', '/api/shoegaze/look', (e) => {
   if (e.auth.getString('role') !== 'admin') throw new ForbiddenError('only the admin');

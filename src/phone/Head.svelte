@@ -10,7 +10,7 @@
 <header class="pn">
   {#if back}<Round icon="back" aria-label="Back" onclick={back} />
   {:else}<Round class="who" aria-label={account.token ? 'Your Account' : 'Sign In'} onclick={who}><Avatar /></Round>{/if}
-  <h1><a href="./">shoegaze</a></h1>
+  <h1><a href="./">shoegaze<small>a record of records</small></a></h1>
   <Round class="about1" icon="info" href="about" aria-label="About" />
   <Colors {say} />
 </header>

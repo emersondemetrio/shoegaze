@@ -5,7 +5,7 @@
   let { count, tofind } = $props();
 </script>
 
-<Top name="About">{#snippet sub()}All the shoegaze you ever needed.{/snippet}</Top>
+<Top name="About">{#snippet sub()}A record of records. All the shoegaze you ever needed.{/snippet}</Top>
 <main class="body about">
   <section>
     <h3>Why I Made This</h3>
@@ -16,6 +16,7 @@
     <h3>Keeping the Songs</h3>
     <p>I don't trust Spotify or YouTube to keep these songs for me. On Spotify, somebody has to keep paying. On YouTube, one copyright claim is enough to take a song down.</p>
     <p>So this is my own record of every song and album I loved. If a video disappears, the song, the band and the album are still written down here. And if I stop loving shoegaze one day, too bad. The records stay.</p>
+    <p>It is also a record of my time with them. Some songs and bands have my story on their page, like <a href="a/t6gbk1">Whirr</a>.</p>
   </section>
   <section>
     <h3>Finding More</h3>

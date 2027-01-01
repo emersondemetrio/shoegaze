@@ -1,5 +1,7 @@
 <p align="center"><img src="assets/haze.svg" alt="shoegaze, very blurry" width="100%"></p>
 
+<p align="center"><b>a record of records</b></p>
+
 <p align="center"><i>All the shoegaze you ever needed.<br>All of it slightly out of focus.</i></p>
 
 <br>
@@ -15,6 +17,8 @@
 I listen to a lot of long shoegaze compilations. I hear a song I love, I go looking for it, and many times the compilation is the only place that has it.
 
 So every song has its own page here. 4,221 songs you can play, by 4,001 bands. If a video disappears, the song, the band and the album are still written down.
+
+Some of them have my story with them too. Where I was, what I was doing, why I still listen to it.
 
 Press play, leave it on. Or press YOLO: a random second of a random compilation. Good luck.
 

@@ -66,7 +66,7 @@ export function previews(root, index, db) {
     if (at === 'art') return { title: 'Shoegaze yourself', text: 'shoegaze filters for your photo', card: { name: 'Shoegaze yourself', sub: 'shoegaze filters for your photo', paint: 'list art' } };
     return null;
   }
-  const home = { title: 'Shoegaze', text: TEXT, card: { name: 'shoegaze', sub: TEXT, paint: 'list all' } };
+  const home = { title: 'Shoegaze', text: 'A record of records. ' + TEXT, card: { name: 'shoegaze', sub: TEXT, paint: 'list all' } };
 
   /* ---------- pictures: one at a time, in a thread of their own. The last ones are kept. ---------- */
   let worker, id = 0;

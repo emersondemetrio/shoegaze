@@ -44,6 +44,7 @@
   // While you look around, the page waits. It comes along when you choose a song, or with the next one after 20 seconds without a touch.
   async function comeAlong() {
     const at = sourceOf(base), chose = Date.now() - asked < 1500, alone = Date.now() - busy;
+    if (document.querySelector('.story textarea')) return; // somebody is writing here
     if (at === null || !(together || chose || alone > 20000)) return;
     together = true;
     if (over(page)) { if (at !== base.at) base = read(at); return; }

@@ -7,6 +7,8 @@
   import View from './lib/View.svelte';
   import Top from './lib/Top.svelte';
   import Song from './lib/Song.svelte';
+  import Story from './lib/Story.svelte';
+  import { ofBand } from './lib/stories.svelte.js';
   import Band from './lib/Band.svelte';
   import Works from './lib/Works.svelte';
   import Rabbit from './lib/Rabbit.svelte';
@@ -616,7 +618,7 @@
       {#if phone.on}
         <PList list={shown} songs={shown.songs} {player} play={() => playBand(band)} playSong={(s) => tapSong(s, band.songs, band)} random={() => mixList(band)} rate={openRate} similar={() => leap(songOf(band), band.songs, band)} isSimilar={player.similar}
           about={[aboutBand(band.songs[0].by), `${shown.songs.length} ${shown.songs.length === 1 ? 'song' : 'songs'}`].filter(Boolean).join('. ')}>
-          {#snippet links()}<div class="body links"><Links sources={sourcesOfBand(shown)} more={moreOfBand(shown)} add={admin || !SERVER ? () => addLink.open(band) : null} /><h3>Songs</h3></div>{/snippet}
+          {#snippet links()}<div class="body links"><Story title="Me and {shown.name}" about={ofBand(shown)} /><Links sources={sourcesOfBand(shown)} more={moreOfBand(shown)} add={admin || !SERVER ? () => addLink.open(band) : null} /><h3>Songs</h3></div>{/snippet}
           {#snippet more()}<Works part="around" band={shown} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} />{/snippet}
         </PList>
       {:else}

@@ -3,6 +3,8 @@
   import Cover from './Cover.svelte';
   import Button from './Button.svelte';
   import Icon from './Icon.svelte';
+  import Story from './Story.svelte';
+  import { ofBand, hasStory } from './stories.svelte.js';
   import Row from './Row.svelte';
   import Tile from './Tile.svelte';
   import Links from './Links.svelte';
@@ -21,10 +23,11 @@
   const look = (r) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${band.name} ${r.title} full album`);
 </script>
 
+{#snippet links()}<Links sources={sourcesOfBand(band)} more={moreOfBand(band)} add={addLink} />{/snippet}
 {#snippet face(r)}<Cover of={band.name + ' ' + r.title} look={r.songs[0] && songLook(r.songs[0])} size={130} /><span>{r.title}</span><small>{r.songs.length ? [r.year, r.songs.length === 1 ? '1 song' : `${r.songs.length} songs`].filter(Boolean).join(', ') : r.year ? r.year : ''}</small>{/snippet}
 
 <main class="body">
-  {#if part !== 'around'}<Links sources={sourcesOfBand(band)} more={moreOfBand(band)} add={addLink} />{/if}
+  {#if part !== 'around'}{#if hasStory(ofBand(band))}<div class="two beside"><Story title="Me and {band.name}" about={ofBand(band)} /><div>{@render links()}</div></div>{:else}{@render links()}{/if}{/if}
   {#if records.length}
     <h3>Records <small>{records.length}</small></h3>
     <div id="records">

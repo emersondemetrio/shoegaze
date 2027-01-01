@@ -21,7 +21,7 @@
 
 <svelte:window onscroll={() => { down = scrollY > 40; }} />
 <header class={['desk', { down }]}>
-  <h1><a href="./">shoegaze</a></h1>
+  <h1><a href="./">shoegaze<small>a record of records</small></a></h1>
   <nav aria-label="Pages">{#each PAGES as [to, name, says] (to)}<Round lamp="page" on={at === to} icon={name} href={to || './'} title={says} aria-label={says} aria-current={at === to ? 'page' : undefined} onclick={(e) => close(e, to)} />{/each}</nav>
   {#if shown}<form role="search" onsubmit={(e) => { e.preventDefault(); input.blur(); }}><label><Icon name="find" /><input id="q" bind:this={input} type="search" autocomplete="off" spellcheck="false" placeholder="Song, band or playlist" aria-label="Search" value={query} oninput={(e) => find(e.target.value)} onblur={left} onkeydown={(e) => { if (e.key === 'Escape') { find(''); input.blur(); open = false; if (at === 'search') history.back(); } }} /></label></form>
   {:else}<Round icon="find" id="search-open" title="Search" aria-label="Search" onclick={focus} />{/if}
