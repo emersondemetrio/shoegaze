@@ -41,7 +41,7 @@ export function previews(root, index, db) {
     if (at.startsWith('s/')) {
       const whole = wholes.get(at.slice(2)), s = whole ? { ...whole, year: whole.year } : byId.get(at.slice(2)); if (!s || gone(s)) return null;
       const from = s.album && s.album !== s.title ? `from ${s.album}` : '';
-      return { title: `${s.title}, ${s.name}`, text: [from, s.year].filter(Boolean).join(', ') || TEXT, card: { name: s.title, sub: s.name, on: s.name, paint: s.artist, look: s.cover } };
+      return { title: `${s.title} by ${s.name}`, text: [from, s.year].filter(Boolean).join(', ') || TEXT, card: { name: s.title, sub: s.name, on: s.name, paint: s.artist, look: s.cover } };
     }
     if (at.startsWith('a/')) {
       const a = bands.get(at); if (!a) return null;
@@ -66,7 +66,7 @@ export function previews(root, index, db) {
     if (at === 'art') return { title: 'Shoegaze yourself', text: 'shoegaze filters for your photo', card: { name: 'Shoegaze yourself', sub: 'shoegaze filters for your photo', paint: 'list art' } };
     return null;
   }
-  const home = { title: 'shoegaze', text: TEXT, card: { name: 'shoegaze', sub: TEXT, paint: 'list all' } };
+  const home = { title: 'Shoegaze', text: TEXT, card: { name: 'shoegaze', sub: TEXT, paint: 'list all' } };
 
   /* ---------- pictures: one at a time, in a thread of their own. The last ones are kept. ---------- */
   let worker, id = 0;
@@ -95,9 +95,9 @@ export function previews(root, index, db) {
     async html(at) {
       await fresh();
       const x = (at && about(at)) || home, page = x === home ? '' : at;
-      const tags = [`<meta name="description" content="${safe(x.text)}">`, ...Object.entries({ type: 'website', site_name: 'shoegaze', title: x.title, description: x.text, url: SITE + page, image: `${SITE}card/${page || 'home'}.jpg`, 'image:width': 1200, 'image:height': 630 })
+      const tags = [`<meta name="description" content="${safe(x.text)}">`, ...Object.entries({ type: 'website', site_name: 'Shoegaze', title: x.title, description: x.text, url: SITE + page, image: `${SITE}card/${page || 'home'}.jpg`, 'image:width': 1200, 'image:height': 630 })
         .map(([k, v]) => `<meta property="og:${k}" content="${safe(v)}">`), '<meta name="twitter:card" content="summary_large_image">', `<link rel="canonical" href="${SITE + page}">`].join('\n');
-      return plain.replace(/<!--about-->[^]*?<!--\/about-->/, () => tags).replace(/<title>.*?<\/title>/, () => `<title>${x === home ? 'shoegaze' : safe(x.title) + ' - shoegaze'}</title>`);
+      return plain.replace(/<!--about-->[^]*?<!--\/about-->/, () => tags).replace(/<title>.*?<\/title>/, () => `<title>${x === home ? 'Shoegaze' : safe(x.title) + ' | Shoegaze'}</title>`);
     },
     async picture(at) { await fresh(); const x = at === 'home' ? home : about(at); return x && draw(x.card); },
   };

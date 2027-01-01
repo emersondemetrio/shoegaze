@@ -462,11 +462,11 @@
     player.setQueue(p ? p.songs : all, p);
     return player.keep(s, length && at > length - 5 ? 0 : at, length);
   }
-  // The tab says what plays, and what page this is when nothing plays.
+  // The tab says what plays (Song • Band), and what page this is when nothing plays (Page | Shoegaze).
   const PAGES = { library: 'Playlists', bands: 'Bands', compilations: 'Compilations', records: 'Records', art: 'Shoegaze Yourself', search: 'Search', account: 'Account', about: 'About', all: 'All Songs' };
   $effect(() => {
-    const s = player.going ? player.song : null, name = page.song ? `${page.song.title}, ${page.song.name}` : page.list?.name || PAGES[page.at];
-    document.title = s ? `SGZ - ${s.title}, ${s.name}` : name ? `${name} - shoegaze` : 'shoegaze';
+    const s = player.going ? player.song : null, name = page.song ? `${page.song.title} by ${page.song.name}` : page.list?.name || PAGES[page.at];
+    document.title = s ? `${s.title} • ${s.name}` : name ? `${name} | Shoegaze` : 'Shoegaze';
   });
   onMount(() => {
     if (!moment()) remember();
