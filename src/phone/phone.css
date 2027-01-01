@@ -44,7 +44,7 @@
 .act{position:sticky;top:0;z-index:4;display:flex;align-items:center;padding:6px 16px 6px 6px;background:var(--night)}.where{flex:1;min-width:0;margin:0 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink);opacity:0;transition:opacity .35s}.where.long{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;font-size:16px;line-height:1.2;letter-spacing:-.01em}.where.gone{opacity:1}.act .fill{margin-left:6px}.act .i svg{width:26px;height:26px}
 .plist .head{text-align:left;margin-right:-14px}.pn .name{flex:1;height:56px;padding:0;border:0;border-bottom:2px solid var(--glow);border-radius:0;background:none;color:var(--ink);font:700 30px Helvetica,Arial,sans-serif;letter-spacing:-.04em;outline:0}
 .pn .grip{touch-action:none;margin:0 -2px 0 -14px;color:var(--soft)}.held{position:relative;z-index:2;background:rgb(255 241 234/.12)}
-.plist .body{padding:10px 16px 0}.plist .two{display:block}
+.plist .body{padding:10px 16px 0}.plist .body:not(.links) h3{margin:24px 0 11px}.plist .body:not(.links) h3:first-child{margin-top:6px}.plist .two{display:block}
 
 /* The big player: one screen, over the pages at the bottom. It never scrolls. The cover takes the room that is left. */
 .phone.records{height:100svh;height:100dvh;min-height:0;overflow:hidden;margin-bottom:calc(-1*(var(--bar) + var(--foot)))}.records.phone .dusk{height:100%}

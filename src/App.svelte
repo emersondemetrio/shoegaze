@@ -125,8 +125,8 @@
   for (const [old, key] of Object.entries(SAME)) if (artists.has(key)) { bands.set('a/' + tiny(old), artists.get(key)); moved['artist/' + old] = artists.get(key); }
   const find = (n) => (n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('a/') ? bands.get(n) : n === 'editorial' ? editorial : n?.startsWith('artist/') ? artists.get(n.slice(7)) || moved[n] : [...own, ...moods, unfound, ...mine, ...volumes].find((p) => p.n === n || p.was === n));
   const homesOf = (s) => [...volumes, ...mine].filter((p) => p.songs.includes(s));
-  // What a song's page shows: every list it is in, Favorites, Best Songs and the moods too. Not History: every song you open was played. homesOf is only where it plays from.
-  const listsOf = (s) => [...own, ...moods, ...mine, ...volumes].filter((p) => p !== diary && p.songs.includes(s));
+  // What the page of a song or a band shows: every list it is in, Favorites, Best Songs and the moods too. Not History: every song you open was played. homesOf is only where it plays from.
+  const listsOf = (...some) => [...own, ...moods, ...mine, ...volumes].filter((p) => p !== diary && some.some((s) => p.songs.includes(s)));
   const every = $derived([...artists.values()].filter((a) => a.songs.some((s) => player.playable(s))).sort((a, b) => a.songs[0].key.localeCompare(b.songs[0].key, 'en')));
   const playable = (songs) => songs.filter((s) => player.playable(s));
 
@@ -621,11 +621,11 @@
         <PList list={shown} songs={shown.songs} {player} play={() => playBand(band)} playSong={(s) => tapSong(s, band.songs, band)} random={() => mixList(band)} rate={openRate} similar={() => leap(songOf(band), band.songs, band)} isSimilar={player.similar}
           about={[aboutBand(band.songs[0].by), `${shown.songs.length} ${shown.songs.length === 1 ? 'song' : 'songs'}`].filter(Boolean).join('. ')}>
           {#snippet links()}<div class="body links"><Story title="Me and {shown.name}" about={ofBand(shown)} /><Links sources={sourcesOfBand(shown)} more={moreOfBand(shown)} add={admin || !SERVER ? () => addLink.open(band) : null} /><h3>Songs</h3></div>{/snippet}
-          {#snippet more()}<Works part="around" band={shown} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} />{/snippet}
+          {#snippet more()}<Works part="around" band={shown} {artists} {all} {player} pick={(s) => play(s, band.songs, band)} {playList} rate={openRate} {homesOf} lists={listsOf(...shown.songs)} />{/snippet}
         </PList>
       {:else}
       <Band {player} on={player.list === band} random={() => mixList(band)} band={shown} playing={player.going && band.songs.includes(player.song)} similar={player.similar} play={() => playBand(band)} rabbit={() => leap(songOf(band), band.songs, band)} {keep} />
-      <Works addLink={admin || !SERVER ? () => addLink.open(band) : null} band={shown} {artists} {all} {player} pick={(s) => tapSong(s, band.songs, band)} playList={tapList} rate={openRate} {homesOf} />
+      <Works addLink={admin || !SERVER ? () => addLink.open(band) : null} band={shown} {artists} {all} {player} pick={(s) => tapSong(s, band.songs, band)} playList={tapList} rate={openRate} {homesOf} lists={listsOf(...shown.songs)} />
       {/if}
     {/snippet}
     {#snippet tofind()}<Top name="Songs to Find" {keep}>{#snippet sub()}{missing.length} songs{/snippet}</Top><Missing songs={missing} {admin} />{/snippet}
