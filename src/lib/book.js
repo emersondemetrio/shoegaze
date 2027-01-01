@@ -1,0 +1,56 @@
+// The Yellow Book: every band we know, as an old phone book. This lays its pages out, Book.svelte draws them.
+import { artistKey } from './catalog.js';
+
+// Somebody wrote in it. It falls open there, where it was opened the most.
+export const PEN = { by: 'kinoue64', note: 'forbidden until ab returns' };
+export const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#'];
+const letterOf = (key) => (/^[A-Z]/.test(key) ? key[0] : '#');
+
+// The number of a band is where it plays for the first time in the compilations: 51-2043 is #51, at 20:43. That song plays when you call it.
+export function numberOf(songs) {
+  for (const song of songs) for (const { from, t } of song.saved || []) {
+    const volume = /Compilation Vol\.?\s*(\d+)/.exec(from || '')?.[1];
+    if (volume) return { song, number: `${volume}-${String(Math.floor(t / 60)).padStart(2, '0')}${String(Math.floor(t % 60)).padStart(2, '0')}` };
+  }
+  return null;
+}
+// bands: the ones that play here. missing: songs that don't play yet, for the bands that have nothing else.
+export function listings(bands, missing) {
+  const known = new Map();
+  for (const a of bands) { const s = a.songs[0]; known.set(s.by, { by: s.by, name: a.name, key: s.key, href: a.n, many: a.songs.length, ...numberOf(a.songs) }); }
+  for (const s of missing) { const by = artistKey(s.artist); if (!known.has(by)) known.set(by, { by, name: s.name, key: s.key, out: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(s.name + ' shoegaze') }); }
+  const at = (x) => LETTERS.indexOf(letterOf(x.key));
+  return [...known.values()].sort((a, b) => at(a) - at(b) || a.key.localeCompare(b.key, 'en'));
+}
+
+const JOKES = [
+  { dark: true, small: 'Lost a song?', big: 'Follow the White Rabbit', text: 'Day or night. No appointment.', href: 'search' },
+  { thick: true, big: 'Pedals!', text: 'Fuzz. Delay. More fuzz. Shoes looked at while you wait.', href: 'art' },
+  { big: 'Not in the book?', text: "Then we haven't met them yet." },
+  { dark: true, big: '4 AM Records', text: 'Open when you can\'t sleep.', href: 'records' },
+];
+const TALL = { head: 4, ad: 6, note: 2, row: 1 };
+// Pages of columns, `rows` lines high. ads: { by: { big, text, href } }, the bands that somebody has a story with.
+export function pagesOf(list, ads, rows, columns) {
+  const pages = []; let column = [], left = 0, letter = '', waiting = [], since = 0, joke = 0;
+  const turn = () => { if (!pages.length || pages.at(-1).columns.length === columns) pages.push({ columns: [] }); column = []; pages.at(-1).columns.push(column); left = rows; };
+  const put = (kind, x) => { column.push({ kind, ...x }); left -= TALL[kind]; };
+  const seat = () => { while (waiting.length && left >= TALL.ad) put('ad', waiting.shift()); };
+  turn();
+  for (const x of list) {
+    const pen = x.by === PEN.by, at = letterOf(x.key), first = at !== letter;
+    if (left < (first ? TALL.head + 2 : pen ? 1 + TALL.note : 1)) turn();
+    if (left === rows) seat();
+    if (first) { letter = at; put('head', { letter }); }
+    put('row', { x, pen });
+    const page = pages.at(-1); page.first ??= x; page.last = x;
+    if (pen) put('note', { text: PEN.note });
+    if (ads[x.by]) waiting.push(ads[x.by]);
+    if (++since === 170) { since = 0; waiting.push(JOKES[joke++ % JOKES.length]); }
+    if (left > TALL.ad) seat();
+  }
+  while (waiting.length) { if (left < TALL.ad) turn(); seat(); }
+  return pages;
+}
+// A story gives its last words to the ad.
+export const lastWords = (text) => { const all = text.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+["”]?/g) || [text], end = all.at(-1).trim(); return end.length < 28 && all.length > 1 ? `${all.at(-2).trim()} ${end}` : end; };

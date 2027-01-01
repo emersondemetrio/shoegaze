@@ -28,6 +28,7 @@
   import { listens, listenCount } from './lib/listens.svelte.js';
   import History from './lib/History.svelte';
   import About from './lib/About.svelte';
+  import Book from './lib/Book.svelte';
   import { countPlays, mostPlayed, neverFinished, playsOf, said, starts } from './lib/plays.svelte.js';
   import Add from './lib/Add.svelte';
   import { syncPlayers, taking } from './lib/sync.svelte.js';
@@ -144,13 +145,14 @@
      One rule everywhere: a cover plays, a name takes you there. The page goes where the music goes (View.svelte).
        #            home            #90, #2e7q, #favorites, #all, #like/ID   a list
        #bands       every band      #a/ID   a band      #s/ID                                    a song
+       #book        the Yellow Book
        #records     what plays, as records                    #art           shoegaze yourself */
   let page = $state.raw({ kind: 'home', at: '' });
   let view = $state();
   function read(asked) {
     if (!asked) return { kind: 'home', at: '' };
     if (['library', 'bands', 'compilations'].includes(asked)) return { kind: 'library', at: asked };
-    if (asked === 'search') return { kind: asked, at: asked };
+    if (asked === 'search' || asked === 'book') return { kind: asked, at: asked };
     if (asked === 'art' || asked === 'records') return { kind: asked, at: asked };
     if (asked === 'account' || asked === 'admin' || asked === 'signin' || asked.startsWith('sync')) return { kind: 'account', at: 'account' };
     if (asked === 'about' || (asked === 'add' && account.admin)) return { kind: asked, at: asked };
@@ -516,7 +518,7 @@
     return player.keep(s, length && at > length - 5 ? 0 : at, length);
   }
   // The tab says what plays (Song • Band), and what page this is when nothing plays (Page | Shoegaze).
-  const PAGES = { library: 'Playlists', bands: 'Bands', compilations: 'Compilations', records: 'Records', art: 'Shoegaze Yourself', search: 'Search', account: 'Account', about: 'About', add: 'Add', all: 'All Songs' };
+  const PAGES = { library: 'Playlists', bands: 'Bands', compilations: 'Compilations', records: 'Records', art: 'Shoegaze Yourself', search: 'Search', book: 'The Yellow Book', account: 'Account', about: 'About', add: 'Add', all: 'All Songs' };
   $effect(() => {
     const s = player.going ? player.song : null, name = page.song ? `${page.song.title} by ${page.song.name}` : page.list?.name || (page.kind === 'person' ? '@' + page.name : PAGES[page.at]);
     document.title = s ? `${s.title} • ${s.name}` : name ? `${name} | Shoegaze` : 'Shoegaze';
@@ -663,6 +665,7 @@
     {#snippet history()}<History list={diary} plays={heardAll} total={listenCount()} {player} play={() => tapList(diary)} {playFrom} random={() => mixList(diary)} rate={openRate} />{/snippet}
     {#snippet add()}<Add all={[...everySong.values()]} ask={askDatabase} playAt={playAt1} split={(...x) => splitter.open(...x)} done={(to) => location.assign(linkTo(to))} />{/snippet}
     {#snippet about()}<About count={playable(all).length} tofind={unfound.songs.length} />{/snippet}
+    {#snippet book()}<Book bands={every} {missing} phone={phone.on} call={(s) => { const p = homesOf(s)[0] || null; play(s, p ? p.songs : all, p, true); }} />{/snippet}
     {#snippet wait()}<Top name="Loading" />{/snippet}
     {#snippet art()}<Art />{/snippet}
     {#snippet records()}{#if phone.on}<PFull song={heard} {player} play={playHeard} {turn} random={nextRandom} repeat={nextRepeat} flip={press} nope={() => nope()} sheet={(kind, s) => sheet.open(kind, s)} close={closeBig} />{:else}

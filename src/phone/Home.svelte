@@ -42,4 +42,5 @@
   <Shelf name="Bands I Follow" round lists={bands} {player} play={playList} />
   <Shelf name="Bands" round lists={some} {player} play={playList} />
   <Shelf name="Compilations" lists={[...volumes].reverse()} {player} play={playList} />
+  <p class="book1"><a class="door" href="book"><i></i>The Yellow Book</a></p>
 </div>

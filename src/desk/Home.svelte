@@ -47,5 +47,5 @@
   <Shelf name="Bands I Follow" round lists={bands} {player} play={playList} />
   <Shelf name="Bands" round lists={some} {player} play={playList} />
   <Shelf name="Compilations" lists={[...volumes].reverse()} {player} play={playList} />
-  <p class="more"><a href="bands">All {every.length.toLocaleString('en')} Bands</a><a href="all">All Songs</a>{#if tofind}<a href="to-find">{tofind} Songs to Find</a>{/if}</p>
+  <p class="more"><a class="door" href="book"><i></i>The Yellow Book</a><a href="bands">All {every.length.toLocaleString('en')} Bands</a><a href="all">All Songs</a>{#if tofind}<a href="to-find">{tofind} Songs to Find</a>{/if}</p>
 </main>
