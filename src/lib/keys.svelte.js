@@ -37,8 +37,8 @@ export function mediaKeys(player, turn) {
     session.metadata = song ? new MediaMetadata({ title: song.title, artist: song.name, album: song.album || '' }) : null;
   });
   $effect(() => {
-    session.playbackState = !player.song ? 'none' : player.going ? 'playing' : 'paused';
-    if (player.going) (quiet ??= silence()).play().catch(() => {}); else quiet?.pause();
+    session.playbackState = !player.song || player.away ? 'none' : player.going ? 'playing' : 'paused';
+    if (player.going && !player.away) (quiet ??= silence()).play().catch(() => {}); else quiet?.pause();
   });
   // Or the system would show the ten seconds of silence.
   $effect(() => {

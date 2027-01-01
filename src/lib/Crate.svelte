@@ -81,5 +81,5 @@
       {/if}
     </li>
   {/each}
-  <div id="tv" class={[player.where, { away: !player.song || player.kept, floating: place === 'bar', full: place === 'full' }]} {@attach holder}></div>
+  <div id="tv" class={[player.where, { away: !player.song || player.kept || !!player.away, floating: place === 'bar', full: place === 'full' }]} {@attach holder}></div>
 </ul>

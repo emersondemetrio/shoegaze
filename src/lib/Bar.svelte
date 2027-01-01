@@ -9,6 +9,7 @@
   import Seek from './Seek.svelte';
   import Play from './Play.svelte';
   import Act from './Act.svelte';
+  import Away from './Away.svelte';
   import { cover } from './covers.js';
   import { bandLink, songLink } from './catalog.js';
   let { song, player, turn, play, flip, random, repeat, rate, yolo, nope, sent, undo, open, leave } = $props(); // open: this is the records page
@@ -22,7 +23,7 @@
   <Note {sent} {undo} text={player.note} />
   <div class="what">
     <Play class="slot" live={going} of={song.title} onclick={play}>{#snippet children()}<Cover {song} size={96} />{/snippet}</Play>
-    <div id="names"><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a></div>
+    <div id="names"><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a><Away {player} says /></div>
     <Act what="star" {song} of={song.title} />
     <Act what="add" {song} {rate} />
     <Act what="nope" {song} onclick={nope} />
@@ -40,6 +41,7 @@
     <span>{player.length ? clock(player.length) : '-:--'}</span>
   </div>
   <div class="then">
+    <Away {player} />
     <Act what="grade" {song} {rate} />
     <Act what="mood" {song} {rate} />
     <Act what="similar" on={player.similar} onclick={() => flip('similar')} />

@@ -42,9 +42,9 @@ export function countPlays(player) {
   // What is heard now. It is saved, so a refresh in the middle of a song does not start the count over.
   let now = read('hearing'), at = null, clock = 0;
   $effect(() => {
-    const { song, time, length, status, kept } = player;
+    const { song, time, length, status, kept, away } = player;
     untrack(() => {
-      if (!song || kept) { at = null; return; }
+      if (!song || kept || away) { at = null; return; } // away: the device with the sound counts it
       if (now.id !== song.id) { now = { id: song.id, heard: 0 }; at = null; }
       const t = Date.now(), step = at === null ? 0 : time - at, real = (t - clock) / 1000;
       if (now.f && time < 5) now = { id: song.id, heard: 0 }; // the same song again

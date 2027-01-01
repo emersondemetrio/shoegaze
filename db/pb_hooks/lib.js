@@ -182,4 +182,26 @@ function seed(app, user) {
     app.save(r);
   }
 }
-module.exports = { seed, body, admin, wall, save, savePlays, otherPlays, saveListens, listens, DEVICE };
+// What an account plays now. `now` is this server's clock, so every device counts from the same one.
+const rowOf = (app, user) => app.findRecordsByFilter('playing', 'user = {:u}', '', 1, 0, { u: user.id })[0];
+const told = (r, more) => ({ now: Date.now(), ...(r && { rev: r.getInt('rev'), at: r.getInt('at'), state: JSON.parse(r.getString('state') || 'null') }), ...more });
+function playing(user) { return user.getString('sync') === 'off' ? { off: true, now: Date.now() } : told(rowOf($app, user)); }
+// The state is checked field by field. `beat`: only the host saying where it is, and the last word it heard (rev).
+// It does not count when something else was said since: a press on another device must not get lost.
+function setPlaying(user, x) {
+  if (user.getString('sync') === 'off') return { off: true, now: Date.now() };
+  const NAME = /^[0-9a-z-]{1,40}$/, SONG = /^[0-9a-zA-Z_-]{6,20}$/, s = x.state || {}, text = (v, n) => String(v ?? '').slice(0, n), seconds = (v) => Math.max(0, Math.min(86400, Number(v) || 0));
+  if (!NAME.test(s.by || '') || (s.host && !NAME.test(s.host)) || !SONG.test(s.song || '') || !Array.isArray(s.queue) || s.queue.length > 400 || s.queue.some((id) => !SONG.test(id))) throw new BadRequestError('not a player');
+  const state = { by: s.by, host: s.host || '', device: text(s.device, 40), kind: text(s.kind, 20), song: s.song, list: text(s.list, 200), queue: s.queue, second: seconds(s.second), length: seconds(s.length), going: !!s.going, shuffle: text(s.shuffle, 4), repeat: text(s.repeat, 4), similar: !!s.similar, dice: !!s.dice };
+  let answer;
+  $app.runInTransaction((app) => {
+    let r = rowOf(app, user); const was = r && JSON.parse(r.getString('state') || 'null');
+    if (x.beat && was && r.getInt('rev') > (Number(x.rev) || 0)) { answer = told(r, { late: true }); return; }
+    if (!r) { r = new Record(app.findCollectionByNameOrId('playing')); r.set('user', user.id); }
+    r.set('state', state); r.set('rev', r.getInt('rev') + 1); r.set('at', Date.now()); app.save(r);
+    answer = { now: Date.now(), rev: r.getInt('rev'), at: r.getInt('at') };
+  });
+  return answer;
+}
+
+module.exports = { playing, setPlaying, seed, body, admin, wall, save, savePlays, otherPlays, saveListens, listens, DEVICE };

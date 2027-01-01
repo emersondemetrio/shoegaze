@@ -55,6 +55,23 @@ routerAdd('POST', '/api/shoegaze/video', (e) => {
   e.auth.set('video', on ? 'on' : 'off'); $app.save(e.auth);
   return e.json(200, { ok: true });
 }, $apis.requireAuth('users'), $apis.bodyLimit(1000));
+// Sync Players (src/lib/sync.svelte.js). One device makes the sound, the host. Any device writes what plays, and all of them hear about it (PocketBase's realtime, collection "playing").
+routerAdd('GET', '/api/shoegaze/playing', (e) => {
+  e.response.header().set('Cache-Control', 'no-store');
+  return e.json(200, require(`${__hooks}/lib.js`).playing(e.auth));
+}, $apis.requireAuth('users'));
+routerAdd('POST', '/api/shoegaze/playing', (e) => {
+  const { body, setPlaying } = require(`${__hooks}/lib.js`);
+  return e.json(200, setPlaying(e.auth, body(e)));
+}, $apis.requireAuth('users'), $apis.bodyLimit(20000));
+// Whether all the devices of somebody play together. Off forgets what plays.
+routerAdd('POST', '/api/shoegaze/sync', (e) => {
+  const { body } = require(`${__hooks}/lib.js`), on = body(e).on;
+  if (on !== true && on !== false) throw new BadRequestError('on or off');
+  e.auth.set('sync', on ? 'on' : 'off'); $app.save(e.auth);
+  if (!on) for (const r of $app.findRecordsByFilter('playing', 'user = {:u}', '', 1, 0, { u: e.auth.id })) $app.delete(r);
+  return e.json(200, { ok: true });
+}, $apis.requireAuth('users'), $apis.bodyLimit(1000));
 // Sign up. The site signs in with the same email and password right after.
 routerAdd('POST', '/api/shoegaze/join', (e) => {
   const { body, seed } = require(`${__hooks}/lib.js`), x = body(e);
