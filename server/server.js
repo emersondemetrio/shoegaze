@@ -8,6 +8,7 @@ import { brotliCompressSync, gzipSync, gunzipSync, constants } from 'node:zlib';
 import { join, extname } from 'node:path';
 import { plays } from './plays.js';
 import { previews } from './preview.js';
+import { scene } from './scene.js';
 
 const here = import.meta.dirname, DATA = process.env.DATA || join(here, 'data');
 mkdirSync(join(DATA, 'copies'), { recursive: true });
@@ -32,6 +33,10 @@ for (const name of readdirSync(root, { recursive: true })) {
 // Every page of the site has its own title, text and picture, for WhatsApp, Slack and the like.
 const about = previews(root, files.get('/index.html').raw.toString(), process.env.DB || 'https://db.shoegaze.io');
 
+// Every shoegaze band out there, for the Yellow Book. Only my server asks for it, or a test.
+const world = scene(DATA, process.env.SCENE ? { from: process.env.SCENE, wait: 1 } : {});
+if (process.env.LIVE || process.env.SCENE) { world.fresh(); setInterval(world.fresh, 3600000); }
+
 const HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'strict-transport-security': 'max-age=31536000' };
 const say = (res, status, body, more) => res.writeHead(status, { ...HEADERS, 'content-type': 'application/json', 'cache-control': 'no-store', ...more }).end(JSON.stringify(body));
 async function read(req) {
@@ -48,6 +53,10 @@ const web = createServer(async (req, res) => {
       if (text === null) return say(res, 413, { error: 'too much' }, { connection: 'close' });
       let body; try { body = JSON.parse(text); } catch { return say(res, 400, { error: 'not json' }); }
       return say(res, ...count(body, (req.headers.authorization || '').replace(/^Bearer /, '')));
+    }
+    if (path === '/api/scene') {
+      const body = JSON.stringify(world.bands), how = /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''));
+      return res.writeHead(200, { ...HEADERS, 'content-type': TYPES.json, vary: 'accept-encoding', 'cache-control': world.bands.length ? 'public, max-age=3600' : 'no-store', ...(how && { 'content-encoding': 'gzip' }) }).end(how ? gzipSync(body) : body);
     }
     if (path === '/api/health') return say(res, 200, { version, ok: !!db.prepare('select 1').get() });
     if (req.method !== 'GET' && req.method !== 'HEAD') return say(res, 405, { error: 'get only' });

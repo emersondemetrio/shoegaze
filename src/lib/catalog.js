@@ -2,7 +2,7 @@
 import { songsOf } from './split.js';
 const read = (name) => fetch(`data/${name}.json`, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(name); return r.json(); });
 
-const sortKey = (artist) => artist.replace(/^the\s+/i, '').replace(/^[^\p{L}\p{N}]+/u, '').normalize('NFKD').replace(/\p{M}/gu, '').toUpperCase();
+export const sortKey = (artist) => artist.replace(/^the\s+/i, '').replace(/^[^\p{L}\p{N}]+/u, '').normalize('NFKD').replace(/\p{M}/gu, '').toUpperCase();
 
 // For matching text: no case, no accents, one space between words.
 export const fold = (text) => String(text ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

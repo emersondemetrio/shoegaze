@@ -15,3 +15,7 @@ for (const [rows, columns] of [[15, 1], [20, 3], [34, 3], [26, 4]]) test(`pages 
 });
 test('the number is where the band plays', () => { assert.equal(list.find((x) => x.by === PEN.by).number, '7-4613'); });
 test('a story gives its last words', () => { assert.equal(lastWords("It was long.\n\nThat's how I fell in love with Whirr."), "That's how I fell in love with Whirr."); assert.equal(lastWords('One'), 'One'); });
+test('the other bands of the world go in once, and ours stay ours', () => {
+  const more = listings([...m.artists.values()], m.missing, ['Whirr', 'WHIRR', 'Aaa Nobody Knows', 'aaa nobody knows']);
+  assert.equal(more.length, list.length + 1); assert.ok(more.find((x) => x.by === 'whirr').href); assert.ok(more.find((x) => x.name === 'Aaa Nobody Knows').out.includes('youtube.com/results'));
+});

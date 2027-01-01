@@ -1,7 +1,7 @@
-// The Yellow Book: every band we know, as an old phone book. This lays its pages out, Book.svelte draws them.
-import { artistKey } from './catalog.js';
+// The Yellow Book: every shoegaze band out there, as an old phone book. This lays its pages out, Book.svelte draws them.
+import { artistKey, sortKey } from './catalog.js';
 
-// Somebody wrote in it. It falls open there, where it was opened the most.
+// Somebody wrote in it.
 export const PEN = { by: 'kinoue64', note: 'forbidden until ab returns' };
 export const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#'];
 const letterOf = (key) => (/^[A-Z]/.test(key) ? key[0] : '#');
@@ -14,11 +14,13 @@ export function numberOf(songs) {
   }
   return null;
 }
-// bands: the ones that play here. missing: songs that don't play yet, for the bands that have nothing else.
-export function listings(bands, missing) {
+const look = (name) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' shoegaze');
+// bands: the ones that play here. missing: songs that don't play yet, for the bands that have nothing else. scene: names of all the other bands in the world (server/scene.js).
+export function listings(bands, missing, scene = []) {
   const known = new Map();
   for (const a of bands) { const s = a.songs[0]; known.set(s.by, { by: s.by, name: a.name, key: s.key, href: a.n, many: a.songs.length, ...numberOf(a.songs) }); }
-  for (const s of missing) { const by = artistKey(s.artist); if (!known.has(by)) known.set(by, { by, name: s.name, key: s.key, out: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(s.name + ' shoegaze') }); }
+  for (const s of missing) { const by = artistKey(s.artist); if (!known.has(by)) known.set(by, { by, name: s.name, key: s.key, out: look(s.name) }); }
+  for (const name of scene) { const by = artistKey(name); if (!known.has(by)) known.set(by, { by, name, key: sortKey(name), out: look(name) }); }
   const at = (x) => LETTERS.indexOf(letterOf(x.key));
   return [...known.values()].sort((a, b) => at(a) - at(b) || a.key.localeCompare(b.key, 'en'));
 }

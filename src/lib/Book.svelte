@@ -1,13 +1,17 @@
 <script module>
-  let open = PEN.by; // the band on top of the page that was open last, so a way back leads to it
+  // It opens anywhere, every time. Only the way back from a band leads to the page that was open.
+  let open = '', back = 0;
+  addEventListener('popstate', () => { back = Date.now(); });
+  let world; // the other bands, asked for once
+  const askWorld = () => (world ??= fetch('api/scene').then((r) => (r.ok ? r.json() : [])).then((x) => (Array.isArray(x) ? x : [])).catch(() => { world = undefined; return []; }));
 </script>
 <script>
   // The Yellow Book. A name opens the band, its number calls it. A band that has nothing here yet is looked for on YouTube.
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import Button from './Button.svelte';
   import Round from './Round.svelte';
   import { wall } from './wall.svelte.js';
-  import { LETTERS, PEN, lastWords, listings, pagesOf } from './book.js';
+  import { LETTERS, lastWords, listings, pagesOf } from './book.js';
   import './book.css';
   let { bands, missing, phone = false, call } = $props(); // call(song): plays it
 
@@ -17,14 +21,22 @@
   const sized = () => { if (innerWidth !== size[0] || (!phone && innerHeight !== size[1])) size = look(); };
   const two = $derived(!phone && size[0] >= 1080), columns = $derived(phone ? 1 : two ? 3 : size[0] >= 860 ? 4 : 3);
   const rows = $derived(phone ? Math.max(13, Math.min(26, Math.floor((size[1] - 316) / 28))) : Math.max(20, Math.min(34, Math.floor((size[1] - 318) / 22))));
-  const all = $derived(listings(bands, missing));
+  let scene = $state.raw([]);
+  const all = $derived(listings(bands, missing, scene));
   const ads = $derived(Object.fromEntries(all.filter((x) => wall.stories[`b/${x.by}`]).map((x) => [x.by, { big: x.name, text: lastWords(wall.stories[`b/${x.by}`].text), small: 'Liner notes inside', href: x.href, said: true }])));
   const pages = $derived(pagesOf(all, ads, rows, columns));
-  let top = $state.raw(open), way = $state(1);
+  let top = $state.raw(''), way = $state(1);
   const holds = (p, by) => p.columns.some((c) => c.some((b) => b.x?.by === by));
   const step = $derived(two ? 2 : 1), at = $derived.by(() => { const i = Math.max(0, pages.findIndex((p) => holds(p, top))); return i - (i % step); });
   const shown = $derived(pages.slice(at, at + step)), last = $derived(Math.floor((pages.length - 1) / step) * step);
   const letters = $derived(new Set(shown.flatMap((p) => p.columns.flat()).filter((b) => b.x).map((b) => (/^[A-Z]/.test(b.x.key) ? b.x.key[0] : '#'))));
+  onMount(async () => {
+    const late = new Promise((r) => { setTimeout(r, 2500, null); }), asked = askWorld(), some = await Promise.race([asked, late]);
+    await new Promise((r) => { setTimeout(r); }); // the page is here before the browser has told everybody about the way back
+    const was = Date.now() - back < 3000 ? open : '';
+    if (some) scene = some; else asked.then((x) => { scene = x; });
+    to(was || all[Math.floor(Math.random() * all.length)].by, 1);
+  });
   function to(by, dir) { way = dir; top = open = by; }
   const turn = (dir) => { const i = at + dir * step; if (i >= 0 && i <= last) { to(pages[i].first.by, dir); scrollTo({ top: 0, behavior: 'smooth' }); } };
   const jump = (l) => { const x = all.find((b) => (/^[A-Z]/.test(b.key) ? b.key[0] : '#') === l); if (x) to(x.by, LETTERS.indexOf(l) < LETTERS.indexOf([...letters][0]) ? -1 : 1); };
@@ -38,7 +50,7 @@
 {#snippet ad(x)}{#if x.small && !x.said}<small>{x.small}</small>{/if}<strong>{x.big}</strong><span>{x.said ? `“${x.text}”` : x.text}</span>{#if x.said}<small>{x.small}</small>{/if}{/snippet}
 
 <h2 class="sr">The Yellow Book</h2>
-<div class={['ybook', { spread: two, phone }]} style:--rows={rows}>
+{#if top}<div class={['ybook', { spread: two, phone }]} style:--rows={rows}>
   {#key at + ' ' + pages.length}
     <div class={['leaf', way > 0 ? 'on' : 'back']} {...swipe}>
       {#each shown as p, i (at + i)}
@@ -64,4 +76,4 @@
   <nav aria-label="Letters">{#each LETTERS as l (l)}<Button plain class={{ here: letters.has(l) }} aria-current={letters.has(l) ? 'page' : undefined} onclick={() => jump(l)}>{l}</Button>{/each}</nav>
   <Round class="before" icon="back" aria-label="Page Before" title="Page Before" disabled={at === 0} onclick={() => turn(-1)} />
   <Round class="after" icon="back" aria-label="Next Page" title="Next Page" disabled={at >= last} onclick={() => turn(1)} />
-</div>
+</div>{/if}

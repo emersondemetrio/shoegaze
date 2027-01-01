@@ -98,7 +98,7 @@ export function previews(root, index, db) {
     if (at === 'records') return { title: 'Records', text: TEXT, card: { name: 'Records', sub: 'A record of records', paint: 'list 98' } };
     if (at === 'search') return { title: 'Search', text: `${count(here.length)}, ${count(bands.size, 'band')}`, card: { name: 'Search', sub: count(here.length), paint: 'list sim' } };
     if (at === 'all') return { title: 'All Songs', text: count(here.length), card: { name: 'All Songs', sub: count(here.length), paint: 'list all' } };
-    if (at === 'book') return { title: 'The Yellow Book', text: `Every band we know, from A to Z. ${count(bands.size, 'band')}, and some of them answer.`, card: { name: 'The Yellow Book', sub: count(bands.size, 'band'), paint: 'list book', look: '#3a2406 #94650f #d9a92c #f2d06a' } };
+    if (at === 'book') return { title: 'The Yellow Book', text: 'Every shoegaze band out there, from A to Z. Some of them even answer.', card: { name: 'The Yellow Book', sub: 'Every band, from A to Z', paint: 'list book', look: '#3a2406 #94650f #d9a92c #f2d06a' } };
     if (at === 'bands') return { title: 'Bands', text: count(bands.size, 'band'), card: { name: 'Bands', sub: count(bands.size, 'band'), paint: 'list bands' } };
     if (at === 'compilations') return { title: 'Compilations', text: count(volumes.length, 'compilation'), card: { name: 'Compilations', sub: String(volumes.length), paint: 'list 98' } };
     if (at === 'library') return { title: 'Playlists', text: 'shoegaze playlists', card: { name: 'Playlists', paint: 'list y6h8' } };

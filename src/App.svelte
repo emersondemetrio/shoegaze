@@ -145,7 +145,7 @@
      One rule everywhere: a cover plays, a name takes you there. The page goes where the music goes (View.svelte).
        #            home            #90, #2e7q, #favorites, #all, #like/ID   a list
        #bands       every band      #a/ID   a band      #s/ID                                    a song
-       #book        the Yellow Book
+       #book        the Yellow Book, every band out there
        #records     what plays, as records                    #art           shoegaze yourself */
   let page = $state.raw({ kind: 'home', at: '' });
   let view = $state();
@@ -636,7 +636,7 @@
   {#if player.similar && !art}<Rabbit going={player.going} />{/if}
   {#if phone.on}
     {#if !records}<PHead back={['home', 'search', 'library', 'art'].includes(page.kind) ? null : back} {who} say={(what) => player.say(what)} />{/if}
-  {:else}<Head bind:this={head} at={page.kind === 'home' ? '' : page.kind === 'library' || page.at === 'all' ? 'library' : ['art', 'records', 'search'].includes(page.kind) ? page.kind : page.at} query={page.kind === 'search' ? query : ''} find={lookFor} {who} leave={() => view.leave()} say={(what) => player.say(what)} />{/if}
+  {:else}<Head bind:this={head} at={page.kind === 'home' ? '' : page.kind === 'library' || page.at === 'all' ? 'library' : ['art', 'records', 'search', 'book'].includes(page.kind) ? page.kind : page.at} query={page.kind === 'search' ? query : ''} find={lookFor} {who} leave={() => view.leave()} say={(what) => player.say(what)} />{/if}
   <!-- Always here, because the video lives in it. Only the records page shows the records. -->
   <div id="stage" class={{ away: !records || phone.on }}><Crate bind:this={crate} songs={records && !phone.on ? line : []} {player} {place} bind:centre {settled} {tapped} /></div>
   <View bind:this={view} bind:page {read} {player}>
