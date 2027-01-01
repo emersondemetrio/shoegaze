@@ -1,6 +1,7 @@
 <script>
   import Button from './lib/Button.svelte';
   import { onMount, untrack } from 'svelte';
+  import Watch from './lib/Watch.svelte';
   import Crate from './lib/Crate.svelte';
   import Bar from './lib/Bar.svelte';
   import Missing from './lib/Missing.svelte';
@@ -218,7 +219,7 @@
     if (by) look(centre + by); else tapped(centre);
   }
   // The video: on its record, on the page of its song, or in the player.
-  const place = $derived((phone.on && records) || (player.big && player.seen && page.kind === 'song' && page.song === player.song) ? 'full' : 'bar'); // the covers are the picture, the video is small in the player until you ask for it
+  const place = $derived((phone.on && records) || (records && player.big && front === player.song) || (player.big && player.seen && page.kind === 'song' && page.song === player.song) ? 'full' : 'bar'); // the covers are the picture, the video is small in the player until you ask for it
 
   /* ---------- playing: only a click plays or changes the song ---------- */
   function play(s, songs, p, stay) { // stay: the page does not go to the song
@@ -590,6 +591,7 @@
   const iconOf = (p) => p.icon || (p.mood ? 'mood' : '');
   // Songs that sound like the one that plays, or that played last.
   const likeLast = () => { if (!player.song) { playAny(); return; } if (!player.similar) flip('similar'); if (!player.going) playHeard(); go('records'); };
+  const closeBig = () => (went > 0 ? window.history.back() : view.leave()); // the big player of the phone
   const tabOf = $derived({ home: '', search: 'search', art: 'art', records: 'records', about: 'about', account: 'account' }[page.kind] ?? 'library');
   // A swipe over the names flips the records too, because the video covers them on a phone.
   let down = null;
@@ -636,13 +638,14 @@
     {#snippet about()}<About count={playable(all).length} tofind={unfound.songs.length} />{/snippet}
     {#snippet wait()}<Top name="Loading" />{/snippet}
     {#snippet art()}<Art />{/snippet}
-    {#snippet records()}{#if phone.on}<PFull song={heard} {player} play={playHeard} {turn} random={nextRandom} repeat={nextRepeat} flip={press} nope={() => nope()} sheet={(kind, s) => sheet.open(kind, s)} close={() => (went > 0 ? window.history.back() : view.leave())} />{:else}
+    {#snippet records()}{#if phone.on}<PFull song={heard} {player} play={playHeard} {turn} random={nextRandom} repeat={nextRepeat} flip={press} nope={() => nope()} sheet={(kind, s) => sheet.open(kind, s)} close={closeBig} />{:else}
       <div id="front" class={{ other: front !== heard }} {...swipe}><a class="t" href={songLink(front)}>{front.title}</a><a class="b" href={bandLink(front)}>{front.name}</a>
-        <p>{#if player.song}From {#if player.list}<a href={player.list.n}>{player.list.name}</a>{:else}<a href="all">All Songs</a>{/if}{:else if firstList}<a href={firstList.n}>{firstList.name}</a>{/if}</p></div>
+        <div class="from"><p>{#if player.song}From {#if player.list}<a href={player.list.n}>{player.list.name}</a>{:else}<a href="all">All Songs</a>{/if}{:else if firstList}<a href={firstList.n}>{firstList.name}</a>{/if}</p>
+        <Watch song={front} {player} play={() => tapped(centre)} /></div></div>
     {/if}{/snippet}
   </View>
   {#if phone.on}
-    <PFoot big={records} song={heard} {player} play={playHeard} {turn} at={tabOf} open={() => { go('records'); }} />
+    <PFoot big={records} song={heard} {player} play={playHeard} {turn} at={tabOf} open={() => { go('records'); }} leave={closeBig} />
     <Note {sent} {undo} text={player.note} />
   {:else}<Bar song={heard} {player} {turn} play={playHeard} flip={press} random={nextRandom} repeat={nextRepeat} rate={openRate} {yolo} nope={() => nope()} {sent} {undo} open={records} leave={() => view.leave()} />{/if}
 </div>

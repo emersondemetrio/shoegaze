@@ -2,8 +2,9 @@
   import Icon from './Icon.svelte';
   import Pressed from './Pressed.svelte';
   import { tones, seed, paint } from './skies.js';
+  import { spot } from './spot.js';
   import { songLook } from './looks.svelte.js';
-  let { song, front, mood, onclick } = $props(); // mood: the vinyl is in its colors
+  let { song, front, mood, video, onclick } = $props(); // mood: the vinyl is in its colors. video: it lies on this cover
   const n = $derived(seed(song.artist)), look = $derived(songLook(song));
   const size = matchMedia('(max-width:600px)').matches ? 104 : 150;
   // One sky per idle moment, so swiping stays smooth on a phone.
@@ -21,4 +22,5 @@
     <b class={{ long: song.name.length > 16 }}>{song.name}</b><span>{song.title}</span>
     {#if front}<i class="badge"><Icon name="go" /></i>{/if}
   </div>
+  {#if video}<i class="on-tv" {@attach spot()}></i>{/if}
 </div>

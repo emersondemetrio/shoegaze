@@ -77,7 +77,7 @@
   {#each songs as song, i (song.id)}
     <li aria-label="{song.name}, {song.title}" class={{ on: i === centre }} style:z-index={i >= from && i <= to ? depth(i) : null}>
       {#if i >= from && i <= to}
-        <div class="turn" style:transform={turned(i)}><Record {song} mood={i === centre ? moodOf(song, player.song === song ? player.list : null) : undefined} front={i === centre && !(song === player.song && player.going)} onclick={() => tapped(i)} /></div>
+        <div class="turn" style:transform={turned(i)}><Record {song} mood={i === centre ? moodOf(song, player.song === song ? player.list : null) : undefined} front={i === centre && !(song === player.song && player.going)} video={i === centre && place === 'full'} onclick={() => tapped(i)} /></div>
       {/if}
     </li>
   {/each}

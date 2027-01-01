@@ -93,9 +93,11 @@ h1{margin:0 auto 0 0;font-size:40px;line-height:1.05;letter-spacing:-.03em;text-
 .on .cover span{padding-right:76px}
 #crate{--top:22px;min-height:calc(var(--w) + var(--top) + 58px)}
 [data-mood=hazy] .cover canvas{filter:saturate(.45) brightness(1.12) contrast(.82)}
+/* The video on its record. The row is not its frame, so it stays on the page while the row moves under it. */
+.on-tv{position:absolute;left:0;right:0;top:50%;translate:0 -50%;aspect-ratio:16/9;pointer-events:none}.cover :is(b,span){transition:opacity .4s}.rec:has(.on-tv) .cover :is(b,span){opacity:0}#stage:not(.away) #crate{position:static}#stage:not(.away) #tv.full{z-index:101;border-radius:0}#front .from{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:10px}#front .from p{margin:0}#front .watch{--r:44px;--off:var(--ink);margin:-4px 0;background:rgb(var(--dark)/.5)}
 #stage.away #crate{display:block;position:static;height:0;min-height:0;padding:0;overflow:visible}#stage.away{height:0}#stage.away li{display:none}
 .records{display:flex;flex-direction:column;min-height:calc(100svh - var(--bar) - var(--foot))}.records #stage{margin-top:auto}
-#front{margin-bottom:auto;padding:0 20px 30px;text-align:center}#front a{text-decoration:none}#front a:hover{text-decoration:underline}#front .t{display:table;margin:0 auto;font-size:44px;font-weight:700;line-height:1.05;letter-spacing:-.045em;text-shadow:-3px 0 4px rgb(var(--g3)/.8),3px 0 4px rgb(var(--g4)/.5)}#front .b{display:table;margin:8px auto 0;font-size:20px}#front p{margin:12px 0 0;font-size:15px;color:#f3dfe0}#front p a{text-decoration:underline}
+#front{margin-bottom:auto;padding:0 20px 14px;text-align:center}#front a{text-decoration:none}#front a:hover{text-decoration:underline}#front .t{display:table;margin:0 auto;font-size:44px;font-weight:700;line-height:1.05;letter-spacing:-.045em;text-shadow:-3px 0 4px rgb(var(--g3)/.8),3px 0 4px rgb(var(--g4)/.5)}#front .b{display:table;margin:8px auto 0;font-size:20px}#front p{margin:12px 0 0;font-size:15px;color:#f3dfe0}#front p a{text-decoration:underline}
 /* The video: small, in the player */
 #tv{overflow:hidden;background:#000;border-radius:4px}
 #tv.floating{position:fixed;z-index:171;top:auto;left:var(--pad);width:calc(var(--slot)*16/9);height:var(--slot);bottom:calc((var(--bar) - var(--slot))/2 + var(--foot))}#tv.full{position:absolute;z-index:3;left:var(--fx);top:var(--fy);width:var(--fw);height:var(--fh);border-radius:7px}#tv.away{visibility:hidden}
