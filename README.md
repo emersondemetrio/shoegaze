@@ -107,6 +107,8 @@ A push to `main` runs the tests and builds the site into the branch `live`. My s
 | `/records` | what plays, as records |
 | `/search`, `/art`, `/about` | search, the photo page, and why this exists |
 
+Robots can't see these pages, so they have [`/llms.txt`](https://shoegaze.io/llms.txt), which says what this is and where the data is, and [`/llms-full.txt`](https://shoegaze.io/llms-full.txt), with every band and song. Both are made at every build by [`tools/llms.js`](tools/llms.js).
+
 Old addresses with a `#` still open. A link you send has its own picture, painted by the server.
 
 #### Songs
