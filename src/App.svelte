@@ -607,7 +607,7 @@
     {/if}{/snippet}
   </View>
   {#if phone.on}
-    {#if !records}<PFoot song={heard} {player} play={playHeard} {turn} at={tabOf} open={() => { go('records'); }} />{/if}
+    <PFoot big={records} song={heard} {player} play={playHeard} {turn} at={tabOf} open={() => { go('records'); }} />
     <Note {sent} {undo} text={player.note} />
   {:else}<Bar song={heard} {player} {turn} play={playHeard} {flip} random={nextRandom} repeat={nextRepeat} rate={openRate} {yolo} nope={() => nope()} {sent} {undo} open={records} leave={() => view.leave()} />{/if}
 </div>
