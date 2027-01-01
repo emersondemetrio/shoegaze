@@ -54,7 +54,6 @@ await t('an album is split into songs, and is one again', async () => {
 });
 await t('the colors belong to the account', async () => { is(await api('shoegaze/colors', { name: 'pipe dreams' }, token), 200); is(await api('shoegaze/colors', { name: '<b>' }, token), 400); is(await api('shoegaze/colors', { name: 'noise' }), 401); assert.equal((await api('collections/users/auth-refresh', {}, token)).record.colors, 'pipe dreams'); });
 await t('the video belongs to the account', async () => { const now = async () => (await api('collections/users/auth-refresh', {}, token)).record.video; assert.equal(await now(), ''); is(await api('shoegaze/video', { on: true }, token), 200); assert.equal(await now(), 'on'); is(await api('shoegaze/video', { on: false }, token), 200); assert.equal(await now(), 'off'); is(await api('shoegaze/video', { on: 'yes' }, token), 400); is(await api('shoegaze/video', { on: true }), 401); });
-<<<<<<< HEAD
 await t('what plays is the same on every device, and only yours', async () => {
   const q = { by: 'aaaa', host: 'aaaa', kind: 'computer', song: S, list: 'all', queue: [S], second: 3.5, length: 200, going: true, shuffle: '', repeat: 'one' }, play = (state, more, who = token) => api('shoegaze/playing', { state, ...more }, who), now = () => api('shoegaze/playing', null, token, 'GET');
   is(await play(q, {}, null), 401); is(await now(), 200); assert.equal((await now()).state, undefined);
@@ -67,9 +66,7 @@ await t('what plays is the same on every device, and only yours', async () => {
   is(await api('shoegaze/sync', { on: 'x' }, token), 400); is(await api('shoegaze/sync', { on: false }, token), 200); assert.equal((await now()).off, true); assert.equal((await play(q)).off, true);
   is(await api('shoegaze/sync', { on: true }, token), 200); r = await now(); assert.deepEqual([r.off, r.state], [undefined, undefined]);
 });
-=======
 await t('the light of the bar belongs to the account', async () => { const now = async () => (await api('collections/users/auth-refresh', {}, token)).record.lights; assert.equal(await now(), ''); is(await api('shoegaze/lights', { on: true }, token), 200); assert.equal(await now(), 'on'); is(await api('shoegaze/lights', { on: false }, token), 200); assert.equal(await now(), 'off'); is(await api('shoegaze/lights', { on: 'yes' }, token), 400); is(await api('shoegaze/lights', { on: true }), 401); });
->>>>>>> add-songs
 await t('400 songs at once', async () => { const songs = Object.fromEntries(Array.from({ length: 400 }, (_, i) => [i.toString(16).padStart(10, '0'), { star: L }])), a = Date.now(); is(await api('shoegaze/wall', { songs }, token), 200); console.log('     ms', Date.now() - a); });
 await t('nonsense changes nothing', async () => { for (const songs of [{ x: { star: L } }, { [S]: { star: 'x' } }, { [S]: { grade: 11 } }, { [S]: { constructor: 1 } }, { [S]: { video: { on: 'bandcamp', link: 'http://127.0.0.1/x' } } }, { [S]: { grade: 3 }, '0000000001': { grade: 'x' } }]) is(await api('shoegaze/wall', { songs }, token), 400); assert.equal((await api('shoegaze/wall', null, null, 'GET')).songs[S].grade, 9); });
 await t('a stranger changes nothing', async () => { is(await api('shoegaze/wall', { songs: {} }), 401); is(await api('shoegaze/plays', { device: D, plays: {} }), 401); is(await api('shoegaze/wall', { songs: {} }, 'abc'), 401); });

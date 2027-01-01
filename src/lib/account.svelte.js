@@ -38,11 +38,8 @@ const inside = ({ token, record }) => {
   state.token = token; state.email = record.email; state.admin = record.role === 'admin'; keep(); setWho(state.admin ? 'admin' : 'member');
   // The colors are the same on all your devices. A new account takes the ones that are on.
   if (record.colors) wearQuietly(record.colors); else if (record.colors === '') ask('shoegaze/colors', { name: colors.auto ? 'auto' : colors.name }).catch(() => {});
-<<<<<<< HEAD
   if (record.sync) synced(record.sync === 'on');
-=======
   if (record.lights) lightsQuietly(record.lights === 'on'); else if (record.lights === '') ask('shoegaze/lights', { on: lights.on }).catch(() => {});
->>>>>>> add-songs
   if (record.video) screen?.watchQuietly(record.video === 'on'); else if (record.video === '' && screen) ask('shoegaze/video', { on: screen.watching }).catch(() => {});
 };
 // Sync Players (sync.svelte.js), on or off.
