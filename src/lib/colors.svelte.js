@@ -51,11 +51,14 @@ let tell = () => {}; // your account keeps them for your other devices (account.
 export const onwear = (f) => { tell = f; };
 // In the order of the photo page. The sunset is the last one, and then it starts again.
 export const PALETTES = LOOKS.map(({ name, by, sky, other, leak }) => ({ name, by, four: name === HOME ? ['#66629d', '#ac6ca0', '#f05c5e', '#fe5402'] : [other, sky[1], sky[2], leak] }));
+let worn = [];
 function put(name) {
   const look = made4(name) || find(name), made = name !== HOME && look && shades(look), root = document.documentElement;
   wear(made); // the skies and covers that are painted from now on
-  for (const key of [...root.style].filter((k) => k.startsWith('--') && k !== '--sky')) root.style.removeProperty(key);
-  if (made) for (const [key, value] of Object.entries(made.vars)) root.style.setProperty(key, value);
+  // Only what was put here before: the place of the video is kept on the same element (spot.js).
+  for (const key of worn) root.style.removeProperty(key);
+  worn = Object.keys(made?.vars || {});
+  for (const key of worn) root.style.setProperty(key, made.vars[key]);
   const top = made ? made.skies[0][0].split(',')[0] : '#50528c';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', top);
   if (name[0] !== '#') store.set('colors', name);
