@@ -1,6 +1,7 @@
 // What a link is about: a title, a text and a picture for every page. It knows the songs from the site's own data files,
 // and asks the database for what changes: favorites, grades and playlists. Without the database it goes on with the files.
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { beside } from './beside.js';
@@ -13,7 +14,7 @@ const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 export function previews(root, index, db) {
   const read = (name) => JSON.parse(readFileSync(join(root, 'data', name + '.json')));
   const places = read('bands'), photo = readFileSync(join(root, 'card.jpg')); // the home page has a real photo
-  let all, byId, volumes, bands, lists, wholes, expand, known;
+  let all, byId, volumes, bands, lists, wholes, expand, known, mineIds;
   // Again when an album was split into its songs, or is one again.
   function build(songs, added = []) {
     const splits = Object.fromEntries(Object.entries(songs).filter(([, x]) => x.split).map(([id, x]) => [id, x.split])), now = JSON.stringify([splits, added]);
@@ -21,7 +22,7 @@ export function previews(root, index, db) {
     known = now;
     const made = makeCatalog(['songs', 'links', 'playlists', 'mine', 'moods', 'covers'].map(read), [], {}, [], splits, added);
     ({ all, byId, volumes, wholes, expand } = made);
-    bands = new Map([...made.artists.values()].map((a) => [a.n, a])); lists = new Map([...volumes, ...made.mine].map((p) => [p.n, p]));
+    bands = new Map([...made.artists.values()].map((a) => [a.n, a])); lists = new Map([...volumes, ...made.mine].map((p) => [p.n, p])); mineIds = new Set(made.mine.map((p) => p.n));
   }
   build({});
 
@@ -38,23 +39,34 @@ export function previews(root, index, db) {
   const gone = (s) => !!wall.songs[s.id]?.gone;
 
   // People and what they opened (/@name). Only the last ones are kept, for a minute.
-  const people = new Map();
+  const people = new Map(), unsure = new Set();
   async function meet(at) {
     if (at[0] !== '@') return;
     const name = at.slice(1).split('/')[0].toLowerCase(), old = people.get(name);
     if (old && Date.now() - old.asked < 60000) return;
-    const who = await fetch(db + '/api/shoegaze/person', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }), signal: AbortSignal.timeout(2500) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    people.delete(name); people.set(name, { asked: Date.now(), who });
+    // No answer is not the same as nobody: then the last answer stays, and without one it is asked again. WhatsApp asks once and keeps what it gets.
+    let who;
+    for (let i = 0; i < 3 && who === undefined; i++) {
+      who = await fetch(db + '/api/shoegaze/person', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }), signal: AbortSignal.timeout(2500) }).then((r) => (r.ok ? r.json() : r.status === 404 ? null : undefined)).catch(() => undefined);
+      if (who === undefined && i < 2) await new Promise((r) => { setTimeout(r, 700); });
+    }
+    if (who === undefined) { if (!old) unsure.add(name); return; }
+    unsure.delete(name); people.delete(name); people.set(name, { asked: Date.now(), who });
     if (people.size > 500) people.delete(people.keys().next().value);
   }
   function about(at) {
     if (at[0] === '@') {
       const [name, id] = at.slice(1).toLowerCase().split('/'), who = people.get(name)?.who;
-      if (!who) return null;
+      if (!who) return unsure.has(name) ? { title: `@${name}`, text: TEXT, card: { name, over: 'shoegazer', paint: 'you ' + name, person: [] } } : null;
+      // The admin's first playlists are not in the database. They are on the page until they are taken off, like on the site (lists.svelte.js).
+      if (who.admin) who.lists = [...lists.values()].filter((l) => mineIds.has(l.n) && !l.mix && !l.imported && !wall.lists[l.n]?.gone && wall.lists[l.n]?.open === undefined).map((l) => ({ id: l.n, name: wall.lists[l.n]?.name || l.name, songs: wall.lists[l.n]?.songs || l.ids, first: true })).concat(who.lists.filter((l) => !l.first));
       const songs = (ids) => expand(ids).map((x) => byId.get(x)).filter((s) => s && !gone(s)), list = id === 'favorites' ? who.stars && { name: 'Favorites', songs: who.stars } : id && who.lists.find((l) => l.id === id);
       if (list) { const x = listed(list.name, songs(list.songs), `list ${at}`); return { ...x, title: `${list.name} by @${who.name}` }; }
-      const has = [who.lists.length && count(who.lists.length, 'playlist'), who.stars?.length && count(songs(who.stars).length, 'favorite')].filter(Boolean).join(', ');
-      return { title: `@${who.name}`, text: has || TEXT, card: { name: who.name, sub: has || undefined, paint: 'you ' + who.name } };
+      const loved = songs(who.stars || []), made = who.lists.filter((l) => songs(l.songs).length).length, notes = who.admin ? Object.keys(wall.stories || {}).length : 0;
+      const has = [made && count(made, 'playlist'), loved.length && count(loved.length, 'favorite')].filter(Boolean).join(', ');
+      // Their own sky, their picture, and the covers of the last songs they loved, one per band.
+      const faces = [...new Map([...loved].reverse().map((s) => [s.name, s])).values()].reverse().slice(0, 4).map((s) => [s.artist, s.cover]), sky = [undefined, 'hazy', 'colorful', 'melancholic', 'dark'][[...who.name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % 5];
+      return { title: `@${who.name}`, text: [[has, notes && count(notes, 'liner note')].filter(Boolean).join(', '), loved.length && names(loved)].filter(Boolean).join('. ') || TEXT, card: { name: who.name, sub: has || undefined, over: 'shoegazer', paint: 'you ' + who.name, mood: sky, person: faces } };
     }
     if (at.startsWith('s/')) {
       const whole = wholes.get(at.slice(2)), s = whole ? { ...whole, year: whole.year } : byId.get(at.slice(2)); if (!s || gone(s)) return null;
@@ -114,13 +126,15 @@ export function previews(root, index, db) {
     await meet('@' + at);
     return [about('@' + at), '@' + at.toLowerCase()];
   }
+  // Another picture has another address, so nobody shows the old one.
+  const stamp = (card) => createHash('sha1').update(JSON.stringify(card)).digest('hex').slice(0, 8);
   const plain = index.replace(/<script id="base">.*?<\/script>/, '<base href="/">');
   return {
     // Anything that looks like a page. The site itself knows what to do with the ones it does not have.
     isPage: (at) => /^(?:(?:s|a|like|artist)\/[^/]{1,200}|@[\w-]{3,20}(?:\/[0-9a-z]{4,12})?|[\w-]{1,40})$/.test(at),
     async html(at) {
       const [known, where] = await find(at), x = known || home, page = known ? where : '';
-      const tags = [`<meta name="description" content="${safe(x.text)}">`, ...Object.entries({ type: 'website', site_name: 'Shoegaze', title: x.title, description: x.text, url: SITE + page, image: `${SITE}card/${page || 'home'}.jpg`, 'image:width': 1200, 'image:height': 630 })
+      const tags = [`<meta name="description" content="${safe(x.text)}">`, ...Object.entries({ type: 'website', site_name: 'Shoegaze', title: x.title, description: x.text, url: SITE + page, image: `${SITE}card/${page || 'home'}.jpg${x === home ? '' : '?' + stamp(x.card)}`, 'image:width': 1200, 'image:height': 630 })
         .map(([k, v]) => `<meta property="og:${k}" content="${safe(v)}">`), '<meta name="twitter:card" content="summary_large_image">', `<link rel="canonical" href="${SITE + page}">`].join('\n');
       return plain.replace(/<!--about-->[^]*?<!--\/about-->/, () => tags).replace(/<title>.*?<\/title>/, () => `<title>${x === home ? 'Shoegaze' : safe(x.title) + ' | Shoegaze'}</title>`);
     },

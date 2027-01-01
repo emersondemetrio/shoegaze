@@ -57,7 +57,7 @@ function wall(app, somebody) {
   }
   for (const r of app.findRecordsByFilter('playlists', 'user = {:u}', '', 0, 0, { u: who.id })) {
     const gone = r.getString('removed') === 'yes';
-    out.lists[r.getString('list')] = { name: r.getString('name'), songs: gone ? [] : r.getString('songs').split(/\s+/).filter((id) => NAME.songs.test(id)), at: r.getString('created'), ...(gone && { gone }), ...(somebody && r.getString('open') === 'yes' && { open: true }) };
+    out.lists[r.getString('list')] = { name: r.getString('name'), songs: gone ? [] : r.getString('songs').split(/\s+/).filter((id) => NAME.songs.test(id)), at: r.getString('created'), ...(gone && { gone }), ...(r.getString('open') && { open: r.getString('open') === 'yes' }) };
   }
   return out;
 }
@@ -98,7 +98,7 @@ function save(user, x) {
         if (has(news, 'name')) r.set('name', news.name.trim());
         if (has(news, 'songs')) r.set('songs', news.songs.join(' '));
         if (has(news, 'gone')) r.set('removed', news.gone ? 'yes' : 'no');
-        if (has(news, 'open')) r.set('open', news.open ? 'yes' : ''); // on the page of who made it (people.js)
+        if (has(news, 'open')) r.set('open', news.open ? 'yes' : 'no'); // on the page of who made it (people.js)
       }
       if (song && typeof names[id] === 'string') r.set('name', names[id].slice(0, 400));
       if (has(news, 'star')) flag('star', news.star);

@@ -31,22 +31,22 @@ function settle(user, x) {
   return { name: user.getString('handle'), stars: user.getString('stars') === 'yes' };
 }
 
-// What everybody may see. What the admin makes is the site's, so all of it is open.
+// What everybody may see. The admin has the same locks. The playlists are on the site either way, and the first ones are not in the database, so the site adds those (people.svelte.js).
 function person(who, name) {
   const user = named($app, clean(name)), hidden = !!user && user.getString('hidden') === 'yes';
   if (!user || (hidden && !boss(who) && !(who && who.id === user.id))) throw new NotFoundError('nobody has this name');
-  const all = boss(user), lists = [];
+  const lists = [];
   for (const r of $app.findRecordsByFilter('playlists', 'user = {:u}', '', 0, 0, { u: user.id })) {
-    if (r.getString('removed') === 'yes' || !(all || r.getString('open') === 'yes')) continue;
+    if (r.getString('removed') === 'yes' || r.getString('open') !== 'yes') continue;
     lists.push({ id: r.getString('list'), name: r.getString('name'), songs: r.getString('songs').split(/\s+/).filter((id) => SONG.test(id)), at: r.getString('created') });
   }
   lists.sort((a, b) => (a.at < b.at ? 1 : -1));
   let stars = null;
-  if (all || user.getString('stars') === 'yes') {
+  if (user.getString('stars') === 'yes') {
     stars = $app.findRecordsByFilter('marks', "user = {:u} && star = 'yes'", '', 0, 0, { u: user.id }).map((r) => [r.getString('song'), r.getString('star_at')]);
     stars.sort((a, b) => (a[1] < b[1] ? 1 : -1)); stars = stars.map((x) => x[0]);
   }
-  return { name: user.getString('handle'), admin: all, lists, stars, ...(hidden && { hidden }) };
+  return { name: user.getString('handle'), admin: boss(user), lists, stars, ...(hidden && { hidden }) };
 }
 
 // The admin takes a page away, or gives it back.

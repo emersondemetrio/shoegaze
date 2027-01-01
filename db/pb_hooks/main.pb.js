@@ -172,7 +172,7 @@ routerAdd('POST', '/api/shoegaze/setup', (e) => {
   $app.runInTransaction((app) => {
     user = new Record(app.findCollectionByNameOrId('users'));
     user.setEmail(email); user.setPassword(password); user.setVerified(true);
-    user.set('name', String(x.name || '').slice(0, 60)); user.set('role', 'admin');
+    user.set('name', String(x.name || '').slice(0, 60)); user.set('role', 'admin'); user.set('stars', 'yes');
     app.save(user);
     const boss = new Record(app.findCollectionByNameOrId('_superusers'));
     boss.setEmail(email); boss.setPassword(password);

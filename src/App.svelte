@@ -32,7 +32,7 @@
   import Add from './lib/Add.svelte';
   import { syncPlayers, taking } from './lib/sync.svelte.js';
   import { account, startAccount, save, keepVideo, ask as askDatabase } from './lib/account.svelte.js';
-  import { SERVER, me } from './lib/wall.svelte.js';
+  import { SERVER, me, wall as said_ } from './lib/wall.svelte.js';
   import Account from './lib/Account.svelte';
   import Join from './lib/Join.svelte';
   import AddLink from './lib/AddLink.svelte';
@@ -129,6 +129,11 @@
   const moved = {};
   for (const [old, key] of Object.entries(SAME)) if (artists.has(key)) { bands.set('a/' + tiny(old), artists.get(key)); moved['artist/' + old] = artists.get(key); }
   const find = (n) => (n?.startsWith('@') ? listBy(n) : n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('a/') ? bands.get(n) : n === 'editorial' ? editorial : n?.startsWith('artist/') ? artists.get(n.slice(7)) || moved[n] : [...own, ...moods, unfound, ...mine, ...volumes].find((p) => p.n === n || p.was === n));
+  // The liner notes that are about something that is here, the latest first.
+  const notes = $derived(Object.entries(said_.stories).map(([about, x]) => {
+    const band = about[0] === 'b' ? artists.get(about.slice(2)) : null, song = band ? band.songs[0] : byId.get(about.slice(2));
+    return song && { about, band, song, text: x.text, at: x.at };
+  }).filter(Boolean).sort((a, b) => b.at.localeCompare(a.at)));
   const homesOf = (s) => [...volumes, ...mine].filter((p) => p.songs.includes(s));
   // What the page of a song or a band shows: every list it is in, Favorites, Best Songs and the moods too. Not History: every song you open was played. homesOf is only where it plays from.
   const listsOf = (...some) => [...own, ...moods, ...mine, ...volumes].filter((p) => p !== diary && some.some((s) => p.songs.includes(s)));
@@ -654,7 +659,7 @@
     {#snippet tofind()}<Top name="Songs to Find" {keep}>{#snippet sub()}{missing.length} songs{/snippet}</Top><Missing songs={missing} {admin} />{/snippet}
     {#snippet account()}<Account {player} {playFrom} playList={tapList} rate={openRate} icon={iconOf} latest={heardAll.slice(0, 5)} lists={own.filter((p) => p !== editorial && p.songs.length)} bands={[...artists.values()].filter((a) => follows(a.songs[0].by))}
       numbers={[[numbers.plays, 'plays', 'history'], [numbers.songs, 'songs', 'most-played'], [numbers.bands, 'bands', 'bands'], [favorites.songs.length, 'favorites', 'favorites']]} />{/snippet}
-    {#snippet person({ name })}<Person {name} made={siteLists().filter((p) => !p.mix)} loved={editorial} icon={iconOf} {player} playList={tapList} playSong={tapSong} rate={openRate} />{/snippet}
+    {#snippet person({ name })}<Person {name} {notes} icon={iconOf} {player} playList={tapList} playSong={tapSong} rate={openRate} />{/snippet}
     {#snippet history()}<History list={diary} plays={heardAll} total={listenCount()} {player} play={() => tapList(diary)} {playFrom} random={() => mixList(diary)} rate={openRate} />{/snippet}
     {#snippet add()}<Add all={[...everySong.values()]} ask={askDatabase} playAt={playAt1} split={(...x) => splitter.open(...x)} done={(to) => location.assign(linkTo(to))} />{/snippet}
     {#snippet about()}<About count={playable(all).length} tofind={unfound.songs.length} />{/snippet}

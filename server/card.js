@@ -69,12 +69,34 @@ function blur(mask, r) {
 const mix = (rgb, o, color, a) => { for (let e = 0; e < 3; e++) rgb[o + e] += (color[e] - rgb[o + e]) * a; };
 const INK = [255, 241, 234], BLUE = [107, 129, 180], EMBER = [254, 84, 2], NIGHT = [43, 23, 32];
 
+// The preview of a person: their picture on a record of their own, and the covers of the last songs they loved behind it. { name, sub, over (a small line above the name), person: [[paint, look], ...] }
+const ring = (d, r, w) => Math.max(0, Math.min(1, r + w / 2 - d + 0.5)) * Math.max(0, Math.min(1, d - r + w / 2 + 0.5));
+function portrait(rgb, text, { name, paint: from, person }) {
+  const px = [0, 0, 0], S = 262, face = painted(240, 240, (cv) => paint(cv, from, false));
+  const covers = person.slice(0, 4).map(([p, look]) => painted(150, 150, (cv) => paint(cv, p, false, look)));
+  // Up to four sleeves, two by two, a little apart.
+  const spots = [[628, 42], [904, 42], [628, 318], [904, 318]];
+  covers.forEach((art, k) => { const [sx, sy] = spots[k]; for (let y = sy; y < sy + S; y++) for (let x = sx; x < sx + S; x++) { art((x - sx) / S * 149, (y - sy) / S * 149, px); rgb.set(px, (y * W + x) * 3); } });
+  const cx = 897, cy = 311, R = covers.length ? 168 : 232;
+  for (let y = 0; y < H; y++) for (let x = 560; x < W; x++) {
+    const o = (y * W + x) * 3, d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), edge = Math.max(0, Math.min(1, R - d));
+    if (d > R - 2 && d < R + 60) mix(rgb, o, [20, 8, 16], 0.62 * (1 - (d - R + 2) / 62) ** 2);
+    if (edge) { face((x - cx + R) / (2 * R) * 239, (y - cy + R) / (2 * R) * 239, px); mix(rgb, o, px, edge); }
+    const line = ring(d, R - 4, 8); if (line) mix(rgb, o, INK, line);
+  }
+  const first = [...name][0].toUpperCase();
+  if (readable(first)) { const size = R * 1.05, [, , h, left, top] = letters[first], w = letters[first][1]; write(text, first, size, cx - (left + w / 2) * size / SIZE, cy - (top + h / 2) * size / SIZE); }
+}
+
 // { name, sub, on (what the sleeve says), paint (what the cover is made from), mood }
-export function card({ name, sub, on, paint: from, look, mood }) {
+export function card({ name, sub, over, on, paint: from, look, mood, person }) {
   const rgb = new Float32Array(W * H * 3), px = [0, 0, 0], n = seed(from);
   const sky = painted(260, 170, (cv) => dusk(cv, mood, 4 * (n % 60) + 2, 0, 170, true));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { sky(x / W * 259, y / H * 169, px); rgb.set(px, (y * W + x) * 3); }
+  const text = new Float32Array(W * H);
+  if (person) portrait(rgb, text, { name, paint: from, person });
   // The record looks out of its sleeve.
+  else {
   const S = 400, sx = 640, sy = 92, art = painted(200, 200, (cv) => paint(cv, from, false, look)), cx = sx + S * 0.86, cy = sy + S / 2, R = S * 0.47;
   art(100, 100, px); const label = [...px];
   for (let y = 0; y < H; y++) for (let x = 560; x < W; x++) {
@@ -83,12 +105,13 @@ export function card({ name, sub, on, paint: from, look, mood }) {
     if (edge) { const t = d / R, shine = Math.max(0, Math.cos(2 * Math.atan2(y - cy, x - cx) - 1.1)) ** 14 * 0.17, g = t < 0.36 ? (t < 0.06 ? NIGHT : label) : [13, 16, 34].map((v) => v + (Math.floor(d) % 5 > 2 ? 14 : 0)); mix(rgb, o, g.map((v) => v + shine * 255), edge); }
     if (x >= sx && x < sx + S && y >= sy && y < sy + S) { art((x - sx) / S * 199, (y - sy) / S * 199, px); rgb.set(px, o); }
   }
-  const text = new Float32Array(W * H);
+  }
   if (on && readable(on)) { const [size, ls] = lines(on, S * 0.86, 46, 26, 3); ls.forEach((l, i) => write(text, l, size, sx + S * 0.07, sy + S * 0.07 + size * 0.85 + i * size)); }
   const say = name.normalize('NFC');
   if (readable(say)) {
     const [size, ls] = lines(say, 520, 132, 50, 3), under = sub && readable(sub) ? 34 : 0, tall = ls.length * size * 0.94 + (under ? 54 : 0), top = Math.max(60, 292 - tall / 2);
     ls.forEach((l, i) => write(text, l, size, 62, top + size * 0.78 + i * size * 0.94));
+    if (over && readable(over)) write(text, over, 34, 66, top - 22);
     if (under) { const [s, [l]] = lines(sub, 540, under, 24, 1); write(text, l, s, 66, top + ls.length * size * 0.94 + 46); }
   }
   const soft = blur(text, 4), wideSoft = blur(text, 9);
