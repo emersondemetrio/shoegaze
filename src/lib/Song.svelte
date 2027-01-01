@@ -32,7 +32,7 @@
   {#snippet sub()}by <a href={bandLink(song)}>{song.name}</a>{#if song.album && song.album !== song.title}, from {song.album}{/if}{#if song.year}, {song.year}{/if}{/snippet}
   {#snippet go()}
     <Play live={going} onclick={play} />
-    <Round icon="rabbit" lamp="pink" on={!!(player.similar && here)} role="switch" aria-checked={player.similar && here} title="Play Similar Songs" aria-label="Play Similar Songs" class="similar" onclick={similar} />
+    <Round icon="rabbit" lamp="pink" on={player.similar} role="switch" aria-checked={player.similar} title="Play Similar Songs" aria-label="Play Similar Songs" class="similar" onclick={similar} />
     <Act what="star" {song} />
     <Act what="add" {song} {rate} />
     <Act what="grade" {song} {rate} />

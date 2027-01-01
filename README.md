@@ -198,7 +198,7 @@ node tools/import.mjs                      # tracklists become songs and playlis
 node tools/lists.mjs                       # albums, links and more playlists
 node tools/videos.mjs                      # videos for the songs that had none
 node tools/covers.mjs round.json           # the colors of the real records
-node tools/pages.mjs round.json wiki.json  # the pages of every band
+node tools/pages.mjs round.json wiki.json artists.json  # the pages of every band
 node tools/guard.mjs                       # stops if something would be lost
 ```
 
