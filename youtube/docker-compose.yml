@@ -22,6 +22,8 @@ services:
       test: [CMD, wget, -qO-, http://127.0.0.1:8080/health]
       interval: 60s
       start_period: 30s
+    labels:
+      - traefik.enable=false
 networks:
   traefik:
     name: root_default
