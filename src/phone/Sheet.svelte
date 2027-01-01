@@ -60,7 +60,7 @@
 
 {#snippet line(icon, says, go, set)}<Button plain class={['way', { set }]} onclick={go}><Icon name={icon} /><span>{says}</span></Button>{/snippet}
 
-<Modal id="sheet" class="pn" bind:box title={head[0]} sub={head[1]} song={kind === 'me' ? undefined : kind === 'queue' ? player.song : song} look={kind === 'colors' ? songLook(song) : undefined} onclick={(e) => { if (e.target.closest('a')) shut(); }}>
+<Modal id="sheet" class={["pn", { tall: kind === 'add' || next.length > 4 }]} bind:box title={head[0]} sub={head[1]} song={kind === 'me' || kind === 'queue' ? undefined : song} look={kind === 'colors' ? songLook(song) : undefined} onclick={(e) => { if (e.target.closest('a')) shut(); }}>
   {#snippet face()}{#if kind === 'me'}<span class="you"><Avatar /></span>{/if}{/snippet}
   {#if kind === 'song'}
     {@const first = (what) => me.who === 'guest' ? then(() => open(what, song)) : () => open(what, song)}
