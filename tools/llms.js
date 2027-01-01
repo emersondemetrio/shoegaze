@@ -30,7 +30,7 @@ The pages are drawn by JavaScript. Without it you only get a title and a descrip
 - \`/s/{id}\` is a song. \`{id}\` is the \`id\` in songs.json. Example: ${SITE}${songLink(one)} is ${line(one.title)} by ${line(one.artist)}.
 - \`/a/{id}\` is a band. Every band and its address is in llms-full.txt. Example: ${SITE}${bandLink(one)} is ${line(one.artist)}.
 - \`/{n}\` is a compilation, and \`/{id}\` is a playlist. \`n\` is in playlists.json, \`id\` is in mine.json.
-- \`/hazy\`, \`/colorful\`, \`/dark\` and \`/melancholic\` are moods.
+- \`/hazy\`, \`/dreamy\`, \`/colorful\`, \`/dark\` and \`/melancholic\` are moods.
 
 ### Good to know
 

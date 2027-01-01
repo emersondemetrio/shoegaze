@@ -2,11 +2,11 @@
 const day = (x) => x === '' || (typeof x === 'string' && x.length <= 30 && !isNaN(Date.parse(x)));
 const url = (x) => typeof x === 'string' && x.length < 500 && /^https?:\/\/[^\s]+$/.test(x);
 const host = (x) => (String(x).match(/^https:\/\/([a-z0-9.-]+)(\/|$)/i) || [])[1] || '';
-const MOODS = ['hazy', 'colorful', 'dark', 'melancholic'];
+const MOODS = ['colorful', 'dark', 'dreamy', 'hazy', 'melancholic'];
 const OK = {
   songs: { split: (x) => x === null || (!!x && typeof x === 'object' && Object.keys(x).length === 2 && /^[\w-]{11}$/.test(x.v) && Array.isArray(x.songs) && x.songs.length > 1 && x.songs.length <= 100 && JSON.stringify(x).length < 19000
       && x.songs.every((s) => !!s && s.t >= 0 && s.t < 1e6 && typeof s.title === 'string' && s.title.trim().length > 0 && s.title.length <= 200)),
-    star: day, nope: day, gone: day, grade: (x) => x === Math.floor(x) && x >= 0 && x <= 10, moods: (x) => Array.isArray(x) && x.length < 5 && x.every((m) => MOODS.indexOf(m) >= 0),
+    star: day, nope: day, gone: day, grade: (x) => x === Math.floor(x) && x >= 0 && x <= 10, moods: (x) => Array.isArray(x) && x.length <= MOODS.length && x.every((m) => MOODS.indexOf(m) >= 0),
     video: (x) => !!x && typeof x === 'object' && JSON.stringify(x).length < 800 && (x.on === undefined ? /^[\w-]{11}$/.test(x.v) && x.t >= 0
       : (x.on === 'soundcloud' || x.on === 'bandcamp') && url(x.link) && new RegExp('(^|\\.)' + x.on + '\\.com$', 'i').test(host(x.link))) },
   bands: { follow: day, pages: (x) => Array.isArray(x) && x.length <= 40 && x.every(url) },

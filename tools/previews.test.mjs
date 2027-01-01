@@ -21,7 +21,7 @@ after(() => db.close());
 const look = async (at) => { const h = await about.html(at), get = (x) => h.match(new RegExp(`property="og:${x}" content="([^"]*)"`))?.[1]; return { title: get('title'), text: get('description'), image: get('image') }; };
 
 const KINDS = { ['s/' + S]: 'Springtime by Rumskib', ['s/' + NEW]: 'Glass by Sun Chair', 'a/t6gbk1': 'Whirr', 90: null, '2e7q': null, late1: 'Late Night', favorites: 'Favorites', best: 'Best Songs', 'just-added': 'Just Added', ['like/' + S]: 'Like Springtime',
-  hazy: 'Hazy', all: 'All Songs', bands: 'Bands', compilations: 'Compilations', library: 'Playlists', records: 'Records', search: 'Search', about: 'About', art: 'Shoegaze yourself', '@luna': '@luna', luna: '@luna', '@luna/abcd': 'Bus by @luna', '@quiet': '@quiet', '@emerson': '@emerson' };
+  hazy: 'Hazy', dreamy: 'Dreamy', all: 'All Songs', bands: 'Bands', compilations: 'Compilations', library: 'Playlists', records: 'Records', search: 'Search', about: 'About', art: 'Shoegaze yourself', '@luna': '@luna', luna: '@luna', '@luna/abcd': 'Bus by @luna', '@quiet': '@quiet', '@emerson': '@emerson' };
 for (const [at, title] of Object.entries(KINDS)) test(`the preview of /${at}`, async () => {
   assert.ok(about.isPage(at), 'is a page');
   const x = await look(at); if (title) assert.equal(x.title, title); assert.notEqual(x.title, 'Shoegaze'); assert.ok(x.text.length > 3);

@@ -91,7 +91,7 @@ for (const line of (process.env.BODY || '').split('\n').map((l) => l.trim())) {
     }
     if (verb === 'mood') {
       const moods = grade === 'none' ? [] : (grade || '').split(',');
-      if (moods.some((m) => !['hazy', 'colorful', 'dark', 'melancholic'].includes(m))) throw new Error(`Not a mood: ${line}`);
+      if (moods.some((m) => !['colorful', 'dark', 'dreamy', 'hazy', 'melancholic'].includes(m))) throw new Error(`Not a mood: ${line}`);
       song.moods = moods;
     }
     if (verb === 'love') { song.loved ??= today; delete song.skipped; }

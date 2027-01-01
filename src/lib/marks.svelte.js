@@ -18,7 +18,8 @@ export const lovedThere = (song) => wall.songs[song.id]?.star ?? song.loved ?? '
 export const gradeThere = (song) => wall.songs[song.id]?.grade ?? song.grade ?? 0;
 // The grade on the page: yours, or the editorial one while you have no account.
 export const gradeShown = (song) => (me.who === 'guest' ? gradeThere(song) : gradeOf(song));
-export const MOODS = ['hazy', 'colorful', 'dark', 'melancholic'];
+// In alphabetical order, as they show.
+export const MOODS = ['colorful', 'dark', 'dreamy', 'hazy', 'melancholic'];
 // Yours, then what Emerson says, then the first guess.
 const moodsBefore = (song) => said('songs')[song.id]?.moods ?? wall.songs[song.id]?.moods ?? song.moods ?? song.guess;
 export const moodsOf = (song) => marks[song.id]?.moods ?? moodsBefore(song);
