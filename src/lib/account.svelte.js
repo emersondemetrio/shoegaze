@@ -6,6 +6,7 @@ import { dropMarks } from './marks.svelte.js';
 import { dropBands } from './bands.svelte.js';
 import { dropLists } from './lists.svelte.js';
 import { colors, onwear, wearQuietly } from './colors.svelte.js';
+import { lights, onlights, lightsQuietly } from './lights.svelte.js';
 import { waiting, setListens, forgetListens } from './listens.svelte.js';
 import { myPlays, setOthers, onplay, dropPlays } from './plays.svelte.js';
 
@@ -37,7 +38,11 @@ const inside = ({ token, record }) => {
   state.token = token; state.email = record.email; state.admin = record.role === 'admin'; keep(); setWho(state.admin ? 'admin' : 'member');
   // The colors are the same on all your devices. A new account takes the ones that are on.
   if (record.colors) wearQuietly(record.colors); else if (record.colors === '') ask('shoegaze/colors', { name: colors.auto ? 'auto' : colors.name }).catch(() => {});
+<<<<<<< HEAD
   if (record.sync) synced(record.sync === 'on');
+=======
+  if (record.lights) lightsQuietly(record.lights === 'on'); else if (record.lights === '') ask('shoegaze/lights', { on: lights.on }).catch(() => {});
+>>>>>>> add-songs
   if (record.video) screen?.watchQuietly(record.video === 'on'); else if (record.video === '' && screen) ask('shoegaze/video', { on: screen.watching }).catch(() => {});
 };
 // Sync Players (sync.svelte.js), on or off.
@@ -50,6 +55,7 @@ export function keepVideo(player) {
   player.onwatch = (on) => { if (state.token) ask('shoegaze/video', { on }).catch(() => { /* it stays in this browser */ }); };
 }
 onwear((name) => { if (state.token) ask('shoegaze/colors', { name }).catch(() => { /* it stays in this browser */ }); });
+onlights((on) => { if (state.token) ask('shoegaze/lights', { on }).catch(() => { /* it stays in this browser */ }); });
 // What somebody said before. The admin's is on the wall.
 async function loadMine() {
   if (state.admin) return loadWall();

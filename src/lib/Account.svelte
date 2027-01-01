@@ -6,6 +6,8 @@
   import Top from './Top.svelte';
   import { SERVER, wall } from './wall.svelte.js';
   import { account, signIn, signOut, signOutEverywhere, newPassword, canSetUp, setUp, signUp, leaveSite } from './account.svelte.js';
+  import Icon from './Icon.svelte';
+  import { lights, setLights } from './lights.svelte.js';
   import Avatar from './Avatar.svelte';
   import Row from './Row.svelte';
   import Shelf from '../phone/Shelf.svelte';
@@ -41,7 +43,11 @@
     <Shelf name="Yours" {lists} {icon} {player} play={playList} />
     <Shelf name="Bands I Follow" round lists={bands} {player} play={playList} />
     <h3>Settings</h3>
+<<<<<<< HEAD
     {#if sync.can}<Button plain class="sync" role="switch" aria-checked={sync.on} onclick={() => setSync(!sync.on)}><Round as="i" lamp="cool" on={sync.on} icon="devices" /><span>Sync Players<small>All your devices show the same song, and one of them plays it.</small></span></Button>{/if}
+=======
+    <Button plain class="ask" role="switch" aria-checked={lights.on} onclick={() => setLights(!lights.on)}><i class={['tick', { set: lights.on }]}>{#if lights.on}<Icon name="check" />{/if}</i>The Time Bar Changes with the Colors</Button>
+>>>>>>> add-songs
     <div class="chips sets">
       <Button aria-expanded={changing} onclick={() => { changing = !changing; leaving = false; wrong = said = ''; }}>Change Password</Button>
       <Button onclick={signOut}>Sign Out</Button><Button disabled={busy} onclick={() => run(signOutEverywhere)}>Sign Out Everywhere</Button>
