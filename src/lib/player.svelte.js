@@ -175,8 +175,8 @@ export class Player {
   }
   get #site() { return { youtube: 'YouTube', soundcloud: 'SoundCloud', bandcamp: 'Bandcamp' }[this.where]; }
   say(text) { this.#say(text, 5); }
-  #hush;
-  #say(text, seconds) { clearTimeout(this.#hush); this.note = text; if (seconds) this.#hush = setTimeout(() => { if (this.note === text) this.note = ''; }, seconds * 1000); }
+  #quiet;
+  #say(text, seconds) { clearTimeout(this.#quiet); this.note = text; if (seconds) this.#quiet = setTimeout(() => { if (this.note === text) this.note = ''; }, seconds * 1000); }
   #claim() { this.#wait(); this.#gaveWay = false; this.#tabs?.postMessage('play'); }
   #giveWay() {
     if (!this.song || this.away) return;
