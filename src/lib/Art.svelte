@@ -20,7 +20,7 @@
   import { makeHaze, smearOf, mixLook, LOOKS, KNOBS } from './haze.js';
   import { scene } from './scene.js';
   import { store } from './store.js';
-  import { makeDream } from './dream.js';
+  import { makeDream, led } from './dream.js';
   import cat from './cat.webp';
   import Turn from './Turn.svelte';
   import Icon from './Icon.svelte';
@@ -43,10 +43,11 @@
 
   const touch = matchMedia('(pointer:coarse)').matches;
   const fit = (w, h, most) => { const k = Math.min(1, most / Math.max(w, h)); return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))]; };
-  const now = () => { const k = plain ? 0 : power; return { ...Object.fromEntries(KNOBS.map((n) => [n, knobs[n] * k])), ...Object.fromEntries(['lift', 'trip', 'ripple', 'drain', 'crush', 'rough', 'plate'].map((n) => [n, (look[n] || 0) * k * (['lift', 'trip', 'ripple'].includes(n) ? soft : 1)])), smear: smearOf(look, knobs.blur) * k }; };
+  const worn = $derived(mode === 'made' && made ? led(look, made.seed) : look); // on a wallpaper one color leads, and the haze follows it
+  const now = () => { const k = plain ? 0 : power; return { ...Object.fromEntries(KNOBS.map((n) => [n, knobs[n] * k])), ...Object.fromEntries(['lift', 'trip', 'ripple', 'drain', 'crush', 'rough', 'plate'].map((n) => [n, (worn[n] || 0) * k * (['lift', 'trip', 'ripple'].includes(n) ? soft : 1)])), smear: smearOf(worn, knobs.blur) * k }; };
   let behind = $state(), beat = 0;
   function draw() { paint(); if (behind && (mode !== 'camera' || beat++ % 8 === 0)) behind.getContext('2d').drawImage(canvas, 0, 0, 48, 48); }
-  function paint() { haze?.draw({ look, knobs: now(), seed, taps: mode === 'camera' ? 10 : 24, moment: mode === 'camera' ? (performance.now() % 1000) / 1000 : 0 }); }
+  function paint() { haze?.draw({ look: worn, knobs: now(), seed, taps: mode === 'camera' ? 10 : 24, moment: mode === 'camera' ? (performance.now() % 1000) / 1000 : 0 }); }
   $effect(() => { now(); look; seed; if (mode !== 'camera' && picture) { const id = requestAnimationFrame(draw); return () => cancelAnimationFrame(id); } });
 
   async function ready() {
@@ -104,7 +105,7 @@
     if (!board.haze || !dream) return;
     // The middle of the same picture, so a cover never shows something else than the big one.
     const [pw, ph] = pixels(), k = 168 / Math.min(pw, ph), w = Math.round(pw * k), h = Math.round(ph * k), cut = document.createElement('canvas'), x = cut.getContext('2d'); cut.width = cut.height = 168;
-    all.forEach((l, i) => { if (!stamps[i]) return; x.drawImage(dream.draw({ look: l, ...made }, w, h), (w - 168) / 2, (h - 168) / 2, 168, 168, 0, 0, 168, 168); board.haze.load(cut, 168, 168); board.haze.draw({ look: l, knobs: { ...l, ...pick(l, 0.55), smear: l.smear * 0.55 }, seed, taps: 8 }); stamps[i].getContext('2d').drawImage(board, 0, 0); });
+    all.forEach((l, i) => { if (!stamps[i]) return; x.drawImage(dream.draw({ look: l, ...made }, w, h), (w - 168) / 2, (h - 168) / 2, 168, 168, 0, 0, 168, 168); board.haze.load(cut, 168, 168); const d = led(l, made.seed); board.haze.draw({ look: d, knobs: { ...d, ...pick(l, 0.55), smear: d.smear * 0.55 }, seed, taps: 8 }); stamps[i].getContext('2d').drawImage(board, 0, 0); });
     weave();
   }
   function show(source, w, h, mirrored) { shape = w / h; haze?.load(source, w, h, mirrored); }
