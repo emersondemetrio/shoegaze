@@ -1,6 +1,7 @@
 # Reads the text of YouTube pages for the Add page: names, lengths, descriptions, comments and playlists. Nothing is downloaded.
 # yt-dlp does the reading. It runs alone in its own container, without any data, and only the database can reach it. No key and no account.
 #   /list?id=PL...      every video of a playlist, short
+#   /list?id=RD...&v=   the start of a mix, which YouTube makes from a video and never ends
 #   /videos?ids=a,b     up to 5 videos, with their descriptions and comments
 #   /lengths?ids=a,b    only how long they are: { lengths: { id: seconds } }
 import hashlib, json, os, re, subprocess, threading, time, urllib.error, urllib.parse, urllib.request
@@ -8,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 YT, FROM = os.environ.get('YT_DLP', '/tmp/yt-dlp'), 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/'
-MOST, LONG = 500, 720  # videos of one playlist. Longer than 12 minutes may be many songs
+MOST, MIX, LONG = 500, 25, 720  # videos of one playlist, and of a mix. Longer than 12 minutes may be many songs
 TIMES = re.compile(r'\d{1,3}:[0-5]\d')
 one = threading.Lock()  # one question at a time, YouTube does not like a crowd
 
@@ -61,8 +62,9 @@ def topic(name):
     return re.sub(r'( - Topic|\s+Official)+$', '', name.strip()) + ' - Topic'
 
 
-def whole_list(id):
-    found, said = read('--flat-playlist', '--playlist-end', str(MOST), 'https://www.youtube.com/playlist?list=' + id)
+def whole_list(id, v):
+    mix = id.startswith('RD')
+    found, said = read('--flat-playlist', '--playlist-end', str(MIX if mix else MOST), f'https://www.youtube.com/watch?v={v}&list={id}' if mix else 'https://www.youtube.com/playlist?list=' + id)
     if not found:
         return why(said, 'that playlist is private, or gone')
     seen = {x['id']: x for x in found if x.get('title') not in (None, '[Private video]', '[Deleted video]')}
@@ -71,6 +73,8 @@ def whole_list(id):
         for video, ok in zip(videos, crowd.map(plays, seen)):
             video['embed'], video['more'] = ok, ok and video['len'] > LONG
     name = found[0].get('playlist_title') or ''
+    if mix:
+        name = re.sub(r'^Mix\s+[-–]\s+(.+)$', r'\1 Mix', name)
     if id.startswith('OLAK'):  # a record of YouTube Music: the band is the channel, and only the song is the title
         name = re.sub(r'^Album - ', '', name)
         for video in videos:
@@ -121,7 +125,7 @@ class Server(BaseHTTPRequestHandler):
             if url.path == '/health':
                 x = {'ok': os.path.exists(YT)}
             elif url.path == '/list' and re.fullmatch(r'[\w-]{12,64}', ask.get('id', ''), re.A):
-                x = whole_list(ask['id'])
+                x = whole_list(ask['id'], (re.findall(r'^[\w-]{11}$', ask.get('v', ''), re.A) or [ask['id'][-11:]])[0])
             elif url.path == '/videos' and ids:
                 x = some(ids)
             elif url.path == '/lengths' and ids:

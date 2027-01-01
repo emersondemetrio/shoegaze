@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, readYouTube, readTimes, readVideo } from '../src/lib/add.js';
+import { readAll, splitName, readYouTube, readTimes, readVideo } from '../src/lib/add.js';
 const V = 'KxO10JSWyKI', bands = ['Whirr', 'Slowdive', 'Nothing'], known = (x) => bands.includes(x);
 test('links', () => {
   assert.deepEqual(readYouTube(`https://youtu.be/${V}?si=x`), { video: V, list: '' });
@@ -32,4 +32,11 @@ test('an album, with its list in a comment', () => {
 test('a country is no part of a name', () => {
   const names = ['Candy Claws - Into the Deep Time (One Sun) (USA)', 'Féroces - Sometimes (jamais on ne nous dit ces choses-là)(France)*', 'Hussy (UK) - YLMD', 'A - B (Hong Kong)', 'A - B [USA/Japan]', 'A - B 🇯🇵', 'Slowdive - Alison (Live)', 'Ringo Deathstarr - Two Girls (Demo)'];
   assert.deepEqual(names.map((x) => splitName(x)).map((x) => `${x.artist} | ${x.title}`), ['Candy Claws | Into the Deep Time (One Sun)', 'Féroces | Sometimes (jamais on ne nous dit ces choses-là)', 'Hussy | YLMD', 'A | B', 'A | B', 'A | B', 'Slowdive | Alison (Live)', 'Ringo Deathstarr | Two Girls (Demo)']);
+});
+test('a mix', () => {
+  assert.deepEqual(readYouTube('https://www.youtube.com/watch?v=HqEGTb9aO88&list=RDEML5h-8WX9CVq27J47fdcFuQ&start_radio=1'), { video: 'HqEGTb9aO88', list: 'RDEML5h-8WX9CVq27J47fdcFuQ', mix: 'now' });
+  assert.equal(readYouTube('https://youtu.be/WSUq8bwn_FM?list=RDWSUq8bwn_FM').mix, 'later');
+  const v = (title, by) => ({ v: V, title, by, len: 200, text: '' });
+  const x = readAll({ videos: [v('Ember', 'trauma ray'), v('Clown', 'trauma ray'), v('trauma ray - "Spectre" (Official Video)', 'Dais'), v('Glow', 'SLOW CRUSH'), v('Mellow', 'Whirr')] }, { known, have: () => undefined });
+  assert.deepEqual(x.map(({ rows: [r] }) => `${r.artist} | ${r.title} | ${r.state}`), ['trauma ray | Ember | new', 'trauma ray | Clown | new', 'trauma ray | Spectre | new', 'SLOW CRUSH | Glow | check', 'Whirr | Mellow | new']);
 });

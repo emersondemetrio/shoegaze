@@ -10,8 +10,10 @@ export function readYouTube(text) {
   try { url = new URL(/^https?:/i.test(text.trim()) ? text.trim() : 'https://' + text.trim()); } catch { return null; }
   if (!/(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname)) return null;
   const v = (url.hostname.endsWith('youtu.be') ? url.pathname.slice(1) : url.searchParams.get('v') || /^\/(?:shorts|live|embed)\/([^/]+)/.exec(url.pathname)?.[1] || '').slice(0, 11), list = url.searchParams.get('list') || '';
-  const video = /^[\w-]{11}$/.test(v) ? v : '', real = /^(PL|OLAK|UU|FL)[\w-]{10,}$/.test(list) ? list : '';
-  return video || real ? { video, list: real } : null;
+  const video = /^[\w-]{11}$/.test(v) ? v : '', real = /^(PL|OLAK|UU|FL|RD)[\w-]{10,}$/.test(list) ? list : '';
+  // A mix never ends, and a link keeps it when you only share one video of it. So it is read at once only when the link starts it.
+  const mix = real.startsWith('RD') && !!video;
+  return video || real ? { video, list: real, ...(mix && { mix: real.startsWith('RDEM') || url.searchParams.has('start_radio') ? 'now' : 'later' }) } : null;
 }
 // Some lists say where a band is from: "Band - Song (Japan)". That is no part of the name.
 const COUNTRY = new Set(['usa', 'us', 'u s a', 'u s', 'uk', 'u k', 'england', 'scotland', 'wales', 'northern ireland', 'korea', 'czech republic', 'turkey', 'hong kong', 'macau', 'holland', 'the netherlands', 'brasil', 'españa', 'ivory coast', 'bosnia', 'macedonia', 'burma']);
@@ -20,7 +22,8 @@ const noCountry = (text) => text.replace(/\p{RI}\p{RI}/gu, ' ').replace(/\s*[([]
 export function splitName(text) {
   const clean = trim(text.replace(/^\s*\d{1,3}\s*[.)\]]\s*/, ''));
   const cut = clean.match(/^(.+?)\s+[-–—|~]\s+(.+)$/) || clean.match(/^(.+?)[-–—]\s+(.+)$/) || clean.match(/^(.+?)\s[-–—](.+)$/);
-  return cut ? { artist: trim(noCountry(cut[1])), title: trim(noCountry(cut[2])) } : { artist: '', title: trim(noCountry(clean)) };
+  const unquote = (t) => t.replace(/^["“”'‘](.+)["“”'’]$/, '$1');
+  return cut ? { artist: trim(noCountry(cut[1])), title: unquote(trim(noCountry(cut[2]))) } : { artist: '', title: trim(noCountry(clean)) };
 }
 // "12. Band - Song 3:45", "[3:45] Band - Song", or the name with its time on the next line. Less than three times is no list.
 export function readTimes(text) {
@@ -64,8 +67,12 @@ export function readVideo(video, known = () => false) {
 }
 // Everything a link brought. have(row): the song we have with this name, or undefined. gone: one you took out before.
 export function readAll(found, { known, have }) {
-  return found.videos.filter((x) => x.embed !== false).map((video) => {
+  // Only a song as the title: the channel is the band when we know it, or when it has more of them here.
+  const some = found.videos.filter((x) => x.embed !== false), alone = (x) => !splitName(clean(x.title)).artist, count = new Map();
+  for (const x of some) if (alone(x)) count.set(x.by, (count.get(x.by) || 0) + 1);
+  return some.map((video) => {
     const x = readVideo(video, known);
+    if (x.kind === 'song' && x.rows[0].artist && alone(video) && (known(x.rows[0].artist) || count.get(video.by) > 1)) x.rows[0].sure = true;
     return { ...x, v: video.v, title: video.title, len: video.len, rows: x.rows.map((r, i) => ({ ...r, key: `${video.v} ${i}`, state: stateOf(r, have) })) };
   });
 }

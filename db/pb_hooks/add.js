@@ -5,10 +5,10 @@ const whole = (x) => typeof x === 'number' && x === Math.floor(x) && x >= 0 && x
 
 function read(path) { try { return $http.send({ url: ($os.getenv('YOUTUBE') || 'http://shoegaze-youtube:8080') + path, method: 'GET', timeout: 175 }).json; } catch (error) { return null; } }
 // What a link leads to, as YouTube has it. youtube/server.py reads it. The page makes songs out of it (src/lib/add.js).
-// list: every video of a playlist, short. videos: up to 5 of them, with descriptions and comments.
+// list: every video of a playlist, short. For a mix also the video it starts with. videos: up to 5 of them, with descriptions and comments.
 function look(x) {
   let path;
-  if (x.list) { if (!LIST.test(x.list)) throw new BadRequestError('not a playlist'); path = '/list?id=' + x.list; }
+  if (x.list) { if (!LIST.test(x.list)) throw new BadRequestError('not a playlist'); path = '/list?id=' + x.list + (ID.test(x.video || '') ? '&v=' + x.video : ''); }
   else { if (!Array.isArray(x.videos) || !x.videos.length || x.videos.length > 5 || !x.videos.every((v) => ID.test(v))) throw new BadRequestError('not a video'); path = '/videos?ids=' + x.videos.join(','); }
   const r = read(path);
   if (!r) throw new ApiError(502, 'the part that reads YouTube does not answer', {});
