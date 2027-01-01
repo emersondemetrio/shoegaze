@@ -10,3 +10,4 @@ for (let i = 0; i < all.length; i += 50) {
   await new Promise((go) => setTimeout(go, 500));
 }
 await writeFile('wiki.json', JSON.stringify(out, null, 0)); console.log('on wikipedia', Object.keys(out).length);
+// 
