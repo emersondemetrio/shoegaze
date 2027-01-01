@@ -278,7 +278,9 @@
     player.setQueue(p.songs, p); player.play(s);
   }
   player.onend = () => playBeyond(1);
-  function turn(by) {
+  // Back goes to the start of the song first. Pressed again right there, it is the song before. straight: that one at once.
+  function turn(by, straight) {
+    if (by < 0 && !straight && player.song && player.time > 3) { player.seek(0); if (player.time < 1) return; }
     view.choose();
     if (!player.song) { const [s, p] = player.shuffle === 'all' ? anySong() : player.shuffle ? [fresh(firstSongs), firstList] : [by > 0 && upNext || heard, firstList]; if (s) play(s, p ? p.songs : all, p); return; }
     if (by < 0 && past.at(-1)?.to === player.song) { const x = past.pop(); hop(x.song, x.queue, x.list); } else if (!player.turn(by)) playBeyond(by);

@@ -21,7 +21,7 @@
   const end = (e) => {
     if (!from) return;
     const t = e.changedTouches[0], x = t.clientX - from.clientX, y = t.clientY - from.clientY; from = null;
-    if (Math.abs(x) > 60 && Math.abs(x) > 1.6 * Math.abs(y)) turn(x < 0 ? 1 : -1); else if (y > 90 && y > 1.6 * Math.abs(x)) close();
+    if (Math.abs(x) > 60 && Math.abs(x) > 1.6 * Math.abs(y)) turn(x < 0 ? 1 : -1, true); else if (y > 90 && y > 1.6 * Math.abs(x)) close();
   };
 </script>
 
