@@ -105,6 +105,7 @@ if (process.env.YT) await t('songs from YouTube: only the admin, added and taken
   const look = (x) => api('shoegaze/look', x, token), lines = (x) => (x.match(/\d:[0-5]\d/g) || []).length;
   let r = await look({ videos: [process.env.YT] }); is(r, 200); console.log(r.videos[0].title, r.videos[0].by, lines(r.videos[0].text)); assert.ok(lines(r.videos[0].text) > 3 || r.videos[0].comments.length); assert.equal(r.videos[0].embed, true);
   r = await look({ list: process.env.YT_LIST }); is(r, 200); console.log(r.name, r.videos.length, r.gone, JSON.stringify(r.videos.slice(0, 2)));
+  console.log('length', r.videos[0].len); assert.ok(r.videos[0].len > 3000);
   for (const x of [{ list: 'PLgonegonegonegone' }, { videos: ['?'] }, { videos: ['aaaaaaaaaaa'] }, {}]) { const y = await look(x); is(y, 400); console.log(y.message); }
   const row = (song, title, at) => ({ song, artist: 'Sun Chair', title, album: '', v: 'aaaaaaaaaaa', t: at, e: at + 100 }), A = 'aaaaaaaaa1', B = 'aaaaaaaaa2', wall = async () => api('shoegaze/wall', null, null, 'GET');
   for (const x of [{ rows: [] }, { rows: [{ ...row(A, 'x', 0), v: 'no' }] }, { rows: [row(A, '', 0)] }]) is(await api('shoegaze/add', x, token), 400);
@@ -113,6 +114,10 @@ if (process.env.YT) await t('songs from YouTube: only the admin, added and taken
   assert.deepEqual(r.added, [[A, 'Sun Chair', 'Glass', '', 'aaaaaaaaaaa', 0, 100], [B, 'Sun Chair', '둘', '', 'aaaaaaaaaaa', 180, 280]]); assert.deepEqual(r.lists.zmix1.songs, [A, B]);
   const { list } = await api('shoegaze/added', {}, token); assert.deepEqual(list.map((x) => [x.name, x.songs]), [['Mix', 2]]);
   is(await api('shoegaze/added', { takeBack: list[0].batch }, token), 200); r = await wall(); assert.deepEqual(r.added, []); assert.equal(r.lists.zmix1.gone, true);
+  // One without an end gets it later.
+  is(await api('shoegaze/add', { name: 'x', rows: [{ ...row(A, 'Long', 0), v: process.env.YT, e: 0 }], lists: [] }, token), 200); assert.equal((await wall()).added[0][6], 0);
+  boss = (await api('collections/_superusers/auth-with-password', { identity: me.email, password: me.password })).token; is(await api('crons/shoegaze_lengths', null, boss), 204);
+  for (let i = 0; i < 20 && !r.added?.[0]?.[6]; i++) { await pause(2); r = await wall(); } console.log('end', r.added[0][6]); assert.ok(r.added[0][6] > 3000);
 });
 await t('she can delete her account, the admin cannot', async () => { is(await api('shoegaze/leave', { password: 'x' }, hers), 400); is(await api('shoegaze/leave', { password: me.password }, token), 403); is(await api('shoegaze/leave', { password: she.password }, hers), 200); is(await api('shoegaze/mine', null, hers, 'GET'), 401); });
 console.log(`done: ${ok} ok, ${bad} bad`);

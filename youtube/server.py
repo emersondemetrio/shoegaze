@@ -2,6 +2,7 @@
 # yt-dlp does the reading. It runs alone in its own container, without any data, and only the database can reach it. No key and no account.
 #   /list?id=PL...      every video of a playlist, short
 #   /videos?ids=a,b     up to 5 videos, with their descriptions and comments
+#   /lengths?ids=a,b    only how long they are: { lengths: { id: seconds } }
 import hashlib, json, os, re, subprocess, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -77,6 +78,12 @@ def whole_list(id):
     return {'name': name, 'videos': videos, 'gone': len(found) - len(videos)}
 
 
+def lengths(ids):
+    """The page of a video often hides how long it is. The mix YouTube makes from it starts with the video itself, and says it."""
+    found, _ = read('--flat-playlist', '--playlist-end', '1', *[f'https://www.youtube.com/watch?v={v}&list=RD{v}' for v in ids])
+    return {x['id']: int(x['duration']) for x in found if x.get('id') in ids and x.get('duration')}
+
+
 def some(ids):
     found, said = read('--no-playlist', '--write-comments', '--extractor-args', 'youtube:comment_sort=top;max_comments=40,40,0,0', *['https://www.youtube.com/watch?v=' + v for v in ids])
     videos = []
@@ -93,6 +100,10 @@ def some(ids):
         if len(TIMES.findall(text)) < 3:
             video['comments'] = [c['text'] for c in x.get('comments') or [] if len(TIMES.findall(c.get('text') or '')) > 2][:5]
         videos.append(video)
+    missing = [x['v'] for x in videos if not x['len']]
+    known = lengths(missing) if missing else {}
+    for video in videos:
+        video['len'] = video['len'] or known.get(video['v'], 0)
     return {'name': '', 'videos': videos, 'gone': len(ids) - len(videos)} if videos else why(said, 'that video is private, or gone')
 
 
@@ -113,6 +124,8 @@ class Server(BaseHTTPRequestHandler):
                 x = whole_list(ask['id'])
             elif url.path == '/videos' and ids:
                 x = some(ids)
+            elif url.path == '/lengths' and ids:
+                x = {'lengths': lengths(ids)}
             else:
                 x = {'said': 'not a link'}
         except Exception as error:

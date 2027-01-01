@@ -29,6 +29,7 @@ routerAdd('POST', '/api/shoegaze/added', (e) => {
   if (x.takeBack) takeBack(e.auth, x.takeBack);
   return e.json(200, { list: batches($app) });
 }, $apis.requireAuth('users'), $apis.bodyLimit(1000));
+cronAdd('shoegaze_lengths', '*/10 * * * *', () => { require(`${__hooks}/add.js`).lengths(); });
 // Everybody has their own stars, grades and playlists. For the admin they are the same as the site's.
 routerAdd('GET', '/api/shoegaze/mine', (e) => {
   const { wall } = require(`${__hooks}/lib.js`);

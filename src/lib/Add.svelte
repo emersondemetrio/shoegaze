@@ -71,7 +71,7 @@
     <input class="b" bind:value={r.artist} oninput={() => again(r)} placeholder="Band" aria-label="Band" />
     <span class="st">{r.state === 'here' ? 'Already Here' : r.state === 'check' ? 'Check This One' : ''}</span>
     {#if r.state === 'check' && r.artist && r.title}<Round icon="swap" title="Swap Band and Song" aria-label="Swap Band and Song" onclick={() => turn(r)} />{/if}
-    {#if r.e}<input class="at" value={clock(r.t)} onchange={(e) => time(r, e.target.value)} aria-label="Starts At" />{/if}
+    {#if r.t || rows.some((y) => y.v === r.v && y !== r)}<input class="at" value={clock(r.t)} onchange={(e) => time(r, e.target.value)} aria-label="Starts At" />{/if}
     <Round icon="close" title="Leave It Out" aria-label="Leave Out {r.title}" onclick={() => drop(r)} />
   </div>
 {/snippet}

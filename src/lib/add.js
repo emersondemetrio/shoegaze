@@ -45,13 +45,13 @@ export function readVideo(video, known = () => false) {
   if (!times) {
     // YouTube's own music channels have the band as the channel and only the song as the title.
     const topic = / - Topic$/.test(video.by || ''), artist = topic ? channel : name.artist || channel, title = topic ? clean(video.title) : name.title;
-    return { kind: 'song', name: clean(video.title), rows: [{ v: video.v, t: 0, artist, title, sure: topic || !!name.artist, ...(video.album && { album: video.album }) }] };
+    return { kind: 'song', name: clean(video.title), rows: [{ v: video.v, t: 0, ...(video.len && { e: video.len }), artist, title, sure: topic || !!name.artist, ...(video.album && { album: video.album }) }] };
   }
   const both = times.filter((x) => x.artist).length, mix = both >= times.length * 0.6;
   // "Song - Band" in the whole list: the names on the right are the ones we know.
   const left = times.filter((x) => x.artist && known(x.artist)).length, right = times.filter((x) => x.artist && known(x.title)).length, turned = mix && right > left + 1;
   const rows = times.map((x, i) => {
-    const row = { v: video.v, t: x.t, e: times[i + 1]?.t ?? video.len };
+    const row = { v: video.v, t: x.t, e: times[i + 1]?.t ?? (video.len || undefined) };
     if (!mix) return { ...row, artist: name.artist || channel, album: name.artist ? name.title : clean(video.title), title: x.artist ? `${x.artist} - ${x.title}` : x.title, sure: !!name.artist };
     const [artist, title] = turned ? [x.title, x.artist] : [x.artist, x.title];
     return { ...row, artist, title, sure: !!artist && !(!known(artist) && known(title)) };

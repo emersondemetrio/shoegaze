@@ -3,14 +3,14 @@ const ID = /^[\w-]{11}$/, LIST = /^[\w-]{12,64}$/, SONG = /^[0-9a-f]{10}$/, NAME
 const short = (x, max) => typeof x === 'string' && x.trim().length > 0 && x.length <= max;
 const whole = (x) => typeof x === 'number' && x === Math.floor(x) && x >= 0 && x < 1e6;
 
+function read(path) { try { return $http.send({ url: ($os.getenv('YOUTUBE') || 'http://shoegaze-youtube:8080') + path, method: 'GET', timeout: 175 }).json; } catch (error) { return null; } }
 // What a link leads to, as YouTube has it. youtube/server.py reads it. The page makes songs out of it (src/lib/add.js).
 // list: every video of a playlist, short. videos: up to 5 of them, with descriptions and comments.
 function look(x) {
   let path;
   if (x.list) { if (!LIST.test(x.list)) throw new BadRequestError('not a playlist'); path = '/list?id=' + x.list; }
   else { if (!Array.isArray(x.videos) || !x.videos.length || x.videos.length > 5 || !x.videos.every((v) => ID.test(v))) throw new BadRequestError('not a video'); path = '/videos?ids=' + x.videos.join(','); }
-  let r;
-  try { r = $http.send({ url: ($os.getenv('YOUTUBE') || 'http://shoegaze-youtube:8080') + path, method: 'GET', timeout: 175 }).json; } catch (error) { /* not there */ }
+  const r = read(path);
   if (!r) throw new ApiError(502, 'the part that reads YouTube does not answer', {});
   if (r.said) throw new BadRequestError(r.said);
   return r;
@@ -41,6 +41,13 @@ function add(user, x) {
   save(user, { songs, lists: made });
   return { batch };
 }
+// A song that goes on to the end of its video, and nobody knew where that is. Asked again for a few days (the cron in main.pb.js).
+function lengths() {
+  const rows = $app.findRecordsByFilter('added', 'e = 0 && at > {:since}', 'at', 200, 0, { since: new Date(Date.now() - 3 * 86400000).toISOString() });
+  const ids = rows.map((r) => r.getString('v')).filter((v, i, all) => all.indexOf(v) === i).slice(0, 5);
+  const found = ids.length && (read('/lengths?ids=' + ids.join(',')) || {}).lengths;
+  if (found) for (const r of rows) { const end = found[r.getString('v')]; if (end > r.getInt('t')) { r.set('e', end); $app.save(r); } }
+}
 // Every song that was added, small: [song, band, title, album, video, from, to].
 const added = (app) => app.findRecordsByFilter('added', "id != ''", 'at', 0, 0).map((r) => [r.getString('song'), r.getString('artist'), r.getString('title'), r.getString('album'), r.getString('v'), r.getInt('t'), r.getInt('e')]);
 // What came with each link, the latest first.
@@ -60,4 +67,4 @@ function takeBack(user, batch) {
   require(`${__hooks}/lib.js`).save(user, { lists });
   return { ok: true };
 }
-module.exports = { look, add, added, batches, takeBack };
+module.exports = { look, add, added, batches, takeBack, lengths };

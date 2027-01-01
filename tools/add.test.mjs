@@ -13,8 +13,8 @@ test('times, in the ways people write them', () => {
   assert.deepEqual(readTimes('Whirr - Drain\n0:00 - 3:45\nSlowdive - Alison\n3:45').map((x) => [x.t, x.title]), [[0, 'Drain'], [225, 'Alison']]);
 });
 test('one song', () => {
-  assert.deepEqual(readVideo({ v: V, title: 'Whirr - Drain (Official Video)', by: 'Graveface', len: 300, text: 'out now' }).rows, [{ v: V, t: 0, artist: 'Whirr', title: 'Drain', sure: true }]);
-  assert.deepEqual(readVideo({ v: V, title: 'Drain', by: 'Whirr - Topic', len: 300, text: '' }).rows[0], { v: V, t: 0, artist: 'Whirr', title: 'Drain', sure: true });
+  assert.deepEqual(readVideo({ v: V, title: 'Whirr - Drain (Official Video)', by: 'Graveface', len: 300, text: 'out now' }).rows, [{ v: V, t: 0, e: 300, artist: 'Whirr', title: 'Drain', sure: true }]);
+  assert.deepEqual(readVideo({ v: V, title: 'Drain', by: 'Whirr - Topic', len: 300, text: '' }).rows[0], { v: V, t: 0, e: 300, artist: 'Whirr', title: 'Drain', sure: true });
   assert.equal(readVideo({ v: V, title: 'Drain', by: 'Somebody', len: 300, text: '' }).rows[0].sure, false);
 });
 test('a compilation', () => {
