@@ -19,7 +19,8 @@
   import { onMount, tick } from 'svelte';
   import { makeHaze, smearOf, mixLook, LOOKS, KNOBS } from './haze.js';
   import { scene } from './scene.js';
-  import { makeDream, SCENES } from './dream.js';
+  import { store } from './store.js';
+  import { makeDream, scenesOf } from './dream.js';
   import cat from './cat.webp';
   import Turn from './Turn.svelte';
   import Icon from './Icon.svelte';
@@ -71,6 +72,9 @@
   /* ---------- a wallpaper ---------- */
   // made: its number and what is on it. form: for which screen it is, yours at first.
   let made = $state.raw(null), form = $state(phone.on ? 'phone' : 'computer'), dream = null, bare = $state(false);
+  // shoegazy: guitars, pedals and hair are on the wallpapers. It stays as you left it.
+  let shoegazy = $state(store.get('shoegazy') !== 'off');
+  function gaze() { shoegazy = !shoegazy; store.set('shoegazy', shoegazy ? 'on' : 'off'); make().then(() => { done = shoegazy ? 'Shoegazy On' : 'Shoegazy Off'; }); }
   const fills = $derived(mode === 'made' && form === (phone.on ? 'phone' : 'computer')); // it is as big as the page
   // The size of the file: exactly your screen, or a common one for the other kind.
   function pixels() {
@@ -86,7 +90,7 @@
   async function make() {
     if (busy || !await ready()) return;
     demo?.stop(); stop(); task++; oops = done = '';
-    const others = SCENES.filter((s) => s !== made?.scene), first = mode !== 'made';
+    const others = scenesOf(shoegazy).filter((s) => s !== made?.scene), first = mode !== 'made';
     made = { seed: Math.random(), scene: others[Math.floor(Math.random() * others.length)] };
     mode = 'made'; taken = null; power = 1; choose(first ? LOOKS[Math.floor(Math.random() * LOOKS.length)] : look); reveal(first);
     await tick(); woven();
@@ -290,7 +294,7 @@
     await tick();
     if (!await ready()) { asleep = false; return; }
     asleep = false;
-    if (mode !== 'camera' && picture) { show(picture, picture.width, picture.height, false); draw(); previews(small, small.width, small.height); }
+    if (mode === 'made') woven(); else if (mode !== 'camera' && picture) { show(picture, picture.width, picture.height, false); draw(); previews(small, small.width, small.height); }
   }
 </script>
 
@@ -334,6 +338,7 @@
     <div id="art-do">
       {#if mode === 'made' ? phone.on : mode === 'photo' && phone.on}{@render off()}{/if}
       {#if mode === 'made'}<Round icon="wand" aria-label="Another Wallpaper" title="Another Wallpaper" disabled={!!busy} onclick={make} />
+        <Round class="gaze" icon="sneaker" lamp="pink" on={shoegazy} role="switch" aria-checked={shoegazy} aria-label="Shoegazy" title={shoegazy ? 'Shoegazy On' : 'Shoegazy Off'} disabled={!!busy} onclick={gaze} />
         <Round icon={form === 'phone' ? 'mobile' : 'screen'} aria-label={form === 'phone' ? 'For a Phone' : 'For a Computer'} title={form === 'phone' ? 'For a Phone' : 'For a Computer'} disabled={!!busy} onclick={() => { form = form === 'phone' ? 'computer' : 'phone'; }} />{/if}
       {#if mode === 'photo'}<Round icon="image" aria-label="Another Photo" title="Another Photo" disabled={!!busy} onclick={() => file.click()} />{/if}
       {#if mode === 'camera'}<Round icon="close" aria-label="Close the Camera" title="Close the Camera" onclick={leave} />
