@@ -163,6 +163,12 @@
     // A link into a rabbit hole: the sounds have to be here first.
     if (asked.startsWith('like/') && !rabbit.ready && !rabbit.failed) { wake().then(() => { if (here_() === asked) view.open(); }); return { kind: 'wait', at: asked }; }
     const list = find(asked);
+    // /emerson is /@emerson, when nothing else has that name.
+    if (!list && /^[\w-]{3,20}$/.test(asked)) {
+      const name = asked.toLowerCase();
+      if (person(name)) return { kind: 'person', at: asked, name };
+      if (person(name) === undefined) { meet(name).then(() => { if (here_() === asked) { if (!person(name)) go('', true); view.open(); } }); return { kind: 'wait', at: asked }; }
+    }
     if (!list) return { kind: 'home', at: '' };
     // An old, long link gets its short name.
     if (list.n !== asked) rename(list.n, true);
@@ -507,7 +513,7 @@
   // The tab says what plays (Song • Band), and what page this is when nothing plays (Page | Shoegaze).
   const PAGES = { library: 'Playlists', bands: 'Bands', compilations: 'Compilations', records: 'Records', art: 'Shoegaze Yourself', search: 'Search', account: 'Account', about: 'About', add: 'Add', all: 'All Songs' };
   $effect(() => {
-    const s = player.going ? player.song : null, name = page.song ? `${page.song.title} by ${page.song.name}` : page.list?.name || (page.kind === 'person' ? page.at : PAGES[page.at]);
+    const s = player.going ? player.song : null, name = page.song ? `${page.song.title} by ${page.song.name}` : page.list?.name || (page.kind === 'person' ? '@' + page.name : PAGES[page.at]);
     document.title = s ? `${s.title} • ${s.name}` : name ? `${name} | Shoegaze` : 'Shoegaze';
   });
   onMount(() => {

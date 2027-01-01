@@ -148,7 +148,7 @@ await t('stories: only the admin writes them, everybody reads them', async () =>
 });
 await t('a page with a name: only what was opened, never the rest', async () => {
   const me = (x, who = hers) => api('shoegaze/me', x, who), page = (name, who) => api('shoegaze/person', { name }, who), put = (x) => api('shoegaze/mine', x, hers);
-  is(await me({ name: 'sheher' }, null), 401); for (const name of ['ab', 'a b c', '<b>x', '-abc', 'x'.repeat(21), 'é'.repeat(4)]) is(await me({ name }), 400); for (const name of ['admin', 'Emerson', '@shoegaze']) is(await me({ name }), 409);
+  is(await me({ name: 'sheher' }, null), 401); for (const name of ['ab', 'a b c', '<b>x', '-abc', 'x'.repeat(21), 'é'.repeat(4)]) is(await me({ name }), 400); for (const name of ['admin', 'Emerson', '@shoegaze', 'library']) is(await me({ name }), 409);
   is(await page('sheher'), 404); let r = await me({ name: '@SheHer' }); is(r, 200); assert.deepEqual([r.name, r.stars], ['sheher', false]);
   assert.equal((await api('collections/users/auth-refresh', {}, hers)).record.handle, 'sheher');
   const open = async (...x) => { const { status, cors, ...y } = await page(...x); assert.equal(status, 200, JSON.stringify(y)); return y; };

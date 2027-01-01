@@ -106,17 +106,24 @@ export function previews(root, index, db) {
     return p;
   }
 
+  // /emerson is /@emerson, when nothing else has that name.
+  async function find(at) {
+    await Promise.all([fresh(), meet(at)]);
+    const x = at ? about(at) : null;
+    if (x || !/^[\w-]{3,20}$/.test(at)) return [x, at];
+    await meet('@' + at);
+    return [about('@' + at), '@' + at.toLowerCase()];
+  }
   const plain = index.replace(/<script id="base">.*?<\/script>/, '<base href="/">');
   return {
     // Anything that looks like a page. The site itself knows what to do with the ones it does not have.
     isPage: (at) => /^(?:(?:s|a|like|artist)\/[^/]{1,200}|@[\w-]{3,20}(?:\/[0-9a-z]{4,12})?|[\w-]{1,40})$/.test(at),
     async html(at) {
-      await Promise.all([fresh(), meet(at)]);
-      const x = (at && about(at)) || home, page = x === home ? '' : at;
+      const [known, where] = await find(at), x = known || home, page = known ? where : '';
       const tags = [`<meta name="description" content="${safe(x.text)}">`, ...Object.entries({ type: 'website', site_name: 'Shoegaze', title: x.title, description: x.text, url: SITE + page, image: `${SITE}card/${page || 'home'}.jpg`, 'image:width': 1200, 'image:height': 630 })
         .map(([k, v]) => `<meta property="og:${k}" content="${safe(v)}">`), '<meta name="twitter:card" content="summary_large_image">', `<link rel="canonical" href="${SITE + page}">`].join('\n');
       return plain.replace(/<!--about-->[^]*?<!--\/about-->/, () => tags).replace(/<title>.*?<\/title>/, () => `<title>${x === home ? 'Shoegaze' : safe(x.title) + ' | Shoegaze'}</title>`);
     },
-    async picture(at) { if (at === 'home') return photo; await Promise.all([fresh(), meet(at)]); const x = about(at); return x && draw(x.card); },
+    async picture(at) { if (at === 'home') return photo; const [x] = await find(at); return x && draw(x.card); },
   };
 }
