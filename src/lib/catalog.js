@@ -28,14 +28,21 @@ export const bandLink = (song) => song.band;
 export async function loadCatalog(dead, links_ = {}, out = [], splits = {}, added = []) {
   return makeCatalog(await Promise.all([...['songs', 'links', 'playlists', 'mine', 'moods'].map(read), read('covers').catch(() => undefined)]), dead, links_, out, splits, added);
 }
+// The newest link first, and its songs in their own order.
+function latestOf(fresh) {
+  const links = new Map();
+  for (const { id, from } of fresh) { const some = links.get(from) || []; links.delete(from); links.set(from, [...some, id]); }
+  return [...links.values()].reverse().flat();
+}
 // The server makes one too, for the previews of links (server/preview.js).
 export function makeCatalog([data, links, volumes, mine, moods, covers], dead = [], links_ = {}, out = [], splits = {}, added = []) {
   // Songs from YouTube links: [song, band, title, album, video, from, to, the playlists it came with]. One that is here already gets the video as a spare.
+  const fresh = []; // the ones that were not here before: { id, from: the link it came with }, the oldest first
   if (added.length) {
     const known = new Map(data.songs.map((s) => [s.id, s]));
     for (const [id, artist, title, album, v, t, e, lists] of added) {
       let s = known.get(id);
-      if (!s) { s = { id, artist, title, ...(album && { album }), ...(lists && { came: lists.split(' ') }), videos: [] }; known.set(id, s); data.songs.push(s); }
+      if (!s) { s = { id, artist, title, ...(album && { album }), ...(lists && { came: lists.split(' ') }), videos: [] }; known.set(id, s); data.songs.push(s); fresh.push({ id, from: lists || v }); }
       s.videos ??= [];
       if (!s.videos.some((x) => x.v === v && x.t === t)) s.videos.push({ v, t, ...(e && { e }) });
     }
@@ -96,5 +103,5 @@ export function makeCatalog([data, links, volumes, mine, moods, covers], dead = 
   const full = (l) => l.songs.length;
   const name = (s) => s.artist.replace(/\s+\(\d+\)$/, '');
   const missing = data.songs.filter((s) => !plays(s) && s.title !== 'title unknown').map((s) => ({ ...s, name: name(s), key: sortKey(s.artist) })).sort((a, b) => a.key.localeCompare(b.key, 'en'));
-  return { all, missing, byId, artists, volumes: volumes.playlists.map(list).filter(full), mine: mine.map(list).filter(full), blocked, gone, wholes, expand };
+  return { all, missing, byId, artists, volumes: volumes.playlists.map(list).filter(full), mine: mine.map(list).filter(full), blocked, gone, wholes, expand, latest: latestOf(fresh).flatMap((id) => expand([id])).map((id) => byId.get(id)).filter(Boolean) };
 }

@@ -64,7 +64,7 @@
 
   let { catalog } = $props();
   // svelte-ignore state_referenced_locally
-  const { all, missing, byId, artists, volumes, blocked, gone, wholes } = catalog;
+  const { all, missing, byId, artists, volumes, blocked, gone, wholes, latest } = catalog;
   // svelte-ignore state_referenced_locally
   startLists(catalog);
   const mine = $derived([...ownLists(), ...siteLists()]); // every playlist that is not a compilation
@@ -114,7 +114,9 @@
     if (s === player.song) { player.toggle(); return; }
     orderly(); player.setQueue(songs, diary, i); player.play(s);
   }
-  const own = $derived([favorites, ...(me.who === 'member' ? [editorial] : []), best, diary, most, never, ...(guest() ? [] : [renegades])]);
+  // What came last, from the links that were added. It fills itself: always the last hundred.
+  const added = { n: 'just-added', icon: 'plus', name: 'Just Added', videos: [], empty: 'New songs show up here.', get songs() { return latest.filter((s) => !removed(s) && player.playable(s)).slice(0, 100); } };
+  const own = $derived([favorites, ...(me.who === 'member' ? [editorial] : []), best, ...(added.songs.length ? [added] : []), diary, most, never, ...(guest() ? [] : [renegades])]);
   // The songs you add yourself come first.
   const moods = MOODS.map((m) => ({ n: m, name: m[0].toUpperCase() + m.slice(1), mood: m, videos: [], empty: "Set this mood on a song's page to add it.",
     get songs() { return here().filter((s) => moodsOf(s).includes(m)).sort((a, b) => a.turn - b.turn); } }));
@@ -567,7 +569,7 @@
   const mixed = (some) => some.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   // svelte-ignore state_referenced_locally
   const guesses = mixed([...volumes, ...mine]).slice(0, 14);
-  const quick = $derived([...new Set([favorites, me.who === 'member' ? editorial : best, ...recent.map(find), ...guesses])].filter((p) => p && !p.gone && p.songs.length).slice(0, phone.on ? 6 : 10));
+  const quick = $derived([...new Set([added, favorites, me.who === 'member' ? editorial : best, ...recent.map(find), ...guesses])].filter((p) => p && !p.gone && p.songs.length).slice(0, phone.on ? 6 : 10));
   const newList = () => { if (!wantList(newList)) return; const p = makeList('New Playlist'); go(p.n); setTimeout(() => { editing = true; }, 60); };
   // The songs that came with a playlist (Add) go with it, but not the ones with a star or a grade, or in another playlist.
   function dropList(p) {
