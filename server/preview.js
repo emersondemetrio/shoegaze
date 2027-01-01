@@ -14,13 +14,13 @@ const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 export function previews(root, index, db) {
   const read = (name) => JSON.parse(readFileSync(join(root, 'data', name + '.json')));
   const places = read('bands'), photo = readFileSync(join(root, 'card.jpg')); // the home page has a real photo
-  let all, byId, volumes, bands, lists, wholes, expand, known, mineIds;
+  let all, byId, volumes, bands, lists, wholes, expand, known, mineIds, made;
   // Again when an album was split into its songs, or is one again.
   function build(songs, added = []) {
     const splits = Object.fromEntries(Object.entries(songs).filter(([, x]) => x.split).map(([id, x]) => [id, x.split])), now = JSON.stringify([splits, added]);
     if (now === known) return;
     known = now;
-    const made = makeCatalog(['songs', 'links', 'playlists', 'mine', 'moods', 'covers'].map(read), [], {}, [], splits, added);
+    made = makeCatalog(['songs', 'links', 'playlists', 'mine', 'moods', 'covers'].map(read), [], {}, [], splits, added);
     ({ all, byId, volumes, wholes, expand } = made);
     bands = new Map([...made.artists.values()].map((a) => [a.n, a])); lists = new Map([...volumes, ...made.mine].map((p) => [p.n, p])); mineIds = new Set(made.mine.map((p) => p.n));
   }
@@ -37,6 +37,11 @@ export function previews(root, index, db) {
   const names = (songs) => { const some = [...new Set(songs.map((s) => s.name))]; return some.slice(0, 4).join(', ') + (some.length > 4 ? ' and more' : ''); };
   const listed = (name, songs, paint, mood) => ({ title: name, text: songs.length ? `${count(songs.length)}: ${names(songs)}` : TEXT, card: { name, sub: count(songs.length), paint, mood } });
   const gone = (s) => !!wall.songs[s.id]?.gone;
+  // How a liner note begins, as much as a preview shows. Nothing when there is none.
+  const noted = (at) => {
+    const text = (wall.stories?.[at]?.text || '').replace(/\s+/g, ' ').trim();
+    return text.length <= 220 ? text : text.slice(0, 220).replace(/\s+\S*$/, '').replace(/[,;:.]$/, '') + '…';
+  };
 
   // People and what they opened (/@name). Only the last ones are kept, for a minute.
   const people = new Map(), unsure = new Set();
@@ -71,12 +76,12 @@ export function previews(root, index, db) {
     if (at.startsWith('s/')) {
       const whole = wholes.get(at.slice(2)), s = whole ? { ...whole, year: whole.year } : byId.get(at.slice(2)); if (!s || gone(s)) return null;
       const from = s.album && s.album !== s.title ? `from ${s.album}` : '';
-      return { title: `${s.title} by ${s.name}`, text: [from, s.year].filter(Boolean).join(', ') || TEXT, card: { name: s.title, sub: s.name, on: s.name, paint: s.artist, look: s.cover } };
+      return { title: `${s.title} by ${s.name}`, text: noted('s/' + s.id) || [from, s.year].filter(Boolean).join(', ') || TEXT, card: { name: s.title, sub: s.name, on: s.name, paint: s.artist, look: s.cover } };
     }
     if (at.startsWith('a/')) {
       const a = bands.get(at); if (!a) return null;
       const place = places[artistKey(a.songs[0].artist)]?.place;
-      return { title: a.name, text: [place, count(a.songs.length)].filter(Boolean).join('. '), card: { name: a.name, sub: place || count(a.songs.length), paint: a.songs[0].artist, look: a.songs[0].bandCover } };
+      return { title: a.name, text: noted('b/' + a.songs[0].by) || [place, count(a.songs.length)].filter(Boolean).join('. '), card: { name: a.name, sub: place || count(a.songs.length), paint: a.songs[0].artist, look: a.songs[0].bandCover } };
     }
     const here = all.filter((s) => !gone(s)), saved = wall.lists[at], list = lists.get(at);
     if (saved?.gone) return null;
@@ -88,6 +93,10 @@ export function previews(root, index, db) {
     if (at === 'favorites' || at === 'editorial') return listed('Favorites', has('star'), 'list favorites');
     if (at === 'best') return listed('Best Songs', has('grade'), 'list best');
     if (['hazy', 'colorful', 'dark', 'melancholic'].includes(at)) return listed(at[0].toUpperCase() + at.slice(1), here.filter((s) => (wall.songs[s.id]?.moods || s.guess).includes(at)), 'list ' + at, at);
+    if (at === 'just-added') return listed('Just Added', made.latest.filter((s) => !gone(s)).slice(0, 100), 'list just-added');
+    if (at.startsWith('like/')) { const s = byId.get(at.slice(5)); return s && !gone(s) ? { title: `Like ${s.title}`, text: `Songs that sound like ${s.title} by ${s.name}`, card: { name: `Like ${s.title}`, sub: s.name, on: s.name, paint: s.artist, look: s.cover } } : null; }
+    if (at === 'records') return { title: 'Records', text: TEXT, card: { name: 'Records', sub: 'A record of records', paint: 'list 98' } };
+    if (at === 'search') return { title: 'Search', text: `${count(here.length)}, ${count(bands.size, 'band')}`, card: { name: 'Search', sub: count(here.length), paint: 'list sim' } };
     if (at === 'all') return { title: 'All Songs', text: count(here.length), card: { name: 'All Songs', sub: count(here.length), paint: 'list all' } };
     if (at === 'bands') return { title: 'Bands', text: count(bands.size, 'band'), card: { name: 'Bands', sub: count(bands.size, 'band'), paint: 'list bands' } };
     if (at === 'compilations') return { title: 'Compilations', text: count(volumes.length, 'compilation'), card: { name: 'Compilations', sub: String(volumes.length), paint: 'list 98' } };

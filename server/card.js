@@ -93,11 +93,11 @@ export function card({ name, sub, over, on, paint: from, look, mood, person }) {
   const rgb = new Float32Array(W * H * 3), px = [0, 0, 0], n = seed(from);
   const sky = painted(260, 170, (cv) => dusk(cv, mood, 4 * (n % 60) + 2, 0, 170, true));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { sky(x / W * 259, y / H * 169, px); rgb.set(px, (y * W + x) * 3); }
-  const text = new Float32Array(W * H);
+  const text = new Float32Array(W * H), S = 400, sx = 640, sy = 92;
   if (person) portrait(rgb, text, { name, paint: from, person });
   // The record looks out of its sleeve.
   else {
-  const S = 400, sx = 640, sy = 92, art = painted(200, 200, (cv) => paint(cv, from, false, look)), cx = sx + S * 0.86, cy = sy + S / 2, R = S * 0.47;
+  const art = painted(200, 200, (cv) => paint(cv, from, false, look)), cx = sx + S * 0.86, cy = sy + S / 2, R = S * 0.47;
   art(100, 100, px); const label = [...px];
   for (let y = 0; y < H; y++) for (let x = 560; x < W; x++) {
     const o = (y * W + x) * 3, d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), edge = Math.max(0, Math.min(1, R - d));
