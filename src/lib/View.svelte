@@ -21,7 +21,7 @@
   let together = false; // it shows what plays
   let driven = false;   // the music opened it, not you
   let clicked = false;  // on a link, so the page starts at its top
-  let asked = 0, busy = 0; // when you last chose a song, and when you last touched the page
+  let asked = 0, busy = Date.now(); // when you last chose a song, and when you last touched the page. Opening it counts: a link to a song stays on that song, also when another device plays
   let aim = $state.raw(null); // the song a list has to show
   const places = new Map();
 
