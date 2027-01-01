@@ -30,12 +30,23 @@
     if (!link) { wrong = 'Paste a link to a video or a playlist on YouTube.'; return; }
     wrong = ''; busy = 'Reading';
     if (link.video) { whole = link.list; delete link.list; } else whole = '';
-    const x = await ask('shoegaze/look', link, { signal: AbortSignal.timeout(180000) }).catch(() => ({ said: 'No connection. Try again.' }));
-    busy = '';
-    if (!x.videos) { wrong = x.said || 'That did not work. Try again.'; return; }
+    const read = (what) => ask('shoegaze/look', what, { signal: AbortSignal.timeout(180000) }).catch(() => ({ said: 'No connection. Try again.' }));
+    const x = await read(link.list ? link : { videos: [link.video] });
+    if (!x.videos) { busy = ''; wrong = x.said || 'That did not work. Try again.'; return; }
+    // The long ones of a playlist may be many songs: their descriptions come too, a few at a time.
+    const long = x.videos.filter((v) => v.more).map((v) => v.v), full = new Map();
+    let stopped = '';
+    for (let i = 0; i < long.length && !stopped; i += 4) {
+      busy = `Reading ${i + 1} of ${long.length}`;
+      const y = await read({ videos: long.slice(i, i + 4) });
+      for (const v of y.videos || []) full.set(v.v, v);
+      if (!y.videos && !/gone/.test(y.said || '')) stopped = `YouTube stopped after ${full.size} of ${long.length} long videos. These are the ones it gave.`;
+    }
+    x.videos = x.videos.filter((v) => !v.more || full.has(v.v)).map((v) => (v.more ? { ...full.get(v.v), len: v.len } : v));
+    busy = ''; wrong = stopped;
     found = readAll(x, { known, have }); only = '';
     naming = false; list = x.name || sets[0]?.name || (found.length > 1 ? 'New Songs' : '');
-    if (!found.length) wrong = 'None of these videos can play on other sites.';
+    if (!found.length && !wrong) wrong = 'None of these videos can play on other sites.';
   }
   const play = async (r) => { r.song = have(r)?.id || await songId(r.artist, r.title); playAt($state.snapshot(r)); };
   const again = (r) => { wrong = ''; r.sure = true; r.state = stateOf(r, have); };

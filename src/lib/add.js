@@ -1,5 +1,5 @@
 // Reads what a YouTube link brings: one song, a compilation, a whole album, or a playlist of those. No page code in here.
-// The server asks YouTube (db/pb_hooks) and sends { name, videos: [{ v, title, by, len, text, comments, embed }] }. Here it becomes songs to look at before they are saved.
+// The server reads YouTube (youtube/server.py) and sends { name, videos: [{ v, title, by, len, text, comments, embed }] }. Here it becomes songs to look at before they are saved.
 import { artistKey, fold } from './catalog.js';
 
 const TIME = /(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)(?!\d)/, NOISE = /\s*[([][^)\]]*\b(?:official|video|audio|lyrics?|visuali[sz]er|hd|hq|4k|remaster(?:ed)?|full|album|ep|lp|stream(?:ing)?|premiere|mv|m\/v|shoegaze|dream ?pop|vinyl|live session)\b[^)\]]*[)\]]/gi;
@@ -45,7 +45,7 @@ export function readVideo(video, known = () => false) {
   if (!times) {
     // YouTube's own music channels have the band as the channel and only the song as the title.
     const topic = / - Topic$/.test(video.by || ''), artist = topic ? channel : name.artist || channel, title = topic ? clean(video.title) : name.title;
-    return { kind: 'song', name: clean(video.title), rows: [{ v: video.v, t: 0, artist, title, sure: topic || !!name.artist }] };
+    return { kind: 'song', name: clean(video.title), rows: [{ v: video.v, t: 0, artist, title, sure: topic || !!name.artist, ...(video.album && { album: video.album }) }] };
   }
   const both = times.filter((x) => x.artist).length, mix = both >= times.length * 0.6;
   // "Song - Band" in the whole list: the names on the right are the ones we know.

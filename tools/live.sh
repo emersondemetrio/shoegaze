@@ -3,7 +3,7 @@
 set -euo pipefail
 rm -rf live && mkdir live
 cp server/*.js server/letters.bin src/lib/catalog.js src/lib/skies.js src/lib/split.js live/
-cp -r db live/
+cp -r db youtube live/
 echo '{"type":"module","private":true}' > live/package.json
 echo "$1" > live/version.txt
 VITE_DB=https://db.shoegaze.io npx vite build --outDir live/dist

@@ -189,6 +189,7 @@ Without a photo it can make a wallpaper, as big as your screen. [`src/lib/dream.
 | `src/lib/Add.svelte`, `db/pb_hooks/add.js` | the admin's page that adds songs from a YouTube link |
 | `server/` | the web server, and the pictures of links |
 | `db/` | the database |
+| `youtube/` | reads the names and times of a YouTube link, for that page |
 | `public/data/` | songs, playlists, bands, moods, colors and sound |
 | `tools/` | the scripts that fill in the data |
 

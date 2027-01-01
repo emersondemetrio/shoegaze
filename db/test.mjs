@@ -1,7 +1,6 @@
 // Tries the real database from start to end, on a throwaway copy. Never on the real one: it makes an account.
 //   DB=http://pocketbase:8090 OLD=http://old:8080 node db/test.mjs
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
 const DB = process.env.DB, OLD = process.env.OLD, D = '11111111-1111-4111-8111-111111111111', D2 = '22222222-2222-4222-8222-222222222222', S = 'ff38a2206c', L = '2026-12-29T10:00:00.000Z';
 const ask = async (url, body, token, method = 'POST') => {
   const r = await fetch(url, { method, headers: { 'content-type': 'application/json', origin: 'https://shoegaze.io', ...(token && { authorization: token }) }, ...(body && { body: JSON.stringify(body) }) });
@@ -100,20 +99,13 @@ await t('the admin\'s playlists are the site\'s, and can go and come back', asyn
   is(await api('shoegaze/wall', { lists: { late: { gone: false } } }, token), 200); assert.deepEqual((await api('shoegaze/wall', null, null, 'GET')).lists.late.songs, [S, S]);
   assert.equal((await api('shoegaze/mine', null, hers, 'GET')).lists.late, undefined);
 });
-// A small YouTube of our own (the database needs YOUTUBE_KEY=k and YOUTUBE_API=http://<this machine>:8145).
+// YT: a link to a real compilation is read too (the database needs YOUTUBE=http://<the machine of youtube/server.py>:8080).
 if (process.env.YT) await t('songs from YouTube: only the admin, added and taken back', async () => {
-  const text = '0:00 Sun Chair - Glass\n3:00 Velvet - Fade\n7:00 Whirr - Drain';
-  createServer((q, r) => {
-    const u = new URL(q.url, 'http://x'), gone = u.search.includes('PLgone'), key = q.headers['x-goog-api-key'] === 'k';
-    const x = { '/playlists': { items: [{ snippet: { title: 'Finds é 둘' } }] }, '/playlistItems': { items: [{ contentDetails: { videoId: 'aaaaaaaaaaa' } }, { contentDetails: { videoId: 'goneaaaaaaa' } }] },
-      '/videos': { items: [{ id: 'aaaaaaaaaaa', snippet: { title: 'Mix', channelTitle: 'x', description: u.searchParams.get('id')?.includes('goneaaaaaaa') ? text : '' }, contentDetails: { duration: 'PT1H2M3S' }, status: { embeddable: true } }] },
-      '/commentThreads': { items: [{ snippet: { topLevelComment: { snippet: { textDisplay: text } } } }] } }[u.pathname];
-    r.writeHead(!key ? 403 : gone ? 404 : 200, { 'content-type': 'application/json' }); r.end(JSON.stringify(key && !gone ? x : { error: { errors: [{ reason: 'no' }] } }));
-  }).listen(8145).unref();
   for (const p of ['look', 'add', 'added']) { is(await api('shoegaze/' + p, {}), 401); is(await api('shoegaze/' + p, {}, hers), 403); }
-  let r = await api('shoegaze/look', { list: 'PLabcdefghijkl' }, token); is(r, 200); assert.deepEqual([r.name, r.gone, r.videos[0].len, r.videos[0].text, r.videos[0].comments], ['Finds é 둘', 1, 3723, text, []]);
-  r = await api('shoegaze/look', { video: 'aaaaaaaaaaa' }, token); is(r, 200); assert.deepEqual(r.videos[0].comments, [text]);
-  is(await api('shoegaze/look', { list: 'PLgonegonegone' }, token), 400); is(await api('shoegaze/look', { video: '?' }, token), 400);
+  const look = (x) => api('shoegaze/look', x, token), lines = (x) => (x.match(/\d:[0-5]\d/g) || []).length;
+  let r = await look({ videos: [process.env.YT] }); is(r, 200); console.log(r.videos[0].title, r.videos[0].by, lines(r.videos[0].text)); assert.ok(lines(r.videos[0].text) > 3 || r.videos[0].comments.length); assert.equal(r.videos[0].embed, true);
+  r = await look({ list: process.env.YT_LIST }); is(r, 200); console.log(r.name, r.videos.length, r.gone, JSON.stringify(r.videos.slice(0, 2)));
+  for (const x of [{ list: 'PLgonegonegonegone' }, { videos: ['?'] }, { videos: ['aaaaaaaaaaa'] }, {}]) { const y = await look(x); is(y, 400); console.log(y.message); }
   const row = (song, title, at) => ({ song, artist: 'Sun Chair', title, album: '', v: 'aaaaaaaaaaa', t: at, e: at + 100 }), A = 'aaaaaaaaa1', B = 'aaaaaaaaa2', wall = async () => api('shoegaze/wall', null, null, 'GET');
   for (const x of [{ rows: [] }, { rows: [{ ...row(A, 'x', 0), v: 'no' }] }, { rows: [row(A, '', 0)] }]) is(await api('shoegaze/add', x, token), 400);
   const all = { name: 'Mix', rows: [row(A, 'Glass', 0), row(B, '둘', 180)], lists: [{ id: 'zmix1', name: 'Mix', songs: [A, B] }] };

@@ -1,0 +1,28 @@
+# Reads YouTube for the Add page (server.py). Nobody outside can reach it, only the other projects on my server.
+# Its code comes from the branch "live" when it starts. After a change there: restart this project.
+services:
+  youtube:
+    image: python:3.13-alpine
+    restart: always
+    init: true
+    mem_limit: 384m
+    user: nobody
+    command:
+      - sh
+      - -c
+      - |
+        wget -qO /tmp/live.tgz https://codeload.github.com/emersondemetrio/shoegaze.io/tar.gz/refs/heads/$$BRANCH && tar xzf /tmp/live.tgz -C /tmp --strip-components=1
+        exec python3 /tmp/youtube/server.py
+    environment:
+      BRANCH: live
+    networks:
+      traefik:
+        aliases: [shoegaze-youtube]
+    healthcheck:
+      test: [CMD, wget, -qO-, http://127.0.0.1:8080/health]
+      interval: 60s
+      start_period: 30s
+networks:
+  traefik:
+    name: root_default
+    external: true
