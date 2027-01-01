@@ -16,14 +16,20 @@ fetch(location.pathname, { cache: 'no-cache' }).then((r) => r.text()).then((html
   location.reload();
 }).catch(() => {});
 const start = () => loadWall().then(() => loadCatalog(Object.keys(refused()), pastedLinks(), takenOut(), splits()))
-  .then((catalog) => { target.replaceChildren(); mount(App, { target, props: { catalog } }); })
+  .then((catalog) => {
+    // The loading screen lies over the page and fades away.
+    const wait = document.getElementById('wait');
+    if (wait) { wait.removeAttribute('role'); wait.setAttribute('aria-hidden', 'true'); setTimeout(() => wait.remove(), 1200); }
+    mount(App, { target, props: { catalog } });
+    requestAnimationFrame(() => requestAnimationFrame(() => wait?.classList.add('ready')));
+  })
   .catch((error) => {
     console.error(error);
     const again = document.createElement('button'), text = document.createElement('p');
     text.textContent = navigator.onLine === false ? 'You are offline.' : 'The songs did not load.';
     again.textContent = 'Try Again'; again.onclick = () => location.reload();
-    const box = document.createElement('div'); box.id = 'wait'; box.className = 'failed'; box.append(text, again);
-    target.replaceChildren(box);
+    const box = document.createElement('div'); box.id = 'wait'; box.className = 'failed'; box.append(...['soft', 'sharp'].map((x) => Object.assign(document.createElement('i'), { className: x })), text, again);
+    document.getElementById('wait')?.remove(); target.replaceChildren(box);
   });
 start();
 

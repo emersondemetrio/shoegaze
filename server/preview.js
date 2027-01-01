@@ -12,7 +12,7 @@ const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 
 export function previews(root, index, db) {
   const read = (name) => JSON.parse(readFileSync(join(root, 'data', name + '.json')));
-  const places = read('bands');
+  const places = read('bands'), photo = readFileSync(join(root, 'card.jpg')); // the home page has a real photo
   let all, byId, volumes, bands, lists, wholes, expand, known;
   // Again when an album was split into its songs, or is one again.
   function build(songs) {
@@ -99,6 +99,6 @@ export function previews(root, index, db) {
         .map(([k, v]) => `<meta property="og:${k}" content="${safe(v)}">`), '<meta name="twitter:card" content="summary_large_image">', `<link rel="canonical" href="${SITE + page}">`].join('\n');
       return plain.replace(/<!--about-->[^]*?<!--\/about-->/, () => tags).replace(/<title>.*?<\/title>/, () => `<title>${x === home ? 'Shoegaze' : safe(x.title) + ' | Shoegaze'}</title>`);
     },
-    async picture(at) { await fresh(); const x = at === 'home' ? home : about(at); return x && draw(x.card); },
+    async picture(at) { if (at === 'home') return photo; await fresh(); const x = about(at); return x && draw(x.card); },
   };
 }

@@ -156,6 +156,10 @@ Shoegaze is repetition. Turn on **play similar** and the song you hear becomes t
 - Nine looks are named after records: loveless, colour trip, souvlaki, treasure, stratosphere, nowhere, pipe dreams, around and seabed sunset. They are about how those records feel.
 - The round button on top puts the whole site in the colors of a look. On **Auto** the site takes the colors of the song that plays.
 
+#### The loading screen
+
+The one photo on the site: a guitarist who comes into focus while the songs load. It was made with ChatGPT. It is 13 KB, inside `index.html`, so it is there before anything else.
+
 #### The sky
 
 Noise too, painted on a canvas of 260 x 170 and stretched until it blurs. A new one is painted every 25 seconds, a few rows at a time, and fades in over the old one. If your device asks for less motion, the clouds stay put and only the colors change.

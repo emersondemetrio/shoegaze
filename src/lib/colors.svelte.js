@@ -58,8 +58,6 @@ function put(name) {
   if (made) for (const [key, value] of Object.entries(made.vars)) root.style.setProperty(key, value);
   const top = made ? made.skies[0][0].split(',')[0] : '#50528c';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', top);
-  // For the loading screen of the next visit.
-  store.set('wait', made ? `linear-gradient(${top},${made.skies[0][0].split(',').slice(2, 4)},${made.vars['--h2']} 91%,${made.night})` : '');
   if (name[0] !== '#') store.set('colors', name);
   colors.name = name;
 }
