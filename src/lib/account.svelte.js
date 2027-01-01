@@ -12,10 +12,10 @@ import { myPlays, setOthers, onplay, dropPlays } from './plays.svelte.js';
 
 let kept = {};
 try { kept = JSON.parse(store.get('account')) || {}; } catch { /* signed out */ }
-const state = $state({ token: kept.token || '', email: kept.email || '', admin: !!kept.admin, name: kept.name || '', stars: !!kept.stars, late: false, at: '' }); // name: of your page (/@name). stars: your favorites are on it
+const state = $state({ token: kept.token || '', email: kept.email || '', admin: !!kept.admin, name: kept.name || '', stars: !!kept.stars, fixed: false, down: '', late: false, at: '' }); // name: of your page (/@name). fixed: it is for good. stars: your favorites are on it. down: 'own' or 'yes', taken down by you or by the admin
 export const account = state;
 const keep = () => store.set('account', state.token ? JSON.stringify({ token: state.token, email: state.email, admin: state.admin, name: state.name, stars: state.stars }) : '');
-function forget() { state.token = state.email = state.name = state.at = ''; state.stars = false; state.admin = state.late = false; sent = {}; keep(); setOthers({}); forgetListens(); setWho('guest'); }
+function forget() { state.token = state.email = state.name = state.at = ''; state.stars = state.fixed = false; state.down = ''; state.admin = state.late = false; sent = {}; keep(); setOthers({}); forgetListens(); setWho('guest'); }
 // Nothing of the last person stays for the next one. What they played counts under this browser's old number.
 function clean() { dropMarks(); dropBands(); dropLists(); dropPlays(); forgetListens(true); store.set('device', ''); store.set('owner', ''); sent = {}; }
 
@@ -32,10 +32,11 @@ export async function ask(path, body, more) {
   if (r.status === 401 && token && token === state.token) forget();
   return { status: r.status, said: x.message, ...x };
 }
+const page = (x) => { state.name = x.handle || ''; state.stars = x.stars === 'yes'; state.fixed = !state.admin && !!x.handle && x.named === 'yes'; state.down = x.hidden || ''; };
 const inside = ({ token, record }) => {
   if (store.get('owner') && store.get('owner') !== record.id) clean();
   store.set('owner', record.id);
-  state.token = token; state.email = record.email; state.admin = record.role === 'admin'; state.name = record.handle || ''; state.stars = record.stars === 'yes'; keep(); setWho(state.admin ? 'admin' : 'member');
+  state.token = token; state.email = record.email; state.admin = record.role === 'admin'; page(record); keep(); setWho(state.admin ? 'admin' : 'member');
   // The colors are the same on all your devices. A new account takes the ones that are on.
   if (record.colors) wearQuietly(record.colors); else if (record.colors === '') ask('shoegaze/colors', { name: colors.auto ? 'auto' : colors.name }).catch(() => {});
   if (record.sync) synced(record.sync === 'on');
@@ -72,11 +73,11 @@ export const signUp = (email, password) => tried(async () => {
   const x = await ask('shoegaze/join', { email, password });
   return x.status === 200 ? signIn(email, password) : problem(x, true);
 });
-// The name of your page, and whether your favorites are on it.
+// The name of your page, whether it is up, and whether your favorites are on it.
 export const saveMe = (x) => tried(async () => {
   const y = await ask('shoegaze/me', x);
   if (y.status !== 200) return problem(y, true);
-  state.name = y.name; state.stars = y.stars; keep();
+  page(y); keep();
   return '';
 });
 export async function signOut() {

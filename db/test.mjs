@@ -149,7 +149,9 @@ await t('stories: only the admin writes them, everybody reads them', async () =>
 await t('a page with a name: only what was opened, never the rest', async () => {
   const me = (x, who = hers) => api('shoegaze/me', x, who), page = (name, who) => api('shoegaze/person', { name }, who), put = (x) => api('shoegaze/mine', x, hers);
   is(await me({ name: 'sheher' }, null), 401); for (const name of ['ab', 'a b c', '<b>x', '-abc', 'x'.repeat(21), 'é'.repeat(4)]) is(await me({ name }), 400); for (const name of ['admin', 'Emerson', '@shoegaze', 'library']) is(await me({ name }), 409);
-  is(await page('sheher'), 404); let r = await me({ name: '@SheHer' }); is(r, 200); assert.deepEqual([r.name, r.stars], ['sheher', false]);
+  is(await page('sheher'), 404); let r = await me({ name: '@SheHer' }); is(r, 200); assert.deepEqual([r.handle, r.stars, r.named, r.hidden], ['sheher', '', 'yes', '']);
+  // For good.
+  is(await me({ name: 'another' }), 403); is(await me({ name: '' }), 400); is(await me({ name: 'sheher' }), 200); is(await page('another'), 404);
   assert.equal((await api('collections/users/auth-refresh', {}, hers)).record.handle, 'sheher');
   const open = async (...x) => { const { status, cors, ...y } = await page(...x); assert.equal(status, 200, JSON.stringify(y)); return y; };
   assert.deepEqual(await open('SheHer'), { name: 'sheher', admin: false, lists: [], stars: null });
@@ -166,7 +168,10 @@ await t('a page with a name: only what was opened, never the rest', async () => 
   is(await me({ stars: false }, token), 200); assert.equal((await open('emerson')).stars, null); is(await me({ stars: true }, token), 200);
   is(await api('shoegaze/hide', { name: 'sheher', hidden: true }, hers), 403); is(await api('shoegaze/hide', { name: 'emerson', hidden: true }, token), 404); is(await api('shoegaze/hide', { name: 'sheher', hidden: true }, token), 200);
   is(await page('sheher'), 404); assert.equal((await open('sheher', token)).hidden, true); assert.equal((await open('sheher', hers)).hidden, true); is(await api('shoegaze/hide', { name: 'sheher', hidden: false }, token), 200); is(await page('sheher'), 200);
-  is(await me({ name: '' }), 200); is(await page('sheher'), 404); is(await page(''), 404); is(await me({ name: '' }, token), 200); is(await me({ name: 'sheher' }), 200);
+  // Down, only she sees it, and the admin cannot put it back.
+  is(await me({ down: 'x' }), 400); is(await me({ down: true }), 200); is(await page('sheher'), 404); is(await page('sheher', token), 404); assert.equal((await open('sheher', hers)).hidden, true); is(await api('shoegaze/hide', { name: 'sheher', hidden: false }, token), 404); is(await me({ down: false }), 200); is(await page('sheher'), 200);
+  is(await api('shoegaze/hide', { name: 'sheher', hidden: true }, token), 200); is(await me({ down: false }), 403); is(await api('shoegaze/hide', { name: 'sheher', hidden: false }, token), 200); is(await page(''), 404);
+  is(await me({ name: 'the-admin' }, token), 200); is(await me({ name: 'emerson' }, token), 200);
 });
 await t('she can delete her account, the admin cannot', async () => { is(await api('shoegaze/leave', { password: 'x' }, hers), 400); is(await api('shoegaze/leave', { password: me.password }, token), 403); is(await api('shoegaze/leave', { password: she.password }, hers), 200); is(await api('shoegaze/mine', null, hers, 'GET'), 401); is(await api('shoegaze/person', { name: 'sheher' }), 404); });
 console.log(`done: ${ok} ok, ${bad} bad`);
