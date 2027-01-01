@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 YT, FROM = os.environ.get('YT_DLP', '/tmp/yt-dlp'), 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/'
 MOST, MIX, LONG = 500, 25, 720  # videos of one playlist, and of a mix. Longer than 12 minutes may be many songs
-TIMES = re.compile(r'\d{1,3}:[0-5]\d')
+TIMES = re.compile(r'\d{0,3}:[0-5]\d')
 one = threading.Lock()  # one question at a time, YouTube does not like a crowd
 
 
@@ -102,7 +102,7 @@ def some(ids):
             video['by'] = topic(band.group(1) if band else video['by'])
         # Without times in the description, somebody may have written them in a comment.
         if len(TIMES.findall(text)) < 3:
-            video['comments'] = [c['text'] for c in x.get('comments') or [] if len(TIMES.findall(c.get('text') or '')) > 2][:5]
+            video['comments'] = sorted((c['text'] for c in x.get('comments') or [] if len(TIMES.findall(c.get('text') or '')) > 1), key=lambda c: -len(TIMES.findall(c)))[:8]
         videos.append(video)
     missing = [x['v'] for x in videos if not x['len']]
     known = lengths(missing) if missing else {}

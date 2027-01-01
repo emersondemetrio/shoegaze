@@ -22,3 +22,6 @@ test('the songs of an album take its place, and nothing else changes', () => {
   assert.deepEqual(songsOf(before.byId.get(id), { ...split, songs: split.songs.map((x) => ({ ...x, t: x.t + 1 })) }).map((s) => s.id), whole.songs.map((s) => s.id));
   const list = (c) => c.mine.find((p) => p.n === 'kx7z').ids; assert.equal(list(after).length, list(before).length + 2); assert.equal(list(after).indexOf(whole.songs[0].id), list(before).indexOf(id));
 });
+test('a list copied from YouTube, with links for times', () => {
+  assert.deepEqual(readList("[:00](https://www.youtube.com/watch?v=WSUq8bwn_FM) - Affliction\n[4:49](https://www.youtube.com/watch?v=WSUq8bwn_FM&t=289s) - I Haven't Forgotten About You"), [{ t: 0, title: 'Affliction' }, { t: 289, title: "I Haven't Forgotten About You" }]);
+});

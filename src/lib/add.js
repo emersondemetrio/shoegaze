@@ -1,8 +1,9 @@
 // Reads what a YouTube link brings: one song, a compilation, a whole album, or a playlist of those. No page code in here.
 // The server reads YouTube (youtube/server.py) and sends { name, videos: [{ v, title, by, len, text, comments, embed }] }. Here it becomes songs to look at before they are saved.
 import { artistKey, fold } from './catalog.js';
+import { tidy } from './split.js';
 
-const TIME = /(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)(?!\d)/, NOISE = /\s*[([][^)\]]*\b(?:official|video|audio|lyrics?|visuali[sz]er|hd|hq|4k|remaster(?:ed)?|full|album|ep|lp|stream(?:ing)?|premiere|mv|m\/v|shoegaze|dream ?pop|vinyl|live session)\b[^)\]]*[)\]]/gi;
+const TIME = /(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)(?!\d)/, NOISE = /\s*[([][^)\]]*\b(?:official|video|audio|lyrics?|visuali[sz]er|hd|hq|4k|remaster(?:ed)?|full|album|ep|lp|stream(?:ing)?|premiere|mv|m\/v|shoegaze|dream ?pop|vinyl|live session|original (?:music|song))\b[^)\]]*[)\]]/gi;
 const trim = (t) => t.replace(/^[\s\-–—|~:.,•·]+|[\s\-–—|~:,•·]+$/g, '').replace(/\s+/g, ' ').trim();
 // "https://youtu.be/ID?list=..." and all the other ways to write it. first: what it is when it has a video and a playlist. The other one is offered.
 export function readYouTube(text) {
@@ -29,7 +30,7 @@ export function splitName(text) {
 export function readTimes(text) {
   const out = [];
   let before = '';
-  for (const raw of String(text || '').split('\n')) {
+  for (const raw of tidy(text).split('\n')) {
     const line = raw.trim(), time = line.match(TIME);
     if (time) {
       const rest = trim((line.slice(0, time.index) + ' ' + line.slice(time.index + time[0].length)).replace(TIME, ' ').replace(/[([]\s*[-–]?\s*[)\]]/g, ' '));
@@ -45,9 +46,11 @@ const clean = (title) => trim(title.replace(NOISE, ' ')) || title;
 
 // One video as songs. kind: 'song', 'mix' (many bands) or 'album' (one band). known(name): whether the site has a band of that name.
 export function readVideo(video, known = () => false) {
-  const lists = [video.text, ...(video.comments || [])].map(readTimes).filter((x) => x.length > 2 && x.at(-1).t < (video.len || Infinity));
+  // Two songs are a list too, when it starts at 0:00 and the title of the video has one of the names.
+  const two = (x) => x.length === 2 && !x[0].t && x.some((y) => fold(y.title) && ` ${fold(video.title)} `.includes(` ${fold(y.title)} `));
+  const real = (x) => (x.length > 2 || two(x)) && x.at(-1).t < (video.len || Infinity), lists = [video.text, ...(video.comments || [])].map(readTimes).filter(real);
   // The description first. A comment only when it has none, and then the longest one.
-  const times = readTimes(video.text).length > 2 ? lists[0] : lists.sort((a, b) => b.length - a.length)[0];
+  const times = real(readTimes(video.text)) ? lists[0] : lists.sort((a, b) => b.length - a.length)[0];
   const name = splitName(clean(video.title)), channel = trim((video.by || '').replace(/\s+-\s+Topic$|\s*(?:VEVO|Official)$/i, ''));
   if (!times) {
     // YouTube's own music channels have the band as the channel and only the song as the title.
@@ -63,7 +66,15 @@ export function readVideo(video, known = () => false) {
     const [artist, title] = turned ? [x.title, x.artist] : [x.artist, x.title];
     return { ...row, artist, title, sure: !!artist && !(!known(artist) && known(title)) };
   });
+  // Two songs are not a record.
+  if (rows.length === 2) return { kind: 'song', name: clean(video.title), rows: rows.map(({ album, ...r }) => r) };
   return { kind: mix ? 'mix' : 'album', name: mix ? clean(video.title) : rows[0].album, rows };
+}
+// One song that is more than one, cut by hand. songs: [{ t, title }]. Three or more are a record, with the old name.
+export function cut(x, songs, have) {
+  const [whole] = x.rows, album = songs.length > 2 ? whole.title : '';
+  const rows = songs.map(({ t, title }, i) => { const r = { v: x.v, t, e: songs[i + 1]?.t ?? whole.e, artist: whole.artist, title, sure: true, ...(album && { album }) }; return { ...r, key: `${x.v} cut ${i}`, state: stateOf(r, have) }; });
+  return { ...x, kind: album ? 'album' : 'song', name: whole.title, rows };
 }
 // Everything a link brought. have(row): the song we have with this name, or undefined. gone: one you took out before.
 export function readAll(found, { known, have }) {
@@ -72,7 +83,7 @@ export function readAll(found, { known, have }) {
   for (const x of some) if (alone(x)) count.set(x.by, (count.get(x.by) || 0) + 1);
   return some.map((video) => {
     const x = readVideo(video, known);
-    if (x.kind === 'song' && x.rows[0].artist && alone(video) && (known(x.rows[0].artist) || count.get(video.by) > 1)) x.rows[0].sure = true;
+    if (x.kind === 'song' && x.rows[0].artist && alone(video) && (known(x.rows[0].artist) || count.get(video.by) > 1)) for (const r of x.rows) r.sure = true;
     return { ...x, v: video.v, title: video.title, len: video.len, rows: x.rows.map((r, i) => ({ ...r, key: `${video.v} ${i}`, state: stateOf(r, have) })) };
   });
 }

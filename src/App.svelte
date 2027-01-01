@@ -425,11 +425,11 @@
     player.setQueue(some.length > 1 ? some : p ? p.songs : all, p);
     player.play(s, Math.max(0, second - at(s)));
   }
-  // A song from a YouTube link that is not saved yet, from its second. Nothing follows it.
-  function playAt1(r) {
+  // A song from a YouTube link that is not saved yet, from its second, or from another second of the video. Nothing follows it.
+  function playAt1(r, second) {
     const s = { id: r.song, artist: r.artist || '', name: r.artist || '', title: r.title || '', by: artistKey(r.artist || ''), links: {}, artistLinks: {}, guess: [], videos: [{ v: r.v, t: r.t, e: r.e || undefined }] };
-    if (player.song?.id === s.id) { player.toggle(); return; }
-    justThis(); player.setQueue([s], null); player.play(s);
+    if (second === undefined && player.song?.id === s.id) { player.toggle(); return; }
+    justThis(); player.setQueue([s], null); player.play(s, Math.max(0, (second ?? r.t) - r.t));
   }
   // The songs are made when the site loads, so it loads again, on the first one.
   async function saveSplit(whole, split) {
@@ -617,7 +617,7 @@
     {#snippet account()}<Account {player} {playFrom} playList={tapList} rate={openRate} icon={iconOf} latest={heardAll.slice(0, 5)} lists={own.filter((p) => p !== editorial && p.songs.length)} bands={[...artists.values()].filter((a) => follows(a.songs[0].by))}
       numbers={[[numbers.plays, 'plays', 'history'], [numbers.songs, 'songs', 'most-played'], [numbers.bands, 'bands', 'bands'], [favorites.songs.length, 'favorites', 'favorites']]} />{/snippet}
     {#snippet history()}<History list={diary} plays={heardAll} total={listenCount()} {player} play={() => tapList(diary)} {playFrom} random={() => mixList(diary)} rate={openRate} />{/snippet}
-    {#snippet add()}<Add all={[...everySong.values()]} ask={askDatabase} playAt={playAt1} done={(to) => location.assign(linkTo(to))} />{/snippet}
+    {#snippet add()}<Add all={[...everySong.values()]} ask={askDatabase} playAt={playAt1} split={(...x) => splitter.open(...x)} done={(to) => location.assign(linkTo(to))} />{/snippet}
     {#snippet about()}<About count={playable(all).length} tofind={unfound.songs.length} />{/snippet}
     {#snippet wait()}<Top name="Loading" />{/snippet}
     {#snippet art()}<Art />{/snippet}

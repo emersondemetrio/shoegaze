@@ -7,10 +7,10 @@
   import Round from './Round.svelte';
   import Sleeve from '../desk/Sleeve.svelte';
   import { clock, seconds } from './split.js';
-  import { readAll, readYouTube, stateOf, same, songId, toSave } from './add.js';
+  import { cut, readAll, readYouTube, stateOf, same, songId, toSave } from './add.js';
   import { newName } from './lists.svelte.js';
   import { phone } from './phone.svelte.js';
-  let { all, ask, playAt, done } = $props(); // all: every song, also the ones without a video. ask(path, body): the database. playAt(row): plays a second of a video that is not here yet
+  let { all, ask, playAt, split, done } = $props(); // all: every song, also the ones without a video. ask(path, body): the database. playAt(row, second): plays a video that is not here yet. split: opens the box that cuts a video into songs
   const here = $derived(new Map(all.map((s) => [same({ artist: s.artist, title: s.title }), s]))), names = $derived(new Set(all.map((s) => s.by)));
   const have = (r) => here.get(same(r)), known = (name) => names.has(same({ artist: name, title: '' }).slice(0, -1));
   let text = $state(''), busy = $state(''), wrong = $state(''), found = $state([]), only = $state(''), list = $state(''), naming = $state(false);
@@ -58,6 +58,12 @@
   const again = (r) => { wrong = ''; r.sure = true; r.state = stateOf(r, have); };
   const turn = (r) => { [r.artist, r.title] = [r.title, r.artist]; again(r); };
   const drop = (r) => { for (const x of found) x.rows = x.rows.filter((y) => y !== r); found = found.filter((x) => x.rows.length); };
+  // One video, one row, and long enough to be more.
+  const cuttable = (r) => found.find((x) => x.v === r.v && x.kind === 'song' && x.rows.length === 1 && !(x.len && x.len < 360));
+  const scissors = (r) => split({ id: 'new ' + r.v, artist: r.artist, name: r.artist, title: r.title, videos: [{ v: r.v, t: r.t, e: r.e }] }, {
+    playAt: async (_, second) => playAt({ ...$state.snapshot(r), song: have(r)?.id || await songId(r.artist, r.title) }, second),
+    save: (_, { songs: cuts }) => { found = found.map((x) => (x.v === r.v ? cut($state.snapshot(x), cuts, have) : x)); if (found.length === 1 && found[0].kind !== 'song') list = found[0].name; },
+  });
   const time = (r, value) => { const t = seconds(value); if (t !== null) r.t = t; };
   async function save() {
     if (count('check') && rows.some((r) => !r.artist.trim() || !r.title.trim())) { only = 'check'; wrong = 'A song here has no name or no band. Write it, or leave it out.'; return; }
@@ -77,6 +83,7 @@
     <input class="b" bind:value={r.artist} oninput={() => again(r)} placeholder="Band" aria-label="Band" />
     <span class="st">{r.state === 'here' ? 'Already Here' : r.state === 'check' ? 'Check This One' : ''}</span>
     {#if r.state === 'check' && r.artist && r.title}<Round icon="swap" title="Swap Band and Song" aria-label="Swap Band and Song" onclick={() => turn(r)} />{/if}
+    {#if cuttable(r)}<Round icon="cut" title="Split the Video into Its Songs" aria-label="Split the Video into Its Songs" onclick={() => scissors(r)} />{/if}
     {#if r.t || rows.some((y) => y.v === r.v && y !== r)}<input class="at" value={clock(r.t)} onchange={(e) => time(r, e.target.value)} aria-label="Starts At" />{/if}
     <Round icon="close" title="Leave It Out" aria-label="Leave Out {r.title}" onclick={() => drop(r)} />
   </div>

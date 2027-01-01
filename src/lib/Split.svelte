@@ -5,8 +5,8 @@
   import Round from './Round.svelte';
   import Modal from './Modal.svelte';
   import { clock, seconds, readList, lookUp } from './split.js';
-  let { player, playAt, save } = $props(); // playAt: plays the album from a second of its video
-  let box = $state(), whole = $state.raw(null), rows = $state([]), text = $state(null), busy = $state(false), says = $state(''), was = false, n = 0;
+  let { player, playAt: playIt, save: saveIt } = $props(); // playAt: plays the album from a second of its video
+  let box = $state(), whole = $state.raw(null), rows = $state([]), text = $state(null), other = $state.raw({}), busy = $state(false), says = $state(''), was = false, n = 0;
   const video = $derived(whole?.videos.find((x) => x.v === whole.split?.v) || whole?.videos.find((x) => !x.on));
   // The second of the video that plays now, if it is this one.
   const now = $derived(player.song && !player.kept && player.video?.v === video?.v ? player.video.t + player.time : null);
@@ -15,7 +15,9 @@
   const good = $derived(rows.map((r) => ({ t: seconds(r.time), title: r.title.trim() })));
   const wrong = $derived(good.findIndex((x) => x.t === null || !x.title || x.t < start || (end && x.t >= end)));
   const on = $derived(now === null ? -1 : good.reduce((best, x, i) => (x.t !== null && x.t <= now + 0.5 && (best < 0 || x.t >= good[best].t) ? i : best), -1));
-  export function open(song) { whole = song; was = !!song.split; rows = (song.split?.songs || []).map(row); text = null; says = ''; busy = false; box.showModal(); }
+  const playAt = (...x) => (other.playAt || playIt)(...x), save = (...x) => { if (other.save) { box.close(); other.save(...x); } else saveIt(...x); };
+  // more: another playAt and save, for a video that is not here yet (Add.svelte).
+  export function open(song, more = {}) { whole = song; other = more; was = !!song.split; rows = (song.split?.songs || []).map(row); text = null; says = ''; busy = false; box.showModal(); }
   async function find() {
     busy = true; says = '';
     const x = await lookUp(whole.artist, whole.title, end - start).catch(() => null), it = whole;

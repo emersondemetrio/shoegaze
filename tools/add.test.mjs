@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readAll, splitName, readYouTube, readTimes, readVideo } from '../src/lib/add.js';
+import { cut, readAll, splitName, readYouTube, readTimes, readVideo } from '../src/lib/add.js';
 const V = 'KxO10JSWyKI', bands = ['Whirr', 'Slowdive', 'Nothing'], known = (x) => bands.includes(x);
 test('links', () => {
   assert.deepEqual(readYouTube(`https://youtu.be/${V}?si=x`), { video: V, list: '' });
@@ -40,4 +40,12 @@ test('a mix', () => {
   const v = (title, by) => ({ v: V, title, by, len: 200, text: '' });
   const x = readAll({ videos: [v('Ember', 'trauma ray'), v('Clown', 'trauma ray'), v('trauma ray - "Spectre" (Official Video)', 'Dais'), v('Glow', 'SLOW CRUSH'), v('Mellow', 'Whirr')] }, { known, have: () => undefined });
   assert.deepEqual(x.map(({ rows: [r] }) => `${r.artist} | ${r.title} | ${r.state}`), ['trauma ray | Ember | new', 'trauma ray | Clown | new', 'trauma ray | Spectre | new', 'SLOW CRUSH | Glow | check', 'Whirr | Mellow | new']);
+});
+test('two songs in one video', () => {
+  const video = { v: V, title: 'Affliction / I Havent Forgotten About You (Original Music)', by: 'Kmac2021', len: 0, text: 'read this' }, comments = ['0:00 wow\n2:10 this part', ":00 - Affliction\n4:49 - I Haven't Forgotten About You"];
+  const x = readVideo({ ...video, comments });
+  assert.equal(x.kind, 'song'); assert.deepEqual(x.rows.map((r) => [r.t, r.e, r.artist, r.title, r.album]), [[0, 289, 'Kmac2021', 'Affliction', undefined], [289, undefined, 'Kmac2021', "I Haven't Forgotten About You", undefined]]);
+  assert.deepEqual(readVideo({ ...video, comments: comments.slice(0, 1) }).rows.map((r) => r.title), ['Affliction / I Havent Forgotten About You']);
+  const one = { ...readVideo(video), v: V };
+  assert.deepEqual(cut(one, [{ t: 0, title: 'A' }, { t: 289, title: 'B' }], () => undefined).rows.map((r) => [r.t, r.e, r.title, r.state]), [[0, 289, 'A', 'new'], [289, undefined, 'B', 'new']]);
 });

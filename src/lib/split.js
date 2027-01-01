@@ -2,11 +2,14 @@
 export const clock = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 export const seconds = (text) => { const m = String(text).trim().match(/^(?:(\d+):)?(\d{1,3}):([0-5]\d)$/); return m ? Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) : null; };
 
+// Copied from YouTube, a time is often a link, and the first one is sometimes ":00".
+export const tidy = (text) => String(text ?? '').replace(/\[([^\]]*)\]\(https?:[^)\s]*\)/g, '$1').replace(/https?:\/\/\S+/g, ' ').replace(/(?<![\d:]):(?=[0-5]\d(?!\d))/g, '0:');
+
 // Reads a list as people write it: "0:00 Name", "01. Name [03:12]", "3:45 - 7:20 Name". Lines without a time are left out.
 // Times that do not go up are how long each song is, so they are added up.
 export function readList(text) {
   const out = [];
-  for (const line of String(text).split('\n')) {
+  for (const line of tidy(text).split('\n')) {
     const times = [...line.matchAll(/(?:\d+:)?\d{1,3}:[0-5]\d/g)].map((m) => m[0]);
     if (!times.length) continue;
     let title = line; for (const x of times) title = title.replace(x, ' ');
