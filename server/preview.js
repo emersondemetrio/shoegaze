@@ -37,7 +37,25 @@ export function previews(root, index, db) {
   const listed = (name, songs, paint, mood) => ({ title: name, text: songs.length ? `${count(songs.length)}: ${names(songs)}` : TEXT, card: { name, sub: count(songs.length), paint, mood } });
   const gone = (s) => !!wall.songs[s.id]?.gone;
 
+  // People and what they opened (/@name). Only the last ones are kept, for a minute.
+  const people = new Map();
+  async function meet(at) {
+    if (at[0] !== '@') return;
+    const name = at.slice(1).split('/')[0].toLowerCase(), old = people.get(name);
+    if (old && Date.now() - old.asked < 60000) return;
+    const who = await fetch(db + '/api/shoegaze/person', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }), signal: AbortSignal.timeout(2500) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    people.delete(name); people.set(name, { asked: Date.now(), who });
+    if (people.size > 500) people.delete(people.keys().next().value);
+  }
   function about(at) {
+    if (at[0] === '@') {
+      const [name, id] = at.slice(1).toLowerCase().split('/'), who = people.get(name)?.who;
+      if (!who) return null;
+      const songs = (ids) => expand(ids).map((x) => byId.get(x)).filter((s) => s && !gone(s)), list = id === 'favorites' ? who.stars && { name: 'Favorites', songs: who.stars } : id && who.lists.find((l) => l.id === id);
+      if (list) { const x = listed(list.name, songs(list.songs), `list ${at}`); return { ...x, title: `${list.name} by @${who.name}` }; }
+      const has = [who.lists.length && count(who.lists.length, 'playlist'), who.stars?.length && count(songs(who.stars).length, 'favorite')].filter(Boolean).join(', ');
+      return { title: `@${who.name}`, text: has || TEXT, card: { name: who.name, sub: has || undefined, paint: 'you ' + who.name } };
+    }
     if (at.startsWith('s/')) {
       const whole = wholes.get(at.slice(2)), s = whole ? { ...whole, year: whole.year } : byId.get(at.slice(2)); if (!s || gone(s)) return null;
       const from = s.album && s.album !== s.title ? `from ${s.album}` : '';
@@ -91,14 +109,14 @@ export function previews(root, index, db) {
   const plain = index.replace(/<script id="base">.*?<\/script>/, '<base href="/">');
   return {
     // Anything that looks like a page. The site itself knows what to do with the ones it does not have.
-    isPage: (at) => /^(?:(?:s|a|like|artist)\/[^/]{1,200}|[\w-]{1,40})$/.test(at),
+    isPage: (at) => /^(?:(?:s|a|like|artist)\/[^/]{1,200}|@[\w-]{3,20}(?:\/[0-9a-z]{4,12})?|[\w-]{1,40})$/.test(at),
     async html(at) {
-      await fresh();
+      await Promise.all([fresh(), meet(at)]);
       const x = (at && about(at)) || home, page = x === home ? '' : at;
       const tags = [`<meta name="description" content="${safe(x.text)}">`, ...Object.entries({ type: 'website', site_name: 'Shoegaze', title: x.title, description: x.text, url: SITE + page, image: `${SITE}card/${page || 'home'}.jpg`, 'image:width': 1200, 'image:height': 630 })
         .map(([k, v]) => `<meta property="og:${k}" content="${safe(v)}">`), '<meta name="twitter:card" content="summary_large_image">', `<link rel="canonical" href="${SITE + page}">`].join('\n');
       return plain.replace(/<!--about-->[^]*?<!--\/about-->/, () => tags).replace(/<title>.*?<\/title>/, () => `<title>${x === home ? 'Shoegaze' : safe(x.title) + ' | Shoegaze'}</title>`);
     },
-    async picture(at) { if (at === 'home') return photo; await fresh(); const x = about(at); return x && draw(x.card); },
+    async picture(at) { if (at === 'home') return photo; await Promise.all([fresh(), meet(at)]); const x = about(at); return x && draw(x.card); },
   };
 }

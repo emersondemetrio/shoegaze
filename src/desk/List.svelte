@@ -9,6 +9,7 @@
   import Top from '../lib/Top.svelte';
   import Row from '../lib/Row.svelte';
   import { moodOf } from '../lib/marks.svelte.js';
+  import ListActs from '../lib/ListActs.svelte';
   import Sleeve from './Sleeve.svelte';
   let { list, songs, player, play, playSong, random, rate, keep, empty, aim, edit, add } = $props(); // list is null for all songs
   const name = $derived(list ? list.name : 'All Songs'), own = $derived(!!list?.here);
@@ -21,11 +22,13 @@
 </script>
 
 <Top {name} {keep}>
+  {#snippet before()}{#if list?.by}<a href="@{list.by}">@{list.by}</a>{/if}{/snippet}
   {#snippet sub()}{songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty}{/snippet}
   {#snippet go()}
     {#if songs.length}<Play {live} onclick={play} />
       {#if !list?.like}<Round icon="any" lamp="warm" on={!!(on && player.shuffle === 'list')} title="Random" aria-label="Random" aria-pressed={on && player.shuffle === 'list'} onclick={random} />{/if}{/if}
     {#if own}<Round icon="edit" title="Edit" aria-label="Edit" onclick={edit} /><Round icon="plus" title="Add Songs" aria-label="Add Songs" onclick={add} />{/if}
+    {#if list && !list.like}<ListActs {list} {player} />{/if}
   {/snippet}
   {#snippet side()}{#if songs.length}<Sleeve small mood={on ? moodOf(player.song, list) : list?.mood} {name} paint={'list ' + (list ? list.was || list.n : 'all')} {live} {play} />{/if}{/snippet}
 </Top>

@@ -79,6 +79,7 @@ Listening is for everybody. What has to be kept needs an account.
 | play any song, playlist, compilation, band or mood | star songs, and follow bands |
 | play similar songs, one after the other | grade songs from 1 to 10. Best Songs ranks them |
 | search songs and bands | make your own playlists |
+| listen to the page of any shoegazer (`/@name`) | have a page of your own, with the playlists you open |
 | see where a song is, and where to find more | dislike a song, and it goes to Renegade Shoegaze |
 | see what you played, most played and never finished | set the mood and the colors of a song |
 | shoegaze a photo, or make a wallpaper | have all of it on your phone and your computer |
@@ -107,6 +108,7 @@ A push to `main` runs the tests and builds the site into the branch `live`. My s
 | `/a/t6gbk1`, `/bands` | a band, and all of them |
 | `/90`, `/2e7q`, `/favorites`, `/best`, `/all` | a list |
 | `/hazy`, `/colorful`, `/dark`, `/melancholic` | a mood |
+| `/@name`, `/@name/ID` | the page of a shoegazer, and a playlist on it |
 | `/library`, `/compilations` | playlists and compilations |
 | `/records` | what plays, as records |
 | `/search`, `/art`, `/about` | search, the photo page, and why this exists |

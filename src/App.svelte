@@ -2,6 +2,8 @@
   import Button from './lib/Button.svelte';
   import { onMount, untrack } from 'svelte';
   import Watch from './lib/Watch.svelte';
+  import Person from './lib/Person.svelte';
+  import { person, meet, listBy } from './lib/people.svelte.js';
   import Crate from './lib/Crate.svelte';
   import Bar from './lib/Bar.svelte';
   import Missing from './lib/Missing.svelte';
@@ -126,7 +128,7 @@
   // Links to a band that turned out to be the same as another one.
   const moved = {};
   for (const [old, key] of Object.entries(SAME)) if (artists.has(key)) { bands.set('a/' + tiny(old), artists.get(key)); moved['artist/' + old] = artists.get(key); }
-  const find = (n) => (n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('a/') ? bands.get(n) : n === 'editorial' ? editorial : n?.startsWith('artist/') ? artists.get(n.slice(7)) || moved[n] : [...own, ...moods, unfound, ...mine, ...volumes].find((p) => p.n === n || p.was === n));
+  const find = (n) => (n?.startsWith('@') ? listBy(n) : n?.startsWith('like/') ? burrow(byId.get(n.slice(5))) : n?.startsWith('a/') ? bands.get(n) : n === 'editorial' ? editorial : n?.startsWith('artist/') ? artists.get(n.slice(7)) || moved[n] : [...own, ...moods, unfound, ...mine, ...volumes].find((p) => p.n === n || p.was === n));
   const homesOf = (s) => [...volumes, ...mine].filter((p) => p.songs.includes(s));
   // What the page of a song or a band shows: every list it is in, Favorites, Best Songs and the moods too. Not History: every song you open was played. homesOf is only where it plays from.
   const listsOf = (...some) => [...own, ...moods, ...mine, ...volumes].filter((p) => p !== diary && some.some((s) => p.songs.includes(s)));
@@ -151,6 +153,13 @@
     // The album is gone, its first song is there.
     if (asked.startsWith('s/') && wholes.has(asked.slice(2))) { const [first] = wholes.get(asked.slice(2)).songs; rename('s/' + first.id, true); asked = 's/' + first.id; }
     if (asked.startsWith('s/')) { const song = byId.get(asked.slice(2)); return song && !removed(song) ? { kind: 'song', at: asked, song } : { kind: 'home', at: '' }; }
+    // Somebody's page, or a playlist on it. That one has to be asked for first.
+    if (asked.startsWith('@')) {
+      const at = asked.toLowerCase(), [by, id] = at.slice(1).split('/');
+      if (id && person(by) === undefined) { meet(by).then((ok) => { if (ok && here_() === asked) view.open(); }); return { kind: 'wait', at: asked }; }
+      const shared = id && listBy(at);
+      return shared ? { kind: 'list', at, list: shared } : { kind: 'person', at: '@' + by, name: by };
+    }
     // A link into a rabbit hole: the sounds have to be here first.
     if (asked.startsWith('like/') && !rabbit.ready && !rabbit.failed) { wake().then(() => { if (here_() === asked) view.open(); }); return { kind: 'wait', at: asked }; }
     const list = find(asked);
@@ -498,7 +507,7 @@
   // The tab says what plays (Song • Band), and what page this is when nothing plays (Page | Shoegaze).
   const PAGES = { library: 'Playlists', bands: 'Bands', compilations: 'Compilations', records: 'Records', art: 'Shoegaze Yourself', search: 'Search', account: 'Account', about: 'About', add: 'Add', all: 'All Songs' };
   $effect(() => {
-    const s = player.going ? player.song : null, name = page.song ? `${page.song.title} by ${page.song.name}` : page.list?.name || PAGES[page.at];
+    const s = player.going ? player.song : null, name = page.song ? `${page.song.title} by ${page.song.name}` : page.list?.name || (page.kind === 'person' ? page.at : PAGES[page.at]);
     document.title = s ? `${s.title} • ${s.name}` : name ? `${name} | Shoegaze` : 'Shoegaze';
   });
   onMount(() => {
@@ -639,6 +648,7 @@
     {#snippet tofind()}<Top name="Songs to Find" {keep}>{#snippet sub()}{missing.length} songs{/snippet}</Top><Missing songs={missing} {admin} />{/snippet}
     {#snippet account()}<Account {player} {playFrom} playList={tapList} rate={openRate} icon={iconOf} latest={heardAll.slice(0, 5)} lists={own.filter((p) => p !== editorial && p.songs.length)} bands={[...artists.values()].filter((a) => follows(a.songs[0].by))}
       numbers={[[numbers.plays, 'plays', 'history'], [numbers.songs, 'songs', 'most-played'], [numbers.bands, 'bands', 'bands'], [favorites.songs.length, 'favorites', 'favorites']]} />{/snippet}
+    {#snippet person({ name })}<Person {name} made={siteLists().filter((p) => !p.mix)} loved={editorial} icon={iconOf} {player} playList={tapList} playSong={tapSong} rate={openRate} />{/snippet}
     {#snippet history()}<History list={diary} plays={heardAll} total={listenCount()} {player} play={() => tapList(diary)} {playFrom} random={() => mixList(diary)} rate={openRate} />{/snippet}
     {#snippet add()}<Add all={[...everySong.values()]} ask={askDatabase} playAt={playAt1} split={(...x) => splitter.open(...x)} done={(to) => location.assign(linkTo(to))} />{/snippet}
     {#snippet about()}<About count={playable(all).length} tofind={unfound.songs.length} />{/snippet}

@@ -8,6 +8,7 @@
   import Letters from '../lib/Letters.svelte';
   import Round from '../lib/Round.svelte';
   import { untrack } from 'svelte';
+  import ListActs from '../lib/ListActs.svelte';
   import Play from '../lib/Play.svelte';
   import Row from '../lib/Row.svelte';
   import { follows, toggleFollow } from '../lib/bands.svelte.js';
@@ -64,12 +65,13 @@
     <section class="hero" {@attach skyline}>
       <Play class={['face', { round: band }]} {live} of={name} onclick={play}>{#snippet children()}<Cover band={band && songs[0]} of={band ? undefined : 'list ' + (list ? list.was || list.n : 'all')} size={150} />{/snippet}</Play>
       <h2 style:--word={longest(name)} class={{ long: name.length > 14, longer: name.length > 26 }} {@attach passes}>{name}</h2>
-      <p>{about || (songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty || 'No songs yet.')}</p>
+      <p>{#if list?.by}<a class="by" href="@{list.by}">@{list.by}</a>{', '}{/if}{about || (songs.length ? `${songs.length.toLocaleString('en')} ${songs.length === 1 ? 'song' : 'songs'}` : empty || 'No songs yet.')}</p>
     </section>
     <div class="act">
       {#if band}<Round icon={follows(key) ? 'starred' : 'star'} on={!!(follows(key))} lamp="warm" aria-label="Follow" aria-pressed={!!follows(key)} onclick={() => toggleFollow(key)} />
         <Round icon="rabbit" on={!!(isSimilar)} lamp="pink" role="switch" aria-checked={isSimilar} aria-label="Play Similar Songs" onclick={similar} />{/if}
       {#if own}<Round icon="edit" aria-label="Edit" onclick={() => { editing = true; scrollTo(0, 0); }} /><Round icon="plus" aria-label="Add Songs" onclick={add} />{/if}
+      {#if list && !band && !list.like}<ListActs {list} {player} />{/if}
       <span class={['where', { gone, long: name.length > 14 }]} aria-hidden="true">{name}</span>
       {#if songs.length}<Round icon="any" on={!!(on && player.shuffle === 'list')} lamp="warm" aria-label="Random" aria-pressed={on && player.shuffle === 'list'} onclick={random} />
         <Play {live} onclick={play} />{/if}

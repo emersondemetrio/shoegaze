@@ -18,7 +18,8 @@
   import { account, signOut } from '../lib/account.svelte.js';
   import { bandLink, songLink } from '../lib/catalog.js';
   import Row from '../lib/Row.svelte';
-  import { go, linkTo } from '../lib/road.js';
+  import { go } from '../lib/road.js';
+  import { share as shareLink } from '../lib/share.js';
   import Avatar from '../lib/Avatar.svelte';
   import { phone } from '../lib/phone.svelte.js';
   let { all = [], flip, player, similar, nope, remove, playNext } = $props();
@@ -49,9 +50,7 @@
   function toggle(p) { if (holds(p, song)) takeFrom(p, song); else putIn(p, song); }
   // `at`: the second it opens at.
   async function share(at) {
-    const url = linkTo(songLink(song)) + (at ? `?t=${at}` : '');
-    if (navigator.share) { try { await navigator.share({ title: `${song.title}, ${song.name}`, url }); } catch { /* closed */ } return; }
-    try { await navigator.clipboard.writeText(url); player.say('Link copied.'); } catch { /* not allowed */ }
+    await shareLink(`${song.title}, ${song.name}`, songLink(song) + (at ? `?t=${at}` : ''), (...x) => player.say(...x));
   }
   const NAMES = { add: 'Playlists', grade: 'Grade', mood: 'Mood', colors: 'Colors', gone: 'Not Shoegaze?', queue: 'What Comes Next', me: 'Account' };
   const head = $derived(kind === 'song' ? [song.title, song.name] : [NAMES[kind], kind === 'queue' ? (player.shuffle ? player.shuffle === 'all' ? 'Random, from all songs.' : `Random, from ${player.list?.name ?? 'all songs'}.` : player.list?.name)

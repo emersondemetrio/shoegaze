@@ -7,6 +7,7 @@
   import { SERVER, wall } from './wall.svelte.js';
   import { account, signIn, signOut, signOutEverywhere, newPassword, canSetUp, setUp, signUp, leaveSite } from './account.svelte.js';
   import { lights, setLights } from './lights.svelte.js';
+  import MyPage from './MyPage.svelte';
   import Avatar from './Avatar.svelte';
   import Row from './Row.svelte';
   import Shelf from '../phone/Shelf.svelte';
@@ -37,6 +38,7 @@
   {#if account.token}
     {#if account.admin}<div class="chips"><Button href="add" icon="plus">Add from YouTube</Button></div>{/if}
     <div class="nums">{#each numbers as [n, says, to] (says)}<a href={to}><b>{n.toLocaleString('en')}</b>{says}</a>{/each}</div>
+    {#if SERVER}<MyPage {player} />{/if}
     {#if latest.length}<h3>History <a href="history">All of It</a></h3>
       <div class="rows">{#each latest as x, i (x.at + x.song.id)}<Row song={x.song} {player} play={() => playFrom(i)} {rate} note={[phone.on && x.song.name, ago(x.at)].filter(Boolean).join(', ')} />{/each}</div>{/if}
     <Shelf name="Yours" {lists} {icon} {player} play={playList} />

@@ -85,6 +85,18 @@ routerAdd('POST', '/api/shoegaze/lights', (e) => {
   e.auth.set('lights', on ? 'on' : 'off'); $app.save(e.auth);
   return e.json(200, { ok: true });
 }, $apis.requireAuth('users'), $apis.bodyLimit(1000));
+// The page of a person (people.js): your own name on it, what everybody sees there, and the admin's way to hide one.
+routerAdd('POST', '/api/shoegaze/me', (e) => e.json(200, require(`${__hooks}/people.js`).settle(e.auth, require(`${__hooks}/lib.js`).body(e))), $apis.requireAuth('users'), $apis.bodyLimit(1000));
+routerAdd('POST', '/api/shoegaze/person', (e) => {
+  e.response.header().set('Cache-Control', 'no-store');
+  return e.json(200, require(`${__hooks}/people.js`).person(e.auth, require(`${__hooks}/lib.js`).body(e).name));
+}, $apis.bodyLimit(1000));
+routerAdd('POST', '/api/shoegaze/hide', (e) => {
+  if (e.auth.getString('role') !== 'admin') throw new ForbiddenError('only the admin');
+  const x = require(`${__hooks}/lib.js`).body(e);
+  require(`${__hooks}/people.js`).hide(x.name, x.hidden === true);
+  return e.json(200, { ok: true });
+}, $apis.requireAuth('users'), $apis.bodyLimit(1000));
 // Sign up. The site signs in with the same email and password right after.
 routerAdd('POST', '/api/shoegaze/join', (e) => {
   const { body, seed } = require(`${__hooks}/lib.js`), x = body(e);

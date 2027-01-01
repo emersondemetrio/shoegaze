@@ -6,7 +6,7 @@ import { need } from './join.svelte.js';
 
 let saved = {};
 try { saved = JSON.parse(store.get('lists')) || {}; } catch { /* start clean */ }
-const changed = $state(saved); // { id: { name, songs, gone, at } }, only what is new
+const changed = $state(saved); // { id: { name, songs, gone, open, at } }, only what is new
 const keep = () => store.set('lists', JSON.stringify(changed));
 
 let first = new Map(), byId = new Map(), expand = (ids) => ids; // mine.json, every song that plays, and albums as their songs
@@ -22,6 +22,8 @@ class Playlist {
   get ids() { return expand(this.#get('songs') ?? this.base?.ids ?? []); } // also the songs that do not play now, so none is lost
   get songs() { return this.ids.map((id) => byId.get(id)).filter(Boolean); }
   get gone() { return !!this.#get('gone'); }
+  get open() { return !!this.#get('open'); } // on the page of who made it (people.svelte.js). The site's are for everybody anyway
+  get mine() { return !this.site && me.who === 'member'; }
   get at() { return this.#get('at') ?? ''; }
   get made() { return !this.base; }
   get empty() { return 'No songs yet.'; }
@@ -60,6 +62,8 @@ export function reorder(list, songs) {
   const seen = songs.map((s) => s.id), next = [...seen];
   change(list, { songs: list.ids.map((id) => (seen.includes(id) ? next.shift() : id)) });
 }
+export const setOpen = (list, open) => change(list, { open });
+export const songsFrom = (ids) => expand(ids).map((id) => byId.get(id)).filter(Boolean);
 export const throwAway = (list) => change(list, { gone: true });
 export const bringBack = (list) => change(list, { gone: false });
 export const wantList = (wanted) => need('add', wanted);
@@ -71,12 +75,13 @@ export function unsavedLists() {
     const was = said('lists')[n], base = me.who === 'admin' ? first.get(n) : undefined, news = {};
     if (!was && x.gone && !base) continue; // made and thrown away before it was saved
     const name = x.name ?? base?.name, songs = x.songs ?? base?.ids;
-    if (!was) Object.assign(news, { name, songs: [...(songs || [])], ...(x.gone && { gone: true }) });
+    if (!was) Object.assign(news, { name, songs: [...(songs || [])], ...(x.gone && { gone: true }), ...(x.open && { open: true }) });
     else {
       if (x.name !== undefined && x.name !== was.name) news.name = x.name;
       // A deleted playlist comes without its songs, so they are not compared.
       if (x.songs !== undefined && !was.gone && String(x.songs) !== String(was.songs)) news.songs = [...x.songs];
       if (x.gone !== undefined && !!x.gone !== !!was.gone) news.gone = !!x.gone;
+      if (x.open !== undefined && !!x.open !== !!was.open) news.open = !!x.open;
     }
     if (Object.keys(news).length) out[n] = news;
   }

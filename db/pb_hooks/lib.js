@@ -10,7 +10,7 @@ const OK = {
     video: (x) => !!x && typeof x === 'object' && JSON.stringify(x).length < 800 && (x.on === undefined ? /^[\w-]{11}$/.test(x.v) && x.t >= 0
       : (x.on === 'soundcloud' || x.on === 'bandcamp') && url(x.link) && new RegExp('(^|\\.)' + x.on + '\\.com$', 'i').test(host(x.link))) },
   bands: { follow: day, pages: (x) => Array.isArray(x) && x.length <= 40 && x.every(url) },
-  lists: { name: (x) => typeof x === 'string' && x.trim().length > 0 && x.length <= 100, songs: (x) => Array.isArray(x) && x.length <= 1000 && x.every((id) => NAME.songs.test(id)), gone: (x) => typeof x === 'boolean' },
+  lists: { name: (x) => typeof x === 'string' && x.trim().length > 0 && x.length <= 100, songs: (x) => Array.isArray(x) && x.length <= 1000 && x.every((id) => NAME.songs.test(id)), gone: (x) => typeof x === 'boolean', open: (x) => typeof x === 'boolean' },
 };
 const NAME = { songs: /^[0-9a-f]{10}$/, bands: /^[^\s]{1,200}$/, lists: /^[0-9a-z]{4,12}$/ };
 // These change the site for everybody, so only the admin has them.
@@ -57,7 +57,7 @@ function wall(app, somebody) {
   }
   for (const r of app.findRecordsByFilter('playlists', 'user = {:u}', '', 0, 0, { u: who.id })) {
     const gone = r.getString('removed') === 'yes';
-    out.lists[r.getString('list')] = { name: r.getString('name'), songs: gone ? [] : r.getString('songs').split(/\s+/).filter((id) => NAME.songs.test(id)), at: r.getString('created'), ...(gone && { gone }) };
+    out.lists[r.getString('list')] = { name: r.getString('name'), songs: gone ? [] : r.getString('songs').split(/\s+/).filter((id) => NAME.songs.test(id)), at: r.getString('created'), ...(gone && { gone }), ...(somebody && r.getString('open') === 'yes' && { open: true }) };
   }
   return out;
 }
@@ -98,6 +98,7 @@ function save(user, x) {
         if (has(news, 'name')) r.set('name', news.name.trim());
         if (has(news, 'songs')) r.set('songs', news.songs.join(' '));
         if (has(news, 'gone')) r.set('removed', news.gone ? 'yes' : 'no');
+        if (has(news, 'open')) r.set('open', news.open ? 'yes' : ''); // on the page of who made it (people.js)
       }
       if (song && typeof names[id] === 'string') r.set('name', names[id].slice(0, 400));
       if (has(news, 'star')) flag('star', news.star);
