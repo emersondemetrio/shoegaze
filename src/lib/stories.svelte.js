@@ -26,8 +26,3 @@ export async function saveStory(about, text) {
   setStory(about, saved); store.set(key(about), '');
   return '';
 }
-
-// Closed ones stay closed in this browser.
-const closed = () => (store.get('closed stories') || '').split(' ').filter(Boolean);
-export const isFolded = (about) => closed().includes(about);
-export const fold = (about, yes) => store.set('closed stories', [...closed().filter((x) => x !== about), ...(yes ? [about] : [])].join(' '));
