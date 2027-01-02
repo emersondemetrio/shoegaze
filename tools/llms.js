@@ -30,7 +30,7 @@ The pages are drawn by JavaScript. Without it you only get a title and a descrip
 - \`/s/{id}\` is a song. \`{id}\` is the \`id\` in songs.json. Example: ${SITE}${songLink(one)} is ${line(one.title)} by ${line(one.artist)}.
 - \`/a/{id}\` is a band. Every band and its address is in llms-full.txt. Example: ${SITE}${bandLink(one)} is ${line(one.artist)}.
 - \`/{n}\` is a compilation, and \`/{id}\` is a playlist. \`n\` is in playlists.json, \`id\` is in mine.json.
-- \`/book\` is the Yellow Book: every shoegaze band out there, from A to Z. The list is in /api/scene, and comes from MusicBrainz.
+- \`/book\` is the Yellow Book: every shoegaze band out there, from A to Z. The list is in /data/scene.json, and comes from MusicBrainz.
 - \`/hazy\`, \`/dreamy\`, \`/electronic\`, \`/colorful\`, \`/dark\` and \`/melancholic\` are moods.
 
 ### Good to know
