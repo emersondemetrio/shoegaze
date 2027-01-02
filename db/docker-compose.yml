@@ -1,5 +1,5 @@
 # PocketBase: accounts, stars, grades and plays. Runs on my server next to the site, at db.shoegaze.io.
-# Its code (db/pb_hooks, db/pb_migrations) comes from the branch "live" when it starts. After a change there: restart this project.
+# Its code (db/pb_hooks, db/pb_migrations) comes from my own builder, or from the branch "live", when it starts. After a change there: restart this project.
 services:
   pocketbase:
     image: alpine:3.22
