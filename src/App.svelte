@@ -28,6 +28,7 @@
   import { listens, listenCount } from './lib/listens.svelte.js';
   import History from './lib/History.svelte';
   import About from './lib/About.svelte';
+  import Changelog from './lib/Changelog.svelte';
   import Book from './lib/Book.svelte';
   import { letterAt } from './lib/book.js';
   import { countPlays, mostPlayed, neverFinished, playsOf, said, starts } from './lib/plays.svelte.js';
@@ -157,7 +158,7 @@
     if (/^book\/([a-z]|other)$/i.test(asked)) return { kind: 'book', at: asked.toLowerCase(), letter: letterAt(asked) };
     if (asked === 'art' || asked === 'records') return { kind: asked, at: asked };
     if (asked === 'account' || asked === 'admin' || asked === 'signin' || asked.startsWith('sync')) return { kind: 'account', at: 'account' };
-    if (asked === 'about' || (asked === 'add' && account.admin)) return { kind: asked, at: asked };
+    if (asked === 'about' || asked === 'changelog' || (asked === 'add' && account.admin)) return { kind: asked, at: asked };
     if (asked === 'all') return { kind: 'list', at: asked, list: null };
     // The album is gone, its first song is there.
     if (asked.startsWith('s/') && wholes.has(asked.slice(2))) { const [first] = wholes.get(asked.slice(2)).songs; rename('s/' + first.id, true); asked = 's/' + first.id; }
@@ -517,7 +518,7 @@
     return player.keep(s, length && at > length - 5 ? 0 : at, length);
   }
   // The tab says what plays (Song • Band), and what page this is when nothing plays (Page | Shoegaze).
-  const PAGES = { library: 'Playlists', bands: 'Bands', compilations: 'Compilations', records: 'Records', art: 'Shoegaze Yourself', search: 'Search', book: 'The Yellow Book', account: 'Account', about: 'About', add: 'Add', all: 'All Songs' };
+  const PAGES = { library: 'Playlists', bands: 'Bands', compilations: 'Compilations', records: 'Records', art: 'Shoegaze Yourself', search: 'Search', book: 'The Yellow Book', account: 'Account', about: 'About', changelog: 'Changelog', add: 'Add', all: 'All Songs' };
   $effect(() => {
     const s = player.going ? player.song : null, name = page.song ? `${page.song.title} by ${page.song.name}` : page.list?.name || (page.kind === 'person' ? '@' + page.name : PAGES[page.kind === 'book' ? 'book' : page.at]);
     document.title = s ? `${s.title} • ${s.name}` : name ? `${name} | Shoegaze` : 'Shoegaze';
@@ -618,7 +619,7 @@
   // Songs that sound like the one that plays, or that played last.
   const likeLast = () => { if (!player.song) { playAny(); return; } if (player.similar) { playHeard(); return; } if (!player.similar) flip('similar'); if (!player.going) playHeard(); };
   const closeBig = () => (went > 0 ? window.history.back() : view.leave()); // the big player of the phone
-  const tabOf = $derived({ home: '', search: 'search', art: 'art', records: 'records', about: 'about', account: 'account' }[page.kind] ?? 'library');
+  const tabOf = $derived({ home: '', search: 'search', art: 'art', records: 'records', about: 'about', changelog: 'about', account: 'account' }[page.kind] ?? 'library');
   // A swipe over the names flips the records too, because the video covers them on a phone.
   let down = null;
   const swipe = {
@@ -662,6 +663,7 @@
     {#snippet person({ name })}<Person {name} {notes} icon={iconOf} {player} playList={tapList} playSong={tapSong} rate={openRate} />{/snippet}
     {#snippet history()}<History list={diary} plays={heardAll} total={listenCount()} {player} play={() => tapList(diary)} {playFrom} random={() => mixList(diary)} rate={openRate} />{/snippet}
     {#snippet add()}<Add all={[...everySong.values()]} ask={askDatabase} playAt={playAt1} split={(...x) => splitter.open(...x)} done={(to) => location.assign(linkTo(to))} />{/snippet}
+    {#snippet changelog()}<Changelog />{/snippet}
     {#snippet about()}<About count={playable(all).length} tofind={unfound.songs.length} />{/snippet}
     {#snippet book({ letter })}<Book bands={every} {missing} phone={phone.on} {letter} />{/snippet}
     {#snippet wait()}<Top name="Loading" />{/snippet}

@@ -1,0 +1,66 @@
+{"until":"2027-01-01T23:30:00-03:00","days":[
+{"day":0,"date":"2026-12-28","name":"A Crate of Songs","look":"sunset","hours":[
+{"at": 12, "name": "First Light", "text": "The first songs go in, with one rule: never lose one."},
+{"at": 13, "name": "A Record Crate, A to Z", "text": "The first 75 compilations become playlists, and the rest follow. The songs stand from A to Z, like records in a crate."},
+{"at": 14, "name": "Stars", "text": "Favorites, grades and [Best Songs](best-songs). One tap plays a song."},
+{"at": 15, "name": "One Player", "text": "Everything is built again around one player. Playlists and albums join the compilations."},
+{"at": 16, "name": "Search", "text": "[Search](search), and a page for every band. Scrolling never plays, only a click does."},
+{"at": 17, "name": "Only What Plays", "text": "Songs that can't play wait in [Songs to Find](to-find). Another 665 get a video of their own. Music in one tab pauses the others."},
+{"at": 18, "name": "Four Moods", "text": "[Hazy](hazy), [Colorful](colorful), [Dark](dark) and [Melancholic](melancholic)."},
+{"at": 19, "name": "The Sky Moves", "text": "Very slowly."},
+{"at": 20, "name": "Shoegaze Yourself", "text": "[A photo goes in, haze comes out](art)."}
+]},
+{"day":1,"date":"2026-12-29","name":"Every Band Has a Page","look":"colour trip","hours":[
+{"at": 0, "name": "YOLO", "text": "A random moment of a random compilation."},
+{"at": 1, "name": "Looks", "text": "Your photo in many looks, named after records. Random starts to like what you grade high."},
+{"at": 2, "name": "The Sky Never Ends", "text": "The phone page becomes a player. Blur melts and glow glows."},
+{"at": 4, "name": "Follow the Rabbit", "text": "It plays songs that sound like the one you love."},
+{"at": 5, "name": "The Rabbit Listens", "text": "It has now heard 2,849 songs."},
+{"at": 11, "name": "Thumbs Down", "text": "It skips the song, and random rarely picks it again."},
+{"at": 13, "name": "Media Keys", "text": "Play, next and previous on your keyboard. Links get short."},
+{"at": 15, "name": "Right Where You Were", "text": "Reload the page and it keeps the song, the second and the playlist."},
+{"at": 17, "name": "SoundCloud and Bandcamp", "text": "They play here too."},
+{"at": 18, "name": "Bands", "text": "[A page for every band](bands): records, songs, who is close to them, and where they live online."},
+{"at": 19, "name": "All Is Obvious", "text": "A name takes you there. Every band in one place, from A to Z."},
+{"at": 20, "name": "Most Played", "text": "[What you play](most-played) is counted, and what you finish counts more."},
+{"at": 21, "name": "shoegaze.io", "text": "A new address, and the old links still work. One button changes the colors of the whole site."},
+{"at": 22, "name": "A Server of Its Own", "text": "The site moves into its own home."},
+{"at": 23, "name": "Accounts", "text": "Sign in, and what you save stays."}
+]},
+{"day":2,"date":"2026-12-30","name":"A Day Off, Almost","look":"pastel","hours":[
+{"at": 18, "name": "Keep the Picture", "text": "Shoegaze Yourself saves it to your device."},
+{"at": 20, "name": "Phones", "text": "The phone gets a site of its own. Everybody can sign up and make playlists."},
+{"at": 23, "name": "Real Addresses", "text": "Every page has its own link and a painted preview. You can share a song at its exact second. On a computer, the song that plays is on the sky."}
+]},
+{"day":3,"date":"2026-12-31","name":"Knobs and Lights","look":"souvlaki","hours":[
+{"at": 0, "name": "Play Stays Put", "text": "Pressing play never moves the page."},
+{"at": 1, "name": "Moods Are Records", "text": "Every mood is a painted box with its record inside. Covers keep their own colors. The [About](about) page opens."},
+{"at": 2, "name": "The Rabbit Runs", "text": "It hops, with weight, then learns to drift."},
+{"at": 3, "name": "Always a Circle", "text": "Every round button is round, and what is on shows in every color."},
+{"at": 11, "name": "Song to Song", "text": "A compilation runs on by itself. On iPhones, a song that got stuck goes on when you're back."},
+{"at": 12, "name": "A Whole Ring", "text": "It turns around the play button while a song loads."},
+{"at": 15, "name": "Knobs", "text": "Random, repeat and grade become the knobs of an amp. Icons light up like lamps, and the song line gets a guitar pick."},
+{"at": 16, "name": "Auto", "text": "The site wears the colors of the song that plays. A new look: Seabed Sunset. A button turns the cover into the video."},
+{"at": 17, "name": "Another Cat", "text": "Shoegaze Yourself is built again, with a cat. Every box has the cover of its song as its sky."},
+{"at": 18, "name": "A Pedal for Photos", "text": "Shoegaze Yourself is a camera on the phone, and its sliders are the knobs of a pedal. Songs and bands say where else to find them."},
+{"at": 19, "name": "Wallpapers", "text": "Shoegaze Yourself [makes them](art). The video stays on for every song if you want it."},
+{"at": 20, "name": "The Bar Says the Name", "text": "Scroll down a playlist or a band, and you still know where you are."},
+{"at": 21, "name": "Real Colors", "text": "Every cover takes its colors from the real record."},
+{"at": 23, "name": "The Guitarist", "text": "He comes into focus while the songs load."}
+]},
+{"day":4,"date":"2027-01-01","name":"The White Rabbit","look":"pink haze","hours":[
+{"at": 0, "name": "One Rabbit", "text": "On or off everywhere, and it never changes the song. Another 2,136 bands have a link to Spotify."},
+{"at": 1, "name": "Guitars, Strings, Pedals, Hair", "text": "The new wallpapers. On the phone, long lists take the whole screen."},
+{"at": 2, "name": "Nothing Is Real", "text": "Every wallpaper is invented, one at a time. Then they calm down: one thing, one color, soft light."},
+{"at": 3, "name": "Sync Players", "text": "All your devices show the same song, and one of them plays it. The time bar changes with the colors. The rabbit turns white."},
+{"at": 13, "name": "Liner Notes", "text": "Songs and bands can have a story. The site finds its motto: a record of records."},
+{"at": 14, "name": "No Holes", "text": "A band's page shows every playlist it is in, and nothing is left empty under a short story."},
+{"at": 15, "name": "Records", "text": "They get [a button of their own](records) on the phone. A link to a song stays on that song."},
+{"at": 16, "name": "Shoegazers", "text": "People get a page, with the playlists and favorites they want to show. [Just Added](just-added) has the last hundred songs."},
+{"at": 17, "name": "Previews", "text": "A link you share shows the picture of the song, the band or the person."},
+{"at": 20, "name": "The Yellow Book", "text": "[Every shoegaze band, from A to Z](book). A new mood, [Dreamy](dreamy), up in the clouds. Rows can be pulled with the mouse."},
+{"at": 21, "name": "The First Page", "text": "The Yellow Book says hello, and the white rabbit opens it anywhere. A cover opens its playlist, and the small button plays it."},
+{"at": 22, "name": "9,684 Bands", "text": "The book gets all of them. A new mood, [Electronic](electronic). Three new playlists with 53 new songs. Every button can be read in every color."},
+{"at": 23, "name": "The Red Switch", "text": "Turn it on and the [Yellow Book](book) shows only the bands that are here."}
+]}
+]}

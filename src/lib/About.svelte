@@ -36,6 +36,7 @@
   <section>
     <h3>The Site</h3>
     <p>Online since December 28, 2026, with {count.toLocaleString('en')} <a href="all">songs</a> you can play. {#if tofind}Another {tofind} still <a href="to-find">need a link</a>. If you know where to find one, tell me.{/if}</p>
+    <p>It changes almost every hour. The <a href="changelog">Changelog</a> has all of it, since day 0.</p>
     <p>The colors come from a photo a friend took of a sunset at the beach.</p>
   </section>
 </main>
