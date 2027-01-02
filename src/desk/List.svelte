@@ -12,13 +12,12 @@
   import ListActs from '../lib/ListActs.svelte';
   import Tabs from './Tabs.svelte';
   import Sleeve from './Sleeve.svelte';
-  let { list, songs, player, play, playSong, random, rate, keep, empty, aim, edit, add, make } = $props(); // list is null for all songs, which has the top of the library
+  let { list, songs, player, play, playSong, random, rate, keep, empty, edit, add, make } = $props(); // list is null for all songs, which has the top of the library
   const name = $derived(list ? list.name : 'All Songs'), own = $derived(!!list?.here);
   const on = $derived(player.isOn(list)), live = $derived(player.plays(list));
   // Thousands of songs come one letter at a time.
   const letters = $derived(list ? [] : [...new Set(songs.map((s) => s.letter))]);
   let letter = $state(last);
-  $effect.pre(() => { if (!list && aim) letter = last = aim.letter; }); // the letter of the song that plays
   const shown = $derived(list ? songs : songs.filter((s) => s.letter === letter));
 </script>
 

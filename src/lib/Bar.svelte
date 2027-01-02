@@ -1,6 +1,6 @@
 <script>
   // The player of a computer. One bar at the bottom of every page, always about the song that was started.
-  // The song's name opens the song, the band's name opens the band, the cover plays. The phone has its own (src/phone/Foot.svelte).
+  // The song's name opens the song, the band's name opens the band, the cover plays. Next to the band is the playlist it comes from. The phone has its own (src/phone/Foot.svelte).
   import Cover from './Cover.svelte';
   import Note from './Note.svelte';
   import Button from './Button.svelte';
@@ -11,8 +11,9 @@
   import Act from './Act.svelte';
   import Away from './Away.svelte';
   import { cover } from './covers.js';
+  import { listName } from './words.js';
   import { bandLink, songLink } from './catalog.js';
-  let { song, player, turn, play, flip, random, repeat, rate, yolo, nope, sent, undo, open, leave } = $props(); // open: this is the records page
+  let { song, from, player, turn, play, flip, random, repeat, rate, yolo, nope, sent, undo, open, leave } = $props(); // from: the playlist, or null for all songs. open: this is the records page
   const going = $derived(player.going);
   let held = $state(null); // the spot under your finger while you drag
   const at = $derived(held ?? player.time);
@@ -23,7 +24,7 @@
   <Note {sent} {undo} text={player.note} />
   <div class="what">
     <Play class="slot" live={going} of={song.title} onclick={play}>{#snippet children()}<Cover {song} size={96} />{/snippet}</Play>
-    <div id="names"><a class="t" href={songLink(song)}>{song.title}</a><a class="b" href={bandLink(song)}>{song.name}</a><Away {player} says /></div>
+    <div id="names"><a class="t" href={songLink(song)}>{song.title}</a><span class="by"><a class="b" href={bandLink(song)}>{song.name}</a>{#if from?.n !== bandLink(song) && !player.away}<a class="b of" href={from ? from.n : 'all'} title="Playing from {listName(from)}">{listName(from)}</a>{/if}</span><Away {player} says /></div>
     <Act what="star" {song} of={song.title} />
     <Act what="add" {song} {rate} />
     <Act what="nope" {song} onclick={nope} />

@@ -138,8 +138,8 @@ Many of these songs live inside compilations that are over two hours long. So a 
 
 #### The player
 
-- Only a click starts or changes a song. The page follows the music: play something on a page, and it goes along with the next song.
-- A cover plays, a name opens. The same on every page.
+- Only a click starts or changes a song. The music never moves the page: play something anywhere, and you stay where you are. The player says which playlist it comes from.
+- The cover of a playlist or a band opens it, and the small button on it plays. The cover of a song plays.
 - There is one player. It is never built again, so the music goes on while you move around the site.
 - One tab plays at a time. Starting one pauses the others.
 - Reload the page and press play: the song goes on from where you left it.

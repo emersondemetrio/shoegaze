@@ -14,12 +14,11 @@
   import { follows, toggleFollow } from '../lib/bands.svelte.js';
   import { rename, reorder, takeFrom } from '../lib/lists.svelte.js';
   import { skyline, longest } from './skyline.js';
-  let { list, songs, player, play, playSong, random, rate, aim, empty, similar, isSimilar, about, links, add, remove, editing = $bindable(false), more } = $props(); // list is null for all songs
+  let { list, songs, player, play, playSong, random, rate, empty, similar, isSimilar, about, links, add, remove, editing = $bindable(false), more } = $props(); // list is null for all songs
   const name = $derived(list ? list.name : 'All Songs'), band = $derived(!!list?.artist), own = $derived(!!list?.here);
   const on = $derived(player.isOn(list)), live = $derived(player.plays(list));
   const letters = $derived(list ? [] : [...new Set(songs.map((s) => s.letter))]);
   let letter = $state(last);
-  $effect.pre(() => { if (!list && aim) letter = last = aim.letter; });
   const shown = $derived(list ? songs : songs.filter((s) => s.letter === letter));
   const key = $derived(band ? songs[0]?.by : null);
 
