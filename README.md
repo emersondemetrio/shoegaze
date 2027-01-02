@@ -97,7 +97,9 @@ npm test         # tests
 npm run build    # writes dist/
 ```
 
-A push to `main` runs the tests and builds the site into the branch `live`. My server takes it from there when it starts.
+My own server builds the site ([`jobs/builder.js`](jobs/builder.js)). Every minute it looks for something new on `main`, runs the tests, builds, and the site starts again with it. When something is broken, the old version stays. GitHub does the same into the branch `live`, as a spare.
+
+Next to it, [`jobs/keeper.js`](jobs/keeper.js) keeps a checked copy of the whole database for every night, and reads the bands of the Yellow Book once a month.
 
 #### Addresses
 

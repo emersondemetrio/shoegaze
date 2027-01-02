@@ -1,0 +1,68 @@
+# Builds the site (builder.js) and keeps the copies (keeper.js), on my own server. Nobody outside can reach them.
+# Two containers, because the builder runs other people's packages and must never see the database.
+services:
+  builder:
+    image: node:24
+    restart: always
+    init: true
+    mem_limit: 2g
+    cpus: 2
+    # It starts from the code at GitHub once, and after that from what it built itself.
+    command:
+      - sh
+      - -c
+      - |
+        [ -d /data/code/.git ] || git clone -q --filter=blob:none https://github.com/emersondemetrio/shoegaze.io.git /data/code
+        cp /data/code/jobs/builder.js /tmp/builder.mjs; exec node /tmp/builder.mjs
+    environment:
+      DATA: /data
+    volumes:
+      - builder:/data
+    networks:
+      traefik:
+        aliases: [shoegaze-builder]
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:8080/health]
+      interval: 60s
+      start_period: 120s
+    labels:
+      - traefik.enable=false
+  keeper:
+    image: node:24
+    restart: always
+    init: true
+    mem_limit: 1g
+    cpus: 1
+    command:
+      - sh
+      - -c
+      - |
+        command -v unzip >/dev/null || { apt-get update -qq && apt-get install -qqy unzip xz-utils; } >/dev/null
+        for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do curl -fsS http://shoegaze-builder:8080/live.tgz -o /tmp/live.tgz && break; sleep 20; done
+        [ -s /tmp/live.tgz ] || curl -fsSL https://codeload.github.com/emersondemetrio/shoegaze.io/tar.gz/refs/heads/live -o /tmp/live.tgz
+        mkdir -p /app /tmp/new && tar xzf /tmp/live.tgz -C /tmp/new --strip-components=1 && rm -rf /app/* && cp -r /tmp/new/* /app/
+        exec node /app/jobs/keeper.js
+    environment:
+      DATA: /data
+    volumes:
+      - copies:/data
+      - database:/database:ro
+    networks:
+      traefik:
+        aliases: [shoegaze-keeper]
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:8080/health]
+      interval: 60s
+      start_period: 600s
+    labels:
+      - traefik.enable=false
+volumes:
+  builder:
+  copies:
+  database:
+    name: shoegaze-db_data
+    external: true
+networks:
+  traefik:
+    name: root_default
+    external: true

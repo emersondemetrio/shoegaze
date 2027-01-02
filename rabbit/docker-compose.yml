@@ -12,11 +12,16 @@ services:
       - -c
       - |
         command -v ffmpeg >/dev/null || apk add --no-cache ffmpeg
-        rm -rf /tmp/new; mkdir -p /tmp/new /app
-        if wget -qO /tmp/live.tgz https://codeload.github.com/emersondemetrio/shoegaze.io/tar.gz/refs/heads/$$BRANCH && tar xzf /tmp/live.tgz -C /tmp/new --strip-components=1 && [ -f /tmp/new/rabbit/service.js ]; then rm -rf /app/*; cp -r /tmp/new/* /app/; fi
+        # The newest version: from my own builder, or from GitHub when that one has it first or does not answer.
+        get() { wget -qO "$$2" "$$1" 2>/dev/null; }
+        mine=$$(wget -qO- http://shoegaze-builder:8080/version.txt 2>/dev/null || echo 0); theirs=$$(wget -qO- https://raw.githubusercontent.com/emersondemetrio/shoegaze.io/live/version.txt 2>/dev/null || echo 0)
+        hub=https://codeload.github.com/emersondemetrio/shoegaze.io/tar.gz/refs/heads/live; own=http://shoegaze-builder:8080/live.tgz
+        rm -rf /tmp/new; mkdir -p /tmp/new
+        if [ "$$mine" -ge "$$theirs" ] && [ "$$mine" -gt 0 ]; then get $$own /tmp/live.tgz || get $$hub /tmp/live.tgz; else get $$hub /tmp/live.tgz || get $$own /tmp/live.tgz; fi
+        tar xzf /tmp/live.tgz -C /tmp/new --strip-components=1 || true
+        mkdir -p /app; if [ -f /tmp/new/rabbit/service.js ]; then rm -rf /app/*; cp -r /tmp/new/* /app/; fi
         exec node /app/rabbit/service.js
     environment:
-      BRANCH: live
       DATA: /data
     volumes:
       - data:/data

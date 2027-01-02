@@ -7,7 +7,7 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs
 import { pathToFileURL } from 'node:url';
 
 const TAGS = new Set(['shoegaze', 'shoegazing', 'blackgaze', 'nugaze', 'nu gaze', 'nu-gaze', 'doomgaze', 'grungegaze']), NOBODY = new Set(['Various Artists', '[unknown]', '[no artist]', '[anonymous]', '[traditional]']);
-const FOUND = '/tmp/scene.txt', OUT = new URL('../public/data/scene.json', import.meta.url);
+const FOUND = process.env.FOUND || '/tmp/scene.txt', OUT = process.env.OUT || new URL('../public/data/scene.json', import.meta.url);
 
 // The band of a line, or null. A tag with no votes is one that people took back.
 export function bandOf(line) {

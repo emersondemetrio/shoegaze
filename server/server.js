@@ -1,5 +1,5 @@
 // Serves the site and the play counts. Only Node, no packages.
-//   PORT, DATA (a folder for the database), LIVE (the address of version.txt on the branch "live")
+//   PORT, DATA (a folder for the database), LIVE (where version.txt is, more than one with a space between)
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, statSync, mkdirSync, rmSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
@@ -28,18 +28,18 @@ function hold(name, raw) {
 }
 for (const name of readdirSync(root, { recursive: true })) { const path = join(root, name); if (statSync(path).isFile()) hold(name, readFileSync(path)); }
 
-// How the songs sound comes from the rabbit (rabbit/service.js), which hears new ones all the time. Until it answers, the file of the site stays. So it does when the rabbit knows a lot less.
-const RABBIT = process.env.RABBIT || (process.env.LIVE && 'http://shoegaze-rabbit:8080');
-let ears = '';
-async function hear() {
-  try {
-    const r = await fetch(RABBIT + '/sound.json', { signal: AbortSignal.timeout(20000) }); if (!r.ok) return;
-    const raw = Buffer.from(await r.arrayBuffer()), sum = createHash('sha1').update(raw).digest('hex'); if (sum === ears) return;
-    const many = (x) => Object.keys(JSON.parse(x).songs).length; if (many(raw) < many(files.get('/data/sound.json').raw) * 0.9) return;
-    hold('data/sound.json', raw); ears = sum; console.log(`the rabbit knows ${many(raw)} songs`);
+// Two files change without a new version: how the songs sound comes from the rabbit (rabbit/service.js), and the bands of the Yellow Book from the keeper (jobs/keeper.js).
+// Until they answer, the file of the site stays. So it does when theirs knows a lot less.
+const mine = (given, name) => given || (process.env.LIVE && `http://${name}:8080`), many = (x) => { const all = JSON.parse(x); return Object.keys(all.songs || all).length; };
+const ASK = [['sound', mine(process.env.RABBIT, 'shoegaze-rabbit')], ['scene', mine(process.env.KEEPER, 'shoegaze-keeper')]].filter(([, from]) => from), got = {};
+async function news() {
+  for (const [name, from] of ASK) try {
+    const r = await fetch(`${from}/${name}.json`, { signal: AbortSignal.timeout(20000) }); if (!r.ok) continue;
+    const raw = Buffer.from(await r.arrayBuffer()), sum = createHash('sha1').update(raw).digest('hex'), file = `data/${name}.json`; if (sum === got[name] || many(raw) < many(files.get('/' + file).raw) * 0.9) continue;
+    hold(file, raw); got[name] = sum; console.log(`${name}: ${many(raw)}`);
   } catch { /* in ten minutes */ }
 }
-if (RABBIT) { hear(); setInterval(hear, 600000); }
+if (ASK.length) { news(); setInterval(news, 600000); }
 
 // Every page of the site has its own title, text and picture, for WhatsApp, Slack and the like.
 const about = previews(root, files.get('/index.html').raw.toString(), process.env.DB || 'https://db.shoegaze.io');
@@ -85,12 +85,12 @@ const web = createServer(async (req, res) => {
   } catch (error) { if (!(error instanceof URIError)) console.error(error); if (!res.headersSent) say(res, error instanceof URIError ? 400 : 500, { error: 'something broke' }); else res.end(); }
 });
 
-// A new version on the branch "live": stop, and the container starts again with it.
+// A new version, from my own builder or from GitHub: stop, and the container starts again with it.
 let version = 0;
 try { version = Number(readFileSync(join(here, 'version.txt'), 'utf8')); } catch { /* on this computer */ }
 const stop = () => { web.close(() => { db.close(); process.exit(0); }); web.closeIdleConnections(); setTimeout(() => process.exit(0), 3000).unref(); };
 if (process.env.LIVE) setInterval(async () => {
-  try { const r = await fetch(process.env.LIVE, { signal: AbortSignal.timeout(10000) }); if (r.ok && Number(await r.text()) > version) { console.log('a new version'); stop(); } } catch { /* later */ }
+  for (const from of process.env.LIVE.split(' ')) try { const r = await fetch(from, { signal: AbortSignal.timeout(10000) }); if (r.ok && Number(await r.text()) > version) { console.log('a new version'); return stop(); } } catch { /* later */ }
 }, 60000);
 // A copy of the database for each of the last 14 days it ran.
 function copy() {

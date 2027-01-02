@@ -29,8 +29,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      # My own server takes it from this branch. This comes first, so a problem at GitHub Pages never stops it.
-      - run: bash tools/live.sh ${{ github.run_number }}
+      # The spare. My own server builds the site itself (jobs/builder.js), and takes it from this branch when it can't. The version is the time of the commit, there and here.
+      - run: bash tools/live.sh $(git log -1 --format=%ct) push
       # The copy on GitHub Pages. It may fail: GitHub sometimes does not find the file it just uploaded.
       # Pages has no server, so a page it does not know is the site itself.
       - run: cp dist/index.html dist/404.html
