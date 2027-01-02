@@ -13,4 +13,5 @@
   <div class="call"><b>A Band We Don't Have</b><i></i><em>Find out</em></div>
   <p>We only know the name. It opens a search on Google.</p>
 </div>
-<Button plain class="ad dark" onclick={follow}><strong><Icon name="rabbit" />Follow the White Rabbit</strong><span>A random page, a random band.</span></Button>
+<Button plain class="ad dark" onclick={follow}><strong><Icon name="rabbit" />Follow the White Rabbit</strong></Button>
+<p class="from1">Names from <a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a></p>
