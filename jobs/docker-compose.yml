@@ -1,5 +1,6 @@
 # Builds the site (builder.js) and keeps the copies (keeper.js), on my own server. Nobody outside can reach them.
 # Two containers, because the builder runs other people's packages and must never see the database.
+# On the server this project is called shoegaze-works. Give Hostinger the text of this file and never its address: from an address it takes the first docker-compose.yml of the repo, which is the database.
 services:
   builder:
     image: node:24
