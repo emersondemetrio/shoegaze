@@ -1,6 +1,7 @@
 <script module>
   // The way back from a band leads to the page that was open.
   let open = '', back = 0;
+  const power = $state({ on: false }); // the switch on the first page: only the bands that play here. It stays on when somebody visits a band
   addEventListener('popstate', () => { back = Date.now(); });
 </script>
 <script>
@@ -23,7 +24,7 @@
   const two = $derived(!phone && size[0] >= 1080), columns = $derived(phone ? 1 : two ? 3 : size[0] >= 860 ? 4 : 3);
   const rows = $derived(phone ? Math.max(13, Math.min(26, Math.floor((size[1] - 316) / 28))) : Math.max(20, Math.min(34, Math.floor((size[1] - 318) / 22))));
   let scene = $state.raw([]);
-  const all = $derived(listings(bands, missing, scene));
+  const every = $derived(listings(bands, missing, scene)), all = $derived(power.on ? every.filter((x) => x.href) : every);
   const ads = $derived(Object.fromEntries(all.filter((x) => wall.stories[`b/${x.by}`]).map((x) => [x.by, { big: x.name, text: lastWords(wall.stories[`b/${x.by}`].text), small: 'Liner notes inside', href: x.href, said: true }])));
   const pages = $derived([index, ...pagesOf(all, ads, rows, columns)]);
   let marked = $state.raw(''), top = $state.raw(untrack(() => (letter ? '' : INDEX))), way = $state(1);
@@ -58,10 +59,10 @@
 
 {#if !shown[0]?.intro}<h2 class="sr">The Yellow Book</h2>{/if}
 {#if top}<div class={['ybook', { spread: two, phone }]} style:--rows={rows}>
-  {#key at + ' ' + pages.length}
+  {#key at + (shown[0]?.intro ? '' : ' ' + pages.length)}
     <div class={['leaf', way > 0 ? 'on' : 'back']} {...swipe}>
       {#each shown as p, i (at + i)}
-        {#if p.intro}<section class="first" aria-label="Index"><BookIntro count={all.length} whirr={bands.find((a) => a.name === 'Whirr')?.songs.length ?? 17} {follow} /></section>
+        {#if p.intro}<section class="first" aria-label="Index"><BookIntro {power} count={every.length} whirr={bands.find((a) => a.name === 'Whirr')?.songs.length ?? 17} {follow} /></section>
         {:else}<section aria-label="Page {at + i}">
           <header><strong>{p.first.name} – {p.last.name}</strong><span>{at + i}</span></header>
           <div class="cols" style:--cols={columns}>{#each p.columns as c, n (n)}<div>

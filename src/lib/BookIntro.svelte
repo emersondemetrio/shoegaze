@@ -2,7 +2,8 @@
   // The first page of the Yellow Book: what it is, how to read it, and the white rabbit, who opens it anywhere.
   import Button from './Button.svelte';
   import Icon from './Icon.svelte';
-  let { count, whirr, follow } = $props(); // whirr: how many songs of theirs are here. follow(): a random page, with a random band
+  import AmpSwitch from './AmpSwitch.svelte';
+  let { count, whirr, follow, power } = $props(); // whirr: how many songs of theirs are here. follow(): a random page, with a random band. power.on: only the bands that play here
 </script>
 
 <h2>The Yellow Book</h2>
@@ -14,4 +15,5 @@
   <p>We only know the name. It opens a search on Google.</p>
 </div>
 <Button plain class="ad dark" onclick={follow}><strong><Icon name="rabbit" />Follow the White Rabbit</strong></Button>
+<label class="power"><AmpSwitch bind:on={power.on} label="Only Present" /><span>Only Present</span></label>
 <p class="from1">Names from <a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a></p>
