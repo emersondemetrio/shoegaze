@@ -32,8 +32,6 @@ for (const name of readdirSync(root, { recursive: true })) {
 // Every page of the site has its own title, text and picture, for WhatsApp, Slack and the like.
 const about = previews(root, files.get('/index.html').raw.toString(), process.env.DB || 'https://db.shoegaze.io');
 
-// Every shoegaze band out there, for the Yellow Book. Only my server asks for it, or a test.
-
 const HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'strict-transport-security': 'max-age=31536000' };
 const say = (res, status, body, more) => res.writeHead(status, { ...HEADERS, 'content-type': 'application/json', 'cache-control': 'no-store', ...more }).end(JSON.stringify(body));
 async function read(req) {
