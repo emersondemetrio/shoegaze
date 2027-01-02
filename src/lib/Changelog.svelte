@@ -18,7 +18,7 @@
       <div class="lp" style:--label={label(x)}><i></i><Cover of="list day {x.day}" look={x.look} size={180} /><b>{x.day}</b></div>
       <div>
         <h3>{x.name || `Day ${x.day}`}</h3>
-        <p class="when">{#if x.name}Day {x.day}, {/if}{when(x.date)}</p>
+        <p class="when">{x.name ? `Day ${x.day}, ` : ''}{when(x.date)}</p>
         <ol>{#each x.hours.toReversed() as t (t.at)}<li id="{x.day}.{t.at}"><span>{x.day}.{String(t.at).padStart(2, '0')}</span><div><h4>{t.name}</h4>{#if t.text}<p>{#each parts(t.text) as p, i (i)}{#if p.href}<a href={p.href}>{p.text}</a>{:else}{p.text}{/if}{/each}</p>{/if}</div></li>{/each}</ol>
       </div>
     </section>
