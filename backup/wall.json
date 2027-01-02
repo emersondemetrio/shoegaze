@@ -1,107 +1,4 @@
 {
- "lists": {
-  "kx7z": {
-   "at": "2027-01-01 03:39:33.122Z",
-   "name": "International Shoegaze",
-   "songs": [
-    "a118b2c707",
-    "a81a7616e8",
-    "ad84f4d0ee",
-    "3468aecdaa",
-    "5d6c8525e6",
-    "38127eaf7b",
-    "539759803b",
-    "fd6a886953",
-    "7ad6b7a3aa",
-    "5b2688f6e7",
-    "496ed5351a",
-    "18930f456a",
-    "fb9bb61add",
-    "af88cc6d61",
-    "bfeaa302bc",
-    "5dcb811f06",
-    "4730c7d9ee",
-    "5aa209dd3c",
-    "3b143d18c7",
-    "af81b76719",
-    "18177e13c7",
-    "7f99838990",
-    "da54666f45",
-    "76b188cd5e"
-   ]
-  },
-  "n14i64j": {
-   "name": "International Dream Pop//Shoegaze Compilation Vol.6",
-   "songs": [],
-   "at": "2027-01-01 05:27:18.516Z",
-   "gone": true
-  },
-  "k5db52z": {
-   "name": "Glare",
-   "songs": [
-    "c11a259870",
-    "e607cb7413",
-    "67202264c3",
-    "39c3f8acfe",
-    "21a9740a8f",
-    "bd3a79542c",
-    "d06cf20763",
-    "4adf49f6c5",
-    "7b277e5769",
-    "b97144441d",
-    "edbce86fc7",
-    "8ad4ccad0e"
-   ],
-   "at": "2027-01-01 05:37:50.252Z"
-  },
-  "nsax4oe": {
-   "name": "Trauma Ray Mix",
-   "songs": [
-    "65653ee3ee",
-    "f0ae75e391",
-    "217e09a825",
-    "36abb398fc",
-    "e15949de23",
-    "17a4ddb43f",
-    "acc0e3beba",
-    "bec8887bfe",
-    "b2c4bc12b1",
-    "b4493c5637",
-    "230d62ed9c",
-    "e88b5d9d92",
-    "826f21a4f7",
-    "2837811233",
-    "9e4db9f8b8",
-    "5473d5da25",
-    "f913903e43",
-    "c6a639973b",
-    "277938334c",
-    "10dc936a59",
-    "4bdb0d518a",
-    "50e63da036",
-    "a40c0a4407",
-    "41b865c3a3",
-    "c05ba044be"
-   ],
-   "at": "2027-01-01 05:49:52.123Z"
-  },
-  "o9mrjf9": {
-   "name": "[trauma ray]",
-   "songs": [
-    "e87823af89",
-    "3c5a69ad5b",
-    "47639a4f80",
-    "11fb32b15d"
-   ],
-   "at": "2027-01-01 05:57:59.416Z"
-  },
-  "mbksxp1": {
-   "name": "New Playlist",
-   "songs": [],
-   "at": "2027-01-01 06:16:18.422Z",
-   "gone": true
-  }
- },
  "added": [
   [
    "303993cb20",
@@ -521,12 +418,881 @@
    0,
    298,
    "o9mrjf9"
+  ],
+  [
+   "25846f7ebe",
+   "The Pains of Being Pure at Heart",
+   "Contender",
+   "",
+   "tyT673gyBSQ",
+   0,
+   159,
+   "c9vpnci"
+  ],
+  [
+   "a130f393ad",
+   "The Pains of Being Pure at Heart",
+   "Come Saturday",
+   "",
+   "FjYFSyVF1Ks",
+   0,
+   197,
+   "c9vpnci"
+  ],
+  [
+   "7f411cffab",
+   "The Pains of Being Pure at Heart",
+   "Young Adult Friction",
+   "",
+   "xFFx5KHxzlw",
+   0,
+   247,
+   "c9vpnci"
+  ],
+  [
+   "0ab5d788c9",
+   "The Pains of Being Pure at Heart",
+   "The Tenure Itch",
+   "",
+   "AL5F4t3qfI4",
+   0,
+   224,
+   "c9vpnci"
+  ],
+  [
+   "3dcc273be5",
+   "The Pains of Being Pure at Heart",
+   "Stay Alive",
+   "",
+   "FIeD1-ALx_Q",
+   0,
+   295,
+   "c9vpnci"
+  ],
+  [
+   "7dae964e19",
+   "The Pains of Being Pure at Heart",
+   "Everything With you",
+   "",
+   "7_n-NLnnjcM",
+   0,
+   178,
+   "c9vpnci"
+  ],
+  [
+   "1081fc0659",
+   "The Pains of Being Pure at Heart",
+   "Hey Paul",
+   "",
+   "hCpqnrjdNqc",
+   0,
+   124,
+   "c9vpnci"
+  ],
+  [
+   "7940056bce",
+   "The Pains of Being Pure at Heart",
+   "A Teenager In Love",
+   "",
+   "gipmwFkvoxE",
+   0,
+   204,
+   "c9vpnci"
+  ],
+  [
+   "9635cffd19",
+   "The Pains of Being Pure at Heart",
+   "Gentle Sons",
+   "",
+   "IBRiKAWYPpg",
+   0,
+   274,
+   "c9vpnci"
+  ],
+  [
+   "ddd86cf6ab",
+   "The Pains of Being Pure At Heart",
+   "Higher Than The Stars",
+   "",
+   "I4yhyNgr0jo",
+   0,
+   229,
+   "dvtxn12"
+  ],
+  [
+   "526cfea91f",
+   "The Pains Of Being Pure At Heart",
+   "Say No To Love",
+   "",
+   "qMyURfKRTEM",
+   0,
+   232,
+   "dvtxn12"
+  ],
+  [
+   "550b729e78",
+   "Ride",
+   "Vapour Trail",
+   "",
+   "pVhNi5cU8mo",
+   0,
+   256,
+   "dvtxn12"
+  ],
+  [
+   "3dcc273be5",
+   "The Pains of Being Pure at Heart",
+   "Stay Alive",
+   "",
+   "4XCLWEEvoP4",
+   0,
+   296,
+   "dvtxn12"
+  ],
+  [
+   "2c4ae616b3",
+   "The Pains Of Being Pure At Heart",
+   "\"Everything With You\" Super 8",
+   "",
+   "KLVrTruj_Aw",
+   0,
+   182,
+   "dvtxn12"
+  ],
+  [
+   "7f411cffab",
+   "The Pains of Being Pure at Heart",
+   "Young Adult Friction",
+   "",
+   "01ui9GR84OU",
+   0,
+   209,
+   "dvtxn12"
+  ],
+  [
+   "40bb480235",
+   "The Pains Of Being Pure At Heart",
+   "My Terrible Friend",
+   "",
+   "N13uB8FwXiI",
+   0,
+   191,
+   "dvtxn12"
+  ],
+  [
+   "985f9d65d6",
+   "The Pains of Being Pure at Heart",
+   "The Body",
+   "",
+   "i2vvAck6z5c",
+   0,
+   234,
+   "dvtxn12"
+  ],
+  [
+   "5adb1b0fa8",
+   "The Postal Service",
+   "Such Great Heights",
+   "",
+   "0wrsZog8qXg",
+   0,
+   269,
+   "dvtxn12"
+  ],
+  [
+   "e015da81fc",
+   "Goth Babe",
+   "Weekend Friend",
+   "",
+   "eK55XJx7JVc",
+   0,
+   220,
+   "dvtxn12"
+  ],
+  [
+   "2814889cd7",
+   "Alvvays",
+   "Dreams Tonite",
+   "",
+   "ZXu6q-6JKjA",
+   0,
+   209,
+   "dvtxn12"
+  ],
+  [
+   "e3b2127f87",
+   "Fazerdaze",
+   "Little Uneasy",
+   "",
+   "szvFmW_oxeY",
+   0,
+   217,
+   "dvtxn12"
+  ],
+  [
+   "8bfc937cf9",
+   "Best Coast",
+   "When I'm With You",
+   "",
+   "nN1XzxOQWrA",
+   0,
+   180,
+   "dvtxn12"
+  ],
+  [
+   "a2532545a1",
+   "The War on Drugs",
+   "Red Eyes",
+   "",
+   "1LmX5c7HoUw",
+   0,
+   298,
+   "dvtxn12"
+  ],
+  [
+   "42d2395e7f",
+   "The Pains of Being Pure at Heart",
+   "Even in Dreams",
+   "",
+   "WaLaZaFJhQI",
+   0,
+   266,
+   "dvtxn12"
+  ],
+  [
+   "3a4c3dc0ec",
+   "The Temper Trap",
+   "Sweet Disposition",
+   "",
+   "jxKjOOR9sPU",
+   0,
+   235,
+   "dvtxn12"
+  ],
+  [
+   "6f2f9944e1",
+   "The Pains Of Being Pure At Heart",
+   "Until The Sun Explodes",
+   "",
+   "IBdbbBDOwv4",
+   0,
+   147,
+   "dvtxn12"
+  ],
+  [
+   "6f0080d60f",
+   "Alvvays",
+   "In Undertow",
+   "",
+   "T1n72aCdwdU",
+   0,
+   212,
+   "dvtxn12"
+  ],
+  [
+   "037ad74eed",
+   "Fazerdaze",
+   "Lucky Girl",
+   "",
+   "My4j3vgFxbE",
+   0,
+   172,
+   "dvtxn12"
+  ],
+  [
+   "9b214f0c3b",
+   "Anna of the North",
+   "Lovers (from To All the Boys I've Loved Before)",
+   "",
+   "mvHNk1IBCv4",
+   0,
+   220,
+   "dvtxn12"
+  ],
+  [
+   "526cfea91f",
+   "The Pains of Being Pure At Heart",
+   "Say No To Love",
+   "",
+   "-pPZnb5KAc8",
+   0,
+   232,
+   "dvtxn12"
+  ],
+  [
+   "186040d732",
+   "Frompop2top",
+   "Girls Names • Hypnotic Regression",
+   "",
+   "tKD2vBLdm7Y",
+   0,
+   229,
+   "dvtxn12"
+  ],
+  [
+   "387de4fe0f",
+   "Slowdive",
+   "Sugar for the Pill",
+   "",
+   "BxwAPBxc0lU",
+   0,
+   272,
+   "dvtxn12"
+  ],
+  [
+   "670ee76c05",
+   "The Jesus And Mary Chain",
+   "Just Like Honey",
+   "",
+   "7EgB__YratE",
+   0,
+   183,
+   "dvtxn12"
+  ],
+  [
+   "fcee69c249",
+   "Alvvays",
+   "Archie, Marry Me",
+   "",
+   "ZAn3JdtSrnY",
+   0,
+   195,
+   "dvtxn12"
+  ],
+  [
+   "283c9e0970",
+   "The Pains Of Being Pure At Heart",
+   "Art Smock",
+   "",
+   "Xkx3OvU6kjM",
+   0,
+   137,
+   "3ign8a3"
+  ],
+  [
+   "548136f482",
+   "The Pains Of Being Pure At Heart",
+   "Simple and Sure",
+   "",
+   "XTy3bSofqTM",
+   0,
+   211,
+   "3ign8a3"
+  ],
+  [
+   "ec56466f49",
+   "The Pains Of Being Pure At Heart",
+   "Kelly",
+   "",
+   "9ppQJHEjpzg",
+   0,
+   184,
+   "3ign8a3"
+  ],
+  [
+   "aa2f8231b9",
+   "The Pains Of Being Pure At Heart",
+   "Beautiful You",
+   "",
+   "eQck_JOB3LY",
+   0,
+   371,
+   "3ign8a3"
+  ],
+  [
+   "4176aae9b7",
+   "The Pains Of Being Pure At Heart",
+   "Coral and Gold",
+   "",
+   "1-YLDlKb3Gc",
+   0,
+   220,
+   "3ign8a3"
+  ],
+  [
+   "5a51baa03f",
+   "The Pains Of Being Pure At Heart",
+   "Eurydice",
+   "",
+   "yDssQqe_f8Q",
+   0,
+   259,
+   "3ign8a3"
+  ],
+  [
+   "548ffbe3d9",
+   "The Pains Of Being Pure At Heart",
+   "Masokissed",
+   "",
+   "jpbZSvSGyvg",
+   0,
+   204,
+   "3ign8a3"
+  ],
+  [
+   "fdd2d080cf",
+   "The Pains Of Being Pure At Heart",
+   "Life After Life",
+   "",
+   "V3NX8eYHko0",
+   0,
+   242,
+   "3ign8a3"
+  ],
+  [
+   "b2a3135cb2",
+   "The Pains Of Being Pure At Heart",
+   "The Asp at My Chest",
+   "",
+   "RfKCozXznGQ",
+   0,
+   256,
+   "3ign8a3"
+  ],
+  [
+   "0a3c209239",
+   "she's green",
+   "graze",
+   "",
+   "-O1dQ3Nh8As",
+   0,
+   296
+  ],
+  [
+   "3095083bbb",
+   "Wisp",
+   "Mimi",
+   "",
+   "VyHJzEXF010",
+   0,
+   285
+  ],
+  [
+   "cfcd7df536",
+   "Asobi Seksu",
+   "Thursday",
+   "",
+   "WmErh7U7C38",
+   0,
+   258,
+   "2qu0l00"
+  ],
+  [
+   "3c73d9aced",
+   "Asobi Seksu",
+   "New Years",
+   "",
+   "js6jUlD3l90",
+   0,
+   182,
+   "2qu0l00"
+  ],
+  [
+   "c1b0618aa6",
+   "Asobi Seksu",
+   "Strawberries",
+   "",
+   "Isbqrfwq7UU",
+   0,
+   238,
+   "2qu0l00"
+  ],
+  [
+   "e86e88fd60",
+   "Asobi Seksu",
+   "Strings",
+   "",
+   "G2doN4kZRio",
+   0,
+   328,
+   "2qu0l00"
+  ],
+  [
+   "2408865e3d",
+   "Airiel",
+   "In Your Room",
+   "",
+   "Gie-PtXj7vI",
+   0,
+   567,
+   "2qu0l00"
+  ],
+  [
+   "69892ee3ba",
+   "Asobi Seksu",
+   "Lions and Tigers",
+   "",
+   "tiILhdLJp90",
+   0,
+   249,
+   "2qu0l00"
+  ],
+  [
+   "62d947e7d0",
+   "The Dig",
+   "Break the Silence",
+   "",
+   "dhNT93uNMpg",
+   0,
+   226,
+   "2qu0l00"
+  ],
+  [
+   "e773a19611",
+   "Asobi Seksu",
+   "Nefi + Girly",
+   "",
+   "GWXpkzQSTIw",
+   0,
+   278,
+   "2qu0l00"
+  ],
+  [
+   "3dcc273be5",
+   "The Pains of Being Pure at Heart",
+   "Stay Alive",
+   "",
+   "YfGeMvTNxr4",
+   0,
+   293,
+   "2qu0l00"
+  ],
+  [
+   "a6befcbb25",
+   "Slowdive",
+   "When the Sun Hits",
+   "",
+   "MKYY0IlTMw4",
+   0,
+   290,
+   "2qu0l00"
+  ],
+  [
+   "928b0378d4",
+   "Galaxie 500",
+   "Tugboat",
+   "",
+   "FUFWkuMY6xM",
+   0,
+   237,
+   "2qu0l00"
+  ],
+  [
+   "ad85a0aeaf",
+   "Asobi Seksu",
+   "Goodbye",
+   "",
+   "3EzW5x3KYIc",
+   0,
+   225,
+   "2qu0l00"
+  ],
+  [
+   "fa50c612d2",
+   "Asobi Seksu",
+   "Red Sea",
+   "",
+   "D084BIcgPXE",
+   0,
+   466,
+   "2qu0l00"
+  ],
+  [
+   "dc40249f5f",
+   "Slowdive",
+   "Alison",
+   "",
+   "5D2u3ASuelQ",
+   0,
+   231,
+   "2qu0l00"
+  ],
+  [
+   "0f4ea3474b",
+   "Hayden Calnin",
+   "Shutters",
+   "",
+   "xAUwgo9cvpc",
+   0,
+   259,
+   "2qu0l00"
+  ],
+  [
+   "79d035484a",
+   "Tycho",
+   "Spectre",
+   "",
+   "4WpWgRQVRbI",
+   0,
+   228,
+   "2qu0l00"
+  ],
+  [
+   "a611d524f6",
+   "Slowdive",
+   "Everyone Knows",
+   "",
+   "2hY0bFCtZbA",
+   0,
+   263,
+   "2qu0l00"
+  ],
+  [
+   "31aba70670",
+   "Asobi Seksu",
+   "Pink Light",
+   "",
+   "BLaDKOmUTqY",
+   0,
+   269,
+   "2qu0l00"
+  ],
+  [
+   "e669e3cd35",
+   "junipvideos",
+   "Without You",
+   "",
+   "xEWQynpKk8E",
+   0,
+   331,
+   "2qu0l00"
+  ],
+  [
+   "e463697cfb",
+   "Asobi Seksu",
+   "Pink Cloud Tracing Paper",
+   "",
+   "mCAGCj5_YQQ",
+   0,
+   208,
+   "2qu0l00"
+  ],
+  [
+   "9036d13c5a",
+   "Cocteau Twins",
+   "Cherry-coloured Funk",
+   "",
+   "PbbUeLkZt74",
+   0,
+   193,
+   "2qu0l00"
+  ],
+  [
+   "50a890ac98",
+   "Cocteau Twins",
+   "Heaven or Las Vegas",
+   "",
+   "LRFWkkIXBxM",
+   0,
+   299,
+   "2qu0l00"
+  ],
+  [
+   "2465dba1e4",
+   "Asobi Seksu",
+   "Transparence",
+   "",
+   "XZUnLCM4R0Q",
+   0,
+   229,
+   "2qu0l00"
+  ],
+  [
+   "4998d2b1d0",
+   "Candy Claws",
+   "Transitional Bird (Clever Girl)",
+   "",
+   "XBOK8EpLmaM",
+   0,
+   266,
+   "2qu0l00"
+  ],
+  [
+   "e0aa241a69",
+   "Japanese Breakfast",
+   "Diving Woman",
+   "",
+   "20iCZeU35eQ",
+   0,
+   393,
+   "2qu0l00"
   ]
  ],
+ "stories": {
+  "s/e607cb7413": {
+   "text": "My very first days in Germany.\n\nIt's anger and despair at the same time. I was alone in a strange country, \"reprocessing my thoughts\" again and again, until it burned. Nobody was coming to help me. There was only me.\n\nSo I took the loneliness and the anger and made an engine out of them. Something to wake up with, and to win with.\n\nIt's a little like Whirr, but heavier.",
+   "at": "2027-01-01T17:55:06.436Z"
+  },
+  "s/ad84f4d0ee": {
+   "text": "One of the songs I've played the most, and maybe the saddest one I know.\n\nIt's about what is left when somebody you loved the most leaves you. Awake or asleep, it makes no difference. You just want the sadness to stop, and the one who could comfort you isn't there. For me, Drain by Whirr tells pretty much the same story.\n\nThere's a cartoon meme where somebody asks what shoegaze is. The headphones go on, Bright starts to play, and he falls into a trippy universe with stars collapsing around him. That's exactly it. What am I doing with my life? And please, don't let it stop.",
+   "at": "2027-01-01T18:20:58.714Z"
+  },
+  "b/amusementparksonfire": {
+   "text": "The end of my first era of shoegaze.\n\nI was living in one city and working in another, with a job that kept me until late. They have an album with the same name as the band, and I played it over and over again.",
+   "at": "2027-01-01T18:21:27.264Z"
+  },
+  "s/f85a59181b": {
+   "text": "The last time I cried of happiness, this was the song.\n\nIt was summer in Brazil, so hot, and I knew I was about to move to Germany. I was getting all the documents together, and for the first time in many years, I was sure that whatever came next would be good. Every time I play it, that energy comes back.\n\nAnd the song itself is so good. It adds layer after layer, and everything builds up to the end: the noise, the keyboards, the guitars, the drum machine, two voices finishing each other's lines. Then it takes the layers away, one by one, until only the drums are left.\n\n\"Springtime, I want you\"",
+   "at": "2027-01-01T18:21:47.667Z"
+  },
+  "b/whirr": {
+   "text": "They have been in my life for more than 10 years.\n\nIn 2015 I lived in one city and worked in another, two hours away by bus. I had Heavy as an MP3 on my phone, and shoegaze early in the morning feels like you never left your bed. So heavy, so dreamy.\n\nLater I went looking for what else they had, and I found Pipe Dreams. I played it from the beginning to the end, over and over. Alexandra Morte sings on it, and her voice stayed with me. It's a sadness she can't fix, so she sings about it.\n\nThat's how I fell in love with Whirr.",
+   "at": "2027-01-01T16:20:00.000Z"
+  },
+  "b/desktoperror": {
+   "text": "I noticed a guitar riff in one of their songs and thought, that's interesting.\n\nA couple of weeks later I was playing my guitar, not thinking about anything, and that riff came out. I didn't know I could play it.\n\nThat's how a song gets into your hands.",
+   "at": "2027-01-01T16:20:00.000Z"
+  },
+  "b/traumaray": {
+   "text": "They were the soundtrack of my move to Germany.\n\nAt the end of 2021 I found out I was leaving Brazil. Everything was new and difficult, and I wasn't sure of anything. I was packing up my apartment when I came across a playlist called Heavy Shoegaze. I loved almost everything on it, and that's where I heard Solstice and Starve.\n\nThe last two weeks were the hardest. I was in a hotel room, waiting to go, carrying a lot of anger, and some things ended before I left. Those two songs were on the whole time.\n\nI still hear that room when they play.",
+   "at": "2027-01-01T17:28:01.731Z"
+  },
+  "s/c59e54a07c": {
+   "text": "One of the songs I've played the most in my life.\n\nIt has the urge to be found, to have somebody out there looking for you. I heard it in Edinburgh, towards the end of my years in Germany, and that was me.\n\nI wanted to be found, but I wasn't.",
+   "at": "2027-01-01T17:45:54.291Z"
+  },
+  "s/02a134d6ea": {
+   "text": "My first days in Germany sound like this.\n\nI was trying to find my place in a country where I didn't speak the language, and I kept thinking about the life I had before. This time there was no anger in it. I just missed it.\n\nIt's a very sad song, and almost nobody knows it. It was only in the compilations, and now it's here too.",
+   "at": "2027-01-01T17:51:41.131Z"
+  },
+  "s/abbbb09a8c": {
+   "text": "This one is new in my life. I found it a few months ago, in Shoegaze Compilation #62.\n\nBack then there was something that kept coming and going. It would leave, come back, and leave again. One day I said, that's enough.\n\nThis song was playing the day I decided. Every decision needs a soundtrack, and this was mine.",
+   "at": "2027-01-01T17:58:46.337Z"
+  },
+  "s/da54666f45": {
+   "text": "Grandine means hail, and it found me in bad weather.\n\nThere was something I expected to go very well, and it didn't. I was far from home, in the middle of it, so I did what I always do. I put shoegaze on.\n\nThat's when this song came up. I played it over and over, for weeks.\n\nAnd here I am again.",
+   "at": "2027-01-01T18:01:43.654Z"
+  },
+  "s/323c4d9db2": {
+   "text": "Some songs get lost, and you can't stop looking for them.\n\nI had this one in my head for a long time. Distorted vocals, and a voice at the end asking somebody not to leave, over and over. I didn't know the name or the band. I looked for it for weeks, through years of playlists and thousands of songs. A friend told me she hoped I would find it, but she didn't think so.\n\nThen one day it just played from the other room. Shoegaze Compilation #74.\n\nThis site is for songs like this one, the ones that are hard to find. It also reminds me of somebody, so it's never just a song when it plays.",
+   "at": "2027-01-01T17:28:12.820Z"
+  },
+  "b/kmac2021": {
+   "text": "He's a metal guitarist on YouTube who makes jokes about the music world. Then one day, out of the blue, he posted two shoegaze songs: Affliction and I Haven't Forgotten About You.\n\nI didn't expect it from him, and I didn't expect to love them this much. They're a little rough and homemade, the way independent music is. They were never on Spotify, so I kept the MP3s.\n\nAlmost ten years later I still have them, and now they have a page here.",
+   "at": "2027-01-01T17:37:27.836Z"
+  },
+  "s/ca1bf88c9c": {
+   "text": "I found this one around 2018, when I was still getting over something.\n\nSomebody very sweet came into my life, and I told her I couldn't promise anything. She didn't give up on me. By the time I felt something too, we had already grown apart.\n\nThat's when I heard this song. It's about knowing from the start that you will hurt somebody. I don't know if it was a prophecy or just how things went, but I did.\n\nWe never saw each other again.",
+   "at": "2027-01-01T17:41:37.973Z"
+  },
+  "s/bb4a8599dc": {
+   "text": "It played in the back of my head in my first days in Germany, while I was figuring out life alone.\n\nNothing more to it than that. I'm just glad to have it here.",
+   "at": "2027-01-01T18:05:49.764Z"
+  },
+  "s/5b2688f6e7": {
+   "text": "My favorite song.\n\nSpotify says I've played it about 3,000 times, more than any other song. It has no particular story. It was just always there, on the flights back to Brazil and on the flights back to Germany. That's 11 hours or more, and I would listen to it over and over, because it syncs with my brain.\n\nThe funny thing is that for three years this was the only song I knew from them. In 2025 I finally gave the others a try. They are all very emotional, but this is still the one I love the most.",
+   "at": "2027-01-01T18:09:45.249Z"
+  },
+  "b/ringodeathstarr": {
+   "text": "The happy side of shoegaze. Less sadness, more trip.\n\nThey were there at the very beginning, when I was still finding out what shoegaze was. My story is with the band, more than with any one song.",
+   "at": "2027-01-01T18:21:13.431Z"
+  },
+  "s/c05ba044be": {
+   "text": "This is the very first song of 2027 that I found and loved.",
+   "at": "2027-01-01T17:10:00.000Z"
+  },
+  "s/826f21a4f7": {
+   "at": "2027-01-01T17:10:00.000Z",
+   "text": "This is the very second song of 2027 that I found and loved."
+  },
+  "s/65653ee3ee": {
+   "text": "Ember was part of the journey. I've known it since 2022, when I was finding new songs by trauma ray.",
+   "at": "2027-01-01T17:10:00.000Z"
+  },
+  "s/ff38a2206c": {
+   "text": "Nine minutes, and so slow. The first time I played it, I kept it on for a whole week.\n\nFor me it's the feeling of waiting for something very good that may or may not happen. One night I was tired of waiting for an answer, so I put Drain on and went to sleep.\n\nI still do that. When I don't know what to do, I play Drain and wait for the universe to give me something.",
+   "at": "2027-01-01T17:30:31.753Z"
+  },
+  "s/e7c133adcf": {
+   "text": "This is the moment you realize you are here, and there is nothing else to do but be here.\n\nYou look at what you did and how life went by, and you know you have to face it. That doesn't mean you stop being angry about it.\n\nIt's as heavy as trauma ray, but it's a different type of anger.",
+   "at": "2027-01-01T17:37:09.324Z"
+  },
+  "b/chiaroscuro": {
+   "text": "I was in Edinburgh when I heard them for the first time, and I thought, what's going on here? Italian shoegaze.\n\nThe band, the album and the song all have the same name. It means light and dark, and that's how they sound.\n\nI don't speak Italian, but they made me want to learn it, just to sing along. I love almost every song on that album.",
+   "at": "2027-01-01T17:46:11.425Z"
+  },
+  "s/a40feaa5bb": {
+   "text": "This is the song that gave me the idea for this site.\n\nI heard it in a compilation when I lived in Germany. One day I wanted to play it again, and it was gone from Spotify. The only copy I found was 39 minutes into that compilation.\n\nI don't want that to happen again. Shoegaze is underground, but it shouldn't be lost.\n\nThe song itself is hazy, a little silly, and I like it. That's enough of a reason to keep it.",
+   "at": "2027-01-01T17:48:29.157Z"
+  },
+  "s/ab455fde69": {
+   "text": "This one has no particular story. It comes on every now and then, when I'm really sad.\n\nIt sounds like tomorrow is going to be a better day. But today is full of sadness, and there isn't much to do about it, so you let it play.",
+   "at": "2027-01-01T18:04:43.118Z"
+  },
+  "s/47639a4f80": {
+   "text": "This one is heavy, and it takes a while to get into. If you pay attention, it stays with you.\n\nIt sounds like somebody mad at somebody. I know that feeling.",
+   "at": "2027-01-01T17:10:00.000Z"
+  },
+  "s/1febde7b5a": {
+   "text": "I found it at a time when something important in my life had just ended.\n\nThis song is me looking at the past. Regret, hurt, and no idea where to go next. I played it over and over. What else do you do with sadness?",
+   "at": "2027-01-01T17:37:01.986Z"
+  },
+  "b/nothing": {
+   "at": "2027-01-01T17:41:56.616Z",
+   "text": "There's no big story here. I just really enjoy them.\n\nTheir songs sound like grown-ups mourning their broken hearts, and there's something funny about that. They're kind of the Deftones of shoegaze. Well, Deftones is kind of shoegaze too, but you get the idea."
+  }
+ },
  "ready": true,
  "songs": {
-  "d5eca7e781": {
+  "18930f456a": {
    "star": "2026-12-29"
+  },
+  "57b2c4fc79": {
+   "nope": "2026-12-31T19:07:34.566Z"
+  },
+  "f85a59181b": {
+   "moods": [
+    "colorful"
+   ],
+   "star": "2026-12-29",
+   "grade": 10
+  },
+  "b1b8dd7bd5": {
+   "star": "2026-12-29"
+  },
+  "de15d45304": {
+   "star": "2027-01-01T03:41:58.919Z",
+   "nope": ""
+  },
+  "cd2acc0ced": {
+   "grade": 0
+  },
+  "5524adeebe": {
+   "star": "2026-12-29"
+  },
+  "d0c621771d": {
+   "star": "2026-12-29"
+  },
+  "6c812210ec": {
+   "moods": [
+    "melancholic"
+   ]
+  },
+  "92bbc1c120": {
+   "star": "2026-12-31T20:09:51.868Z",
+   "grade": 10
+  },
+  "95d19aee9e": {
+   "nope": "2027-01-02T01:11:28.262Z"
+  },
+  "4cad9ce317": {
+   "star": "2026-12-29",
+   "moods": [
+    "colorful"
+   ]
+  },
+  "fdacf454eb": {
+   "nope": "2026-12-29"
+  },
+  "323c4d9db2": {
+   "grade": 10,
+   "star": "2026-12-29"
+  },
+  "20fc2095ad": {
+   "star": "2026-12-29"
+  },
+  "1d545ad87b": {
+   "star": "2027-01-01T03:36:38.411Z"
   },
   "e607cb7413": {
    "star": "2027-01-01T05:37:54.718Z",
@@ -534,78 +1300,25 @@
     "dark"
    ]
   },
-  "3885487d7f": {
-   "star": "2026-12-29",
-   "grade": 10
+  "c05ba044be": {
+   "star": "2027-01-01T05:57:13.398Z"
   },
-  "5b2688f6e7": {
-   "star": "2026-12-29"
-  },
-  "b999eb72f5": {
-   "star": "2026-12-31T21:28:38.208Z",
-   "grade": 8
-  },
-  "ca1bf88c9c": {
-   "star": "2027-01-01T05:23:22.287Z",
-   "grade": 10
-  },
-  "65653ee3ee": {
-   "star": "2027-01-01T06:04:45.574Z"
-  },
-  "826f21a4f7": {
-   "star": "2027-01-01T06:32:54.439Z",
-   "grade": 10
-  },
-  "18930f456a": {
-   "star": "2026-12-29"
-  },
-  "32fa73bfb1": {
-   "star": "2026-12-29"
-  },
-  "b84d1d53a7": {
-   "star": "2026-12-31T03:19:03.043Z"
-  },
-  "8eb1a603d5": {
-   "star": "2026-12-29"
-  },
-  "d0c621771d": {
-   "star": "2026-12-29"
-  },
-  "a6cec8d61a": {
-   "star": "2026-12-30"
-  },
-  "018af8e4e0": {
-   "nope": "2026-12-29"
-  },
-  "97ac0dea43": {
+  "0a3c209239": {
    "moods": [
-    "colorful"
+    "dreamy"
    ]
   },
-  "7f99838990": {
+  "29ca69c32b": {
    "star": "2026-12-29"
   },
-  "eee0ba6e7a": {
-   "star": "2026-12-31T03:18:18.359Z"
-  },
-  "676e42c279": {
-   "gone": "yes"
-  },
-  "7cfcf925c6": {
+  "e830cde30e": {
    "star": "2026-12-29"
   },
   "a118b2c707": {
    "star": "2026-12-31T02:19:52.152Z"
   },
-  "33f0bbf954": {
-   "star": "2026-12-31T03:18:06.441Z"
-  },
-  "de15d45304": {
-   "star": "2027-01-01T03:41:58.919Z",
-   "nope": ""
-  },
-  "1d545ad87b": {
-   "star": "2027-01-01T03:36:38.411Z"
+  "85e0570004": {
+   "star": "2026-12-31T03:18:35.779Z"
   },
   "303993cb20": {
    "split": {
@@ -622,62 +1335,169 @@
     ]
    }
   },
-  "19762f71d2": {
+  "918a00b3c2": {
+   "star": "2027-01-01T18:49:06.957Z"
+  },
+  "e0f282cae8": {
+   "moods": [
+    "colorful"
+   ]
+  },
+  "018af8e4e0": {
+   "nope": "2026-12-29"
+  },
+  "02a134d6ea": {
+   "star": "2026-12-31T21:33:32.990Z",
+   "grade": 10,
+   "moods": [
+    "melancholic"
+   ]
+  },
+  "826f21a4f7": {
+   "star": "2027-01-01T06:32:54.439Z",
+   "grade": 10
+  },
+  "8f451ed083": {
+   "video": {
+    "t": 0,
+    "v": "Ps-Y-zWlqtE"
+   }
+  },
+  "cfcd7df536": {
+   "grade": 10,
+   "star": "2027-01-02T03:03:28.423Z"
+  },
+  "af4770ad2f": {
    "star": "2026-12-29"
   },
-  "5524adeebe": {
+  "15b0e3bf5d": {
    "star": "2026-12-29"
   },
-  "79986c5038": {
-   "star": "2026-12-29"
+  "b999eb72f5": {
+   "star": "2026-12-31T21:28:38.208Z",
+   "grade": 8
   },
-  "e830cde30e": {
-   "star": "2026-12-29"
+  "f2bfe74c81": {
+   "video": {
+    "v": "5mHltWVw_Rg",
+    "t": 0
+   }
+  },
+  "359ceb3ec5": {
+   "moods": [
+    "dreamy"
+   ]
   },
   "abbbb09a8c": {
    "star": "2026-12-29",
    "grade": 10
   },
-  "a40feaa5bb": {
+  "3f145cf42a": {
+   "star": "2026-12-31T03:01:17.435Z"
+  },
+  "cd47bce5b7": {
+   "star": "2027-01-01T15:49:29.961Z",
+   "grade": 10
+  },
+  "72726ca4df": {
+   "star": "2027-01-01T19:49:11.984Z"
+  },
+  "4405d55c7b": {
+   "star": "2027-01-01T20:21:52.695Z"
+  },
+  "32fa73bfb1": {
+   "star": "2026-12-29"
+  },
+  "ff38a2206c": {
    "star": "2026-12-29",
    "grade": 10
   },
-  "b59731ff2f": {
-   "nope": "2026-12-29"
+  "64e12732ed": {
+   "star": "2026-12-31T03:17:43.126Z"
   },
-  "af4770ad2f": {
-   "star": "2026-12-29"
-  },
-  "57b2c4fc79": {
-   "nope": "2026-12-31T19:07:34.566Z"
-  },
-  "20fc2095ad": {
-   "star": "2026-12-29"
-  },
-  "b1b8dd7bd5": {
-   "star": "2026-12-29"
-  },
-  "85e0570004": {
-   "star": "2026-12-31T03:18:35.779Z"
-  },
-  "ab455fde69": {
-   "star": "2026-12-31T13:31:27.081Z",
-   "grade": 10
-  },
-  "92bbc1c120": {
-   "star": "2026-12-31T20:09:51.868Z",
-   "grade": 10
-  },
-  "6c812210ec": {
-   "moods": [
-    "melancholic"
-   ]
+  "33f0bbf954": {
+   "star": "2026-12-31T03:18:06.441Z"
   },
   "d005c91033": {
    "grade": 0
   },
+  "65653ee3ee": {
+   "star": "2027-01-01T06:04:45.574Z"
+  },
+  "5dc342b8d9": {
+   "grade": 7
+  },
+  "79986c5038": {
+   "star": "2026-12-29"
+  },
+  "c25ee2c33b": {
+   "nope": "2026-12-29"
+  },
   "76b188cd5e": {
    "star": "2027-01-01T03:39:30.300Z"
+  },
+  "ca5de4d2ce": {
+   "star": "2027-01-02T01:25:50.844Z",
+   "moods": [
+    "dreamy",
+    "melancholic"
+   ]
+  },
+  "97ac0dea43": {
+   "moods": [
+    "colorful"
+   ]
+  },
+  "cdd55ae867": {
+   "star": "2026-12-31T03:06:21.426Z"
+  },
+  "a81a7616e8": {
+   "moods": [
+    "melancholic"
+   ]
+  },
+  "01f6a2211c": {
+   "nope": ""
+  },
+  "4176aae9b7": {
+   "star": "2027-01-01T19:01:27.509Z",
+   "grade": 10,
+   "moods": [
+    "dreamy"
+   ]
+  },
+  "693046f943": {
+   "moods": [
+    "colorful"
+   ]
+  },
+  "b59731ff2f": {
+   "nope": "2026-12-29"
+  },
+  "da032c2cf8": {
+   "star": "2026-12-29"
+  },
+  "be148150ac": {
+   "moods": [
+    "hazy"
+   ]
+  },
+  "ad84f4d0ee": {
+   "grade": 10,
+   "star": "2027-01-01T18:07:37.328Z"
+  },
+  "3885487d7f": {
+   "star": "2026-12-29",
+   "grade": 10
+  },
+  "44108b0895": {
+   "star": "2026-12-29"
+  },
+  "7cfcf925c6": {
+   "star": "2026-12-29"
+  },
+  "a966bd85fe": {
+   "star": "2026-12-29"
   },
   "1febde7b5a": {
    "star": "2027-01-01T05:07:40.609Z",
@@ -686,67 +1506,54 @@
     "melancholic"
    ]
   },
-  "c05ba044be": {
-   "star": "2027-01-01T05:57:13.398Z"
+  "ca1bf88c9c": {
+   "star": "2027-01-01T05:23:22.287Z",
+   "grade": 10
   },
-  "cd47bce5b7": {
-   "star": "2027-01-01T15:49:29.961Z"
+  "3889f9375f": {
+   "grade": 6
   },
-  "f85a59181b": {
-   "star": "2026-12-29"
-  },
-  "be148150ac": {
+  "9b1ae34fb3": {
    "moods": [
-    "hazy"
+    "melancholic"
    ]
   },
-  "cd2acc0ced": {
-   "grade": 0
+  "5b2688f6e7": {
+   "star": "2026-12-29",
+   "grade": 10
   },
-  "fa87849eda": {
-   "star": "2027-01-01T03:37:18.970Z"
-  },
-  "da032c2cf8": {
+  "8eb1a603d5": {
    "star": "2026-12-29"
+  },
+  "6ac5c5a0cb": {
+   "star": "2026-12-30"
+  },
+  "d5eca7e781": {
+   "star": "2026-12-29"
+  },
+  "7f99838990": {
+   "star": "2026-12-29"
+  },
+  "dd1c2817ac": {
+   "grade": 9
+  },
+  "13499f29ba": {
+   "gone": "yes"
+  },
+  "a35fb675db": {
+   "star": "2027-01-01T19:42:25.765Z",
+   "grade": 8
+  },
+  "b84d1d53a7": {
+   "star": "2026-12-31T03:19:03.043Z"
   },
   "dc4dc36e0e": {
    "moods": [
     "melancholic"
    ]
   },
-  "a81a7616e8": {
-   "moods": [
-    "melancholic"
-   ]
-  },
-  "29ca69c32b": {
-   "star": "2026-12-29"
-  },
-  "ff38a2206c": {
-   "star": "2026-12-29",
-   "grade": 10
-  },
-  "c59e54a07c": {
-   "star": "2026-12-30",
-   "grade": 10
-  },
-  "3f145cf42a": {
-   "star": "2026-12-31T03:01:17.435Z"
-  },
-  "44108b0895": {
-   "star": "2026-12-29"
-  },
-  "4cad9ce317": {
-   "moods": [
-    "colorful"
-   ],
-   "star": "2026-12-29"
-  },
-  "a966bd85fe": {
-   "star": "2026-12-29"
-  },
-  "64e12732ed": {
-   "star": "2026-12-31T03:17:43.126Z"
+  "fa87849eda": {
+   "star": "2027-01-01T03:37:18.970Z"
   },
   "e7c133adcf": {
    "star": "2027-01-01T05:07:39.376Z",
@@ -755,11 +1562,50 @@
     "dark"
    ]
   },
-  "c25ee2c33b": {
-   "nope": "2026-12-29"
+  "da54666f45": {
+   "star": "2027-01-01T17:58:37.163Z"
   },
-  "323c4d9db2": {
+  "86555a5f39": {
+   "star": "2027-01-01T21:06:08.674Z"
+  },
+  "3095083bbb": {
+   "moods": [
+    "dreamy"
+   ]
+  },
+  "3e69afa7ee": {
+   "moods": [
+    "dark"
+   ]
+  },
+  "a6cec8d61a": {
+   "star": "2026-12-30"
+  },
+  "a40feaa5bb": {
    "star": "2026-12-29",
+   "grade": 10
+  },
+  "eee0ba6e7a": {
+   "star": "2026-12-31T03:18:18.359Z"
+  },
+  "676e42c279": {
+   "gone": "yes"
+  },
+  "9c6a739575": {
+   "star": "2027-01-02T02:07:11.655Z"
+  },
+  "19762f71d2": {
+   "star": "2026-12-29"
+  },
+  "c59e54a07c": {
+   "star": "2026-12-30",
+   "grade": 10
+  },
+  "3382cef6d7": {
+   "star": "2026-12-31T03:10:18.198Z"
+  },
+  "ab455fde69": {
+   "star": "2026-12-31T13:31:27.081Z",
    "grade": 10
   },
   "4941879763": {
@@ -769,46 +1615,216 @@
    "star": "2027-01-01T05:25:18.334Z",
    "grade": 8
   },
-  "15b0e3bf5d": {
-   "star": "2026-12-29"
-  },
-  "fdacf454eb": {
-   "nope": "2026-12-29"
-  },
-  "dd1c2817ac": {
-   "grade": 9
-  },
-  "cdd55ae867": {
-   "star": "2026-12-31T03:06:21.426Z"
-  },
-  "02a134d6ea": {
-   "star": "2026-12-31T21:33:32.990Z",
-   "grade": 10,
+  "300738cd57": {
    "moods": [
-    "melancholic"
+    "dark"
    ]
-  },
-  "13499f29ba": {
-   "gone": "yes"
-  },
-  "e0f282cae8": {
-   "moods": [
-    "colorful"
-   ]
-  },
-  "3382cef6d7": {
-   "star": "2026-12-31T03:10:18.198Z"
-  },
-  "01f6a2211c": {
-   "nope": ""
-  },
-  "6ac5c5a0cb": {
-   "star": "2026-12-30"
   }
  },
  "bands": {
   "kmac2021": {
    "follow": ""
+  }
+ },
+ "lists": {
+  "2qu0l00": {
+   "name": "Thursday Mix",
+   "songs": [
+    "cfcd7df536",
+    "3c73d9aced",
+    "c1b0618aa6",
+    "e86e88fd60",
+    "2408865e3d",
+    "69892ee3ba",
+    "62d947e7d0",
+    "e773a19611",
+    "3dcc273be5",
+    "a6befcbb25",
+    "928b0378d4",
+    "ad85a0aeaf",
+    "fa50c612d2",
+    "dc40249f5f",
+    "0f4ea3474b",
+    "79d035484a",
+    "a611d524f6",
+    "31aba70670",
+    "e669e3cd35",
+    "e463697cfb",
+    "9036d13c5a",
+    "50a890ac98",
+    "2465dba1e4",
+    "4998d2b1d0",
+    "e0aa241a69"
+   ],
+   "at": "2027-01-02 03:03:17.107Z"
+  },
+  "kx7z": {
+   "name": "International Shoegaze",
+   "songs": [
+    "a118b2c707",
+    "a81a7616e8",
+    "ad84f4d0ee",
+    "3468aecdaa",
+    "5d6c8525e6",
+    "38127eaf7b",
+    "539759803b",
+    "fd6a886953",
+    "7ad6b7a3aa",
+    "5b2688f6e7",
+    "496ed5351a",
+    "18930f456a",
+    "fb9bb61add",
+    "af88cc6d61",
+    "bfeaa302bc",
+    "5dcb811f06",
+    "4730c7d9ee",
+    "5aa209dd3c",
+    "3b143d18c7",
+    "af81b76719",
+    "18177e13c7",
+    "7f99838990",
+    "da54666f45",
+    "76b188cd5e"
+   ],
+   "at": "2027-01-01 03:39:33.122Z"
+  },
+  "n14i64j": {
+   "name": "International Dream Pop//Shoegaze Compilation Vol.6",
+   "songs": [],
+   "at": "2027-01-01 05:27:18.516Z",
+   "gone": true
+  },
+  "k5db52z": {
+   "name": "Glare",
+   "songs": [
+    "c11a259870",
+    "e607cb7413",
+    "67202264c3",
+    "39c3f8acfe",
+    "21a9740a8f",
+    "bd3a79542c",
+    "d06cf20763",
+    "4adf49f6c5",
+    "7b277e5769",
+    "b97144441d",
+    "edbce86fc7",
+    "8ad4ccad0e"
+   ],
+   "at": "2027-01-01 05:37:50.252Z"
+  },
+  "o9mrjf9": {
+   "name": "[trauma ray]",
+   "songs": [
+    "e87823af89",
+    "3c5a69ad5b",
+    "47639a4f80",
+    "11fb32b15d"
+   ],
+   "at": "2027-01-01 05:57:59.416Z"
+  },
+  "mbksxp1": {
+   "gone": true,
+   "name": "New Playlist",
+   "songs": [],
+   "at": "2027-01-01 06:16:18.422Z"
+  },
+  "c9vpnci": {
+   "songs": [
+    "25846f7ebe",
+    "a130f393ad",
+    "7f411cffab",
+    "0ab5d788c9",
+    "3dcc273be5",
+    "7dae964e19",
+    "1081fc0659",
+    "7940056bce",
+    "9635cffd19"
+   ],
+   "at": "2027-01-01 18:58:29.320Z",
+   "name": "The Pains of Being Pure at Heart"
+  },
+  "3ign8a3": {
+   "at": "2027-01-01 19:01:17.881Z",
+   "name": "Days of Abandon",
+   "songs": [
+    "283c9e0970",
+    "548136f482",
+    "ec56466f49",
+    "aa2f8231b9",
+    "4176aae9b7",
+    "5a51baa03f",
+    "548ffbe3d9",
+    "6f2f9944e1",
+    "fdd2d080cf",
+    "b2a3135cb2"
+   ]
+  },
+  "2r0sylz": {
+   "name": "New Playlist",
+   "songs": [],
+   "at": "2027-01-01 20:37:02.212Z",
+   "gone": true
+  },
+  "nsax4oe": {
+   "name": "Trauma Ray Mix",
+   "songs": [
+    "65653ee3ee",
+    "f0ae75e391",
+    "217e09a825",
+    "36abb398fc",
+    "e15949de23",
+    "17a4ddb43f",
+    "acc0e3beba",
+    "bec8887bfe",
+    "b2c4bc12b1",
+    "b4493c5637",
+    "230d62ed9c",
+    "e88b5d9d92",
+    "826f21a4f7",
+    "2837811233",
+    "9e4db9f8b8",
+    "5473d5da25",
+    "f913903e43",
+    "c6a639973b",
+    "277938334c",
+    "10dc936a59",
+    "4bdb0d518a",
+    "50e63da036",
+    "a40c0a4407",
+    "41b865c3a3",
+    "c05ba044be"
+   ],
+   "at": "2027-01-01 05:49:52.123Z"
+  },
+  "dvtxn12": {
+   "name": "The Pains of Being Pure At Heart - \"Higher Than The Stars\" Mix",
+   "songs": [
+    "ddd86cf6ab",
+    "526cfea91f",
+    "550b729e78",
+    "3dcc273be5",
+    "2c4ae616b3",
+    "7f411cffab",
+    "40bb480235",
+    "985f9d65d6",
+    "5adb1b0fa8",
+    "e015da81fc",
+    "2814889cd7",
+    "e3b2127f87",
+    "8bfc937cf9",
+    "a2532545a1",
+    "42d2395e7f",
+    "3a4c3dc0ec",
+    "6f2f9944e1",
+    "6f0080d60f",
+    "037ad74eed",
+    "9b214f0c3b",
+    "186040d732",
+    "387de4fe0f",
+    "670ee76c05",
+    "fcee69c249"
+   ],
+   "at": "2027-01-01 19:00:11.290Z"
   }
  }
 }
