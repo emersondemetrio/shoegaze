@@ -1,0 +1,31 @@
+name: Read every shoegaze band
+# Once a month: the names for the Yellow Book, out of the full copy of MusicBrainz.
+on:
+  schedule:
+    - cron: '41 5 3 * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/scene.mjs, .github/workflows/scene.yml]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: scene
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          set -euo pipefail
+          from=https://data.metabrainz.org/pub/musicbrainz/data/json-dumps
+          last=$(curl -fsSL --retry 5 $from/LATEST)
+          for what in artist release-group; do
+            curl -fsSL --retry 5 "$from/$last/$what.tar.xz" | tar -xJO "mbdump/$what" | node tools/scene.mjs add
+          done
+          node tools/scene.mjs save
+      - run: bash tools/publish.sh "Every shoegaze band"
+        env:
+          GH_TOKEN: ${{ github.token }}
