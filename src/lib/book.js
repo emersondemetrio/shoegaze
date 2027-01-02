@@ -4,21 +4,21 @@ import { artistKey, sortKey } from './catalog.js';
 // Somebody wrote in it.
 export const PEN = { by: 'kinoue64', note: 'forbidden until ab returns' };
 export const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#'];
-const letterOf = (key) => (/^[A-Z]/.test(key) ? key[0] : '#');
+export const letterOf = (key) => (/^[A-Z]/.test(key) ? key[0] : '#');
+// Every letter has its own address: /book/i. What starts with no letter is in /book/other. /book is the page that tells what it is.
+export const bookLink = (letter) => 'book/' + (letter === '#' ? 'other' : letter.toLowerCase());
+export const letterAt = (at) => { const x = at.slice(5); return x === 'other' ? '#' : x.toUpperCase(); };
+// The band that the book was opened on by chance. It has a yellow marker.
+export const chance = { by: '' };
+// The other bands of the world, asked for once. Not for long: without them the book opens with ours.
+let world;
+export const askWorld = () => (world ??= fetch('api/scene').then((r) => (r.ok ? r.json() : [])).then((x) => (Array.isArray(x) ? x : [])).catch(() => { world = undefined; return []; }));
 
-// The number of a band is where it plays for the first time in the compilations: 51-2043 is #51, at 20:43. That song plays when you call it.
-export function numberOf(songs) {
-  for (const song of songs) for (const { from, t } of song.saved || []) {
-    const volume = /Compilation Vol\.?\s*(\d+)/.exec(from || '')?.[1];
-    if (volume) return { song, number: `${volume}-${String(Math.floor(t / 60)).padStart(2, '0')}${String(Math.floor(t % 60)).padStart(2, '0')}` };
-  }
-  return null;
-}
-const look = (name) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' shoegaze');
+const look = (name) => 'https://www.google.com/search?q=' + encodeURIComponent(name + ' shoegaze');
 // bands: the ones that play here. missing: songs that don't play yet, for the bands that have nothing else. scene: names of all the other bands in the world (server/scene.js).
 export function listings(bands, missing, scene = []) {
   const known = new Map();
-  for (const a of bands) { const s = a.songs[0]; known.set(s.by, { by: s.by, name: a.name, key: s.key, href: a.n, many: a.songs.length, ...numberOf(a.songs) }); }
+  for (const a of bands) { const s = a.songs[0]; known.set(s.by, { by: s.by, name: a.name, key: s.key, href: a.n, many: a.songs.length }); }
   for (const s of missing) { const by = artistKey(s.artist); if (!known.has(by)) known.set(by, { by, name: s.name, key: s.key, out: look(s.name) }); }
   for (const name of scene) { const by = artistKey(name); if (!known.has(by)) known.set(by, { by, name, key: sortKey(name), out: look(name) }); }
   const at = (x) => LETTERS.indexOf(letterOf(x.key));

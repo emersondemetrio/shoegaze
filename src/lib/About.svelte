@@ -2,13 +2,12 @@
   // What this is, and why, as Emerson tells it.
   import Top from './Top.svelte';
   import Icon from './Icon.svelte';
-  import { phone } from './phone.svelte.js';
   let { count, tofind } = $props();
 </script>
 
 <Top name="About">{#snippet sub()}A record of records. All the shoegaze you ever needed.{/snippet}</Top>
 <main class="body about">
-  {#if phone.on}<p class="book2"><a class="door" href="book"><i></i>The Yellow Book</a></p>{/if}
+  <p class="book2"><a class="door" href="book"><i></i>The Yellow Book</a></p>
   <section>
     <h3>Why I Made This</h3>
     <p>I listen to a lot of long shoegaze compilations. I hear a song I love, I go looking for it, and many times the compilation is the only place that has it.</p>

@@ -98,7 +98,8 @@ export function previews(root, index, db) {
     if (at === 'records') return { title: 'Records', text: TEXT, card: { name: 'Records', sub: 'A record of records', paint: 'list 98' } };
     if (at === 'search') return { title: 'Search', text: `${count(here.length)}, ${count(bands.size, 'band')}`, card: { name: 'Search', sub: count(here.length), paint: 'list sim' } };
     if (at === 'all') return { title: 'All Songs', text: count(here.length), card: { name: 'All Songs', sub: count(here.length), paint: 'list all' } };
-    if (at === 'book') return { title: 'The Yellow Book', text: 'Every shoegaze band out there, from A to Z. Some of them even answer.', card: { name: 'The Yellow Book', sub: 'Every band, from A to Z', paint: 'list book', look: '#3a2406 #94650f #d9a92c #f2d06a' } };
+    const letter = /^book\/([a-z])$/.exec(at)?.[1].toUpperCase();
+    if (at === 'book' || at.startsWith('book/')) return { title: letter ? `${letter} in the Yellow Book` : 'The Yellow Book', text: 'Every shoegaze band out there, from A to Z.', card: { name: letter || 'The Yellow Book', ...(letter && { over: 'The Yellow Book' }), sub: 'Every band, from A to Z', paint: 'list book', look: '#3a2406 #94650f #d9a92c #f2d06a' } };
     if (at === 'bands') return { title: 'Bands', text: count(bands.size, 'band'), card: { name: 'Bands', sub: count(bands.size, 'band'), paint: 'list bands' } };
     if (at === 'compilations') return { title: 'Compilations', text: count(volumes.length, 'compilation'), card: { name: 'Compilations', sub: String(volumes.length), paint: 'list 98' } };
     if (at === 'library') return { title: 'Playlists', text: 'shoegaze playlists', card: { name: 'Playlists', paint: 'list y6h8' } };
@@ -141,7 +142,7 @@ export function previews(root, index, db) {
   const plain = index.replace(/<script id="base">.*?<\/script>/, '<base href="/">');
   return {
     // Anything that looks like a page. The site itself knows what to do with the ones it does not have.
-    isPage: (at) => /^(?:(?:s|a|like|artist)\/[^/]{1,200}|@[\w-]{3,20}(?:\/[0-9a-z]{4,12})?|[\w-]{1,40})$/.test(at),
+    isPage: (at) => /^(?:(?:s|a|like|artist)\/[^/]{1,200}|book\/(?:[a-z]|other)|@[\w-]{3,20}(?:\/[0-9a-z]{4,12})?|[\w-]{1,40})$/.test(at),
     async html(at) {
       const [known, where] = await find(at), x = known || home, page = known ? where : '';
       const tags = [`<meta name="description" content="${safe(x.text)}">`, ...Object.entries({ type: 'website', site_name: 'Shoegaze', title: x.title, description: x.text, url: SITE + page, image: `${SITE}card/${page || 'home'}.jpg${x === home ? '' : '?' + stamp(x.card)}`, 'image:width': 1200, 'image:height': 630 })
