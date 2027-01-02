@@ -72,7 +72,7 @@
       {/each}
     </div>
   {/key}
-  <nav aria-label="Letters">{#each LETTERS as l (l)}<Button plain class={{ here: letters.has(l) }} aria-current={letters.has(l) ? 'page' : undefined} onclick={() => jump(l)}>{l}</Button>{/each}</nav>
+  <nav aria-label="Letters"><a class="index" href="book" title="Index" aria-label="Index">i</a>{#each LETTERS as l (l)}<Button plain class={{ here: letters.has(l) }} aria-current={letters.has(l) ? 'page' : undefined} onclick={() => jump(l)}>{l}</Button>{/each}</nav>
   <Round class="before" icon="back" aria-label="Page Before" title="Page Before" disabled={at === 0} onclick={() => turn(-1)} />
   <Round class="after" icon="back" aria-label="Next Page" title="Next Page" disabled={at >= last} onclick={() => turn(1)} />
 </div>{/if}

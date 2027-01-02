@@ -25,5 +25,5 @@
     </div>
     <Button plain class="ad dark" onclick={anywhere}><strong><Icon name="any" />Open It Anywhere</strong><span>A random page, a random band.</span></Button>
   </section></div>
-  <nav aria-label="Letters">{#each LETTERS as l (l)}<a href={bookLink(l)}>{l}</a>{/each}</nav>
+  <nav aria-label="Letters"><a class="index here" href="book" aria-current="page" title="Index" aria-label="Index">i</a>{#each LETTERS as l (l)}<a href={bookLink(l)}>{l}</a>{/each}</nav>
 </div>
