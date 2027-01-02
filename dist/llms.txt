@@ -1,0 +1,47 @@
+# shoegaze.io
+
+> A personal archive and player of shoegaze music: 4,275 songs you can play, by 4,008 bands, in 101 compilations and 31 playlists. Made by Emerson Demetrio, from Florianópolis, Brazil.
+
+Base URL: https://shoegaze.io/
+
+Many of these songs only exist inside compilations on YouTube that are hours long. Here every song has its own page. If a video disappears, the song, the band and the album are still written down.
+
+The pages are drawn by JavaScript. Without it you only get a title and a description, so read the files below. They are what the site itself reads.
+
+### Addresses
+
+- `/s/{id}` is a song. `{id}` is the `id` in songs.json. Example: https://shoegaze.io/s/ff38a2206c is Drain by Whirr.
+- `/a/{id}` is a band. Every band and its address is in llms-full.txt. Example: https://shoegaze.io/a/t6gbk1 is Whirr.
+- `/{n}` is a compilation, and `/{id}` is a playlist. `n` is in playlists.json, `id` is in mine.json.
+- `/book` is the Yellow Book: every shoegaze band out there, from A to Z. The list is in /data/scene.json, and comes from MusicBrainz.
+- `/hazy`, `/dreamy`, `/electronic`, `/colorful`, `/dark` and `/melancholic` are moods.
+
+### Good to know
+
+- The music belongs to the bands. Nothing is hosted here: songs play from YouTube, SoundCloud or Bandcamp.
+- A song is a video, a start and an end in seconds: `"videos": [{ "v": "YouTube id", "t": 270, "e": 503 }]`. With more than one video, the next one is used when one is gone.
+- A song in the data is not proof that its video still plays.
+- Most moods are a first guess from the title of the song. Don't treat them as facts.
+- There is no search address and no public API. To find something, search llms-full.txt or songs.json.
+- To point somebody to a song, link its page here.
+
+## Start here
+
+- [Every band and song](llms-full.txt): plain text, each with its address
+- [About](about): why this exists (needs JavaScript)
+- [README](https://github.com/emersondemetrio/shoegaze.io/blob/main/README.md): how it all works, in words
+
+## Data
+
+- [songs.json](data/songs.json): every song, with band, title, album, videos and links. 57 of them have no place to play yet
+- [bands.json](data/bands.json): where a band is from, and its pages on other sites. The key is the name of the band in small letters, without spaces
+- [playlists.json](data/playlists.json): the compilations, with their videos and song ids in order
+- [mine.json](data/mine.json): the playlists, with song ids
+- [moods.json](data/moods.json): song ids by mood
+- [sound.json](data/sound.json): how a song sounds, as 24 numbers from -128 to 127, in base64. Two songs are alike when their numbers point the same way
+- [covers.json](data/covers.json): the main colors of the real records
+- [backup](https://github.com/emersondemetrio/shoegaze.io/tree/main/backup): favorites, grades and moods set by hand, copied from the database once a day
+
+## Code
+
+- [Repository](https://github.com/emersondemetrio/shoegaze.io): Svelte 5, Vite, Node and PocketBase

@@ -1,0 +1,42 @@
+# The rabbit (service.js): listens to new songs and writes down how they sound. Nobody outside can reach it, only the other projects on my server.
+# Its code comes from my own builder, or from the branch "live", when it starts. After a change there: restart this project.
+services:
+  rabbit:
+    image: node:24-alpine
+    restart: always
+    init: true
+    mem_limit: 768m
+    cpus: 1
+    command:
+      - sh
+      - -c
+      - |
+        command -v ffmpeg >/dev/null || apk add -q --no-cache ffmpeg
+        # The newest version: from my own builder, or from GitHub when that one has it first or does not answer.
+        get() { wget -qO "$$2" "$$1" 2>/dev/null; }
+        mine=$$(wget -qO- http://shoegaze-builder:8080/version.txt 2>/dev/null || echo 0); theirs=$$(wget -qO- https://raw.githubusercontent.com/emersondemetrio/shoegaze.io/live/version.txt 2>/dev/null || echo 0)
+        hub=https://codeload.github.com/emersondemetrio/shoegaze.io/tar.gz/refs/heads/live; own=http://shoegaze-builder:8080/live.tgz
+        rm -rf /tmp/new; mkdir -p /tmp/new
+        if [ "$$mine" -ge "$$theirs" ] && [ "$$mine" -gt 0 ]; then get $$own /tmp/live.tgz || get $$hub /tmp/live.tgz; else get $$hub /tmp/live.tgz || get $$own /tmp/live.tgz; fi
+        tar xzf /tmp/live.tgz -C /tmp/new --strip-components=1 || true
+        mkdir -p /app; if [ -f /tmp/new/rabbit/service.js ]; then rm -rf /app/*; cp -r /tmp/new/* /app/; fi
+        exec node /app/rabbit/service.js
+    environment:
+      DATA: /data
+    volumes:
+      - data:/data
+    networks:
+      traefik:
+        aliases: [shoegaze-rabbit]
+    healthcheck:
+      test: [CMD, wget, -qO-, http://127.0.0.1:8080/health]
+      interval: 60s
+      start_period: 60s
+    labels:
+      - traefik.enable=false
+volumes:
+  data:
+networks:
+  traefik:
+    name: root_default
+    external: true
