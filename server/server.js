@@ -19,15 +19,27 @@ const count = plays(db);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', txt: 'text/plain; charset=utf-8' };
 const files = new Map();
 const root = join(here, 'dist');
-for (const name of readdirSync(root, { recursive: true })) {
-  const path = join(root, name);
-  if (!statSync(path).isFile()) continue;
-  const raw = readFileSync(path), kind = extname(name).slice(1), text = /^(html|js|css|json|svg|txt)$/.test(kind);
+function hold(name, raw) {
+  const kind = extname(name).slice(1), text = /^(html|js|css|json|svg|txt)$/.test(kind);
   files.set('/' + name.replaceAll('\\', '/'), {
     raw, type: TYPES[kind] || 'application/octet-stream', etag: `"${createHash('sha1').update(raw).digest('hex')}"`,
     br: text && brotliCompressSync(raw, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }), gzip: text && gzipSync(raw),
   });
 }
+for (const name of readdirSync(root, { recursive: true })) { const path = join(root, name); if (statSync(path).isFile()) hold(name, readFileSync(path)); }
+
+// How the songs sound comes from the rabbit (rabbit/service.js), which hears new ones all the time. Until it answers, the file of the site stays. So it does when the rabbit knows a lot less.
+const RABBIT = process.env.RABBIT || (process.env.LIVE && 'http://shoegaze-rabbit:8080');
+let ears = '';
+async function hear() {
+  try {
+    const r = await fetch(RABBIT + '/sound.json', { signal: AbortSignal.timeout(20000) }); if (!r.ok) return;
+    const raw = Buffer.from(await r.arrayBuffer()), sum = createHash('sha1').update(raw).digest('hex'); if (sum === ears) return;
+    const many = (x) => Object.keys(JSON.parse(x).songs).length; if (many(raw) < many(files.get('/data/sound.json').raw) * 0.9) return;
+    hold('data/sound.json', raw); ears = sum; console.log(`the rabbit knows ${many(raw)} songs`);
+  } catch { /* in ten minutes */ }
+}
+if (RABBIT) { hear(); setInterval(hear, 600000); }
 
 // Every page of the site has its own title, text and picture, for WhatsApp, Slack and the like.
 const about = previews(root, files.get('/index.html').raw.toString(), process.env.DB || 'https://db.shoegaze.io');

@@ -152,8 +152,9 @@ Many of these songs live inside compilations that are over two hours long. So a 
 
 Shoegaze is repetition. Turn on **play similar** and the song you hear becomes the start of a chain: every next song sounds like the one before it.
 
-- "Sounds like" is measured, not guessed from tags. [`tools/sound.js`](tools/sound.js) listens to 15 seconds of a preview and writes down 87 numbers: the color of the sound, how much is tone and how much is fuzz, brightness, drums, tempo, harmony, stereo, and how much it repeats itself. No audio is kept.
-- Those are squeezed into 24 numbers per song in `public/data/sound.json`. Two songs are close when their numbers point the same way.
+- "Sounds like" is measured, not guessed from tags. [`tools/sound.js`](tools/sound.js) listens to the 30 seconds of a free preview and writes down 87 numbers: the color of the sound, how much is tone and how much is fuzz, brightness, drums, tempo, harmony, stereo, and how much it repeats itself. No audio is kept.
+- Those are squeezed into 24 numbers per song. Two songs are close when their numbers are close.
+- It happens by itself on my own server ([`rabbit/service.js`](rabbit/service.js)). Every hour it looks for songs it has not heard, and finds them on Deezer or Apple. `public/data/sound.json` is an old copy, for when the rabbit does not answer.
 - A link in the chain is the closest song to the last one (55%), and it keeps an eye on the song you started from (45%), or it would drift away. A band comes back after five other songs at the earliest, and songs you graded below 4 stay out.
 - Does it hear anything? Take a song, and look for another one by the same band among everything measured. It is in the closest 5% about 23% of the time (tested on 124 bands), and luck would be 5%. All of this is one genre, so everything is a bit alike to begin with.
 - Not every song has a preview. Those can start a chain, with another song by the band standing in, but they are never a link in one.

@@ -1,0 +1,37 @@
+# The rabbit (service.js): listens to new songs and writes down how they sound. Nobody outside can reach it, only the other projects on my server.
+# Its code comes from the branch "live" when it starts. After a change there: restart this project.
+services:
+  rabbit:
+    image: node:24-alpine
+    restart: always
+    init: true
+    mem_limit: 768m
+    cpus: 1
+    command:
+      - sh
+      - -c
+      - |
+        command -v ffmpeg >/dev/null || apk add --no-cache ffmpeg
+        rm -rf /tmp/new; mkdir -p /tmp/new /app
+        if wget -qO /tmp/live.tgz https://codeload.github.com/emersondemetrio/shoegaze.io/tar.gz/refs/heads/$$BRANCH && tar xzf /tmp/live.tgz -C /tmp/new --strip-components=1 && [ -f /tmp/new/rabbit/service.js ]; then rm -rf /app/*; cp -r /tmp/new/* /app/; fi
+        exec node /app/rabbit/service.js
+    environment:
+      BRANCH: live
+      DATA: /data
+    volumes:
+      - data:/data
+    networks:
+      traefik:
+        aliases: [shoegaze-rabbit]
+    healthcheck:
+      test: [CMD, wget, -qO-, http://127.0.0.1:8080/health]
+      interval: 60s
+      start_period: 60s
+    labels:
+      - traefik.enable=false
+volumes:
+  data:
+networks:
+  traefik:
+    name: root_default
+    external: true
