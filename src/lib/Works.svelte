@@ -2,7 +2,7 @@
   // The rest of a band's page: records, songs, and the bands similar bands.
   import Cover from './Cover.svelte';
   import Button from './Button.svelte';
-  import Icon from './Icon.svelte';
+  import Play from './Play.svelte';
   import Story from './Story.svelte';
   import { ofBand, hasStory } from './stories.svelte.js';
   import Row from './Row.svelte';
@@ -51,6 +51,6 @@
     {#if near.length}<h3>Similar Bands</h3><div class="shelf round" {@attach drag}>{#each near as [other, why] (other.n)}<Tile list={other} note={why} {player} play={playList} />{/each}</div>{/if}
   {:else if near.length}
     <h3>Similar Bands</h3>
-    {#each near as [other, why] (other.n)}<div class="near"><Button plain aria-label="Play {other.name}" onclick={() => playList(other)}><Cover band={other.songs[0]} /><Icon name="go" /></Button><div><a href={other.n}>{other.name}</a><small>{why}</small></div></div>{/each}
+    {#each near as [other, why] (other.n)}<div class="near"><a class="whose" href={other.n} tabindex="-1" aria-hidden="true"><Cover band={other.songs[0]} /></a><div><a href={other.n}>{other.name}</a><small>{why}</small></div><Play small live={player.plays(other)} of={other.name} onclick={() => playList(other)} /></div>{/each}
   {/if}
 </main>

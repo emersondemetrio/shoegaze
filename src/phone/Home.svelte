@@ -4,8 +4,9 @@
   import Button from '../lib/Button.svelte';
   import Round from '../lib/Round.svelte';
   import { untrack } from 'svelte';
-  import Icon from '../lib/Icon.svelte';
   import Mood from '../lib/Mood.svelte';
+  import Icon from '../lib/Icon.svelte';
+  import { listName } from '../lib/words.js';
   import Play from '../lib/Play.svelte';
   import Shelf from './Shelf.svelte';
   import { skyline, longest } from './skyline.js';
@@ -18,7 +19,6 @@
   const bands = $derived(me.who === 'guest' ? [] : [...artists.values()].filter((a) => follows(a.songs[0].by)).sort((a, b) => follows(b.songs[0].by).localeCompare(follows(a.songs[0].by))));
   // Bands with more than one song, other ones each time.
   const some = untrack(() => every.filter((a) => a.songs.length > 1).map((a) => [Math.random(), a]).sort((a, b) => a[0] - b[0]).slice(0, 14).map((x) => x[1]));
-  const name = (p) => (Number(p.n) ? `Compilation #${p.n}` : p.name);
 </script>
 
 <div class="pn home">
@@ -29,12 +29,12 @@
     {:else}<Play class="any" live={any} of="All Songs" onclick={playAny}>{#snippet children(icon)}<span><b>Play</b>Any of {count.toLocaleString('en')} songs</span><Round as="i" fill {icon} />{/snippet}</Play>{/if}
   </section>
   <div class="moods1">
-    <Mood of="any" live={any} on={anyOn} {another} onclick={playAny} />
-    {#each moods as p (p.n)}<Mood of={p.mood} live={player.plays(p)} onclick={() => playList(p)} />{/each}
+    <Mood of="any" href="all" live={any} on={anyOn} {another} onclick={playAny} />
+    {#each moods as p (p.n)}<Mood of={p.mood} href={p.n} live={player.plays(p)} onclick={() => playList(p)} />{/each}
     <Mood of="yolo" aria-label="YOLO: a random moment of a random compilation" title="A Random Moment of a Random Compilation" onclick={yolo} />
   </div>
   <div class="quick">
-    {#each quick as p (p.n)}<div class={{ now: player.isOn(p) }}><Play class="c" live={player.plays(p)} of={name(p)} onclick={() => playList(p)}>{#snippet children(go)}<Cover of={'list ' + (p.was || p.n)} /><Icon name={go} />{/snippet}</Play><a href={p.n}><b>{name(p)}</b></a></div>{/each}
+    {#each quick as p (p.n)}<div class={{ now: player.isOn(p) }}><Play class="c" live={player.plays(p)} of={listName(p)} onclick={() => playList(p)}>{#snippet children(go)}<Cover of={'list ' + (p.was || p.n)} /><Icon name={go} />{/snippet}</Play><a href={p.n}><b>{listName(p)}</b></a></div>{/each}
   </div>
   {#if keep.count}<p class="late"><Button onclick={keep.again}>{keep.count} {keep.count === 1 ? 'change' : 'changes'} not saved. Try again.</Button></p>{/if}
   <Shelf name="My Playlists" lists={mine} {player} play={playList} />

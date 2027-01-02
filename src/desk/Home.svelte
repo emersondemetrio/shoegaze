@@ -37,8 +37,8 @@
 
 <main class="body dhome">
   <div class="moods1" {@attach drag}>
-    <Mood of="any" live={any} on={anyOn} {another} title="Any of {count.toLocaleString('en')} songs" onclick={playAny} />
-    {#each moods as p (p.n)}<Mood of={p.mood} live={player.plays(p)} onclick={() => playList(p)} />{/each}
+    <Mood of="any" href="all" live={any} on={anyOn} {another} title="Any of {count.toLocaleString('en')} songs" onclick={playAny} />
+    {#each moods as p (p.n)}<Mood of={p.mood} href={p.n} live={player.plays(p)} onclick={() => playList(p)} />{/each}
     <Mood of="yolo" aria-label="YOLO: a random moment of a random compilation" title="A Random Moment of a Random Compilation" onclick={yolo} />
   </div>
   <Shelf name={fresh ? 'Random' : 'Recent'} lists={quick} {icon} {player} play={playList} />
