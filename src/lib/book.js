@@ -8,8 +8,6 @@ export const letterOf = (key) => (/^[A-Z]/.test(key) ? key[0] : '#');
 // Every letter has its own address: /book/i. What starts with no letter is in /book/other. /book is the page that tells what it is.
 export const bookLink = (letter) => 'book/' + (letter === '#' ? 'other' : letter.toLowerCase());
 export const letterAt = (at) => { const x = at.slice(5); return x === 'other' ? '#' : x.toUpperCase(); };
-// The band that the book was opened on by chance. It has a yellow marker.
-export const chance = { by: '' };
 // The other bands of the world, asked for once. Not for long: without them the book opens with ours.
 let world;
 export const askWorld = () => (world ??= fetch('api/scene').then((r) => (r.ok ? r.json() : [])).then((x) => (Array.isArray(x) ? x : [])).catch(() => { world = undefined; return []; }));
@@ -26,7 +24,7 @@ export function listings(bands, missing, scene = []) {
 }
 
 const JOKES = [
-  { dark: true, small: 'Lost a song?', big: 'Follow the White Rabbit', text: 'Day or night. No appointment.', href: 'search' },
+  { dark: true, big: 'Lost a Song?', text: 'Day or night. No appointment.', href: 'search' },
   { thick: true, big: 'Pedals!', text: 'Fuzz. Delay. More fuzz. Shoes looked at while you wait.', href: 'art' },
   { big: 'Not in the book?', text: "Then we haven't met them yet." },
   { dark: true, big: '4 AM Records', text: 'Open when you can\'t sleep.', href: 'records' },

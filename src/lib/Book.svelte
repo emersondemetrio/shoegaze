@@ -9,10 +9,12 @@
   import Button from './Button.svelte';
   import Round from './Round.svelte';
   import { wall } from './wall.svelte.js';
-  import { LETTERS, askWorld, bookLink, chance, lastWords, letterOf, listings, pagesOf } from './book.js';
+  import BookIntro from './BookIntro.svelte';
+  import { LETTERS, askWorld, bookLink, lastWords, letterAt, letterOf, listings, pagesOf } from './book.js';
   import { here, rename } from './road.js';
   import './book.css';
-  let { bands, missing, phone = false, letter } = $props(); // letter: where it opens
+  let { bands, missing, phone = false, letter } = $props(); // letter: where it opens. Without one, at the first page, the i
+  const INDEX = '(index)', index = { intro: true, columns: [], first: { by: INDEX } };
 
   // The size of the window when the book was opened. A phone's address bar that slides away turns no pages.
   const look = () => [innerWidth, innerHeight];
@@ -23,40 +25,45 @@
   let scene = $state.raw([]);
   const all = $derived(listings(bands, missing, scene));
   const ads = $derived(Object.fromEntries(all.filter((x) => wall.stories[`b/${x.by}`]).map((x) => [x.by, { big: x.name, text: lastWords(wall.stories[`b/${x.by}`].text), small: 'Liner notes inside', href: x.href, said: true }])));
-  const pages = $derived(pagesOf(all, ads, rows, columns));
-  let marked = $state.raw(''), top = $state.raw(''), way = $state(1);
-  const holds = (p, by) => p.columns.some((c) => c.some((b) => b.x?.by === by));
+  const pages = $derived([index, ...pagesOf(all, ads, rows, columns)]);
+  let marked = $state.raw(''), top = $state.raw(untrack(() => (letter ? '' : INDEX))), way = $state(1);
+  const holds = (p, by) => (p.intro ? by === INDEX : p.columns.some((c) => c.some((b) => b.x?.by === by)));
   const step = $derived(two ? 2 : 1), at = $derived.by(() => { const i = Math.max(0, pages.findIndex((p) => holds(p, top))); return i - (i % step); });
   const shown = $derived(pages.slice(at, at + step)), last = $derived(Math.floor((pages.length - 1) / step) * step);
   const letters = $derived(new Set(shown.flatMap((p) => p.columns.flat()).filter((b) => b.x).map((b) => letterOf(b.x.key))));
   onMount(async () => {
     const late = new Promise((r) => { setTimeout(r, 2500, null); }), asked = askWorld(), some = await Promise.race([asked, late]);
     await new Promise((r) => { setTimeout(r); }); // the page is here before the browser has told everybody about the way back
-    const was = Date.now() - back < 3000 ? open : '';
+    const before = Date.now() - back < 3000 && all.find((x) => x.by === open), was = before && letterOf(before.key) === letter ? open : '';
     if (some) scene = some; else asked.then((x) => { scene = x; });
-    marked = chance.by; chance.by = '';
-    to(was || marked || (all.find((x) => letterOf(x.key) === letter) || all[0]).by, 1);
+    if (!top) to(was || firstOf(letter), 1);
   });
   // The address follows the letter. Turning pages leaves no steps behind, so back leads out of the book.
-  function to(by, dir) { way = dir; top = open = by; const at = bookLink(letterOf(all.find((x) => x.by === by)?.key || '')); if (here().startsWith('book/') && here() !== at) rename(at, true); }
+  // Only the white rabbit leaves one, so back leads to him again.
+  const addressOf = (by) => (by === INDEX ? 'book' : bookLink(letterOf(all.find((x) => x.by === by)?.key || ''))), firstOf = (l) => (all.find((x) => letterOf(x.key) === l) || all[0]).by;
+  function to(by, dir, step_ = false) { way = dir; top = open = by; const at = addressOf(by); if (/^book(\/|$)/.test(here()) && here() !== at) rename(at, !step_); }
+  function follow() { const x = all[Math.floor(Math.random() * all.length)]; marked = x.by; to(x.by, 1, true); scrollTo({ top: 0 }); }
+  // The way back and links change the address while the book stays open.
+  function travel() { const at = here(); if (at === 'book') { if (top !== INDEX) { way = -1; top = INDEX; } } else if (/^book\//.test(at) && at !== addressOf(top)) { way = 1; top = open = firstOf(letterAt(at)); } }
   const turn = (dir) => { const i = at + dir * step; if (i >= 0 && i <= last) { to(pages[i].first.by, dir); scrollTo({ top: 0, behavior: 'smooth' }); } };
   const jump = (l) => { const x = all.find((b) => letterOf(b.key) === l); if (x) to(x.by, LETTERS.indexOf(l) < LETTERS.indexOf([...letters][0]) ? -1 : 1); };
   let x0 = 0, y0 = 0;
   const swipe = { ontouchstart: (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, ontouchend: (e) => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 60 && Math.abs(d) > 2 * Math.abs(e.changedTouches[0].clientY - y0)) turn(d < 0 ? 1 : -1); } };
 </script>
 
-<svelte:window onresize={sized} />
+<svelte:window onresize={sized} ontravel={travel} />
 
 {#snippet face(x)}<b>{x.name}</b><i></i>{#if x.href}<u>{x.many}</u>{:else}<em>Find out</em>{/if}{/snippet}
 {#snippet ad(x)}{#if x.small && !x.said}<small>{x.small}</small>{/if}<strong>{x.big}</strong><span>{x.said ? `“${x.text}”` : x.text}</span>{#if x.said}<small>{x.small}</small>{/if}{/snippet}
 
-<h2 class="sr">The Yellow Book</h2>
+{#if !shown[0]?.intro}<h2 class="sr">The Yellow Book</h2>{/if}
 {#if top}<div class={['ybook', { spread: two, phone }]} style:--rows={rows}>
   {#key at + ' ' + pages.length}
     <div class={['leaf', way > 0 ? 'on' : 'back']} {...swipe}>
       {#each shown as p, i (at + i)}
-        <section aria-label="Page {at + i + 1}">
-          <header><strong>{p.first.name} – {p.last.name}</strong><span>{at + i + 1}</span></header>
+        {#if p.intro}<section class="first" aria-label="Index"><BookIntro count={all.length} whirr={bands.find((a) => a.name === 'Whirr')?.songs.length ?? 17} {follow} /></section>
+        {:else}<section aria-label="Page {at + i}">
+          <header><strong>{p.first.name} – {p.last.name}</strong><span>{at + i}</span></header>
           <div class="cols" style:--cols={columns}>{#each p.columns as c, n (n)}<div>
             {#each c as b, k (k)}
               {#if b.kind === 'head'}<h3>{b.letter}</h3>
@@ -68,11 +75,11 @@
               </div>{/if}
             {/each}
           </div>{/each}</div>
-        </section>
+        </section>{/if}
       {/each}
     </div>
   {/key}
-  <nav aria-label="Letters"><a class="index" href="book" title="Index" aria-label="Index">i</a>{#each LETTERS as l (l)}<Button plain class={{ here: letters.has(l) }} aria-current={letters.has(l) ? 'page' : undefined} onclick={() => jump(l)}>{l}</Button>{/each}</nav>
+  <nav aria-label="Letters"><a class={['index', { here: shown[0]?.intro }]} href="book" title="Index" aria-label="Index">i</a>{#each LETTERS as l (l)}<Button plain class={{ here: letters.has(l) }} aria-current={letters.has(l) ? 'page' : undefined} onclick={() => jump(l)}>{l}</Button>{/each}</nav>
   <Round class="before" icon="back" aria-label="Page Before" title="Page Before" disabled={at === 0} onclick={() => turn(-1)} />
   <Round class="after" icon="back" aria-label="Next Page" title="Next Page" disabled={at >= last} onclick={() => turn(1)} />
 </div>{/if}

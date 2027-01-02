@@ -29,7 +29,6 @@
   import History from './lib/History.svelte';
   import About from './lib/About.svelte';
   import Book from './lib/Book.svelte';
-  import BookIntro from './lib/BookIntro.svelte';
   import { letterAt } from './lib/book.js';
   import { countPlays, mostPlayed, neverFinished, playsOf, said, starts } from './lib/plays.svelte.js';
   import Add from './lib/Add.svelte';
@@ -668,7 +667,7 @@
     {#snippet history()}<History list={diary} plays={heardAll} total={listenCount()} {player} play={() => tapList(diary)} {playFrom} random={() => mixList(diary)} rate={openRate} />{/snippet}
     {#snippet add()}<Add all={[...everySong.values()]} ask={askDatabase} playAt={playAt1} split={(...x) => splitter.open(...x)} done={(to) => location.assign(linkTo(to))} />{/snippet}
     {#snippet about()}<About count={playable(all).length} tofind={unfound.songs.length} />{/snippet}
-    {#snippet book({ letter })}{#if letter}<Book bands={every} {missing} phone={phone.on} {letter} />{:else}<BookIntro bands={every} {missing} phone={phone.on} />{/if}{/snippet}
+    {#snippet book({ letter })}<Book bands={every} {missing} phone={phone.on} {letter} />{/snippet}
     {#snippet wait()}<Top name="Loading" />{/snippet}
     {#snippet art()}<Art />{/snippet}
     {#snippet records()}{#if phone.on}<PFull song={heard} {player} play={playHeard} {turn} random={nextRandom} repeat={nextRepeat} flip={press} nope={() => nope()} sheet={(kind, s) => sheet.open(kind, s)} close={closeBig} />{:else}
