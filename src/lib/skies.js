@@ -12,9 +12,9 @@ const FADED=[...TONES.slice(0,11),SUNSET,...TONES.slice(11)].map(seven=>seven.ma
 // Which look a name gets. Bands that made one of those records get their own. The others get one of the first twelve:
 // a new look goes at the end of NAMES, and no cover changes because of it.
 export const NAMES=['loveless','colour trip','souvlaki','treasure','stratosphere','nowhere','pipe dreams','around','pink haze','pastel','noise','sunset','seabed sunset'];
-// And so does the cover of a mood that has to look like its name.
+// And so do the covers of moods that have to look like their name.
 const CLOUDS='#4f6fc0 #a79be6 #f6bfdc #fff4ec';
-const OWN={'list dreamy':CLOUDS,whirr:'pipe dreams','ringo deathstarr':'colour trip','sinking summer':'seabed sunset'};
+const OWN={'list dreamy':CLOUDS,'list electronic':'#06120e #0f3a2a #2f9a63 #b4f5c4',whirr:'pipe dreams','ringo deathstarr':'colour trip','sinking summer':'seabed sunset'};
 export const lookOf=name=>OWN[name.toLowerCase()]??NAMES[(seed(name)>>>4)%12];
 // The four colors of a cover. themed: in the colors that are on, for what belongs to the site and not to a band. look: a chosen one, in place of the one that comes with the name.
 // Or four colors of its own, from dark to light, as the real cover has them: '#3a3a3a #5f5f5f #7a7a7a #acacac'.
@@ -31,7 +31,8 @@ const a=sky[k|0],b=sky[(k|0)+1],f=k%1,o=(j*N+i)*4;for(let e=0;e<3;e++)im.data[o+
 x.putImageData(im,0,0)};
 // The sky behind the page. It never ends and never comes back: every mood has three skies, and each new one is
 // a different blend of two of them with its colours turned a little, so it stays in its mood.
-// One sky: [stops from top to bottom], near clouds, far clouds, how much cloud, and if it is up in the clouds (Dreamy), with big soft ones everywhere.
+// One sky: [stops from top to bottom], near clouds, far clouds, how much cloud, and what else is in it.
+// 1: it is up in the clouds (Dreamy), with big soft ones everywhere. 2: rows of signs fall through the fog, like on an old screen (Electronic).
 const DUSKS={
 none:[['#50528c,#61609f,#7468a6,#6985b8,#c2797e,#fe4623,#fe5a08,#b8473c','#e8626f','#94669f',.9],
 ['#3f3f7d,#5a4c93,#85589b,#a86a9c,#d97a72,#ff6a35,#ff8a2a,#b8553c','#f08a72','#6f5fae',.9],
@@ -42,6 +43,9 @@ hazy:[['#66698c,#77769a,#8780a3,#9489a4,#a08d9f,#b3949a,#b58f8e,#7f5d68','#c9a9b
 dreamy:[['#5f7fc8,#7b92d6,#9a9edd,#b9a6df,#d5add9,#e6b3cf,#e9b6c6,#7f6f9c','#f6d3e6','#7ea2e2',1,1],
 ['#5a8ac6,#78a0d4,#98addc,#b6b2e0,#d2b3dc,#e6b6d2,#ecbccb,#7a719c','#f8dbe8','#86b6de',1,1],
 ['#7379cc,#8e8bd8,#ab9bde,#c6a6dc,#deadd4,#eab5ca,#efbfbf,#866d98','#fbd9e2','#8f9ce6',1,1]],
+electronic:[['#060c0b,#08130f,#0b1d17,#0e2a20,#123a2b,#1b5a3f,#54d98b,#123526','#2a8a5c','#0f4a44',.55,2],
+['#070b0f,#09141a,#0c2024,#0f2e2c,#134236,#1d6650,#6be0a4,#143a30','#2f8f78','#12464f',.55,2],
+['#080c08,#0c160c,#112211,#173117,#1f4420,#2f6a30,#8fe06a,#203a1c','#4a8a3c','#14483a',.55,2]],
 colorful:[['#3a3d9c,#6a3fae,#b8439a,#2f8fb8,#f0a03c,#ff4f6d,#ff7a1a,#b8473c','#ff5c8f','#25a0b0',1],
 ['#1f5f9e,#2387a4,#3f6fc0,#9a45b0,#f0508a,#ff7a3a,#ffa52a,#b8583c','#ffb04a','#7a4fd0',1],
 ['#7a2f8e,#b03a86,#e0566a,#d9803a,#3f9f9a,#e84a80,#ff6030,#a83f50','#38b0a8','#ff7a5a',1]],
@@ -62,10 +66,12 @@ const AT=[0,.28,.52,.74,.83,.88,.92,.95,1];
 // `at` is the time in steps: a new sky every 4 steps, clouds move a little with each one, unless `still`. `top` and `end`: only these rows.
 export const dusk=(cv,mood,at=0,top=0,end=cv.height,still=false)=>{const skies=DUSKS[mood]||worn?.skies||DUSKS.none,i=Math.floor(at/4),[stops,near,far,much,puff]=skyOf(skies,i),[stops2,near2,far2]=skyOf(skies,i+1),go=at/4%1,move=still?0:at*.05;const W=cv.width,H=cv.height,x=cv.getContext('2d'),im=x.createImageData(W,end-top);
 const R=(i,j)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},S=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=u*u*(3-2*u),t=v*v*(3-2*v),p=R(i,j),q=R(i,j+1);return(p+(R(i+1,j)-p)*s)*(1-t)+(q+(R(i+1,j+1)-q)*s)*t},F=(a,b)=>S(a,b)*.5+S(a*2+5,b*2+9)*.27+S(a*4+3,b*4+1)*.15+S(a*8,b*8+7)*.08;
+// The signs: most columns have one row that falls, bright at its end. Every step they are a little lower.
+const rain=(i,j,w)=>{const a=i>>2,b=Math.floor(j/5),n=8+R(a,5)*14,rows=H/5+n,p=(R(a,2)*rows+Math.round(at*(1+R(a,3)*2)))%rows,d=p-b;if(R(a,1)<.34||d<0||d>=n)return 0;const on=i%4<3&&j%5<4&&R(a*7+i%4,b*11+j%5)>.42;return(1-d/n)**1.5*(on?1:.2)*(d<1?1.5:1)*clip((w-.3)*3.2)};
 const mix=blend,clip=v=>Math.max(0,Math.min(1,v));
 const G=stops.map((c,k)=>[AT[k],mix(c,stops2[k],go)]),pink=mix(near,near2,go),mauve=mix(far,far2,go);
 for(let j=top;j<end;j++)for(let i=0;i<W;i++){const u=i/W,v=j/H,x0=u+move,w=F(x0*3,v*5+move),y=clip(v+(w-.5)*.05*(v<.95));let k=1;while(k<G.length-1&&G[k][0]<y)k++;
 let c=mix(G[k-1][1],G[k][1],clip((y-G[k-1][0])/(G[k][0]-G[k-1][0])));const z=F(x0*2.2+w,(v-u*.32)*7+w*1.4),veil=clip((z-.42)*3.4)*clip((v-.05)*3)*clip((.9-v)*9);
-if(puff){const big=F(x0*1.5+w*1.5+3,(v+u*.14)*3.1+w*1.5+7),k=clip((big-.2)*1.55+(.5-v)*.16-clip((.3-v)*4)*.34)*2.6,ramp=[G[0][1],mix(G[1][1],G[3][1],.35),mix(G[4][1],pink,.25),pink],l=Math.floor(k);c=mix(c,mix(ramp[l],ramp[l+1],k-l),clip((.94-v)*9))}
-c=mix(c,mix(mauve,pink,clip(v*1.5-.25+u*.15)),puff?0:veil*much);const o=((j-top)*W+i)*4;im.data.set([...c,255],o)}
+if(puff===1){const big=F(x0*1.5+w*1.5+3,(v+u*.14)*3.1+w*1.5+7),k=clip((big-.2)*1.55+(.5-v)*.16-clip((.3-v)*4)*.34)*2.6,ramp=[G[0][1],mix(G[1][1],G[3][1],.35),mix(G[4][1],pink,.25),pink],l=Math.floor(k);c=mix(c,mix(ramp[l],ramp[l+1],k-l),clip((.94-v)*9))}
+c=mix(c,mix(mauve,pink,clip(v*1.5-.25+u*.15)),puff===1?0:veil*much);if(puff===2)c=mix(c,[190,255,205],clip(rain(i,j,w)*.5*clip(v*5+.25)*clip((.86-v)*6)));const o=((j-top)*W+i)*4;im.data.set([...c,255],o)}
 x.putImageData(im,0,top)};

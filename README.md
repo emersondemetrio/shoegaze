@@ -108,7 +108,7 @@ A push to `main` runs the tests and builds the site into the branch `live`. My s
 | `/a/t6gbk1`, `/bands` | a band, and all of them |
 | `/90`, `/2e7q`, `/favorites`, `/best`, `/all` | a list |
 | `/book` | the Yellow Book, every band from A to Z |
-| `/hazy`, `/dreamy`, `/colorful`, `/dark`, `/melancholic` | a mood |
+| `/hazy`, `/dreamy`, `/electronic`, `/colorful`, `/dark`, `/melancholic` | a mood |
 | `/@name`, `/@name/ID` | the page of a shoegazer, and a playlist on it |
 | `/library`, `/compilations` | playlists and compilations |
 | `/records` | what plays, as records |

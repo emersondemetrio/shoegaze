@@ -3,7 +3,7 @@ const HANDLE = /^[a-z0-9][a-z0-9_-]{1,18}[a-z0-9]$/;
 // Nobody else can pass for the site or for who made it.
 const KEPT = ['admin', 'administrator', 'shoegaze', 'shoegazeio', 'shoegaze-io', 'shoegaze_io', 'official', 'support', 'moderator', 'emerson', 'emersondemetrio',
   // /name works without the @ too, so the pages of the site keep their names.
-  'about', 'account', 'add', 'all', 'api', 'art', 'assets', 'bands', 'best', 'book', 'card', 'colorful', 'compilations', 'dark', 'data', 'dreamy', 'editorial', 'favorites', 'hazy', 'history', 'home', 'index', 'just-added', 'library', 'like', 'login', 'melancholic', 'moods', 'most-played', 'never-finished', 'playlists', 'records', 'renegade', 'search', 'settings', 'signin', 'signup', 'songs', 'stories', 'sync', 'to-find', 'yolo'];
+  'about', 'account', 'add', 'all', 'api', 'art', 'assets', 'bands', 'best', 'book', 'card', 'colorful', 'compilations', 'dark', 'data', 'dreamy', 'editorial', 'electronic', 'favorites', 'hazy', 'history', 'home', 'index', 'just-added', 'library', 'like', 'login', 'melancholic', 'moods', 'most-played', 'never-finished', 'playlists', 'records', 'renegade', 'search', 'settings', 'signin', 'signup', 'songs', 'stories', 'sync', 'to-find', 'yolo'];
 const SONG = /^[0-9a-f]{10}$/;
 const boss = (user) => !!user && user.getString('role') === 'admin';
 function named(app, handle) {
