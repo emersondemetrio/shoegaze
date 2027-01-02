@@ -92,7 +92,7 @@ export function previews(root, index, db) {
     const has = (what) => here.filter((s) => wall.songs[s.id]?.[what]).sort((a, b) => (wall.songs[a.id][what] < wall.songs[b.id][what] ? 1 : -1));
     if (at === 'favorites' || at === 'editorial') return listed('Favorites', has('star'), 'list favorites');
     if (at === 'best') return listed('Best Songs', has('grade'), 'list best');
-    if (['colorful', 'dark', 'dreamy', 'hazy', 'melancholic'].includes(at)) return listed(at[0].toUpperCase() + at.slice(1), here.filter((s) => (wall.songs[s.id]?.moods || s.guess).includes(at)), 'list ' + at, at);
+    if (['colorful', 'dark', 'dreamy', 'electronic', 'hazy', 'melancholic'].includes(at)) return listed(at[0].toUpperCase() + at.slice(1), here.filter((s) => (wall.songs[s.id]?.moods || s.guess).includes(at)), 'list ' + at, at);
     if (at === 'just-added') return listed('Just Added', made.latest.filter((s) => !gone(s)).slice(0, 100), 'list just-added');
     if (at.startsWith('like/')) { const s = byId.get(at.slice(5)); return s && !gone(s) ? { title: `Like ${s.title}`, text: `Songs that sound like ${s.title} by ${s.name}`, card: { name: `Like ${s.title}`, sub: s.name, on: s.name, paint: s.artist, look: s.cover } } : null; }
     if (at === 'records') return { title: 'Records', text: TEXT, card: { name: 'Records', sub: 'A record of records', paint: 'list 98' } };

@@ -12,9 +12,9 @@ const FADED=[...TONES.slice(0,11),SUNSET,...TONES.slice(11)].map(seven=>seven.ma
 // Which look a name gets. Bands that made one of those records get their own. The others get one of the first twelve:
 // a new look goes at the end of NAMES, and no cover changes because of it.
 export const NAMES=['loveless','colour trip','souvlaki','treasure','stratosphere','nowhere','pipe dreams','around','pink haze','pastel','noise','sunset','seabed sunset'];
-// And so does the cover of a mood that has to look like its name.
+// And so do the covers of moods that have to look like their name.
 const CLOUDS='#4f6fc0 #a79be6 #f6bfdc #fff4ec';
-const OWN={'list dreamy':CLOUDS,whirr:'pipe dreams','ringo deathstarr':'colour trip','sinking summer':'seabed sunset'};
+const OWN={'list dreamy':CLOUDS,'list electronic':'#1e2160 #5a3fb8 #b45cc8 #7fd6de',whirr:'pipe dreams','ringo deathstarr':'colour trip','sinking summer':'seabed sunset'};
 export const lookOf=name=>OWN[name.toLowerCase()]??NAMES[(seed(name)>>>4)%12];
 // The four colors of a cover. themed: in the colors that are on, for what belongs to the site and not to a band. look: a chosen one, in place of the one that comes with the name.
 // Or four colors of its own, from dark to light, as the real cover has them: '#3a3a3a #5f5f5f #7a7a7a #acacac'.
@@ -42,6 +42,9 @@ hazy:[['#66698c,#77769a,#8780a3,#9489a4,#a08d9f,#b3949a,#b58f8e,#7f5d68','#c9a9b
 dreamy:[['#5f7fc8,#7b92d6,#9a9edd,#b9a6df,#d5add9,#e6b3cf,#e9b6c6,#7f6f9c','#f6d3e6','#7ea2e2',1,1],
 ['#5a8ac6,#78a0d4,#98addc,#b6b2e0,#d2b3dc,#e6b6d2,#ecbccb,#7a719c','#f8dbe8','#86b6de',1,1],
 ['#7379cc,#8e8bd8,#ab9bde,#c6a6dc,#deadd4,#eab5ca,#efbfbf,#866d98','#fbd9e2','#8f9ce6',1,1]],
+electronic:[['#12143c,#1e2160,#2f2f8a,#4b3bb0,#7a45c4,#c04fc0,#4cc2d4,#24506e','#7a5cf0','#1f7fb0',.75],
+['#0c1a3a,#12305c,#1a4d80,#2a6fa0,#4a62c0,#8a4fd0,#e85fc0,#4a2f6a','#2fb0c8','#5a3fb8',.75],
+['#1a1040,#2c1a66,#4a2490,#6a36b0,#3f5fd0,#2f9fd8,#58cfd0,#23525f','#b050d8','#2f6fc0',.75]],
 colorful:[['#3a3d9c,#6a3fae,#b8439a,#2f8fb8,#f0a03c,#ff4f6d,#ff7a1a,#b8473c','#ff5c8f','#25a0b0',1],
 ['#1f5f9e,#2387a4,#3f6fc0,#9a45b0,#f0508a,#ff7a3a,#ffa52a,#b8583c','#ffb04a','#7a4fd0',1],
 ['#7a2f8e,#b03a86,#e0566a,#d9803a,#3f9f9a,#e84a80,#ff6030,#a83f50','#38b0a8','#ff7a5a',1]],

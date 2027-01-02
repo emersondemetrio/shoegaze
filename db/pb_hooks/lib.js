@@ -2,7 +2,7 @@
 const day = (x) => x === '' || (typeof x === 'string' && x.length <= 30 && !isNaN(Date.parse(x)));
 const url = (x) => typeof x === 'string' && x.length < 500 && /^https?:\/\/[^\s]+$/.test(x);
 const host = (x) => (String(x).match(/^https:\/\/([a-z0-9.-]+)(\/|$)/i) || [])[1] || '';
-const MOODS = ['colorful', 'dark', 'dreamy', 'hazy', 'melancholic'];
+const MOODS = ['colorful', 'dark', 'dreamy', 'electronic', 'hazy', 'melancholic'];
 const OK = {
   songs: { split: (x) => x === null || (!!x && typeof x === 'object' && Object.keys(x).length === 2 && /^[\w-]{11}$/.test(x.v) && Array.isArray(x.songs) && x.songs.length > 1 && x.songs.length <= 100 && JSON.stringify(x).length < 19000
       && x.songs.every((s) => !!s && s.t >= 0 && s.t < 1e6 && typeof s.title === 'string' && s.title.trim().length > 0 && s.title.length <= 200)),
