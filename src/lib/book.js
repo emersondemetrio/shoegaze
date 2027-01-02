@@ -10,7 +10,7 @@ export const bookLink = (letter) => 'book/' + (letter === '#' ? 'other' : letter
 export const letterAt = (at) => { const x = at.slice(5); return x === 'other' ? '#' : x.toUpperCase(); };
 // The other bands of the world, asked for once. Not for long: without them the book opens with ours.
 let world;
-export const askWorld = () => (world ??= fetch('data/scene.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => fetch('api/scene').then((r) => (r.ok ? r.json() : []))).then((x) => (Array.isArray(x) ? x : [])).catch(() => { world = undefined; return []; }));
+export const askWorld = () => (world ??= fetch('data/scene.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).then((x) => (Array.isArray(x) ? x : [])).catch(() => { world = undefined; return []; }));
 
 const look = (name) => 'https://www.google.com/search?q=' + encodeURIComponent(name + ' shoegaze');
 // bands: the ones that play here. missing: songs that don't play yet, for the bands that have nothing else. scene: names of all the other bands in the world (tools/scene.mjs).
